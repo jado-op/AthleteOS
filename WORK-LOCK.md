@@ -5,5 +5,5 @@ together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
 - status: in-use
 - by: claude-fb3e2636
-- since: 2026-11-28T20:13:03Z
-- task: Easier check-ins
+- since: 2026-11-28T20:21:33Z
+- task: Easier check-ins fixes
