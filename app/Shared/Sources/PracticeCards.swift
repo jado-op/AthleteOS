@@ -96,3 +96,48 @@ struct RoutineOfferCard: View {
         }
     }
 }
+
+
+/// Morning reminders are off by default: offered once on Home, after a couple
+/// of check-ins. Calm, one tap either way, never asked again.
+struct ReminderOfferCard: View {
+    static let answeredKey = "reminder.offerAnswered"
+    let time: String
+    let answer: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Morning check-in", systemImage: "bell")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+            Text("Want one reminder in the morning? Tap it and the check-in opens.")
+                .font(.body)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Button { answer(true) } label: {
+                    Text("Yes, at \(time)")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Color.black)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Color.white, in: Capsule())
+                }
+                .buttonStyle(.pressable)
+                Button { answer(false) } label: {
+                    Text("No thanks")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Color.white.opacity(0.08), in: Capsule())
+                }
+                .buttonStyle(.pressable)
+            }
+            Text("Change the time any time in Me → Reminders.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface()
+    }
+}

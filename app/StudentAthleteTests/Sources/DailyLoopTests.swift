@@ -180,4 +180,18 @@ final class DailyLoopTests: XCTestCase {
         let older = [PainReport(day: "2026-11-23", areas: [.knee], level: .little), PainReport(day: "2026-11-24", areas: [.head], level: .little)]
         XCTAssertEqual(PainFollowUp.pending(reports: older, resolvedDays: [], today: today, calendar: calendar)?.day, "2026-11-23")
     }
+
+    /// "Something's different": the items left as the usual are marked per day;
+    /// any of them makes the whole day count as assumed for the conservative readers.
+    func testAssumedItemsArePerDay() {
+        let defaults = UserDefaults(suiteName: "assumed-items-\(UUID().uuidString)")!
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        XCTAssertFalse(OneTapCheckIns.contains(day, defaults))
+        OneTapCheckIns.setItems(["energy", "mood"], on: day, defaults)
+        XCTAssertEqual(OneTapCheckIns.items(on: day, defaults), ["energy", "mood"])
+        XCTAssertTrue(OneTapCheckIns.contains(day, defaults))
+        XCTAssertFalse(OneTapCheckIns.isWholeDay(day, defaults))
+        OneTapCheckIns.setItems([], on: day, defaults)
+        XCTAssertFalse(OneTapCheckIns.contains(day, defaults))
+    }
 }

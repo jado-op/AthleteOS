@@ -21,6 +21,7 @@ enum TwinKnowledgeStore {
             + PracticeTimes.all.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value.start)-\($0.value.end)" }.joined()
         let mornings = athlete.checkIns.map { "\($0.date.timeIntervalSince1970)\($0.soreness)\($0.energy)\($0.sleepHours ?? 0)" }.joined()
             + OneTapCheckIns.days.joined()
+            + "\((UserDefaults.standard.dictionary(forKey: "safety.assumedItems") as? [String: [String]] ?? [:]).sorted { $0.key < $1.key }.map { $0.key + $0.value.joined() }.joined())"
         let efforts = athlete.sessions.reduce(0) { $0 + ($1.sessionRPE ?? 0) }
         let key = [DayKey.of(now, calendar: calendar), "\(mornings.hashValue)", "\(athlete.sessions.count)", "\(efforts)",
                    "\(athlete.competitions.count)", "\(results.hashValue)", "\(pains.hashValue)",

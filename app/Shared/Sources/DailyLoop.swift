@@ -413,8 +413,35 @@ public enum OneTapCheckIns {
 
     public static var days: [String] { UserDefaults.standard.stringArray(forKey: key) ?? [] }
 
-    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+    /// "Something's different" saves the questions the athlete didn't open as
+    /// their usual — per item (sleepQuality, energy, soreness, mood).
+    static let itemsKey = "safety.assumedItems"
+    public static let itemNames = ["sleepQuality", "energy", "soreness", "mood"]
+
+    /// The whole check-in was one tap ("Feeling normal").
+    public static func isWholeDay(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
         (defaults.stringArray(forKey: key) ?? []).contains(DayKey.of(date, calendar: calendar))
+    }
+
+    /// The items saved as the usual on that day (empty: all answered, or a whole one-tap day).
+    public static func items(on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Set<String> {
+        let all = defaults.dictionary(forKey: itemsKey) as? [String: [String]] ?? [:]
+        return Set(all[DayKey.of(date, calendar: calendar)] ?? [])
+    }
+
+    public static func setItems(_ items: Set<String>, on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {
+        var all = defaults.dictionary(forKey: itemsKey) as? [String: [String]] ?? [:]
+        let day = DayKey.of(date, calendar: calendar)
+        all[day] = items.isEmpty ? nil : items.sorted()
+        for old in all.keys.sorted().dropLast(120) { all.removeValue(forKey: old) }
+        defaults.set(all, forKey: itemsKey)
+    }
+
+    /// Anything on that day assumed (a one-tap day or any item): the
+    /// conservative test — readiness history, the usual, low energy and the mind
+    /// trend leave the whole day out.
+    public static func contains(_ date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> Bool {
+        isWholeDay(date, calendar: calendar, defaults) || !items(on: date, calendar: calendar, defaults).isEmpty
     }
 
     public static func set(_ oneTap: Bool, on date: Date, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) {

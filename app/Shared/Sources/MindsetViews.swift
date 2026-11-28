@@ -202,8 +202,8 @@ struct ReflectionSheet: View {
         // game the games hub hasn't asked about — not a rest day or a gym
         // session that already asked its effort (research C-rules).
         if practiceWent || gameToday {
+            // One page for both (easier check-ins): what went well and what to improve.
             steps.append(.wentWell)
-            steps.append(.needsWork)
         }
         if asksNextWeek { steps.append(.nextWeek) }
         return steps
@@ -314,7 +314,7 @@ struct ReflectionSheet: View {
                 EffortScale(rating: $gameRPE)
             }
         case .wentWell:
-            areas("What went well?", selection: $wentWell, note: $wentWellNote, placeholder: "In your words (optional)")
+            howItWentPage
         case .needsWork:
             areas("What should improve next time?", selection: $needsWork, note: $improveNote, placeholder: "One small thing to try (optional)")
         case .nextWeek:
@@ -455,6 +455,13 @@ struct ReflectionSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    // Optional: the day is already saved.
+                    Button("Not now") { closeReview() }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .frame(minHeight: 44)
+                        .buttonStyle(.pressable)
                 }
             }
         }
@@ -462,6 +469,10 @@ struct ReflectionSheet: View {
 
     private func finishReview(_ review: (lessonID: String, question: CampusQuestion), right: Bool) {
         CampusReview.record(reviewed: [review.lessonID], wrong: right ? [] : [review.lessonID])
+        closeReview()
+    }
+
+    private func closeReview() {
         if completion == nil && insight == nil {
             dismiss()
         } else {
@@ -492,6 +503,33 @@ struct ReflectionSheet: View {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(220))
             next(from: current)
+        }
+    }
+
+    /// What went well and what to improve, on one optional page: tap any, or skip.
+    private var howItWentPage: some View {
+        let last = step == steps.last
+        let empty = wentWell.isEmpty && needsWork.isEmpty && improveNote.trimmingCharacters(in: .whitespaces).isEmpty
+        return QuestionPage(progress: progress, question: "How did it go?", hint: "Optional — tap any that fit.",
+                            buttonTitle: last ? (empty ? "Skip and save" : "Save") : (empty ? "Skip" : "Next"),
+                            onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .wentWell) }, tone: .mind) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Went well").font(.headline).foregroundStyle(AppTheme.ink)
+                ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
+                           isSelected: { (area: String) -> Bool in wentWell.contains(area) }) { (area: String) in
+                    if wentWell.contains(area) { wentWell.remove(area) } else { wentWell.insert(area) }
+                }
+                Text("To improve").font(.headline).foregroundStyle(AppTheme.ink).padding(.top, 6)
+                ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
+                           isSelected: { (area: String) -> Bool in needsWork.contains(area) }) { (area: String) in
+                    if needsWork.contains(area) { needsWork.remove(area) } else { needsWork.insert(area) }
+                }
+                TextField("One small thing to try next time (optional)", text: $improveNote, axis: .vertical)
+                    .lineLimit(1...3)
+                    .font(.body)
+                    .padding(14)
+                    .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+            }
         }
     }
 

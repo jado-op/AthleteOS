@@ -54,6 +54,15 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
+        // Our own reminders: straight to the check-in or the reflection.
+        if let raw = response.notification.request.content.userInfo["route"] as? String {
+            Task { @MainActor in
+                if let route = IntentRoute(rawValue: raw) {
+                    IntentRoute.set(route)
+                    NotificationCenter.default.post(name: IntentRoute.didChange, object: route.rawValue)
+                }
+            }
+        }
         let kind = response.notification.request.content.userInfo["kind"] as? String
         if kind != nil {
             Task { @MainActor in

@@ -224,6 +224,8 @@ public enum ReminderScheduler {
                 content.title = "Morning check-in"
                 content.body = "30 seconds: how did you sleep? Your plan adjusts to how you feel."
                 content.sound = .default
+                // A tap opens the check-in itself, not just the app.
+                content.userInfo = ["route": IntentRoute.checkIn.rawValue]
                 let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
                 let id = "\(checkInIdentifier).\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
                 try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
@@ -261,6 +263,7 @@ public enum ReminderScheduler {
                     content.title = "Evening reflection"
                     content.body = "45 seconds: how today felt shapes tomorrow's plan."
                 }
+                content.userInfo = ["route": IntentRoute.reflection.rawValue]
                 if current.bedtimeEnabled, let tomorrowDay = calendar.date(byAdding: .day, value: 1, to: day) {
                     // The wind-down folds in here: one message, not two. Only a
                     // bedtime still ahead of this message is worth saying.

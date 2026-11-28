@@ -17,9 +17,14 @@ public struct TwinInput: Sendable {
         /// A one-tap "feeling normal" morning: the answers are the athlete's usual,
         /// not said that day — sleep counts, the felt answers don't teach patterns.
         public var assumed: Bool
+        /// "Something's different": the items saved as the usual that morning
+        /// (sleepQuality, energy, soreness, mood) — the others were answered.
+        public var assumedItems: Set<String> = []
 
-        public init(date: Date, sleepHours: Double?, energy: Int, soreness: Int, stress: Int = 0, assumed: Bool = false) {
+        public init(date: Date, sleepHours: Double?, energy: Int, soreness: Int, stress: Int = 0, assumed: Bool = false,
+                    assumedItems: Set<String> = []) {
             self.assumed = assumed
+            self.assumedItems = assumedItems
             self.date = date
             self.sleepHours = sleepHours
             self.energy = energy
@@ -297,6 +302,8 @@ public enum TwinAnalysis {
         let mornings: [TwinInput.Morning]
         /// Mornings the athlete answered (not one-tap): the felt answers' patterns read only these.
         var answered: [TwinInput.Morning] { mornings.filter { !$0.assumed } }
+        /// Mornings where this item was answered (not one tap, not left as the usual).
+        func answered(_ item: String) -> [TwinInput.Morning] { mornings.filter { !$0.assumed && !$0.assumedItems.contains(item) } }
         let gameDays: Set<Date>
         let reflections: [TwinInput.Reflect]
         let counts: TwinReport.Counts
@@ -378,9 +385,9 @@ public enum TwinAnalysis {
     }
 
     static func recoveryAfterGames(_ c: Context) -> TwinInsight? {
-        let dayOne = c.answered.filter { c.daysAfterGame($0.date) == 1 }
-        let dayTwo = c.answered.filter { c.daysAfterGame($0.date) == 2 }
-        let usual = c.answered.filter { c.daysAfterGame($0.date) == nil && !c.gameDays.contains(c.day($0.date)) }
+        let dayOne = c.answered("soreness").filter { c.daysAfterGame($0.date) == 1 }
+        let dayTwo = c.answered("soreness").filter { c.daysAfterGame($0.date) == 2 }
+        let usual = c.answered("soreness").filter { c.daysAfterGame($0.date) == nil && !c.gameDays.contains(c.day($0.date)) }
         guard dayOne.count >= 2, usual.count >= 4 else { return nil }
         let after = mean(dayOne.map { Double($0.soreness) }), normal = mean(usual.map { Double($0.soreness) })
         guard after >= 3, after - normal >= 1 else { return nil }
@@ -401,8 +408,8 @@ public enum TwinAnalysis {
     }
 
     static func gameDayFuel(_ c: Context) -> TwinInsight? {
-        let game = c.answered.filter { c.gameDays.contains(c.day($0.date)) }
-        let others = c.answered.filter { !c.gameDays.contains(c.day($0.date)) }
+        let game = c.answered("energy").filter { c.gameDays.contains(c.day($0.date)) }
+        let others = c.answered("energy").filter { !c.gameDays.contains(c.day($0.date)) }
         if game.count >= 2, others.count >= 4 {
             let gap = mean(others.map { Double($0.energy) }) - mean(game.map { Double($0.energy) })
             if gap >= 0.8 {
@@ -682,7 +689,7 @@ public enum TwinAnalysis {
     }
 
     static func stressAndSleep(_ c: Context) -> TwinInsight? {
-        let recent = c.answered.suffix(21).filter { $0.stress > 0 && ($0.sleepHours ?? 0) > 0 }
+        let recent = c.answered("mood").suffix(21).filter { $0.stress > 0 && ($0.sleepHours ?? 0) > 0 }
         let tense = recent.filter { $0.stress >= 4 }, calm = recent.filter { $0.stress < 4 }
         guard tense.count >= 3, calm.count >= 4 else { return nil }
         let gap = mean(calm.compactMap(\.sleepHours)) - mean(tense.compactMap(\.sleepHours))

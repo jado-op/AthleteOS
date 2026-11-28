@@ -182,6 +182,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   normal" days are marked (`OneTapCheckIns`, sealed `safety.`) and left out of the readiness spread, the twin's felt-answer
   patterns (`TwinInput.Morning.assumed`), the mind trend and the low-energy check; sleep quality starts "like yesterday", not
   from hours. A history that barely moved (spread < 0.5) reads with the assumed one-point swing, capped (one item never red).
+  **Easier check-ins** (owner, 2026-11-28: "more easy… more convenient"; `docs/CHECKIN-UX-RESEARCH.md`, review wins): no long
+  summary page — one question at a time, ordered scales as one column of words (`ScaleList`), the usual as a "your usual"
+  marker, never preselected. With a usual (≥3 answered check-ins in 14 days): pain → illness (always asked) → "What's
+  different this morning?" (sleep, energy, soreness, mood, today's plan) → only those; the rest is saved as the usual and
+  marked per item (`OneTapCheckIns.setItems`; any assumed item makes the day assumed for readiness/usual/low energy; the twin
+  skips only that item's pattern, `TwinAnalysis.Context.answered(_:)`). Either heart sign always asks energy and blocks
+  the one-tap. Reopening a one-tap day starts empty. Reminder taps open the check-in / reflection (`userInfo["route"]`);
+  Home offers the morning reminder once (`ReminderOfferCard`). Evening: went well + to improve on one optional page; the
+  Campus question has "Not now". Not built (review): notification/widget answers — the data stores aren't reachable there.
   **The evening follows the day** (`ReflectionSheet`, the reflected day = yesterday until 05:00): game not rated yet → "Did you
   play?" (team sports; `GameEvening.Played` has no `none`/`some` case on purpose), "How did you play?" (= the game's rating,
   `CompetitionStore.rating(for:)`; the hub shows it, never asks again), how hard 0–10; practice → how it went (or "Didn't go"),

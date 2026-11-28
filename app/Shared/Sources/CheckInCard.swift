@@ -38,7 +38,32 @@ struct CheckInSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    enum Step: Hashable { case loading, summary, context(Int), today, sleepHours, sleepQuality, energy, soreness, pain, painDetail, illness, mood, result }
+    enum Step: Hashable { case loading, summary, context(Int), today, sleepHours, sleepQuality, energy, soreness, pain, painDetail, illness, whatsDifferent, mood, result }
+
+    /// "What's different this morning?" (easier check-ins, 2026-11-28): with a
+    /// usual to stand on, only what changed is asked; the rest is saved as the
+    /// usual and marked so (`OneTapCheckIns.setItems`).
+    enum Different: String, CaseIterable, Identifiable {
+        case sleep, energy, soreness, mood, today
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .sleep: "Sleep"
+            case .energy: "Energy"
+            case .soreness: "Soreness"
+            case .mood: "Mood or stress"
+            case .today: "Today's plan"
+            }
+        }
+    }
+    /// The athlete's usual answers (median of the last 14 days' answered check-ins; nil: not enough yet).
+    private let usual: (sleepQuality: Int, energy: Int, soreness: Int, stress: Int)?
+    @State private var different: Set<Different> = []
+    /// Items the athlete answered this morning (the others are their usual in quick mode).
+    @State private var answeredItems: Set<String> = []
+    private var quickMode: Bool { usual != nil }
+    /// Either heart sign: energy is always asked (T12), never assumed.
+    private var heartSign: Bool { (heart?.raised ?? false) || (heart?.variabilityLow ?? false) }
 
     @State private var step: Step = .loading
     @State private var sleepHours: CheckInOption?
@@ -77,7 +102,10 @@ struct CheckInSheet: View {
 
     init(athlete: Athlete) {
         self.athlete = athlete
-        let existing = AthleteStats.todaysCheckIn(athlete)
+        // A one-tap morning saved the athlete's usual, not answers: reopened,
+        // the felt questions start empty (saving would turn the usual into answers).
+        usual = QuickCheckIn.usual(athlete)
+        let existing = OneTapCheckIns.isWholeDay(.now) ? nil : AthleteStats.todaysCheckIn(athlete)
         _sleepHours = State(initialValue: CheckInOptions.nearest(existing?.sleepHours, in: CheckInOptions.sleepHours))
         _sleepQuality = State(initialValue: CheckInOptions.nearest(existing.map { Double($0.sleepQuality) }, in: CheckInOptions.sleepQuality))
         _energy = State(initialValue: CheckInOptions.nearest(existing.map { Double($0.energy) }, in: CheckInOptions.energy))
@@ -93,8 +121,21 @@ struct CheckInSheet: View {
     }
 
     private var steps: [Step] {
+        if quickMode {
+            // Safety first and always asked, then only what's different.
+            var steps = contextQuestions.indices.map { Step.context($0) } + [.pain] + (hasPain == true ? [.painDetail] : []) + [.illness, .whatsDifferent]
+            if different.contains(.today) { steps.append(.today) }
+            if different.contains(.sleep) {
+                if healthHours == nil { steps.append(.sleepHours) }
+                steps.append(.sleepQuality)
+            }
+            if different.contains(.energy) || heartSign { steps.append(.energy) }
+            if different.contains(.soreness), !legsAsked { steps.append(.soreness) }
+            if different.contains(.mood) { steps.append(.mood) }
+            return steps
+        }
         // A legs follow-up already says how sore the athlete is: no second question about it.
-        contextQuestions.indices.map { Step.context($0) } + [.today, .sleepHours, .sleepQuality, .energy]
+        return contextQuestions.indices.map { Step.context($0) } + [.today, .sleepHours, .sleepQuality, .energy]
             + (legsAsked ? [] : [.soreness]) + [.pain] + (hasPain == true ? [.painDetail] : []) + [.illness, .mood]
     }
 
@@ -132,8 +173,9 @@ struct CheckInSheet: View {
             // from: one screen to confirm or edit. The very first check-in
             // goes step by step (and the summary keeps that one tap away).
             fromWatch = healthHours != nil || energyFromWatch
-            hasSummary = fromWatch || lastCheckIn != nil || AthleteStats.todaysCheckIn(athlete) != nil
-            withAnimation(.easeInOut(duration: 0.2)) { step = hasSummary ? .summary : (steps.first ?? .today) }
+            // One question at a time (easier check-ins): the long summary page is gone.
+            hasSummary = false
+            withAnimation(.easeInOut(duration: 0.2)) { step = steps.first ?? .today }
         }
         .sheet(isPresented: $showingSafety) { SafetyCenterView() }
     }
@@ -175,11 +217,16 @@ struct CheckInSheet: View {
                 }
             }
         case .sleepQuality:
-            question("How well did you sleep?", options: CheckInOptions.sleepQuality, selection: $sleepQuality)
+            question("How well did you sleep?", options: CheckInOptions.sleepQuality, selection: $sleepQuality,
+                     usual: usual.map { $0.sleepQuality }, item: "sleepQuality")
         case .energy:
-            question("How is your energy?", hint: heart?.note, options: CheckInOptions.energy, selection: $energy)
+            question("How is your energy?", hint: heart?.note, options: CheckInOptions.energy, selection: $energy,
+                     usual: usual.map { $0.energy }, item: "energy")
         case .soreness:
-            question("How sore are you?", hint: "Normal muscle soreness from training.", options: CheckInOptions.soreness, selection: $soreness)
+            question("How sore are you?", hint: "Normal muscle soreness from training.", options: CheckInOptions.soreness, selection: $soreness,
+                     usual: usual.map { $0.soreness }, item: "soreness")
+        case .whatsDifferent:
+            whatsDifferentPage
         case .pain:
             QuestionPage(progress: progress, question: "Any pain or discomfort?", hint: "Something that hurts — not normal soreness.",
                          buttonTitle: hasPain == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .pain) },
@@ -224,7 +271,8 @@ struct CheckInSheet: View {
                 }
             }
         case .mood:
-            question("How do you feel today?", hint: "Mood and stress — school, home, anything.", options: CheckInOptions.mood, selection: $mood)
+            question("How do you feel today?", hint: "Mood and stress — school, home, anything.", options: CheckInOptions.mood, selection: $mood,
+                     usual: usual.map { $0.stress }, item: "mood")
         case .result:
             resultPage
         }
@@ -299,26 +347,49 @@ struct CheckInSheet: View {
     }
 
     private func question(
-        _ text: String, hint: String? = nil, options: [CheckInOption], selection: Binding<CheckInOption?>
+        _ text: String, hint: String? = nil, options: [CheckInOption], selection: Binding<CheckInOption?>,
+        usual: Int? = nil, item: String? = nil
     ) -> some View {
-        question(text, hint: hint, options: options, selection: selection) { EmptyView() }
+        question(text, hint: hint, options: options, selection: selection, usual: usual, item: item) { EmptyView() }
     }
 
     private func question<Extra: View>(
         _ text: String, hint: String? = nil, options: [CheckInOption], selection: Binding<CheckInOption?>,
-        @ViewBuilder extra: () -> Extra
+        usual: Int? = nil, item: String? = nil, @ViewBuilder extra: () -> Extra
     ) -> some View {
         let current = step
-        let backAction: (() -> Void)? = { back() }
+        let backAction: (() -> Void)? = current == steps.first ? nil : { back() }
         let buttonTitle: String? = selection.wrappedValue == nil ? nil : (current == steps.last ? "Save" : "Next")
+        // The usual as a marker, never preselected (preloaded answers get confirmed without a look).
+        let marker = quickMode ? usual.flatMap { CheckInOptions.nearest(Double($0), in: options) } : nil
         return QuestionPage(progress: progress, question: text, hint: hint, buttonTitle: buttonTitle,
                             onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .body) {
-            ChoiceGrid(options, title: { (option: CheckInOption) -> String in option.title },
-                       isSelected: { (option: CheckInOption) -> Bool in option == selection.wrappedValue }) { (option: CheckInOption) in
+            ScaleList(options: options, selected: selection.wrappedValue, usual: marker) { option in
                 selection.wrappedValue = option
+                if let item { answeredItems.insert(item) }
                 advance(from: current)
             }
             extra()
+        }
+    }
+
+    /// "What's different this morning?" — tap what changed; the rest is your usual.
+    private var whatsDifferentPage: some View {
+        QuestionPage(progress: progress, question: "What's different this morning?",
+                     hint: "Tap what changed. Everything else stays as your usual.",
+                     buttonTitle: different.isEmpty && !heartSign ? "Nothing else — save" : "Next",
+                     onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .whatsDifferent) }, tone: .body) {
+            ChoiceGrid(Different.allCases.filter { !($0 == .soreness && legsAsked) },
+                       title: { (item: Different) -> String in item.title },
+                       isSelected: { (item: Different) -> Bool in different.contains(item) || (item == .energy && heartSign) }) { (item: Different) in
+                if different.contains(item) { different.remove(item) } else { different.insert(item) }
+            }
+            if heartSign {
+                Text("Energy is asked today — your heart was a little off its usual.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -366,12 +437,9 @@ struct CheckInSheet: View {
             sleepHours = CheckInOptions.nearest(healthHours, in: CheckInOptions.sleepHours)
         }
         // How well you slept isn't how long (research: separate signals): it
-        // starts as the last answer; worked out from hours only with no answer yet.
-        if sleepQuality == nil, let last = lastCheckIn {
+        // starts as the last answer, never worked out from hours.
+        if sleepQuality == nil, !quickMode, let last = lastCheckIn {
             sleepQuality = CheckInOptions.nearest(Double(last.sleepQuality), in: CheckInOptions.sleepQuality)
-        }
-        if sleepQuality == nil, let healthHours {
-            sleepQuality = CheckInOptions.nearest(Double(WearablePrefill.sleepQuality(hours: healthHours)), in: CheckInOptions.sleepQuality)
         }
         // One morning is noise (research T3): energy is guessed from the heart
         // only against 14+ nights of the athlete's own usual, and never when
@@ -381,7 +449,9 @@ struct CheckInSheet: View {
             if energy == nil { energy = CheckInOptions.nearest(Double(level), in: CheckInOptions.energy) }
         }
         // What can't be measured starts as yesterday's answer (the summary says so).
-        if let last = lastCheckIn {
+        // Step by step (no usual yet) starts from yesterday; with a usual, nothing
+        // is preselected — the usual shows as a marker on each scale.
+        if let last = lastCheckIn, !quickMode {
             if soreness == nil { soreness = CheckInOptions.nearest(Double(last.soreness), in: CheckInOptions.soreness) }
             if mood == nil { mood = CheckInOptions.nearest(Double(last.stress), in: CheckInOptions.mood) }
         }
@@ -545,7 +615,29 @@ struct CheckInSheet: View {
     }
 
     private func save() {
-        guard let sleepQuality, let energy, let soreness, let mood else { return }
+        // "Something's different": what wasn't opened is the athlete's usual, marked so.
+        var assumed: Set<String> = []
+        var quality = sleepQuality, felt = energy, sore = soreness, feeling = mood
+        if quickMode, let usual {
+            if !answeredItems.contains("sleepQuality") {
+                assumed.insert("sleepQuality")
+                quality = quality ?? CheckInOptions.nearest(Double(usual.sleepQuality), in: CheckInOptions.sleepQuality)
+            }
+            if !answeredItems.contains("energy") {
+                assumed.insert("energy")
+                felt = felt ?? CheckInOptions.nearest(Double(usual.energy), in: CheckInOptions.energy)
+            }
+            if !answeredItems.contains("soreness"), !(legsAsked && contextAnswered) {
+                assumed.insert("soreness")
+                sore = sore ?? CheckInOptions.nearest(Double(usual.soreness), in: CheckInOptions.soreness)
+            }
+            if !answeredItems.contains("mood") {
+                assumed.insert("mood")
+                feeling = feeling ?? CheckInOptions.nearest(Double(usual.stress), in: CheckInOptions.mood)
+            }
+        }
+        guard let sleepQuality = quality, let energy = felt, let soreness = sore, let mood = feeling else { return }
+        OneTapCheckIns.setItems(assumed, on: .now)
         ReminderScheduler.markDone(checkIn: true)
         let twinBefore = TwinPulse.before(athlete)
         let day = DayKey.of(.now)
@@ -650,8 +742,8 @@ enum QuickCheckIn {
         DayStatusStore.status() == .active
             && PainStore.report() == nil
             && AthleteContextStore.questions().isEmpty
-            // A heart raised two nights running: ask, don't assume "normal".
-            && !HeartStore.morning(now: now).raised
+            // Either heart sign (raised resting HR, low HRV): ask, don't assume "normal".
+            && !HeartStore.morning(now: now).raised && !HeartStore.morning(now: now).variabilityLow
             && usual(athlete, now: now) != nil
     }
 
@@ -681,5 +773,44 @@ enum QuickCheckIn {
         PainFollowUp.markResolved()
         TwinPulse.after(athlete, before: twinBefore, input: .checkIn)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+    }
+}
+
+
+/// An ordered scale as one column of full-width rows (easier check-ins: in
+/// thumb reach, read top to bottom, low to high). The usual shows as a small
+/// marker, never as a preselected answer.
+struct ScaleList: View {
+    let options: [CheckInOption]
+    let selected: CheckInOption?
+    var usual: CheckInOption? = nil
+    let pick: (CheckInOption) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(options, id: \.self) { option in
+                let isSelected = option == selected
+                Button { pick(option) } label: {
+                    HStack {
+                        Text(option.title)
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(isSelected ? Color.black : AppTheme.ink)
+                        Spacer(minLength: 8)
+                        if option == usual {
+                            Text("your usual")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(isSelected ? Color.black.opacity(0.6) : AppTheme.secondaryText)
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(isSelected ? Color.white : Color.white.opacity(0.06),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(option.title + (option == usual ? ", your usual" : ""))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
     }
 }

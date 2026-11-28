@@ -114,6 +114,25 @@ final class TwinAnalysisTests: XCTestCase {
         XCTAssertEqual(TwinAnalysis.weeklyLoads(TwinAnalysis.Context(input: input, calendar: calendar)).last, 0)
     }
 
+    /// An item left as the usual that morning doesn't teach its pattern; the
+    /// items answered still do.
+    func testAssumedItemsSkipOnlyTheirOwnPattern() {
+        var input = season(games: [3, 10, 17])
+        input.mornings = input.mornings.map { morning in
+            var m = morning
+            m.assumedItems = ["mood"]
+            return m
+        }
+        XCTAssertNotNil(TwinAnalysis.report(input, calendar: calendar).insights.first { $0.kind == .recoveryAfterGames },
+                        "soreness was answered: the pattern still holds")
+        input.mornings = input.mornings.map { morning in
+            var m = morning
+            m.assumedItems = ["soreness"]
+            return m
+        }
+        XCTAssertNil(TwinAnalysis.report(input, calendar: calendar).insights.first { $0.kind == .recoveryAfterGames })
+    }
+
     func testLowGameDayEnergyOrTheInterviewFlagsFuel() {
         let tired = TwinAnalysis.report(season(games: [3, 10, 17], gameEnergy: 2), calendar: calendar)
         XCTAssertEqual(tired.insights.first { $0.kind == .gameDayFuel }?.values["energyGap"], "2.0 points")

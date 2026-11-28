@@ -61,6 +61,7 @@ struct HomeView: View {
     @State private var lowEnergySnoozed = LowEnergyCheck.isSnoozed
     /// Bumped when a practice card is answered, so the notices redraw.
     @State private var practiceRevision = 0
+    @State private var reminderOfferAnswered = UserDefaults.standard.bool(forKey: ReminderOfferCard.answeredKey)
     /// What the twin changes this week, in a few words, for the Body tile
     /// ("Legs ready Sunday") — the same effects the Twin page shows.
     @State private var twinTile: String?
@@ -1029,6 +1030,11 @@ struct HomeView: View {
     /// Slot 4: anything that needs a word today, always here, never above the
     /// plan — pain, constant tiredness, the coach's note, a missing schedule.
     @ViewBuilder
+    private var showsReminderOffer: Bool {
+        !reminderOfferAnswered && !ReminderScheduler.settings.checkInEnabled && athlete.checkIns.count >= 2
+            && !DemoData.isEnabled
+    }
+
     private var notices: some View {
         if loaded {
             VStack(alignment: .leading, spacing: 14) {
@@ -1061,6 +1067,22 @@ struct HomeView: View {
                     PracticeAskCard(day: day) { answer in
                         PracticeAnswers.save(answer, on: day, sportSlug: athlete.activeSport?.sportSlug)
                         withAnimation { practiceRevision += 1 }
+                    }
+                }
+                // Morning reminders are off by default: offered once, after a couple of
+                // check-ins (a tap on it opens the check-in itself).
+                if showsReminderOffer {
+                    ReminderOfferCard(time: ReminderScheduler.label(ReminderScheduler.settings.checkInHour * 60 + ReminderScheduler.settings.checkInMinute)) { accepted in
+                        UserDefaults.standard.set(true, forKey: ReminderOfferCard.answeredKey)
+                        withAnimation { reminderOfferAnswered = true }
+                        guard accepted else { return }
+                        Task {
+                            guard await ReminderScheduler.requestAuthorization() else { return }
+                            var settings = ReminderScheduler.settings
+                            settings.checkInEnabled = true
+                            ReminderScheduler.settings = settings
+                            NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+                        }
                     }
                 }
                 if let offer = routineOffer {
@@ -1170,6 +1192,10 @@ struct HomeView: View {
             } label: { HeroCTALabel("Feeling normal, no pain") }
                 .buttonStyle(.primary)
                 .padding(.top, 6)
+                .accessibilityHint("Saves your usual answers, no pain and not ill.")
+            Text("Your usual answers · no pain · not ill")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.ink.opacity(0.6))
             Button("Something's different") { activeSheet = .checkIn }
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.85))

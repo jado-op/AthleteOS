@@ -333,7 +333,7 @@ struct AcademyHomeView: View {
         }, now: now)
         sleepNights = TwinTrends.sleep(input.mornings, now: now)
         // How the mind evolves reads only mornings the athlete answered.
-        let answered = input.mornings.filter { !$0.assumed }
+        let answered = input.mornings.filter { !$0.assumed && !$0.assumedItems.contains("mood") }
         calmWeeks = TwinTrends.weekly(answered.filter { $0.stress > 0 }.map { ($0.date, Double(6 - $0.stress)) }, now: now)
         feltWeeks = TwinTrends.weekly(input.reflections.compactMap { r in r.feeling.map { (r.date, Double($0)) } }, now: now)
         stressShift = TwinTrends.stressShift(answered, now: now)
