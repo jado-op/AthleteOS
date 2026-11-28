@@ -24,7 +24,9 @@ public struct CheckInStore {
         let history = athlete.checkIns
             // One-tap days are the athlete's usual repeated: they'd shrink the
             // spread and make every real dip look bigger.
-            .filter { $0.date < today && !OneTapCheckIns.contains($0.date, calendar: calendar) }
+            // Whole one-tap days repeat the usual; a "Something's different" day stays in
+            // (its answered items are real, and the minimum spread guards the rest).
+            .filter { $0.date < today && !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) }
             .map {
                 CheckInAnswers(
                     date: $0.date, sleepQuality: $0.sleepQuality, soreness: $0.soreness,

@@ -1029,12 +1029,12 @@ struct HomeView: View {
 
     /// Slot 4: anything that needs a word today, always here, never above the
     /// plan — pain, constant tiredness, the coach's note, a missing schedule.
-    @ViewBuilder
     private var showsReminderOffer: Bool {
         !reminderOfferAnswered && !ReminderScheduler.settings.checkInEnabled && athlete.checkIns.count >= 2
             && !DemoData.isEnabled
     }
 
+    @ViewBuilder
     private var notices: some View {
         if loaded {
             VStack(alignment: .leading, spacing: 14) {
@@ -1072,7 +1072,7 @@ struct HomeView: View {
                 // Morning reminders are off by default: offered once, after a couple of
                 // check-ins (a tap on it opens the check-in itself).
                 if showsReminderOffer {
-                    ReminderOfferCard(time: ReminderScheduler.label(ReminderScheduler.settings.checkInHour * 60 + ReminderScheduler.settings.checkInMinute)) { accepted in
+                    ReminderOfferCard(time: Bedtime.label(ReminderScheduler.settings.checkInHour * 60 + ReminderScheduler.settings.checkInMinute)) { accepted in
                         UserDefaults.standard.set(true, forKey: ReminderOfferCard.answeredKey)
                         withAnimation { reminderOfferAnswered = true }
                         guard accepted else { return }

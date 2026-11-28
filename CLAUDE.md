@@ -186,8 +186,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   summary page — one question at a time, ordered scales as one column of words (`ScaleList`), the usual as a "your usual"
   marker, never preselected. With a usual (≥3 answered check-ins in 14 days): pain → illness (always asked) → "What's
   different this morning?" (sleep, energy, soreness, mood, today's plan) → only those; the rest is saved as the usual and
-  marked per item (`OneTapCheckIns.setItems`; any assumed item makes the day assumed for readiness/usual/low energy; the twin
-  skips only that item's pattern, `TwinAnalysis.Context.answered(_:)`). Either heart sign always asks energy and blocks
+  marked per item (`OneTapCheckIns.setItems`; whole one-tap days leave the readiness history; per item the usual median,
+  the low-energy check and the twin read only answered values, `TwinAnalysis.Context.answered(_:)`; a reopened morning keeps
+  what was answered and starts the rest empty; Next on a shown value counts as an answer). Either heart sign always asks energy and blocks
   the one-tap. Reopening a one-tap day starts empty. Reminder taps open the check-in / reflection (`userInfo["route"]`);
   Home offers the morning reminder once (`ReminderOfferCard`). Evening: went well + to improve on one optional page; the
   Campus question has "Not now". Not built (review): notification/widget answers — the data stores aren't reachable there.

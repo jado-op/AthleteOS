@@ -199,7 +199,10 @@ extension LowEnergyCheck {
                 trained.insert(day)
             }
         }
-        return evaluate(energies: athlete.checkIns.filter { !OneTapCheckIns.contains($0.date, calendar: calendar) }.map { (date: $0.date, energy: $0.energy) },
+        // Only energy the athlete gave: not a one-tap day, not left as the usual.
+        return evaluate(energies: athlete.checkIns.filter {
+            !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) && !OneTapCheckIns.items(on: $0.date, calendar: calendar).contains("energy")
+        }.map { (date: $0.date, energy: $0.energy) },
                         trainingDays: trained, now: now, calendar: calendar)
     }
 }

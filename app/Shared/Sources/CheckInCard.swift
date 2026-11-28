@@ -106,11 +106,16 @@ struct CheckInSheet: View {
         // the felt questions start empty (saving would turn the usual into answers).
         usual = QuickCheckIn.usual(athlete)
         let existing = OneTapCheckIns.isWholeDay(.now) ? nil : AthleteStats.todaysCheckIn(athlete)
+        // Reopened: what was answered this morning stays answered; what was left as
+        // the usual starts empty (never shown as if it were an answer).
+        let assumedToday = existing == nil ? [] : OneTapCheckIns.items(on: .now)
+        _answeredItems = State(initialValue: existing == nil ? [] : Set(OneTapCheckIns.itemNames).subtracting(assumedToday))
+        func kept(_ item: String, _ value: Int?) -> Double? { assumedToday.contains(item) ? nil : value.map(Double.init) }
         _sleepHours = State(initialValue: CheckInOptions.nearest(existing?.sleepHours, in: CheckInOptions.sleepHours))
-        _sleepQuality = State(initialValue: CheckInOptions.nearest(existing.map { Double($0.sleepQuality) }, in: CheckInOptions.sleepQuality))
-        _energy = State(initialValue: CheckInOptions.nearest(existing.map { Double($0.energy) }, in: CheckInOptions.energy))
-        _soreness = State(initialValue: CheckInOptions.nearest(existing.map { Double($0.soreness) }, in: CheckInOptions.soreness))
-        _mood = State(initialValue: CheckInOptions.nearest(existing.map { Double($0.stress) }, in: CheckInOptions.mood))
+        _sleepQuality = State(initialValue: CheckInOptions.nearest(kept("sleepQuality", existing?.sleepQuality), in: CheckInOptions.sleepQuality))
+        _energy = State(initialValue: CheckInOptions.nearest(kept("energy", existing?.energy), in: CheckInOptions.energy))
+        _soreness = State(initialValue: CheckInOptions.nearest(kept("soreness", existing?.soreness), in: CheckInOptions.soreness))
+        _mood = State(initialValue: CheckInOptions.nearest(kept("mood", existing?.stress), in: CheckInOptions.mood))
         let pain = PainStore.report()
         _hasPain = State(initialValue: existing == nil && pain == nil ? nil : pain != nil)
         _painAreas = State(initialValue: Set(pain?.areas ?? []))
@@ -229,7 +234,8 @@ struct CheckInSheet: View {
             whatsDifferentPage
         case .pain:
             QuestionPage(progress: progress, question: "Any pain or discomfort?", hint: "Something that hurts — not normal soreness.",
-                         buttonTitle: hasPain == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .pain) },
+                         buttonTitle: hasPain == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .pain ? nil : { back() },
+                         onButton: { next(from: .pain) },
                          tone: .body) {
                 ChoiceGrid([false, true], title: { (answer: Bool) -> String in answer ? "Yes" : "No" },
                            isSelected: { (answer: Bool) -> Bool in answer == hasPain }) { (answer: Bool) in
@@ -342,7 +348,7 @@ struct CheckInSheet: View {
 
     /// The first question goes back to the summary when there is one.
     private var todayBack: (() -> Void)? {
-        guard hasSummary else { return nil }
+        guard steps.first != .today else { return nil }
         return { back() }
     }
 
@@ -363,7 +369,11 @@ struct CheckInSheet: View {
         // The usual as a marker, never preselected (preloaded answers get confirmed without a look).
         let marker = quickMode ? usual.flatMap { CheckInOptions.nearest(Double($0), in: options) } : nil
         return QuestionPage(progress: progress, question: text, hint: hint, buttonTitle: buttonTitle,
-                            onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .body) {
+                            onClose: { dismiss() }, onBack: backAction, onButton: {
+                                // Confirming what's shown with Next is an answer too.
+                                if let item, selection.wrappedValue != nil { answeredItems.insert(item) }
+                                next(from: current)
+                            }, tone: .body) {
             ScaleList(options: options, selected: selection.wrappedValue, usual: marker) { option in
                 selection.wrappedValue = option
                 if let item { answeredItems.insert(item) }
@@ -446,7 +456,8 @@ struct CheckInSheet: View {
         // it has been raised two nights — then the athlete is asked (T12).
         if let heart, let level = HeartSignals.energyPrefill(heart) {
             energyFromWatch = true
-            if energy == nil { energy = CheckInOptions.nearest(Double(level), in: CheckInOptions.energy) }
+            // Step by step only: with a usual, energy shows the usual as a marker, never a guess preselected.
+            if energy == nil, !quickMode { energy = CheckInOptions.nearest(Double(level), in: CheckInOptions.energy) }
         }
         // What can't be measured starts as yesterday's answer (the summary says so).
         // Step by step (no usual yet) starts from yesterday; with a usual, nothing
@@ -751,12 +762,20 @@ enum QuickCheckIn {
     /// (at least 3). One-tap days don't count: they'd repeat the median forever.
     static func usual(_ athlete: Athlete, now: Date = .now) -> (sleepQuality: Int, energy: Int, soreness: Int, stress: Int)? {
         let since = Calendar.current.date(byAdding: .day, value: -14, to: Calendar.current.startOfDay(for: now)) ?? now
+        // Answered days only (a whole one-tap day repeats the usual); per item, the
+        // values the athlete gave — "Something's different" days still count for
+        // what they answered, so the usual never fades out.
         let recent = athlete.checkIns.filter {
-            $0.date >= since && !Calendar.current.isDate($0.date, inSameDayAs: now) && !OneTapCheckIns.contains($0.date)
+            $0.date >= since && !Calendar.current.isDate($0.date, inSameDayAs: now) && !OneTapCheckIns.isWholeDay($0.date)
         }
         guard recent.count >= 3 else { return nil }
-        func middle(_ values: [Int]) -> Int { values.sorted()[values.count / 2] }
-        return (middle(recent.map(\.sleepQuality)), middle(recent.map(\.energy)), middle(recent.map(\.soreness)), middle(recent.map(\.stress)))
+        func middle(_ item: String, _ value: (CheckIn) -> Int) -> Int {
+            let said = recent.filter { !OneTapCheckIns.items(on: $0.date).contains(item) }.map(value)
+            let values = (said.count >= 3 ? said : recent.map(value)).sorted()
+            return values[values.count / 2]
+        }
+        return (middle("sleepQuality") { $0.sleepQuality }, middle("energy") { $0.energy },
+                middle("soreness") { $0.soreness }, middle("mood") { $0.stress })
     }
 
     /// Saves "usual, no pain, not sick" with last night's measured sleep when the watch has it.
