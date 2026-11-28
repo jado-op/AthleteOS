@@ -487,12 +487,12 @@ struct ReflectionSheet: View {
         let current = step
         let backAction: (() -> Void)? = current == steps.first ? nil : { back() }
         let buttonTitle: String? = selection.wrappedValue == nil ? nil : "Next"
-        let values: [Int] = Array(1...options.count)
+        // One column of words, read top to bottom (easier check-ins), like the morning.
+        let rows = options.enumerated().map { CheckInOption($0.element, Double($0.offset + 1)) }
         return QuestionPage(progress: progress, question: question, buttonTitle: buttonTitle,
                             onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .mind) {
-            ChoiceGrid(values, title: { (value: Int) -> String in options[value - 1] },
-                       isSelected: { (value: Int) -> Bool in selection.wrappedValue == value }) { (value: Int) in
-                selection.wrappedValue = value
+            ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } }) { option in
+                selection.wrappedValue = option.scale
                 advance(from: current)
             }
         }
