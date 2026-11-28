@@ -135,7 +135,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   weeks → "show it to an athletic trainer, physio or doctor" (can't be hidden). Legs: ≥4 hard leg sessions with
   check-ins after; a longer personal recovery lengthens the gym planner's leg rest (`GymHistoryBuilder`, T10: only
   ever longer). "Not right?" hides a line (`AcademyState.knowledgeHidden`); a monthly letter (first 10 days) lists
-  what was learned. Not built on purpose: "you progress better on 3 vs 4 days" (T11), illness alerts from heart data.
+  what was learned; days 7–13 after joining, "Your first week" letter (counts, up to 3 known lines, the closest still
+  learning; `TwinKnowledgeStore.weekOneLetter`). "What I know about you" shows 3 entries until "See all" (pain never cut). Not built on purpose: "you progress better on 3 vs 4 days" (T11), illness alerts from heart data.
 - Twin page order (owner, 2026-11-27: "shape the twin page around the ecosystem"; rules in `TwinPage.swift`, harness):
   name + meta, then **one hero line** with what it's read from — fixed priority, each only while its cause lasts: pain
   that came back → a twin plan change touching this week (`TwinPlanEffect.now`) → a line learned this week → the top
@@ -169,9 +170,12 @@ Reading files, CI logs or the GitHub API needs no lock.
   read by the planner and the gym advisor (`TrainingDay.twinHoldsLegsAfterGame`; steps aside in a two-games week when
   legs haven't been heavy for a week). The leg-recovery blend was dropped on purpose. First sessions back: the first two
   strength sessions for a new lifter or after 14+ days without one (`TrainingDay.isComeback`, `gymComeback`) are ~10 min
-  shorter, two sets at most, "stop with 3–4 reps left", less leg volume (reason `FIRST_SESSIONS_BACK`). Still to come:
-  sleep safety floor vs personal "short for you" (waits on the owner: it changes an existing test's wording), heart widths,
-  load-spike width.
+  shorter, two sets at most, "stop with 3–4 reps left", less leg volume (reason `FIRST_SESSIONS_BACK`). Sleep has two
+  jobs: plan floors stay fixed (< 6 h no heavy legs, < 7 h shorter), twin lines use "short for you" = an hour under the
+  athlete's own usual (median of 28 nights, needs 14; `TwinAnalysis.usualSleep`, `TwinKnowledge` the same); Apple Health's
+  last four weeks of nights are read once a day (`MeasuredSleepStore.backfill`, finished nights only, kept 120 days on the
+  phone) so the usual is known on day one. Not built on purpose: heart widths and load-spike width — both would let
+  personal data make a caution fire less, against "only ever adds rest".
 - Check-ins (owner, 2026-11-27: "shape the check-ins so the twin learns more… the check-in changes on what you did";
   research + second opinion `docs/CHECKIN-RESEARCH.md`, its review section wins): **nothing is preset or made up** — a watch
   practice has no "went", a game result form starts empty (rating 0 = not said), minutes only when known; one-tap "Feeling

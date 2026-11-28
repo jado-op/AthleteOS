@@ -625,26 +625,39 @@ public enum TwinAnalysis {
         return halves.isMultiple(of: 2) ? "\(halves / 2) h" : "\(halves / 2)½ h"
     }
 
+    /// "Short for you": an hour or more under the athlete's own usual (median of
+    /// the last 28 nights, needs 14) — never a fixed hour count, which would call
+    /// every night short for a teen who usually sleeps 6½ h (twin priors step 4;
+    /// the plan's own floors, < 6 h and < 7 h, stay fixed and separate).
+    static func usualSleep(_ c: Context) -> Double? {
+        let nights = c.mornings.suffix(28).compactMap(\.sleepHours).filter { $0 > 0 }.sorted()
+        guard nights.count >= 14 else { return nil }
+        let mid = nights.count / 2
+        return nights.count.isMultiple(of: 2) ? (nights[mid - 1] + nights[mid]) / 2 : nights[mid]
+    }
+
     static func sleepAffectsPractice(_ c: Context) -> TwinInsight? {
+        guard let usual = usualSleep(c) else { return nil }
+        let isShort = { (hours: Double) in hours <= usual - 1 }
         var short: [Double] = [], long: [Double] = []
         var points: [TwinPoint] = []
         // went 0: a practice told in a sentence, how it went not said.
         for practice in c.input.practices where practice.date >= c.start && practice.date <= c.input.now && practice.went > 0 {
             guard let hours = c.mornings.first(where: { c.calendar.isDate($0.date, inSameDayAs: practice.date) })?.sleepHours else { continue }
-            if hours < 7.5 { short.append(Double(practice.went)) } else { long.append(Double(practice.went)) }
-            points.append(TwinPoint(date: practice.date, value: Double(practice.went), marked: hours < 7.5))
+            if isShort(hours) { short.append(Double(practice.went)) } else { long.append(Double(practice.went)) }
+            points.append(TwinPoint(date: practice.date, value: Double(practice.went), marked: isShort(hours)))
         }
         guard short.count >= 3, long.count >= 3 else { return nil }
         let drop = mean(long) - mean(short)
         guard drop >= 0.6 else { return nil }
         return TwinInsight(
             kind: .sleepAffectsPractice,
-            headline: "After nights under 7½ hours, you rate your practice \(one(drop)) points lower.",
+            headline: "After nights an hour under your usual, you rate your practice \(one(drop)) points lower.",
             detail: "Short nights: \(one(mean(short))) of 5. Longer nights: \(one(mean(long))) of 5. Sleep is where practice turns into progress — and it shows the next day.",
             strength: short.count >= 5 ? .strong : .emerging,
             basis: "\(short.count + long.count) practices",
             evidence: TwinEvidence(style: .bars, points: Array(points.suffix(16)), unit: "/5",
-                                   caption: "How each practice went · highlighted: after a night under 7½ hours"),
+                                   caption: "How each practice went · highlighted: after a night an hour under your usual"),
             values: c.family.tokens, reason: "Your practice suffers after short nights.", positive: false,
             measure: drop, measureText: "\(one(drop)) points")
     }

@@ -346,7 +346,8 @@ final class TwinAnalysisTests: XCTestCase {
         let practices = (1...14).map { TwinInput.Practice(date: day($0, hour: 17), went: $0.isMultiple(of: 2) ? 2 : 4, hard: 3, minutes: 90) }
         let report = TwinAnalysis.report(TwinInput(mornings: mornings, practices: practices, now: now), calendar: calendar)
         let insight = report.insights.first { $0.kind == .sleepAffectsPractice }
-        XCTAssertEqual(insight?.headline, "After nights under 7½ hours, you rate your practice 2.0 points lower.")
+        // Short for this athlete: an hour under their own usual (7½ h here), owner OK 2026-11-28.
+        XCTAssertEqual(insight?.headline, "After nights an hour under your usual, you rate your practice 2.0 points lower.")
         XCTAssertNotNil(report.insights.first { $0.kind == .irregularSleep })
     }
 
