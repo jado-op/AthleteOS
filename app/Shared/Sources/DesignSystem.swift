@@ -825,7 +825,7 @@ public struct QuestionPage<Content: View>: View {
                 } else {
                     CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close", action: onClose)
                 }
-                StepProgressBar(progress: progress)
+                StepProgressBar(progress: progress, tint: tone?.mark)
             }
             .frame(minHeight: 44)
             .padding(.horizontal, 20)
@@ -863,7 +863,28 @@ public struct QuestionPage<Content: View>: View {
                     .padding(.bottom, 16)
             }
         }
+        // The flow's colour as light from the top (V8: colour where it has a job).
+        .background(alignment: .top) {
+            if let tone { QuestionGlow(tone: tone) }
+        }
         .appScreen()
+    }
+}
+
+/// The light behind a question: the tone's aura from the top corner, fading
+/// into the black canvas well before the answers.
+struct QuestionGlow: View {
+    let tone: AuraTone
+
+    var body: some View {
+        ZStack {
+            RadialGradient(colors: tone.aura.map { $0.opacity(0.55) }, center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 420)
+            LinearGradient(colors: [(tone.base.last ?? .clear).opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
+        }
+        .frame(height: 440)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -1022,9 +1043,11 @@ public struct SectionTitle: View {
 /// A thin capsule progress bar, as at the top of every onboarding step.
 public struct StepProgressBar: View {
     let progress: Double
+    var tint: Color? = nil
 
-    public init(progress: Double) {
+    public init(progress: Double, tint: Color? = nil) {
         self.progress = progress
+        self.tint = tint
     }
 
     public var body: some View {
@@ -1032,7 +1055,7 @@ public struct StepProgressBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(AppTheme.fill)
                 Capsule()
-                    .fill(AppTheme.accent)
+                    .fill(tint ?? AppTheme.accent)
                     .frame(width: proxy.size.width * max(0, min(1, progress)))
                     .animation(.easeOut(duration: 0.3), value: progress)
             }

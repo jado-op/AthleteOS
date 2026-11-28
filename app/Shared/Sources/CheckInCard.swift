@@ -797,39 +797,74 @@ enum QuickCheckIn {
 
 
 /// An ordered scale as one column of full-width rows (easier check-ins: in
-/// thumb reach, read top to bottom, low to high). The usual shows as a small
-/// marker, never as a preselected answer.
+/// thumb reach, read top to bottom, low to high). Each row shows where it sits
+/// on the scale (small level bars); the pick lights up in the flow's colour.
+/// The usual shows as a small marker, never as a preselected answer.
 struct ScaleList: View {
     let options: [CheckInOption]
     let selected: CheckInOption?
     var usual: CheckInOption? = nil
+    var tone: AuraTone = .body
     let pick: (CheckInOption) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            ForEach(options, id: \.self) { option in
+        VStack(spacing: 10) {
+            ForEach(Array(options.enumerated()), id: \.element) { index, option in
                 let isSelected = option == selected
                 Button { pick(option) } label: {
-                    HStack {
+                    HStack(spacing: 14) {
+                        LevelBars(level: index + 1, of: options.count, lit: isSelected ? Color.black : tone.mark)
                         Text(option.title)
-                            .font(.body.weight(.semibold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(isSelected ? Color.black : AppTheme.ink)
                         Spacer(minLength: 8)
                         if option == usual {
                             Text("your usual")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(isSelected ? Color.black.opacity(0.6) : AppTheme.secondaryText)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(isSelected ? Color.black.opacity(0.6) : tone.mark)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(isSelected ? Color.black.opacity(0.08) : tone.mark.opacity(0.14)))
                         }
                     }
                     .padding(.horizontal, 18)
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(isSelected ? Color.white : Color.white.opacity(0.06),
-                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .background {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .fill(isSelected ? Color.white : Color.white.opacity(0.07))
+                    }
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .strokeBorder(Color.white.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
+                    }
+                    .shadow(color: isSelected ? tone.mark.opacity(0.55) : .clear, radius: 18)
+                    .scaleEffect(isSelected ? 1.02 : 1)
+                    .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isSelected)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(option.title + (option == usual ? ", your usual" : ""))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+        .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
+/// Where a row sits on its scale: four small bars, the first `level` lit.
+struct LevelBars: View {
+    let level: Int
+    let of: Int
+    let lit: Color
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 3) {
+            ForEach(0..<max(of, 1), id: \.self) { bar in
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(bar < level ? lit : lit.opacity(0.22))
+                    .frame(width: 4, height: CGFloat(8 + bar * 4))
+            }
+        }
+        .frame(width: CGFloat(max(of, 1)) * 7, alignment: .leading)
+        .accessibilityHidden(true)
     }
 }

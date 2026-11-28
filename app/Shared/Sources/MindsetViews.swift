@@ -491,7 +491,7 @@ struct ReflectionSheet: View {
         let rows = options.enumerated().map { CheckInOption($0.element, Double($0.offset + 1)) }
         return QuestionPage(progress: progress, question: question, buttonTitle: buttonTitle,
                             onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .mind) {
-            ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } }) { option in
+            ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } }, tone: .mind) { option in
                 selection.wrappedValue = option.scale
                 advance(from: current)
             }
