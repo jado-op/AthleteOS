@@ -365,7 +365,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   still works. After every set "Saved · Undo" for 6 s (removes the set; open sessions never sync, so nothing leaks).
   The muscle map lives in "How to do it", not on the figure card.
 - Push-ups (owner, 2026-11-29: "always add ten push-ups and then you see a chart since tracking… no streak"): a card in the
-  Workout tab under the training calendar (`PushUpCard`): today's count, "+ 10 push-ups", "−10" to take a tap back, one bar
+  Workout tab between today's training and "This week" (`PushUpCard`): today's count, "+ 10 push-ups", "−10" to take a tap back, one bar
   chart from the first counted day (zero days shown; per week after 10 weeks; `PushUpLog`, harness), `progress.pushUps`
   (backed up). No goal, no streak, no reminder; it doesn't feed the plan or the twin.
 - Gym sessions stay in the gym (owner, 2026-11-19: a skier got on-snow drills mid-workout). Item surfaces

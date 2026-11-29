@@ -138,9 +138,11 @@ struct WorkoutTabView: View {
                     recommendedCard
                         .padding(.bottom, skillPlanDays.isEmpty ? 24 : 4)
                     skillDrillsToday
+                    // Owner, 2026-11-29: the push-up counter sits above "This week", one scroll from the top.
+                    PushUpCard()
+                        .padding(.bottom, 12)
                     weekSection
                     calendarRow
-                    PushUpCard()
                     moreWorkouts
                     // What the athlete's training has done to their body so far (gym second).
                     MuscleTrainingSection(athlete: athlete, catalogue: catalogue)
