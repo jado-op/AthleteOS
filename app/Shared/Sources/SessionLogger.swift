@@ -40,6 +40,13 @@ public struct SessionLogger {
         return set
     }
 
+    /// "Undo" right after a set: it's gone from the session as if never logged.
+    public func removeSet(_ set: SetLog, from session: Session) throws {
+        modelContext.delete(set)
+        session.syncedAt = nil
+        try modelContext.save()
+    }
+
     /// Workouts left open (a crash, a force-quit, a dead phone), after six
     /// hours: without a set they're removed (never "training"); with sets
     /// they're closed as they were, so the work counts and gets backed up.

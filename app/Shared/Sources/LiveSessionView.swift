@@ -69,6 +69,27 @@ public struct LiveSessionView: View {
     @State private var voiceNoteCount = 0
     /// "My knee hurts": the stop-and-get-checked prompt for that place.
     @State private var painHeard: PainArea?
+    /// "Something hurts?" tapped: the place picker, then the same prompt as said out loud.
+    @State private var showingPainPicker = false
+    @State private var painPicked: PainArea?
+    /// The steppers open only when the values are tapped (W2); a first loaded set opens them itself.
+    @State private var editingDose = false
+    /// "Add weight" on a bodyweight exercise.
+    @State private var addingWeight = false
+    /// A timed set running by the clock (holds, stretches): start, switch sides, saved at zero.
+    @State private var hold: HoldClock?
+    @State private var holdReading: HoldClock.Reading?
+    @State private var holdTask: Task<Void, Never>?
+    @State private var holdPhaseCount = 0
+    /// The set just saved, for a few seconds: "Saved · Undo" undoes a mistaken tap.
+    @State private var undoable: UndoableSet?
+    @State private var undoTask: Task<Void, Never>?
+
+    struct UndoableSet {
+        let position: Int
+        let set: SetLog
+        let wasBest: Bool
+    }
     #if os(iOS) && !APP_EXTENSION
     @StateObject private var voice = WorkoutVoiceListener()
     #endif
@@ -120,20 +141,24 @@ public struct LiveSessionView: View {
                 // V8, one screen: everything a set needs is visible without
                 // scrolling — what it is, how it looks, the set and the dose,
                 // what comes next. Details open on a tap.
+                // One hero per state (W1): the set's values on the card; the
+                // steppers only after a tap on them.
                 VStack(alignment: .leading, spacing: 14) {
                     itemHeader(current)
                     figurePanel
                         .frame(minHeight: 96, maxHeight: .infinity)
                     statusCard(current)
-                    if restRemaining == 0 && !allDone {
+                    if editingDose && !allDone && hold == nil {
                         doseControls(current)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
-                    nextRow
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
                 .animation(.easeInOut(duration: 0.3), value: restRemaining > 0)
                 .animation(.easeInOut(duration: 0.3), value: index)
+                .animation(.easeInOut(duration: 0.25), value: editingDose)
+                .animation(.easeInOut(duration: 0.3), value: hold == nil)
                 bottomBar(current)
             } else {
                 emptyState
@@ -143,13 +168,26 @@ public struct LiveSessionView: View {
         .appScreen()
         .sensoryFeedback(.success, trigger: loggedCount)
         .sensoryFeedback(.warning, trigger: restEndedCount)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: holdPhaseCount)
         .task { await start() }
-        // Locked or left during a rest: one alert when it's over (none while watching).
+        // Locked or left during a rest or a hold: one alert when it's over (none while watching).
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { RestAlarm.cancel() } else if restRemaining > 0 { RestAlarm.schedule(at: restEndsAt) }
+            if phase == .active {
+                RestAlarm.cancel()
+            } else if restRemaining > 0 {
+                RestAlarm.schedule(at: restEndsAt)
+            } else if let hold {
+                RestAlarm.schedule(at: hold.endsAt, title: "Time's up", body: "Set done.")
+            }
+        }
+        // Pain stops the clock first; the prompt decides what happens next.
+        .onChange(of: painHeard) { _, area in
+            if area != nil { cancelHold() }
         }
         .onDisappear {
             restTask?.cancel()
+            holdTask?.cancel()
+            undoTask?.cancel()
             setIdleTimerDisabled(false)
             #if os(iOS) && !APP_EXTENSION
             voice.stop()
@@ -157,6 +195,9 @@ public struct LiveSessionView: View {
         }
         #if os(iOS) && !APP_EXTENSION
         .onAppear { voice.onCommand = { applyVoice($0) } }
+        .onChange(of: voice.status) { _, status in
+            if case .unavailable(let reason) = status { showVoiceNote(reason) }
+        }
         #endif
         .overlay(alignment: .top) {
             if let voiceNote {
@@ -194,6 +235,15 @@ public struct LiveSessionView: View {
                 swapping = false
             }
         }
+        .sheet(isPresented: $showingPainPicker, onDismiss: {
+            // The prompt only after the sheet has gone, so it always shows.
+            if let painPicked { painHeard = painPicked }
+            painPicked = nil
+        }) {
+            painPickerSheet
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
         .sheet(isPresented: $showingCues) {
             howToSheet
                 .presentationDetents([.medium, .large])
@@ -221,6 +271,7 @@ public struct LiveSessionView: View {
                 .interactiveDismissDisabled()
         }
         .confirmationDialog("End this session?", isPresented: $showingEndOptions, titleVisibility: .visible) {
+            Button("Something hurts") { showingPainPicker = true }
             Button("Finish and save") { showingRPE = true }
             Button("Discard session", role: .destructive) { discard() }
             Button("Keep training", role: .cancel) {}
@@ -229,10 +280,9 @@ public struct LiveSessionView: View {
 
     // MARK: - Chrome
 
-    /// Close, the whole workout as one segment per exercise, the clock,
-    /// the list of exercises and Finish.
+    /// One exit, the clock, the options (W6, W12); the segments open the list.
     private var topBar: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 4) {
             HStack(spacing: 12) {
                 CircleIconButton(systemImage: "xmark", accessibilityLabel: "End session") {
                     if totalLogged == 0 {
@@ -247,30 +297,38 @@ public struct LiveSessionView: View {
                         .foregroundStyle(AppTheme.ink)
                 }
                 .accessibilityLabel("Time")
-                Spacer()
                 #if os(iOS) && !APP_EXTENSION
-                CircleIconButton(systemImage: voice.isListening ? "mic.fill" : "mic",
-                                 accessibilityLabel: voice.isListening ? "Stop listening" : "Talk to AthleteOS") {
-                    let wasListening = voice.isListening
-                    voice.toggle()
-                    if !wasListening { showVoiceNote("Listening: say \u{201C}that was heavy\u{201D}, \u{201C}two more\u{201D}, \u{201C}skip\u{201D}") }
-                }
-                .onChange(of: voice.status) { _, status in
-                    if case .unavailable(let reason) = status { showVoiceNote(reason) }
+                if voice.isListening {
+                    // Only while listening: a small pill, tap to stop.
+                    Button { voice.toggle() } label: {
+                        Label("Listening", systemImage: "waveform")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 32)
+                            .background(Color.white.opacity(0.1), in: Capsule())
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Stop listening")
+                    .transition(.opacity)
                 }
                 #endif
-                if !queue.isEmpty {
-                    CircleIconButton(systemImage: "list.bullet", accessibilityLabel: "All exercises") { showingList = true }
+                Spacer()
+                if current != nil {
+                    exerciseMenu(done: setsLogged[index, default: 0])
                 }
-                Button(totalLogged == 0 ? "Close" : "Finish") {
-                    if totalLogged == 0 { discard() } else { showingRPE = true }
-                }
-                .font(.headline)
-                .foregroundStyle(AppTheme.ink)
-                .frame(minWidth: 44, minHeight: 44)
             }
             if !queue.isEmpty {
-                segments
+                Button { showingList = true } label: {
+                    segments
+                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("All exercises")
+                .accessibilityValue("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done")
             }
         }
         .padding(.horizontal, 20)
@@ -304,8 +362,8 @@ public struct LiveSessionView: View {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
-    /// "3 of 8 · Power", the name big, and one small note (a best, a target
-    /// or last time). Swap, skip, add and units live in the menu.
+    /// "3 of 8 · Power", the name big, and one small note before the first
+    /// set (a target or last time). A new best shows in the rest (W10).
     private func itemHeader(_ current: GeneratedPlannedItem) -> some View {
         let done = setsLogged[index, default: 0]
         return HStack(alignment: .top, spacing: 12) {
@@ -328,13 +386,7 @@ public struct LiveSessionView: View {
                     .accessibilityAddTraits(.isHeader)
                     .id(current.itemSlug)
                     .transition(.opacity)
-                if let bestNote {
-                    Label(bestNote, systemImage: "trophy.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.amber)
-                        .lineLimit(1)
-                        .sensoryFeedback(.success, trigger: bestCount)
-                } else if let note = (done == 0 ? (targetNote ?? lastTimeNote) : nil) {
+                if let note = (done == 0 && restRemaining == 0 && hold == nil ? (targetNote ?? lastTimeNote) : nil) {
                     Text(note)
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -343,8 +395,8 @@ public struct LiveSessionView: View {
                 }
             }
             Spacer(minLength: 0)
-            exerciseMenu(done: done)
         }
+        .sensoryFeedback(.success, trigger: bestCount) { old, new in new > old }
     }
 
     @ViewBuilder
@@ -358,7 +410,18 @@ public struct LiveSessionView: View {
                 Button { skipCurrent() } label: { Label("Skip exercise", systemImage: "forward.end") }
             }
             Button { showingPicker = true } label: { Label("Add an exercise", systemImage: "plus") }
+            Button { showingList = true } label: { Label("All exercises", systemImage: "list.bullet") }
             Button { showingCues = true } label: { Label("How to do it", systemImage: "figure.mixed.cardio") }
+            #if !APP_EXTENSION
+            Button {
+                let wasListening = voice.isListening
+                voice.toggle()
+                if !wasListening { showVoiceNote("Listening: say \u{201C}that was heavy\u{201D}, \u{201C}two more\u{201D}, \u{201C}skip\u{201D}") }
+            } label: {
+                Label(voice.isListening ? "Stop listening" : "Talk to AthleteOS", systemImage: voice.isListening ? "mic.slash" : "mic")
+            }
+            #endif
+            Button { showingPainPicker = true } label: { Label("Something hurts", systemImage: "cross.case") }
             Picker("Weights in", selection: $unitRaw) {
                 ForEach(WeightUnit.allCases, id: \.self) { option in
                     Text(option == .lb ? "Pounds (lb)" : "Kilograms (kg)").tag(option.rawValue)
@@ -388,25 +451,19 @@ public struct LiveSessionView: View {
         return qualitiesBySlug[top]?.shortName
     }
 
-    /// How it looks: the moving figure big, the muscles it works small in the
-    /// corner, the first coaching cue under it. Tap for every cue.
+    /// How it looks: the moving figure and the first coaching cue under it.
+    /// Tap for every cue and the muscles it works (W8).
     private var figurePanel: some View {
         Button { showingCues = true } label: {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(Color.white.opacity(0.05))
-                HStack(alignment: .bottom, spacing: 0) {
+                Group {
                     if let pattern = currentItem?.posePattern {
                         RigPoseView(pattern: pattern, muscles: currentItem?.muscles ?? [:])
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
-                        Spacer()
-                    }
-                    if let currentItem, !currentItem.muscles.isEmpty {
-                        MuscleMapView(side: .front, weights: currentItem.muscles)
-                            .frame(width: 58)
-                            .padding(.bottom, 30)
-                            .accessibilityHidden(true)
+                        Color.clear
                     }
                 }
                 .padding(.horizontal, 14)
@@ -461,38 +518,82 @@ public struct LiveSessionView: View {
             }
         } else if restRemaining > 0 {
             restCard
+        } else if let hold, let holdReading {
+            holdCard(hold, holdReading)
         } else {
             workCard(current)
         }
     }
 
-    /// The working set: ember, the ring filling set by set.
+    /// Whether this exercise gets a weight row (W3): real load, a weight used
+    /// before, or "Add weight" tapped.
+    private func showsWeightRow(_ item: GeneratedPlannedItem) -> Bool {
+        addingWeight || LiveSet.showsWeight(kind: item.dose.kind, load: item.dose.load ?? currentItem?.defaultDose.load,
+                                            equipment: currentItem?.equipment ?? [], weightKg: weightKg)
+    }
+
+    /// "8 reps · 60 kg", "0:30 each side": what this set asks, from the values
+    /// that will be saved.
+    private func valuesText(_ item: GeneratedPlannedItem) -> String {
+        let text = LiveSet.values(kind: item.dose.kind, reps: reps,
+                                  weight: showsWeightRow(item) && weightKg > 0 ? unit.format(kg: weightKg) : nil,
+                                  seconds: seconds, distance: Measure.distance(m: distanceM), contacts: contacts,
+                                  perSide: item.dose.perSide == true)
+        return text.isEmpty ? DoseFormatter.text(item.dose) : text
+    }
+
+    /// The values as the card's hero; a tap opens the steppers (W2).
+    private func valuesButton(_ item: GeneratedPlannedItem, size: CGFloat) -> some View {
+        let text = valuesText(item)
+        return Button {
+            editingDose.toggle()
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(text)
+                    .font(.system(size: size, weight: .bold).monospacedDigit())
+                    .foregroundStyle(AppTheme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .contentTransition(.numericText())
+                Image(systemName: editingDose ? "chevron.up" : "pencil")
+                    .font(.system(size: size * 0.5, weight: .bold))
+                    .foregroundStyle(AppTheme.ink.opacity(0.6))
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .animation(.snappy(duration: 0.2), value: text)
+        .accessibilityLabel(text)
+        .accessibilityHint(editingDose ? "Hides the controls" : "Change it")
+    }
+
+    /// The working set: ember, the values big; the set ring only with more
+    /// than one set; one effort line and the one "Then" (W5).
     private func workCard(_ current: GeneratedPlannedItem) -> some View {
         let done = setsLogged[index, default: 0]
         let sets = max(current.dose.sets, 1)
         let finished = done >= current.dose.sets
         return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170, padding: 18) {
             HStack(spacing: 18) {
-                RingTimer(progress: Double(min(done, sets)) / Double(sets),
-                          value: finished ? "✓" : "\(min(done + 1, sets))",
-                          unit: finished ? "" : "/\(sets)",
-                          caption: "Set", size: 112)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(DoseFormatter.text(current.dose))
-                        .font(.system(size: 24, weight: .bold).monospacedDigit())
-                        .foregroundStyle(AppTheme.ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                if LiveSet.showsRing(sets: current.dose.sets) {
+                    RingTimer(progress: Double(min(done, sets)) / Double(sets),
+                              value: finished ? "✓" : "\(min(done + 1, sets))",
+                              unit: finished ? "" : "/\(sets)",
+                              caption: "Set", size: 104)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    valuesButton(current, size: 30)
+                    if let effort = current.effort {
+                        Text(effort)
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.ink.opacity(0.8))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
                     if let line = workDetailLine(current, done: done) {
                         Text(line)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink.opacity(0.8))
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.85)
-                    }
-                    if let effort = current.effort {
-                        Text(effort)
-                            .font(.footnote)
                             .foregroundStyle(AppTheme.ink.opacity(0.7))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -500,6 +601,39 @@ public struct LiveSessionView: View {
                 }
                 Spacer(minLength: 0)
             }
+        }
+    }
+
+    /// A timed set running: the clock in the ring, the side, "switch sides".
+    private func holdCard(_ clock: HoldClock, _ reading: HoldClock.Reading) -> some View {
+        let caption: String
+        let title: String
+        switch reading.phase {
+        case .switchSides:
+            caption = "Switch"
+            title = "Switch sides."
+        case .work(let side):
+            caption = clock.perSide ? (side == 0 ? "Side 1" : "Side 2") : "Hold"
+            title = clock.perSide ? (side == 0 ? "First side." : "Second side.") : "Keep going."
+        }
+        return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170, padding: 18) {
+            HStack(spacing: 18) {
+                RingTimer(progress: reading.total > 0 ? Double(reading.remaining) / Double(reading.total) : 0,
+                          value: LiveSet.clock(reading.remaining), caption: caption, size: 112)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title)
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(AppTheme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Text("Saves itself at zero.")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.ink.opacity(0.75))
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -539,37 +673,57 @@ public struct LiveSessionView: View {
                 RingTimer(progress: restTotal > 0 ? Double(restRemaining) / Double(restTotal) : 0,
                           value: String(format: "%d:%02d", restRemaining / 60, restRemaining % 60),
                           caption: "Rest", size: 112)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Breathe. Shake it out.")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(AppTheme.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                VStack(alignment: .leading, spacing: 6) {
+                    // A new best is told here, between sets (W10).
+                    if let bestNote {
+                        Label(bestNote, systemImage: "trophy.fill")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(AppTheme.amber)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                    }
                     if let restNextLine {
                         Text(restNextLine)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink.opacity(0.8))
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.85)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
-                    Button {
-                        restEndsAt = (restEndsAt ?? .now).addingTimeInterval(15)
-                        restRemaining += 15
-                        restTotal += 15
-                        updateActivity()
-                    } label: {
-                        Text("+15 s")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 40)
-                            .background(Color.black.opacity(0.24), in: Capsule())
+                    // The next set's values, changeable now.
+                    if let current {
+                        valuesButton(current, size: 22)
                     }
-                    .buttonStyle(.pressable)
+                    HStack(spacing: 8) {
+                        restAdjustButton(-15)
+                        restAdjustButton(15)
+                    }
                 }
                 Spacer(minLength: 0)
             }
         }
+    }
+
+    /// −15 s / +15 s on the rest; down to zero ends it.
+    private func restAdjustButton(_ delta: Int) -> some View {
+        Button {
+            if delta < 0, restRemaining + delta <= 0 {
+                endRest(silently: true)
+                return
+            }
+            restEndsAt = (restEndsAt ?? .now).addingTimeInterval(Double(delta))
+            restRemaining += delta
+            if delta > 0 { restTotal += delta }
+            updateActivity()
+        } label: {
+            Text(delta < 0 ? "\u{2212}15 s" : "+15 s")
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(AppTheme.ink)
+                .padding(.horizontal, 14)
+                .frame(minWidth: 64, minHeight: 44)
+                .background(Color.black.opacity(0.24), in: Capsule())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(delta < 0 ? "15 seconds less rest" : "15 seconds more rest")
     }
 
     /// Reps and weight side by side (or seconds, distance, contacts).
@@ -577,10 +731,26 @@ public struct LiveSessionView: View {
     private func doseControls(_ current: GeneratedPlannedItem) -> some View {
         switch current.dose.kind {
         case "reps":
-            HStack(spacing: 12) {
-                DoseStepper(label: "Reps", value: "\(reps)", onMinus: { reps = max(1, reps - 1) }, onPlus: { reps = min(100, reps + 1) })
-                DoseStepper(label: "Weight added", value: weightKg < 0.1 ? "Bodyweight" : unit.format(kg: weightKg),
-                            onMinus: { weightKg = max(0, weightKg - unit.stepKg) }, onPlus: { weightKg = min(400, weightKg + unit.stepKg) })
+            let weightRow = showsWeightRow(current)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    DoseStepper(label: "Reps", value: "\(reps)", onMinus: { reps = max(1, reps - 1) }, onPlus: { reps = min(100, reps + 1) })
+                    if weightRow {
+                        DoseStepper(label: "Weight", value: weightKg < 0.1 ? "None" : unit.format(kg: weightKg),
+                                    onMinus: { weightKg = max(0, weightKg - unit.stepKg) }, onPlus: { weightKg = min(400, weightKg + unit.stepKg) })
+                    }
+                }
+                if !weightRow {
+                    Button { addingWeight = true } label: {
+                        Label("Add weight", systemImage: "plus")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.leading, 6)
+                }
             }
         case "time":
             DoseStepper(label: "Seconds", value: "\(seconds)", onMinus: { seconds = max(5, seconds - 5) }, onPlus: { seconds = min(900, seconds + 5) })
@@ -593,31 +763,46 @@ public struct LiveSessionView: View {
         }
     }
 
-    /// One line: the exercise after this one and its dose. Tap for the list.
-    @ViewBuilder
-    private var nextRow: some View {
-        if let next = nextOpenPosition, next != index {
-            let item = queue[next]
-            Button { showingList = true } label: {
-                HStack(spacing: 10) {
-                    Text("Up next")
-                        .foregroundStyle(AppTheme.secondaryText)
-                    Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
-                        .foregroundStyle(AppTheme.ink)
-                        .lineLimit(1)
-                    Spacer(minLength: 6)
-                    Text(DoseFormatter.text(item.dose))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .lineLimit(1)
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(AppTheme.secondaryText)
+    /// "Something hurts?": where, head first; then the same stop prompt as
+    /// pain said out loud — never a diagnosis (W11).
+    private var painPickerSheet: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Where does it hurt?")
+                    .font(.system(size: 30, weight: .bold))
+                    .tracking(-0.7)
+                    .foregroundStyle(AppTheme.ink)
+                Text("Pain means stop. Pick the place and the next workouts leave it alone.")
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 12)
+                ForEach(PainArea.allCases) { area in
+                    Button {
+                        painPicked = area
+                        showingPainPicker = false
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text(area == .head ? "Head \u{2014} a knock or feeling dizzy" : area.title)
+                                .font(.body.weight(area == .head ? .semibold : .regular))
+                                .foregroundStyle(area == .head ? AppTheme.danger : AppTheme.ink)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 52)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 36)
             }
-            .buttonStyle(.plain)
+            .padding(24)
         }
+        .scrollIndicators(.hidden)
+        .background(AppTheme.background.ignoresSafeArea())
     }
 
     /// Every cue and mistake for the current exercise, with the figure.
@@ -726,27 +911,60 @@ public struct LiveSessionView: View {
         .background(AppTheme.background.ignoresSafeArea())
     }
 
+    /// One full-width action at the bottom centre (W1); "Something hurts?"
+    /// always one tap away (W11), "Saved · Undo" for a moment after a set.
+    /// Moving between exercises goes through the list (W7).
     private func bottomBar(_ current: GeneratedPlannedItem) -> some View {
-        HStack(spacing: 12) {
-            CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Previous exercise") { jump(to: index - 1) }
-                .disabled(index == 0)
-                .opacity(index == 0 ? 0.4 : 1)
+        VStack(spacing: 6) {
+            HStack(spacing: 12) {
+                if undoable != nil {
+                    Button { undoLastSet() } label: {
+                        Label("Saved \u{00B7} Undo", systemImage: "arrow.uturn.backward")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 36)
+                            .background(Color.white.opacity(0.1), in: Capsule())
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Undo the last set")
+                    .transition(.opacity)
+                }
+                Spacer(minLength: 0)
+                if !allDone {
+                    Button { showingPainPicker = true } label: {
+                        Text("Something hurts?")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: undoable != nil)
             if allDone {
                 Button { showingRPE = true } label: { HeroCTALabel("Finish workout") }
                     .buttonStyle(.primary)
             } else if restRemaining > 0 {
                 Button("Skip rest") { endRest(silently: true) }
                     .buttonStyle(.secondary)
+            } else if hold != nil {
+                Button { finishHold(at: .now) } label: { HeroCTALabel("Done") }
+                    .buttonStyle(.primary)
+                    .accessibilityHint("Saves the time held so far")
+            } else if LiveSet.isTimed(kind: current.dose.kind) {
+                Button { startHold(current) } label: { HeroCTALabel("Start") }
+                    .buttonStyle(.primary)
             } else {
                 Button { logSet(current) } label: { HeroCTALabel("Complete set") }
                     .buttonStyle(.primary)
             }
-            CircleIconButton(systemImage: "chevron.right", accessibilityLabel: "Next exercise") { jump(to: index + 1) }
-                .disabled(index >= queue.count - 1)
-                .opacity(index >= queue.count - 1 ? 0.4 : 1)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.top, 4)
         .padding(.bottom, 12)
     }
 
@@ -810,7 +1028,7 @@ public struct LiveSessionView: View {
         let done = setsLogged[index, default: 0]
         let state = WorkoutActivityAttributes.ContentState(
             exercise: currentItem?.name ?? displayName(forSlug: current.itemSlug),
-            detail: restRemaining > 0 ? "Rest" : "Set \(min(done + 1, current.dose.sets)) of \(current.dose.sets)",
+            detail: restRemaining > 0 ? "Rest" : hold != nil ? "Timed set" : "Set \(min(done + 1, current.dose.sets)) of \(current.dose.sets)",
             restEndsAt: restRemaining > 0 ? (restEndsAt ?? Date.now.addingTimeInterval(Double(restRemaining))) : nil,
             setsDone: totalLogged, setsTotal: totalTargetSets
         )
@@ -840,7 +1058,7 @@ public struct LiveSessionView: View {
             } else if kind == "reps" {
                 reps = max(1, reps + (up ? 2 : -2))
                 showVoiceNote((up ? "More: " : "Fewer: ") + "\(reps) reps")
-            } else if kind == "time" {
+            } else if kind == "time", hold == nil {
                 seconds = max(5, seconds + (up ? 10 : -10))
                 showVoiceNote((up ? "Longer: " : "Shorter: ") + "\(seconds) s")
             } else {
@@ -862,7 +1080,13 @@ public struct LiveSessionView: View {
             showVoiceNote(command.heard)
         case .logSet:
             guard restRemaining == 0, !allDone else { return }
-            logSet(current)
+            if hold != nil {
+                finishHold(at: .now)
+            } else if LiveSet.isTimed(kind: kind) {
+                startHold(current)
+            } else {
+                logSet(current)
+            }
             showVoiceNote(command.heard)
         case .pain(let area):
             painHeard = area
@@ -895,6 +1119,7 @@ public struct LiveSessionView: View {
     /// of sets and rest, the new exercise's own reps or time.
     private func swap(to item: CatalogueItem) {
         guard queue.indices.contains(index), setsLogged[index, default: 0] == 0 else { return }
+        cancelHold()
         let old = queue[index]
         var dose = item.defaultDose
         dose.sets = old.dose.sets
@@ -929,6 +1154,7 @@ public struct LiveSessionView: View {
         guard queue.indices.contains(position) else { return }
         withAnimation(.easeInOut(duration: 0.25)) { index = position }
         endRest(silently: true)
+        cancelHold()
         showingCues = false
         prefill()
         updateActivity()
@@ -960,6 +1186,12 @@ public struct LiveSessionView: View {
         distanceM = previous?.distanceM ?? current.dose.metres ?? 20
         contacts = previous?.contacts ?? current.dose.contacts ?? 10
         targetNote = nil
+        addingWeight = false
+        defer {
+            // A lift with real load and no weight known yet: the steppers open by
+            // themselves, so the first set isn't saved without one.
+            editingDose = showsWeightRow(current) && weightKg < 0.1 && setsLogged[index, default: 0] == 0
+        }
 
         guard let lastSession else { return }
         let lastSets = sameSession
@@ -992,29 +1224,36 @@ public struct LiveSessionView: View {
         }
     }
 
-    private func logSet(_ current: GeneratedPlannedItem) {
+    private func logSet(_ current: GeneratedPlannedItem, heldSeconds: Int? = nil) {
         guard let session else { return }
         let kind = current.dose.kind
-        if kind == "reps", weightKg > 0 {
+        let position = index
+        let withWeight = kind == "reps" && weightKg > 0 && showsWeightRow(current)
+        var wasBest = false
+        bestNote = nil
+        if withWeight {
             let slug = current.itemSlug
             let descriptor = FetchDescriptor<SetLog>(predicate: #Predicate { $0.itemSlug == slug })
             let heaviest = ((try? modelContext.fetch(descriptor)) ?? []).compactMap(\.weightKg).max()
             if let heaviest, weightKg > heaviest + 0.01 {
                 bestNote = "New best on \(currentItem?.name ?? displayName(forSlug: slug)): \(unit.format(kg: weightKg))"
                 bestCount += 1
+                wasBest = true
             }
         }
         let setIndex = setsLogged[index, default: 0]
-        _ = try? SessionLogger(modelContext: modelContext).logSet(
+        let saved = try? SessionLogger(modelContext: modelContext).logSet(
             session: session, itemSlug: current.itemSlug, setIndex: setIndex,
             reps: kind == "reps" ? reps : nil,
-            weightKg: kind == "reps" && weightKg > 0 ? weightKg : nil,
-            seconds: kind == "time" ? seconds : nil,
+            weightKg: withWeight ? weightKg : nil,
+            seconds: kind == "time" ? (heldSeconds ?? seconds) : nil,
             distanceM: kind == "distance" ? distanceM : nil,
             contacts: kind == "contacts" ? contacts : nil
         )
         setsLogged[index] = setIndex + 1
         loggedCount += 1
+        editingDose = false
+        if let saved { offerUndo(UndoableSet(position: position, set: saved, wasBest: wasBest)) }
 
         if setIndex + 1 >= current.dose.sets,
            let next = queue.indices.first(where: { $0 > index && !isFinished($0) }) ?? queue.indices.first(where: { !isFinished($0) }) {
@@ -1072,6 +1311,96 @@ public struct LiveSessionView: View {
         updateActivity()
     }
 
+    // MARK: - Timed sets
+
+    /// Start: the clock runs from now; the first side, "switch sides", the second.
+    private func startHold(_ current: GeneratedPlannedItem) {
+        guard hold == nil, restRemaining == 0, !allDone else { return }
+        editingDose = false
+        let clock = HoldClock(startedAt: .now, seconds: seconds, perSide: current.dose.perSide == true)
+        hold = clock
+        holdReading = clock.reading(at: .now)
+        updateActivity()
+        holdTask?.cancel()
+        holdTask = Task {
+            var phase = clock.reading(at: .now).phase
+            for _ in 0..<14_400 {
+                try? await Task.sleep(for: .milliseconds(250))
+                if Task.isCancelled { return }
+                guard let running = hold, running == clock else { return }
+                let reading = running.reading(at: .now)
+                holdReading = reading
+                if reading.phase != phase {
+                    phase = reading.phase
+                    holdPhaseCount += 1
+                }
+                if reading.finished { break }
+            }
+            if Task.isCancelled { return }
+            finishHold(at: .now)
+        }
+    }
+
+    /// The clock ran out, or Done: save what was held and move on as after any set.
+    private func finishHold(at date: Date) {
+        guard let clock = hold, let current else { return }
+        let held = clock.loggedSeconds(at: date)
+        holdTask?.cancel()
+        holdTask = nil
+        hold = nil
+        holdReading = nil
+        logSet(current, heldSeconds: held)
+    }
+
+    /// Stopped without saving (another exercise, pain, swap, discard).
+    private func cancelHold() {
+        holdTask?.cancel()
+        holdTask = nil
+        hold = nil
+        holdReading = nil
+    }
+
+    // MARK: - Undo
+
+    private func offerUndo(_ set: UndoableSet) {
+        undoable = set
+        undoTask?.cancel()
+        undoTask = Task {
+            try? await Task.sleep(for: .seconds(6))
+            if Task.isCancelled { return }
+            undoable = nil
+        }
+    }
+
+    /// Takes the last set back: removed from the session, the exercise and its
+    /// values back as they were, no rest running.
+    private func undoLastSet() {
+        guard let undo = undoable, let session, queue.indices.contains(undo.position) else { undoable = nil; return }
+        undoTask?.cancel()
+        undoable = nil
+        let set = undo.set
+        let values = (reps: set.reps, weightKg: set.weightKg, distanceM: set.distanceM, contacts: set.contacts)
+        try? SessionLogger(modelContext: modelContext).removeSet(set, from: session)
+        setsLogged[undo.position] = max(0, setsLogged[undo.position, default: 0] - 1)
+        if undo.wasBest {
+            bestCount = max(0, bestCount - 1)
+            bestNote = nil
+        }
+        if index != undo.position {
+            jump(to: undo.position)
+        } else {
+            endRest(silently: true)
+            cancelHold()
+        }
+        // The values the set was saved with, ready to save again.
+        if let value = values.reps { reps = value }
+        if let value = values.weightKg { weightKg = value }
+        // A timed set keeps its target time: an early stop shouldn't become the next target.
+        if let value = values.distanceM { distanceM = value }
+        if let value = values.contacts { contacts = value }
+        updateActivity()
+    }
+
     /// What this session did, for the finish screen: minutes, sets, new bests,
     /// and each anchor lift against its last session — progress the athlete
     /// can see, never points.
@@ -1121,6 +1450,7 @@ public struct LiveSessionView: View {
     }
 
     private func discard() {
+        cancelHold()
         endActivity()
         if let session {
             // Never restored from the backup later (it may have gone up already).
@@ -1453,14 +1783,14 @@ struct RPEPromptView: View {
 enum RestAlarm {
     static let identifier = "workout.rest-over"
 
-    static func schedule(at date: Date?) {
+    static func schedule(at date: Date?, title: String = "Rest's over", body: String = "Next set.") {
         #if canImport(UserNotifications) && os(iOS)
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
         guard let date, date.timeIntervalSinceNow > 1 else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Rest's over"
-        content.body = "Next set."
+        content.title = title
+        content.body = body
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: date.timeIntervalSinceNow, repeats: false)

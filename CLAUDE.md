@@ -352,6 +352,18 @@ Reading files, CI logs or the GitHub API needs no lock.
   halves the gym sets (taper; weekly games don't).
   Never compute or show an acute:chronic ratio or injury-risk number (A28). 48 h between jump blocks (A10):
   the day after 20+ landings the fast work is throws.
+- Live workout screen (owner, 2026-11-29: "when you do a workout it's too busy… make sure it doesn't only look good but
+  works perfectly"; research `docs/WORKOUT-UX-RESEARCH.md`, rules W1–W12): one hero and one full-width action per state.
+  Top bar = X (the only exit) · clock · ⋯ (swap, skip, add, all exercises, how to, talk/mic, something hurts, kg/lb); the
+  segments open the list; no "Close", no list/mic buttons, no "Up next" row, no ‹ › (moving goes through the list). The
+  card's hero is the set's values ("8 reps · 60 kg", tap = steppers; a loaded lift with no weight yet opens them itself);
+  weight row only for real load (`LiveSet.showsWeight`, harness) or a weight used before, else "Add weight"; set ring only
+  with more than one set; one effort line and one "Then: …". Timed sets run a clock (`HoldClock`: side 1, 5 s switch, side 2;
+  read from the start time, so a locked phone keeps it right), save themselves at zero, "Done" saves the time held. Rest:
+  ring, a new best (told between sets), the next set's values (editable), −15/+15, Skip rest — rest never logs a set.
+  "Something hurts?" is always one tap (bottom bar, ⋯, end dialog) → area picker (head first) → the stop prompt; voice
+  still works. After every set "Saved · Undo" for 6 s (removes the set; open sessions never sync, so nothing leaks).
+  The muscle map lives in "How to do it", not on the figure card.
 - Gym sessions stay in the gym (owner, 2026-11-19: a skier got on-snow drills mid-workout). Item surfaces
   include `snow`, `water`, `outdoors`; `CatalogueItem.venue` reads the compiled `itemSurfaceBySlug`
   (generated into `Equipment.swift`, so it works with older downloaded packs). Every session except a
