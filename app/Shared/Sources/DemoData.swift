@@ -171,6 +171,14 @@ public enum DemoData {
                                               ratings: back % 2 == 0 ? ["Passing": 3, "First touch": 4, "Shooting": 2] : [:]))
         }
 
+        // Push-ups for three weeks, a few days skipped, slowly more.
+        var pushUps = PushUpLog()
+        for back in 0...21 where back % 5 != 3 {
+            guard let day = calendar.date(byAdding: .day, value: -back, to: now) else { continue }
+            pushUps.add(10 * (2 + (21 - back) / 5 + back % 2), on: PushUpLog.key(day, calendar: calendar))
+        }
+        PushUpStore.save(pushUps)
+
         let lessons = campusTopics.prefix(2).flatMap(\.lessons).prefix(5).map(\.id)
         defaults.set(lessons.sorted().joined(separator: ","), forKey: CampusProgress.learnedKey)
         CampusLog.recordLesson(on: now)

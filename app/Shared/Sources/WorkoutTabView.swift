@@ -140,6 +140,7 @@ struct WorkoutTabView: View {
                     skillDrillsToday
                     weekSection
                     calendarRow
+                    PushUpCard()
                     moreWorkouts
                     // What the athlete's training has done to their body so far (gym second).
                     MuscleTrainingSection(athlete: athlete, catalogue: catalogue)
