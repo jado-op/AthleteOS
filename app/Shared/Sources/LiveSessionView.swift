@@ -223,7 +223,9 @@ public struct LiveSessionView: View {
                 recordPain()
                 if totalLogged == 0 { discard() } else { showingRPE = true }
             }
-            Button("It's fine, keep going", role: .cancel) { painHeard = nil }
+            if painHeard != .head {
+                Button("It's fine, keep going", role: .cancel) { painHeard = nil }
+            }
         } message: {
             Text(painHeard == .head
                  ? "A knock to the head or feeling dizzy means no more training today. Tell a coach or parent now."
@@ -271,8 +273,8 @@ public struct LiveSessionView: View {
                 .interactiveDismissDisabled()
         }
         .confirmationDialog("End this session?", isPresented: $showingEndOptions, titleVisibility: .visible) {
-            Button("Something hurts") { showingPainPicker = true }
-            Button("Finish and save") { showingRPE = true }
+            Button("Something hurts") { openPainPicker() }
+            Button("Finish and save") { finishWorkout() }
             Button("Discard session", role: .destructive) { discard() }
             Button("Keep training", role: .cancel) {}
         }
@@ -421,7 +423,7 @@ public struct LiveSessionView: View {
                 Label(voice.isListening ? "Stop listening" : "Talk to AthleteOS", systemImage: voice.isListening ? "mic.slash" : "mic")
             }
             #endif
-            Button { showingPainPicker = true } label: { Label("Something hurts", systemImage: "cross.case") }
+            Button { openPainPicker() } label: { Label("Something hurts", systemImage: "cross.case") }
             Picker("Weights in", selection: $unitRaw) {
                 ForEach(WeightUnit.allCases, id: \.self) { option in
                     Text(option == .lb ? "Pounds (lb)" : "Kilograms (kg)").tag(option.rawValue)
@@ -934,7 +936,7 @@ public struct LiveSessionView: View {
                 }
                 Spacer(minLength: 0)
                 if !allDone {
-                    Button { showingPainPicker = true } label: {
+                    Button { openPainPicker() } label: {
                         Text("Something hurts?")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.secondaryText)
@@ -946,7 +948,7 @@ public struct LiveSessionView: View {
             }
             .animation(.easeInOut(duration: 0.2), value: undoable != nil)
             if allDone {
-                Button { showingRPE = true } label: { HeroCTALabel("Finish workout") }
+                Button { finishWorkout() } label: { HeroCTALabel("Finish workout") }
                     .buttonStyle(.primary)
             } else if restRemaining > 0 {
                 Button("Skip rest") { endRest(silently: true) }
@@ -1133,6 +1135,7 @@ public struct LiveSessionView: View {
 
     /// Leaves the current exercise out and moves to the next one still open.
     private func skipCurrent() {
+        cancelHold()
         skipped.insert(index)
         endRest(silently: true)
         if let next = queue.indices.first(where: { $0 > index && !isFinished($0) }) ?? queue.indices.first(where: { !isFinished($0) }) {
@@ -1186,7 +1189,8 @@ public struct LiveSessionView: View {
         distanceM = previous?.distanceM ?? current.dose.metres ?? 20
         contacts = previous?.contacts ?? current.dose.contacts ?? 10
         targetNote = nil
-        addingWeight = false
+        // A weight used before keeps its row, even when stepped down to none.
+        addingWeight = (lastWeight ?? 0) > 0
         defer {
             // A lift with real load and no weight known yet: the steppers open by
             // themselves, so the first set isn't saved without one.
@@ -1311,6 +1315,18 @@ public struct LiveSessionView: View {
         updateActivity()
     }
 
+    /// "Something hurts": the clock stops first, so nothing is saved behind the picker.
+    private func openPainPicker() {
+        cancelHold()
+        showingPainPicker = true
+    }
+
+    /// Finishing mid-hold: the time held so far counts, then the effort question.
+    private func finishWorkout() {
+        if hold != nil { finishHold(at: .now) }
+        showingRPE = true
+    }
+
     // MARK: - Timed sets
 
     /// Start: the clock runs from now; the first side, "switch sides", the second.
@@ -1398,6 +1414,7 @@ public struct LiveSessionView: View {
         // A timed set keeps its target time: an early stop shouldn't become the next target.
         if let value = values.distanceM { distanceM = value }
         if let value = values.contacts { contacts = value }
+        editingDose = false
         updateActivity()
     }
 

@@ -1,5 +1,7 @@
 import XCTest
+#if canImport(Engine)
 @testable import Engine
+#endif
 
 final class LiveSetTests: XCTestCase {
     func testWeightRowOnlyForLoadedRepsWork() {
