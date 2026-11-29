@@ -47,7 +47,7 @@ final class PushUpTests: XCTestCase {
         XCTAssertEqual(bars.first?.count, 70)
         XCTAssertEqual(bars.last?.count, 10)
         XCTAssertEqual(bars.reduce(0) { $0 + $1.count }, 80)
-        XCTAssertEqual(bars.count, 27)
+        XCTAssertEqual(bars.count, 26) // Mon 1 Jun to Sun 29 Nov: 182 days
     }
 
     func testNothingCountedNoChart() {
