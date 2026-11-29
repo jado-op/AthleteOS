@@ -1,4 +1,5 @@
 import Charts
+import Combine
 import SwiftUI
 
 /// The Workout tab's push-up counter (owner, 2026-11-29): "+10" whenever you do ten, today's number, and one
@@ -46,8 +47,7 @@ struct PushUpCard: View {
             HStack(spacing: 10) {
                 if count > 0 {
                     Button {
-                        log.remove(on: PushUpStore.today())
-                        PushUpStore.save(log)
+                        change { $0.remove(on: PushUpStore.today()) }
                     } label: {
                         Text("\u{2212}10")
                             .font(.headline.monospacedDigit())
@@ -59,8 +59,7 @@ struct PushUpCard: View {
                     .accessibilityLabel("Take back 10 push-ups")
                 }
                 Button {
-                    log.add(on: PushUpStore.today())
-                    PushUpStore.save(log)
+                    change { $0.add(on: PushUpStore.today()) }
                     added += 1
                 } label: {
                     Label("10 push-ups", systemImage: "plus")
@@ -81,7 +80,26 @@ struct PushUpCard: View {
             if phase == .active { log = PushUpStore.load() }
         }
         .onAppear { log = PushUpStore.load() }
+        // Open past midnight: today starts at 0.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            log = PushUpStore.load()
+        }
     }
+
+    /// Read, change, save in one go, so counts a sync brought in meanwhile are never overwritten.
+    private func change(_ edit: (inout PushUpLog) -> Void) {
+        var fresh = PushUpStore.load()
+        edit(&fresh)
+        PushUpStore.save(fresh)
+        log = fresh
+    }
+
+    /// Weeks start on Monday, like the bars' totals.
+    private static let mondayFirst: Calendar = {
+        var calendar = Calendar.current
+        calendar.firstWeekday = 2
+        return calendar
+    }()
 
     private var subtitle: String {
         guard let first = log.firstDay, let date = PushUpLog.date(first, calendar: .current) else {
@@ -95,12 +113,12 @@ struct PushUpCard: View {
         let high = max(bars.map(\.count).max() ?? 0, 10)
         return Chart {
             ForEach(bars, id: \.start) { bar in
-                BarMark(x: .value("Day", bar.start, unit: unit), y: .value("Push-ups", bar.count), width: .ratio(0.7))
+                BarMark(x: .value("Day", bar.start, unit: unit, calendar: Self.mondayFirst), y: .value("Push-ups", bar.count), width: .ratio(0.7))
                     .foregroundStyle(AuraTone.training.mark)
                     .cornerRadius(2)
             }
             if let selected, let bar = nearest(bars, to: selected) {
-                RuleMark(x: .value("Day", bar.start, unit: unit))
+                RuleMark(x: .value("Day", bar.start, unit: unit, calendar: Self.mondayFirst))
                     .foregroundStyle(Color.white.opacity(0.35))
                     .lineStyle(StrokeStyle(lineWidth: 1))
             }
