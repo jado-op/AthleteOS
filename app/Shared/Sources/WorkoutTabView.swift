@@ -7,6 +7,9 @@ import SwiftUI
 struct WorkoutTabView: View {
     let athlete: Athlete
     @State private var showingReason = false
+    /// Counts Start taps, for the haptic as the workout begins.
+    @State private var started = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let apiClient: APIClient
     let week: GeneratedWeek?
     let onPlanInputsChanged: () -> Void
@@ -384,7 +387,7 @@ struct WorkoutTabView: View {
             }
             if showingContents, let session = recommendedSession {
                 sessionContents(session)
-                    .transition(.opacity)
+                    .transition(.opacity.combined(with: .offset(y: -6)))
             }
             if showingReason {
                 VStack(alignment: .leading, spacing: 6) {
@@ -394,14 +397,19 @@ struct WorkoutTabView: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-                .transition(.opacity)
+                .transition(.opacity.combined(with: .offset(y: -6)))
             }
             if let mode = rec.mode, let session = recommendedSession {
                 ButtonRow {
-                    Button { liveLaunch = LiveSessionLaunch(planned: session, kind: kind(mode)) } label: {
+                    Button {
+                        started += 1
+                        liveLaunch = LiveSessionLaunch(planned: session, kind: kind(mode))
+                    } label: {
                         HeroCTALabel("Start")
                     }
                     .buttonStyle(.primary)
+                    // A firm tap as the workout begins.
+                    .sensoryFeedback(.impact(weight: .medium), trigger: started)
                     Button("Preview") {
                         preview = PreviewBox(session: session, kind: kind(mode), slot: slot(for: mode, session: session))
                     }
@@ -416,8 +424,10 @@ struct WorkoutTabView: View {
             }
             if band != nil || readinessOverridden {
                 Button(readinessOverridden ? "Use the lighter version" : "Train as planned instead") {
-                    readinessOverridden.toggle()
+                    // The card changes in place: minutes roll, the words cross-fade.
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.35)) { readinessOverridden.toggle() }
                 }
+                .sensoryFeedback(.selection, trigger: readinessOverridden)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .frame(minHeight: 44)
@@ -585,8 +595,9 @@ struct WorkoutTabView: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal) {
                     HStack(spacing: 10) {
-                        ForEach(days, id: \.self) { day in
+                        ForEach(Array(days.enumerated()), id: \.element) { position, day in
                             weekTile(day, items: source.items(on: day))
+                                .riseIn(position)
                                 .id(DayKey.of(day))
                         }
                     }

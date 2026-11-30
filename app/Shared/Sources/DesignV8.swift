@@ -399,3 +399,38 @@ private struct TabTick: ViewModifier {
         #endif
     }
 }
+
+// MARK: - Motion (owner, 2026-11-30: "little animations… without making the app look weird")
+
+/// Arrives once: a short fade and a 10-point rise the first time a piece shows, one after another by `order`.
+/// It never repeats while the view lives and never loops. Reduce Motion: just there.
+struct RiseIn: ViewModifier {
+    let order: Int
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let visible = shown || reduceMotion
+        return content
+            .opacity(visible ? 1 : 0)
+            .offset(y: visible ? 0 : 10)
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion {
+                    shown = true
+                } else {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.9).delay(Double(min(order, 8)) * 0.06)) { shown = true }
+                }
+            }
+    }
+}
+
+extension View {
+    /// See `RiseIn`.
+    func riseIn(_ order: Int = 0) -> some View { modifier(RiseIn(order: order)) }
+}
+
+extension AnyTransition {
+    /// A notice arriving or leaving: it fades and settles from slightly smaller, anchored at its top edge.
+    static var notice: AnyTransition { .opacity.combined(with: .scale(scale: 0.96, anchor: .top)) }
+}

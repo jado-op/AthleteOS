@@ -267,6 +267,9 @@ struct GlanceTile: View {
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    // "2/3" → "3/3", "Check in" → "Ready": the new value rolls in.
+                    .contentTransition(.numericText())
+                    .animation(.snappy(duration: 0.35), value: value)
                 Text(detail)
                     .font(.caption)
                     .foregroundStyle(AppTheme.ink.opacity(0.6))
@@ -350,9 +353,12 @@ struct PlanStepRow: View {
     let accent: Color
     var showsChevron = true
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(spacing: 12) {
             marker
+                .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.65), value: row.state)
             Text(title)
                 .font(.body.weight(row.state == .now ? .semibold : .regular))
                 .foregroundStyle(row.state == .done ? AppTheme.secondaryText : AppTheme.ink)
@@ -387,6 +393,7 @@ struct PlanStepRow: View {
                 .foregroundStyle(AppTheme.green)
                 .frame(width: 28, height: 28)
                 .background(AppTheme.green.opacity(0.15), in: Circle())
+                .transition(.scale(scale: 0.4).combined(with: .opacity))
         case .now:
             Text(number)
                 .font(.footnote.weight(.bold).monospacedDigit())

@@ -53,6 +53,8 @@ struct HomeView: View {
     @State private var pendingLive: LiveSessionLaunch?
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    /// Bumped when the day-complete card shows: its check bounces once.
+    @State private var dayCompleteBounce = 0
     /// Now, for the part of the day (morning, day, evening, night).
     @State private var clock = Date.now
     @State private var showingWhy = false
@@ -1049,18 +1051,21 @@ struct HomeView: View {
                         PlanStore.shared.changesSeen()
                         selectedTab = .workout
                     }
+                    .transition(.notice)
                 }
                 if let lowEnergy, !lowEnergySnoozed {
                     LowEnergyCard(warning: lowEnergy) {
                         LowEnergyCheck.snoozeForAWeek()
-                        lowEnergySnoozed = true
+                        withAnimation { lowEnergySnoozed = true }
                     }
+                    .transition(.notice)
                 }
                 if let announcement {
                     AnnouncementCard(announcement: announcement) {
                         TeamAnnouncements.markSeen(announcement.id)
                         withAnimation { self.announcement = nil }
                     }
+                    .transition(.notice)
                 }
                 // Better practice data (P14–P17): yesterday in one tap, a routine offered, not assumed.
                 if let day = practiceToAsk {
@@ -1068,6 +1073,7 @@ struct HomeView: View {
                         PracticeAnswers.save(answer, on: day, sportSlug: athlete.activeSport?.sportSlug)
                         withAnimation { practiceRevision += 1 }
                     }
+                    .transition(.notice)
                 }
                 // Morning reminders are off by default: offered once, after a couple of
                 // check-ins (a tap on it opens the check-in itself).
@@ -1084,6 +1090,7 @@ struct HomeView: View {
                             NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
                         }
                     }
+                    .transition(.notice)
                 }
                 if let offer = routineOffer {
                     RoutineOfferCard(weekdays: offer) { accepted in
@@ -1094,6 +1101,7 @@ struct HomeView: View {
                     } adjust: {
                         activeSheet = .schedule
                     }
+                    .transition(.notice)
                 } else if !scheduleIsSet && status == .active { scheduleCard }
             }
         }
@@ -1111,13 +1119,16 @@ struct HomeView: View {
                     selectedTab = .academy
                 }
             }
+            .riseIn(0)
             GlanceTile(tone: .game, label: "Next \(eventWord.lowercased())", value: gameGlance.value, detail: gameGlance.detail) {
                 openHub(.overview)
             }
+            .riseIn(1)
             GlanceTile(tone: .training, label: "This week", value: weekGlance.value, detail: weekGlance.detail) {
                 // The week lives once: the Workout tab's strip, with Edit week under it.
                 selectedTab = .workout
             }
+            .riseIn(2)
         }
     }
 
@@ -1490,7 +1501,12 @@ struct HomeView: View {
 
     private func planPanel(_ plan: TodayPlan) -> some View {
         VStack(spacing: 0) {
-            SectionLabel("Today's plan") { Text("\(plan.doneCount) of \(plan.total) done").monospacedDigit() }
+            SectionLabel("Today's plan") {
+                Text("\(plan.doneCount) of \(plan.total) done")
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.snappy(duration: 0.35), value: plan.doneCount)
+            }
                 .padding(.bottom, 10)
             VStack(spacing: 0) {
                 ForEach(Array(plan.rows.enumerated()), id: \.element.id) { position, row in
@@ -1714,8 +1730,16 @@ struct HomeView: View {
                         Image(systemName: "checkmark")
                             .font(.system(size: 20, weight: .bold))
                             .foregroundStyle(Color(rgb: 0x1E40AF))
+                            // Once, as the day completes (symbol effects follow Reduce Motion themselves).
+                            .symbolEffect(.bounce, value: dayCompleteBounce)
                             .frame(width: 46, height: 46)
                             .background(Color.white, in: Circle())
+                            .task {
+                                // Once per app run, a beat after the card shows (so the effect sees the change).
+                                guard dayCompleteBounce == 0 else { return }
+                                try? await Task.sleep(for: .milliseconds(350))
+                                dayCompleteBounce += 1
+                            }
                             .accessibilityHidden(true)
                     }
                     Headline(sleepParts, size: 32)
