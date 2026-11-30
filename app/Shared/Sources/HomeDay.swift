@@ -253,6 +253,7 @@ struct GlanceTile: View {
     let value: String
     let detail: String
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -269,7 +270,7 @@ struct GlanceTile: View {
                     .minimumScaleFactor(0.6)
                     // "2/3" → "3/3", "Check in" → "Ready": the new value rolls in.
                     .contentTransition(.numericText())
-                    .animation(.snappy(duration: 0.35), value: value)
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: value)
                 Text(detail)
                     .font(.caption)
                     .foregroundStyle(AppTheme.ink.opacity(0.6))

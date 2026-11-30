@@ -9,6 +9,7 @@ struct WorkoutTabView: View {
     @State private var showingReason = false
     /// Counts Start taps, for the haptic as the workout begins.
     @State private var started = 0
+    @State private var overrideTaps = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let apiClient: APIClient
     let week: GeneratedWeek?
@@ -387,7 +388,7 @@ struct WorkoutTabView: View {
             }
             if showingContents, let session = recommendedSession {
                 sessionContents(session)
-                    .transition(.opacity.combined(with: .offset(y: -6)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
             }
             if showingReason {
                 VStack(alignment: .leading, spacing: 6) {
@@ -397,7 +398,7 @@ struct WorkoutTabView: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-                .transition(.opacity.combined(with: .offset(y: -6)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
             }
             if let mode = rec.mode, let session = recommendedSession {
                 ButtonRow {
@@ -426,8 +427,10 @@ struct WorkoutTabView: View {
                 Button(readinessOverridden ? "Use the lighter version" : "Train as planned instead") {
                     // The card changes in place: minutes roll, the words cross-fade.
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.35)) { readinessOverridden.toggle() }
+                    overrideTaps += 1
                 }
-                .sensoryFeedback(.selection, trigger: readinessOverridden)
+                // Only on the tap (the choice also lapses by itself at midnight — no buzz then).
+                .sensoryFeedback(.selection, trigger: overrideTaps)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .frame(minHeight: 44)

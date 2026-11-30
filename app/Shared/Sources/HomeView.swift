@@ -53,8 +53,12 @@ struct HomeView: View {
     @State private var pendingLive: LiveSessionLaunch?
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    /// Bumped when the day-complete card shows: its check bounces once.
+    /// Bumped when the day-complete card shows: its check bounces once a day.
     @State private var dayCompleteBounce = 0
+    @AppStorage("ui.dayCompleteBouncedOn") private var dayCompleteBouncedOn = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Notices settle in softly; with Reduce Motion they only fade.
+    private var noticeTransition: AnyTransition { reduceMotion ? .opacity : .notice }
     /// Now, for the part of the day (morning, day, evening, night).
     @State private var clock = Date.now
     @State private var showingWhy = false
@@ -1051,21 +1055,21 @@ struct HomeView: View {
                         PlanStore.shared.changesSeen()
                         selectedTab = .workout
                     }
-                    .transition(.notice)
+                    .transition(noticeTransition)
                 }
                 if let lowEnergy, !lowEnergySnoozed {
                     LowEnergyCard(warning: lowEnergy) {
                         LowEnergyCheck.snoozeForAWeek()
                         withAnimation { lowEnergySnoozed = true }
                     }
-                    .transition(.notice)
+                    .transition(noticeTransition)
                 }
                 if let announcement {
                     AnnouncementCard(announcement: announcement) {
                         TeamAnnouncements.markSeen(announcement.id)
                         withAnimation { self.announcement = nil }
                     }
-                    .transition(.notice)
+                    .transition(noticeTransition)
                 }
                 // Better practice data (P14–P17): yesterday in one tap, a routine offered, not assumed.
                 if let day = practiceToAsk {
@@ -1073,7 +1077,7 @@ struct HomeView: View {
                         PracticeAnswers.save(answer, on: day, sportSlug: athlete.activeSport?.sportSlug)
                         withAnimation { practiceRevision += 1 }
                     }
-                    .transition(.notice)
+                    .transition(noticeTransition)
                 }
                 // Morning reminders are off by default: offered once, after a couple of
                 // check-ins (a tap on it opens the check-in itself).
@@ -1090,7 +1094,7 @@ struct HomeView: View {
                             NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
                         }
                     }
-                    .transition(.notice)
+                    .transition(noticeTransition)
                 }
                 if let offer = routineOffer {
                     RoutineOfferCard(weekdays: offer) { accepted in
@@ -1101,7 +1105,7 @@ struct HomeView: View {
                     } adjust: {
                         activeSheet = .schedule
                     }
-                    .transition(.notice)
+                    .transition(noticeTransition)
                 } else if !scheduleIsSet && status == .active { scheduleCard }
             }
         }
@@ -1505,7 +1509,7 @@ struct HomeView: View {
                 Text("\(plan.doneCount) of \(plan.total) done")
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .animation(.snappy(duration: 0.35), value: plan.doneCount)
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: plan.doneCount)
             }
                 .padding(.bottom, 10)
             VStack(spacing: 0) {
@@ -1735,9 +1739,12 @@ struct HomeView: View {
                             .frame(width: 46, height: 46)
                             .background(Color.white, in: Circle())
                             .task {
-                                // Once per app run, a beat after the card shows (so the effect sees the change).
-                                guard dayCompleteBounce == 0 else { return }
+                                // Once a day, a beat after the card shows (so the effect sees the change).
+                                let today = DayKey.of(.now)
+                                guard dayCompleteBouncedOn != today else { return }
                                 try? await Task.sleep(for: .milliseconds(350))
+                                guard !Task.isCancelled else { return }
+                                dayCompleteBouncedOn = today
                                 dayCompleteBounce += 1
                             }
                             .accessibilityHidden(true)
