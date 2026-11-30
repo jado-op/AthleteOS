@@ -368,6 +368,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   Workout tab between today's training and "This week" (`PushUpCard`): today's count, "+ 10 push-ups", "−10" to take a tap back, one bar
   chart from the first counted day (zero days shown; per week after 10 weeks; `PushUpLog`, harness), `progress.pushUps`
   (backed up). No goal, no streak, no reminder; it doesn't feed the plan or the twin.
+  Motion (owner, 2026-11-30): only answering a tap or data arriving, nothing loops — the number rolls, an ember glow
+  behind it breathes once, "+10" rises, today's bar is lit and grows; the bars rise once on show. Reduce Motion: none of it.
 - Gym sessions stay in the gym (owner, 2026-11-19: a skier got on-snow drills mid-workout). Item surfaces
   include `snow`, `water`, `outdoors`; `CatalogueItem.venue` reads the compiled `itemSurfaceBySlug`
   (generated into `Equipment.swift`, so it works with older downloaded packs). Every session except a
