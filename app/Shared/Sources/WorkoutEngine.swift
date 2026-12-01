@@ -374,6 +374,12 @@ public struct TrainingDay: Sendable {
     /// days without one (`TrainingDay.isComeback`): fewer sets, easier effort.
     /// Only ever adds caution (twin priors, step 5).
     public var gymComeback: Bool = false
+    /// The sport's own words (`SportLanguage`): "race", "raced" — for the reasons the engine writes.
+    public var event: String = "game"
+    public var events: String = "games"
+    public var eventPast: String = "played"
+    public var practiceWord: String = "practice"
+    var Event: String { event.prefix(1).uppercased() + event.dropFirst() }
     /// A hard run, ride or game from Health (`WeekBalance.legBand`): while it holds, no heavy legs.
     public var legCardio: LegCardio? = nil
     /// The last 7 days pushed well more than they pulled (`WeekBalance.Sides.pullBehind`): pulls first.

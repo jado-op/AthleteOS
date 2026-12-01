@@ -324,7 +324,7 @@ struct AddSportSheet: View {
             }
         case 1:
             if let sport {
-                StepScaffold(progress: 0.66, title: sport.positions.isEmpty ? "How you play" : "Position", subtitle: sport.name, buttonTitle: "Next",
+                StepScaffold(progress: 0.66, title: sport.positions.isEmpty ? "How you play" : SportLanguage.of(sport.slug).positionLabel, subtitle: sport.name, buttonTitle: "Next",
                              onBack: { step = 0 }, onContinue: { step = 2 }) {
                     PositionChooser(sport: sport, selection: $positionSlug, format: $formatSlug)
                 }
@@ -372,12 +372,12 @@ struct SportSettingsSheet: View {
     private var info: SportInfo? { allSportsBySlug[sport.sportSlug] }
 
     var body: some View {
-        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: "Position and season for this sport.",
+        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: "\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport.",
                      onClose: { dismiss() }, onConfirm: save) {
             if let info, info.hasRoleChoice {
                 VStack(alignment: .leading, spacing: 10) {
                     if info.formatList.isEmpty {
-                        Text("Position")
+                        Text(SportLanguage.of(info.slug).positionLabel)
                             .font(.headline)
                             .foregroundStyle(AppTheme.ink)
                     }

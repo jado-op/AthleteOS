@@ -1,0 +1,64 @@
+import XCTest
+#if canImport(Engine)
+@testable import Engine
+#endif
+
+/// Every sport in its own words (owner, 2026-12-01: "skiing can be dry land or on snow… it's not a match but a race").
+final class SportLanguageTests: XCTestCase {
+    func testEverySportHasItsOwnWords() {
+        let missing = allSportsBySlug.keys.filter { SportLanguage.table[$0] == nil }.sorted()
+        XCTAssertEqual(missing, [], "sports without their own words")
+        for (slug, words) in SportLanguage.table {
+            XCTAssertNotNil(allSportsBySlug[slug], "\(slug) isn't a sport the app knows")
+            XCTAssertFalse(words.kinds.isEmpty, slug)
+            XCTAssertEqual(Set(words.kinds.map(\.name)).count, words.kinds.count, "\(slug) has a kind twice")
+        }
+    }
+
+    func testSkiersRaceAndTrainOnSnowOrDryLand() {
+        let ski = SportLanguage.of("skiing")
+        XCTAssertEqual(ski.event, "race")
+        XCTAssertEqual(ski.didYou, "Did you race?")
+        XCTAssertEqual(ski.howDidItGo, "How did the race go?")
+        XCTAssertEqual(ski.eventDay, "Race day")
+        XCTAssertEqual(ski.kinds.map(\.name), ["On snow", "Dry land"])
+        XCTAssertEqual(ski.kind(named: "Dry land")?.covers, .dryLand)
+        XCTAssertTrue(ski.hasKinds)
+        XCTAssertEqual(ski.result, .time)
+    }
+
+    func testEachFamilyKeepsItsOwnShape() {
+        XCTAssertEqual(SportLanguage.of("swimming-diving").event, "race")
+        XCTAssertEqual(SportLanguage.of("tennis").events, "matches")
+        XCTAssertEqual(SportLanguage.of("fencing").verb, "fence")
+        XCTAssertEqual(SportLanguage.of("wrestling").positionLabel, "Weight class")
+        XCTAssertEqual(SportLanguage.of("track-and-field").positionLabel, "Event group")
+        XCTAssertEqual(SportLanguage.of("rowing").kind(named: "Erg")?.covers, .conditioning)
+        XCTAssertEqual(SportLanguage.of("marching-band-athletics").practice, "rehearsal")
+        XCTAssertFalse(SportLanguage.of("soccer").hasKinds, "one kind: nothing to pick")
+        XCTAssertEqual(SportLanguage.of("soccer").didYou, "Did you play?")
+        XCTAssertEqual(SportLanguage.of("golf").result, .strokes)
+        XCTAssertEqual(SportLanguage.of("golf").event, "round")
+    }
+
+    func testFormatsAndUnknownSports() {
+        XCTAssertEqual(SportLanguage.of("unified-sports", format: "track").event, "meet")
+        XCTAssertEqual(SportLanguage.of("unified-sports", format: "soccer").event, "game", "no format entry: the sport's words")
+        XCTAssertEqual(SportLanguage.of("quidditch").event, "game")
+        XCTAssertEqual(SportLanguage.of(nil).verb, "play")
+    }
+
+    func testTheGymAdvisorSpeaksTheSport() {
+        var day = TrainingDay(date: Date(timeIntervalSince1970: 1_790_000_000), phase: .inSeason, age: 16, experience: .intermediate,
+                              demands: SportDemandsTable.demands(sport: nil, position: nil), daysToNextGame: 1, plannedGymDay: true)
+        let ski = SportLanguage.of("skiing")
+        day.event = ski.event
+        day.eventPast = ski.past
+        XCTAssertEqual(GymAdvisor.advise(day: day, history: GymHistory(daysSince: [.upper: 3, .lower: 5])).notToday[.lower],
+                       "Race tomorrow — legs stay fresh")
+        day.daysToNextGame = nil
+        day.daysSinceLastGame = 1
+        XCTAssertEqual(GymAdvisor.advise(day: day, history: GymHistory(daysSince: [.upper: 3, .lower: 5])).notToday[.lower],
+                       "You raced yesterday")
+    }
+}

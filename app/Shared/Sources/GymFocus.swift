@@ -244,10 +244,10 @@ public enum GymAdvisor {
         var notToday: [GymFocus: String] = [:]
         // Legs: recovery between sessions, games, practice, soreness.
         var legsBlocked: String?
-        if day.gameToday { legsBlocked = "Game today" }
-        else if day.daysToNextGame == 1 { legsBlocked = "Game tomorrow — legs stay fresh" }
-        else if day.daysSinceLastGame == 1 { legsBlocked = "You played yesterday" }
-        else if day.twinHoldsLegsAfterGame { legsBlocked = "You usually still feel a game two days later" }
+        if day.gameToday { legsBlocked = "\(day.Event) today" }
+        else if day.daysToNextGame == 1 { legsBlocked = "\(day.Event) tomorrow — legs stay fresh" }
+        else if day.daysSinceLastGame == 1 { legsBlocked = "You \(day.eventPast) yesterday" }
+        else if day.twinHoldsLegsAfterGame { legsBlocked = "You usually still feel a \(day.event) two days later" }
         else if day.context.lowerFatigue >= 2 { legsBlocked = "You said your legs are still tired" }
         else if day.soreLegs { legsBlocked = "Your legs are sore" }
         else if day.practice == .hard { legsBlocked = "Hard practice today already loads your legs" }
@@ -388,7 +388,7 @@ public enum GymAdvisor {
         if let legsNote { parts.append(legsNote.prefix(1).lowercased() + legsNote.dropFirst()) }
         if let region = focus.regions.first(where: history.stalledRegions.contains) { parts.append("\(region.title) stalled — new angle on it") }
         if day.daysToNextGame == 2, notToday[.lower] == nil {
-            parts.append(focus.regions.contains(.lower) ? "game in two days, so legs stay short and light" : "game in two days, legs stay fresh")
+            parts.append(focus.regions.contains(.lower) ? "\(day.event) in two days, so legs stay short and light" : "\(day.event) in two days, legs stay fresh")
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
             parts.append("a week without heavy legs is when strength starts to fade in season")
         }

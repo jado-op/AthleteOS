@@ -159,8 +159,13 @@ public enum AcademyContent {
         slug.flatMap { pack.sportFamilies[$0] } ?? pack.defaultFamily
     }
 
+    /// The family, in this sport's own words (`SportLanguage`, owner 2026-12-01: a skier races, a swimmer goes to
+    /// a meet, a fencer to a tournament — not the family's one word for all of them).
     public static func family(forSport slug: String?, pack: AcademyContentPack = AcademyContent.pack) -> SportFamily {
-        pack.families[familyID(forSport: slug, pack: pack)] ?? .general
+        let family = pack.families[familyID(forSport: slug, pack: pack)] ?? .general
+        guard let slug, SportLanguage.table[slug] != nil else { return family }
+        let words = SportLanguage.of(slug)
+        return SportFamily(event: words.event, events: words.events, team: family.team, speed: family.speed)
     }
 
     /// The interview for this sport: team-only questions left out, words filled in.

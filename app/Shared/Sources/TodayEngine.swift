@@ -249,6 +249,12 @@ enum TodayEngine {
                   && HealthWorkoutInbox.regions(of: session).keys.contains { $0 == .lower || $0 == .upper })
         }.map(\.startedAt)
         built.gymComeback = isToday && TrainingDay.isComeback(strengthDays: strengthDays, before: date, calendar: calendar)
+        // The sport's own words for the reasons ("Race tomorrow — legs stay fresh").
+        let words = SportLanguage.of(active.sportSlug, format: active.formatSlug)
+        built.event = words.event
+        built.events = words.events
+        built.eventPast = words.past
+        built.practiceWord = words.practice
         // The week behind the session (`WeekBalance`): a hard run or game still in the legs, pulling
         // behind pushing, regions at the week's set ceiling. Read from the same history as the advisor.
         let history = GymHistoryBuilder.history(athlete, catalogue: catalogue, now: isToday ? .now : date, calendar: calendar)

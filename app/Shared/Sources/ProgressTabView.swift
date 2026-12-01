@@ -282,13 +282,16 @@ struct ProgressTabView: View {
         .cardStyle(padding: 16)
     }
 
+    /// The sport's own words on the legend ("Race", "Training").
+    private var words: SportLanguage { SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug) }
+
     private var legend: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 14) {
                 ForEach([TrainingCalendar.Item.Kind.workout, .practice, .game, .mobility], id: \.self) { kind in
                     HStack(spacing: 5) {
                         Circle().fill(ProgressColors.color(kind)).frame(width: 8, height: 8)
-                        Text(kind == .workout ? "Workout" : kind == .practice ? "Practice" : kind == .game ? "Game" : "Mobility")
+                        Text(kind == .workout ? "Workout" : kind == .practice ? words.Practice : kind == .game ? words.Event : "Mobility")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppTheme.secondaryText)
                             .lineLimit(1)

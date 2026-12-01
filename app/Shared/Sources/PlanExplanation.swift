@@ -39,7 +39,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         case .afterPractice:
             summary = (practiceCovered ?? "You trained with the team today.") + " "
             if r.contains(.strengthAfterPractice) {
-                summary += "This week has no free day away from your games, so your strength session comes after practice: \(targets), longer than the usual add-on, with few leg sets so you still recover."
+                summary += "This week has no free day away from your \(day.events), so your strength session comes after \(day.practiceWord): \(targets), longer than the usual add-on, with few leg sets so you still recover."
             } else if r.contains(.weeklyHeavyLegs) {
                 summary += "Your legs haven't lifted for a week, so this short session adds one heavy leg lift with few sets: enough to keep your strength, not enough to slow your recovery."
             } else {
@@ -82,13 +82,13 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             if r.contains(.choseGymMadeLighter) { summary = "You said gym, but your body needs an easy day first. " + summary }
         case .mobility:
             switch decision.mobilityPurpose ?? .targeted {
-            case .preTraining: summary = r.contains(.gameToday) ? "Game day: a short movement prep, then save everything for the game." : "Movement prep: raise your temperature and get the joints moving before you train."
+            case .preTraining: summary = r.contains(.gameToday) ? "\(day.Event) day: a short movement prep, then save everything for the \(day.event)." : "Movement prep: raise your temperature and get the joints moving before you train."
             case .targeted: summary = "Range for the areas your sport loads most."
             case .recovery: summary = practiceCovered.map { "\($0) Easy movement now helps you feel fresher tomorrow." } ?? "Easy movement to feel fresher. It isn't training."
             case .eveningDownshift: summary = "A calm few minutes before bed: slower movement and slower breathing."
             }
             if r.contains(.choseLight) { summary = "You said something light today. " + summary }
-            else if r.contains(.choseGymMadeLighter) { summary = (r.contains(.gameToday) ? "You said gym, but the game is today's training. " : "You said gym, but your body needs an easy day first. ") + summary }
+            else if r.contains(.choseGymMadeLighter) { summary = (r.contains(.gameToday) ? "You said gym, but the \(day.event) is today's training. " : "You said gym, but your body needs an easy day first. ") + summary }
         case .travel:
             summary = "Away from home: strength with no equipment, so the week stays on track."
         case .rest:
@@ -184,7 +184,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
         // What the twin knows about this athlete that changed today.
         var twin: [String] = []
-        if r.contains(.twinSlowGameRecovery) { twin.append("you usually still feel a game two days later, so today stays light on the legs") }
+        if r.contains(.twinSlowGameRecovery) { twin.append("you usually still feel a \(day.event) two days later, so today stays light on the legs") }
         if r.contains(.twinLoadSpike) { twin.append("this week was bigger than your usual, so there's a little less volume and no hard conditioning") }
         if r.contains(.twinSpeedFocus) { twin.append("your strength is rising faster than your speed, so power and acceleration come first") }
         if !twin.isEmpty {

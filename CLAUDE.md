@@ -406,6 +406,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   development 14, performance 18, in/post season ≤ 12; a region with < 4 sets of room is full: the advisor looks elsewhere (need −0.8), and a
   session training it keeps its anchors, cuts accessories to 1 (2 in a full session), smaller work one set lighter (the sport's
   prevention staples keep theirs), no growing back (`WEEK_SETS_FULL`). Only ever less load or more rest; no number is a score.
+- Every sport in its own words (owner, 2026-12-01: "skiing can be dry land or on snow… not a match but a race. Do that for
+  every sport"; `SportLanguage.swift`, harness, all 60 sports + formats): event/events ("race", "meet", "match", "tournament",
+  "round", "regatta", "show", "contest"), verb/past ("Did you race?", "You raced yesterday"), practice word ("practice",
+  "training", "rehearsal"), practice kinds with what each covers (skiing On snow / Dry land, swimming In the pool / Dry land,
+  rowing On the water / Erg / Dry land, ice hockey On ice / Off-ice…), result kind, position label ("Event group",
+  "Discipline", "Weight class", "Weapon", "Seat"). `AcademyContent.family(forSport:)` returns the family in the sport's own
+  event words, so every existing `family.tokens["Event"]` call follows. The engine's reasons read `TrainingDay.event / events /
+  eventPast / practiceWord` (set in `TodayEngine`): "Race tomorrow — legs stay fresh". Swimming says "race", golf "round"
+  (owner kept these, 2026-12-01).
 - Small motion, Home + Workout (owner, 2026-11-30; the twin side waits for its rework): `riseIn(order)` (one fade + 10 pt
   rise on first show, staggered: glance tiles, week tiles), `.notice` transition for Home's notices, glance values and
   "N of M done" roll (`numericText`), a done step's check pops in, the day-complete check bounces once per run, Start

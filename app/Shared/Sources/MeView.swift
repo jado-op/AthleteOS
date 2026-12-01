@@ -629,7 +629,7 @@ struct SportEditorSheet: View {
     var body: some View {
         Group {
             if choosingPosition, let sport {
-                StepScaffold(title: sport.positions.isEmpty ? "How you play" : "Position", subtitle: sport.name, onBack: { choosingPosition = false }, onConfirm: save) {
+                StepScaffold(title: sport.positions.isEmpty ? "How you play" : SportLanguage.of(sport.slug).positionLabel, subtitle: sport.name, onBack: { choosingPosition = false }, onConfirm: save) {
                     PositionChooser(sport: sport, selection: $positionSlug, format: $formatSlug)
                 }
             } else {

@@ -36,6 +36,8 @@ struct ReflectionSheet: View {
     var hadGame = false
     /// Whose twin a rated practice teaches ("Your twin learned …" on Home).
     var athlete: Athlete?
+    /// The athlete's sport in its own words.
+    private var words: SportLanguage { SportLanguage.of(athlete?.activeSport?.sportSlug ?? sportSlug, format: athlete?.activeSport?.formatSlug) }
     let onSaved: () -> Void
     @State private var insight: String?
     @State private var wentWellNote = ""
@@ -283,19 +285,20 @@ struct ReflectionSheet: View {
             }
         case .practice:
             VStack(spacing: 0) {
-                scale("How did practice go?", EveningOptions.practice + [EveningOptions.skippedPractice], selection: $practice)
+                scale("How did \(words.practice) go?", EveningOptions.practice + [EveningOptions.skippedPractice], selection: $practice)
                 skipFooter(.practice)
             }
         case .practiceEffort:
             practiceEffortPage
         case .gameRating:
             VStack(spacing: 0) {
-                scale("How did you play?", GameEvening.ratings, selection: $gameRating)
+                // The sport's words (`SportLanguage`): "How did the race go?" — never "How did you play?" to a skier.
+                scale(words.howDidItGo, GameEvening.ratings, selection: $gameRating)
                 skipFooter(.gameRating)
             }
         case .gamePlayed:
             VStack(spacing: 0) {
-                QuestionPage(progress: progress, question: "Did you play?", hint: "How much of the \(gameToRate?.event ?? "game") you were on.",
+                QuestionPage(progress: progress, question: words.didYou, hint: "How much of the \(gameToRate?.event ?? "game") you were on.",
                              buttonTitle: gamePlayed == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
                              onButton: { next(from: .gamePlayed) }, tone: .mind) {
                     ChoiceGrid(GameEvening.Played.allCases, title: { (played: GameEvening.Played) -> String in played.title },

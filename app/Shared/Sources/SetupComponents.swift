@@ -145,7 +145,7 @@ struct PositionChooser: View {
             }
             if !sport.positions.isEmpty {
                 if format != nil, !sport.formatList.isEmpty {
-                    Text("Position")
+                    Text(SportLanguage.of(sport.slug).positionLabel)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                 }
