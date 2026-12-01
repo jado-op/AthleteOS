@@ -64,5 +64,9 @@ final class PushUpLoadTests: XCTestCase {
         history.recoveryOverride[.upper] = 2
         history.pushUps = PushUpLoad.Exposure(daysAgo: 1, count: 160)
         XCTAssertTrue(history.upperHeldByPushUps)
+        // A gym upper session yesterday holds it anyway: the reason stays the gym session.
+        history.gymUpperDaysSince = 1
+        history.gymUpperRecovery = 2
+        XCTAssertFalse(history.upperHeldByPushUps)
     }
 }

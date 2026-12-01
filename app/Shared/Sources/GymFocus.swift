@@ -136,10 +136,15 @@ public struct GymHistory: Sendable, Equatable {
     /// A big push-up day that holds the upper body (`PushUpLoad`), so the advisor can name it.
     public var pushUps: PushUpLoad.Exposure? = nil
 
-    /// The upper body waits only because of push-ups (no gym session would hold it).
+    /// The upper body's gym-only clock, before push-ups were folded in (nil: no gym upper session in two weeks).
+    public var gymUpperDaysSince: Int? = nil
+    public var gymUpperRecovery: Int = GymRegion.upper.recoveryDays
+
+    /// The upper body waits only because of push-ups: the gym sessions alone would have it ready.
     var upperHeldByPushUps: Bool {
-        guard let push = pushUps, let since = daysSince[.upper], since == push.daysAgo else { return false }
-        return since < recoveryDays(.upper)
+        guard let push = pushUps, push.recoveryDays - push.daysAgo > 0 else { return false }
+        guard let gym = gymUpperDaysSince else { return true }
+        return gym >= gymUpperRecovery
     }
 
     /// Days until legs are ready, while only the twin's extra time holds them.

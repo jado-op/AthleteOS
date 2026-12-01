@@ -79,7 +79,8 @@ public enum ExternalWorkoutStore {
         recent = workouts
         guard let sportSlug else { return }
         let age = PlanGenerator.ageInYears(birthDate: birthDate, now: now)
-        for offset in [0, -1] {
+        // The same days the Health import covers (`HealthWorkoutInbox.importDays`): a late-syncing watch's practice counts too.
+        for offset in [0, -1, -2] {
             guard let day = calendar.date(byAdding: .day, value: offset, to: now),
                   PracticeSchedule.hasPractice(on: day, calendar: calendar),
                   let practice = PracticeSchedule.time(on: day, calendar: calendar),

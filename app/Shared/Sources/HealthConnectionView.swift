@@ -163,7 +163,9 @@ struct HealthConnectionView: View {
         if !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 {
             NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         }
-        workouts = ExternalWorkoutStore.recent
+        let calendar = Calendar.current
+        let since = calendar.date(byAdding: .day, value: -(HealthWorkoutInbox.importDays - 1), to: calendar.startOfDay(for: .now)) ?? .distantPast
+        workouts = ExternalWorkoutStore.recent.filter { $0.start >= since }
         loadingWorkouts = false
     }
 

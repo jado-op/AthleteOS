@@ -204,6 +204,8 @@ enum GymHistoryBuilder {
         history.legsTwinDays = legsTwin
         // A big push-up day is an upper-body session: only ever more rest (owner, 2026-12-01).
         if let push = PushUpLoad.exposure(pushUps, today: now, calendar: calendar) {
+            history.gymUpperDaysSince = history.daysSince[.upper]
+            history.gymUpperRecovery = history.recoveryDays(.upper)
             let merged = PushUpLoad.merge(daysSince: history.daysSince[.upper], recovery: history.recoveryDays(.upper), with: push)
             if push.daysAgo < (history.daysSince[.upper] ?? 99) { history.pushUps = push }
             history.daysSince[.upper] = merged.daysSince

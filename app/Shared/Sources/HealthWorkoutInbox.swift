@@ -75,18 +75,19 @@ enum HealthWorkoutInbox {
         if sessions.contains(where: { $0.healthKitWorkoutId == id }) || Set(imported.values).contains(id) {
             return ("In your training", false)
         }
-        if removed.contains(id) { return ("You said it wasn't training", true) }
         guard let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)),
               workout.start >= since else { return ("Older than \(importDays) days", false) }
-        if forced.contains(id) { return ("Counts next time the app opens", false) }
         if workout.end > now { return ("Still going", false) }
-        if duringPractice(workout, calendar: calendar) { return ("Counted as your practice", false) }
-        let needs = WorkoutTagging.minimumMinutes(activity: workout.activity)
-        if workout.minutes < needs { return ("Not counted: under \(needs) min", true) }
+        // Practice time: it is the practice (never also a workout, so no "Count it").
+        if duringPractice(workout, calendar: calendar) { return ("Practice time: it counts as your practice", false) }
         if sessions.contains(where: { abs($0.startedAt.timeIntervalSince(workout.start)) < 20 * 60 && $0.endedAt != nil }) {
             return ("Same time as a workout you logged here", false)
         }
-        return ("Counts next time the app opens", false)
+        if removed.contains(id) { return ("You said it wasn't training", true) }
+        if forced.contains(id) { return ("Counts next time the app opens", false) }
+        let needs = WorkoutTagging.minimumMinutes(activity: workout.activity)
+        if workout.minutes < needs { return ("Not counted: under \(needs) min", true) }
+        return ("Not counted yet", true)
     }
 
     private static let revisionKey = "health.workoutRevision"
