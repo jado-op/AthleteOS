@@ -313,7 +313,7 @@ struct HealthRecoveryWidget: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.75))
                 Text((reading.recovery ?? .learning).word)
-                    .font(.system(size: 44, weight: .bold))
+                    .font(.system(size: 44, weight: .semibold))
                     .tracking(-1.2)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
@@ -595,7 +595,7 @@ struct HealthWorkoutsWidget: View {
                 .accessibilityLabel("Route of the \(workout.activity.lowercased())")
             }
             Text(Self.effortWord(effort))
-                .font(.caption.weight(.bold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(effort >= 7 ? Color.black : AppTheme.ink)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)

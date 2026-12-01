@@ -298,7 +298,7 @@ public struct SpaceSection<Trailing: View>: View {
         // V8: a plain big label — the number and the hairline are gone.
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .font(.system(size: 24, weight: .bold))
+                .font(.system(size: 24, weight: .semibold))
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -587,7 +587,7 @@ public struct ConfirmToolbarItem: ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
             Button(action: action) {
                 Image(systemName: "checkmark")
-                    .font(.body.weight(.bold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(enabled ? AppTheme.ink : AppTheme.secondaryText)
             }
             .disabled(!enabled)
@@ -609,7 +609,7 @@ public struct ConfirmCircleButton: View {
     public var body: some View {
         Button(action: action) {
             Image(systemName: "checkmark")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(enabled ? AppTheme.onAccent : AppTheme.secondaryText)
                 .frame(width: 46, height: 46)
                 .background(enabled ? AppTheme.accent : AppTheme.fill, in: Circle())
@@ -835,7 +835,7 @@ public struct QuestionPage<Content: View>: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if !question.isEmpty {
                             Text(question)
-                                .font(.system(size: tone == nil ? 26 : 34, weight: .bold))
+                                .font(.system(size: tone == nil ? 26 : 34, weight: .semibold))
                                 .tracking(tone == nil ? 0 : -0.7)
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -863,28 +863,8 @@ public struct QuestionPage<Content: View>: View {
                     .padding(.bottom, 16)
             }
         }
-        // The flow's colour as light from the top (V8: colour where it has a job).
-        .background(alignment: .top) {
-            if let tone { QuestionGlow(tone: tone) }
-        }
+        // Unslop (2026-12-01): no wash behind the question; the flow's colour lives in its progress bar.
         .appScreen()
-    }
-}
-
-/// The light behind a question: the tone's aura from the top corner, fading
-/// into the black canvas well before the answers.
-struct QuestionGlow: View {
-    let tone: AuraTone
-
-    var body: some View {
-        ZStack {
-            RadialGradient(colors: tone.aura.map { $0.opacity(0.55) }, center: UnitPoint(x: 0.85, y: 0), startRadius: 0, endRadius: 420)
-            LinearGradient(colors: [(tone.base.last ?? .clear).opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
-        }
-        .frame(height: 440)
-        .ignoresSafeArea(edges: .top)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 
@@ -970,7 +950,7 @@ public struct ScreenTitle: View {
             // V3 type scale: page 32 bold, section 22 semibold, card 18–20,
             // body 15–17, secondary 14–15.
             Text(title)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 34, weight: .semibold))
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             if let subtitle {
@@ -1005,7 +985,7 @@ public struct SectionHeader<Trailing: View>: View {
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityAddTraits(.isHeader)
@@ -1033,7 +1013,7 @@ public struct SectionTitle: View {
 
     public var body: some View {
         Text(title)
-            .font(.title3.bold())
+            .font(.title3.weight(.semibold))
             .foregroundStyle(AppTheme.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

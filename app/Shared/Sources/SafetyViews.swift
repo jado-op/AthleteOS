@@ -25,7 +25,7 @@ struct ConcussionGuideContent: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Get emergency help now if…", systemImage: "cross.case.fill")
-                        .font(.title3.bold())
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.danger)
                     ForEach(ConcussionGuide.emergency, id: \.self) { sign in
                         Label(sign, systemImage: "exclamationmark.triangle.fill")
@@ -98,7 +98,7 @@ struct ConcussionGuideContent: View {
     private func list(_ title: String, _ lines: [String], icon: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.title3.bold())
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(AppTheme.ink)
             ForEach(lines, id: \.self) { line in
                 Label(line, systemImage: icon)
@@ -125,7 +125,7 @@ private struct SafetyTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 34, weight: .semibold))
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -160,7 +160,7 @@ struct LowEnergyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Low energy while training hard", systemImage: "battery.25")
-                .font(.title3.bold())
+                .font(.title3.weight(.semibold))
                 .foregroundStyle(AppTheme.accent)
             Text("You've felt drained on \(warning.lowDays) of your last \(warning.checkIns) check-ins, while training on \(warning.trainingDays) of the last 14 days. That can mean your body isn't getting enough food or sleep for the training. Worth talking about with a parent, coach or doctor.")
                 .font(.subheadline)

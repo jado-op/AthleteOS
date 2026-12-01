@@ -81,7 +81,7 @@ struct BriefingReaderView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.8))
                 Text(words(briefing.title))
-                    .font(.system(size: 34, weight: .bold))
+                    .font(.system(size: 34, weight: .semibold))
                     .tracking(-0.9)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -193,7 +193,7 @@ struct BriefingReaderView: View {
                 ForEach(Array((block.steps ?? []).enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .top, spacing: 12) {
                         Text("\(index + 1)")
-                            .font(.subheadline.weight(.bold).monospacedDigit())
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
                             .foregroundStyle(AppTheme.background)
                             .frame(width: 24, height: 24)
                             .background(Circle().fill(briefing.topic.color))
@@ -280,7 +280,7 @@ extension BriefingReaderView {
                             AcademyNavigation.shared.showingLessons = true
                         }
                     } label: {
-                        ListRow(systemImage: "book.closed", color: AuraTone.mind.mark, title: lesson.title,
+                        ListRow(systemImage: "book.closed", color: AppTheme.secondaryText, title: lesson.title,
                                 detail: "\(lesson.minutes) min lesson")
                     }
                     .buttonStyle(.pressable)

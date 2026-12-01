@@ -382,7 +382,7 @@ struct SkillSetupView: View {
                                 ItemThumbnail(item: item, size: 48)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.name)
-                                        .font(.subheadline.bold())
+                                        .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(AppTheme.ink)
                                         .multilineTextAlignment(.leading)
                                     Text(item.kind == "drill" ? "\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))" : "Builds what \(skill.name.lowercased()) needs · \(DoseFormatter.text(item.defaultDose))")
@@ -540,7 +540,7 @@ struct SkillBlockView: View {
                 .foregroundStyle(AppTheme.amber)
             VStack(alignment: .leading, spacing: 4) {
                 Text("What to expect")
-                    .font(.subheadline.bold())
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
                 Text(block.realisticExpectation)
                     .font(.footnote)
@@ -564,7 +564,7 @@ struct SkillBlockView: View {
                         Text("\(dayNumber)")
                     }
                 }
-                .font(.subheadline.bold())
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isLast ? AppTheme.ink : AppTheme.onAccent)
                 .frame(width: 34, height: 34)
                 .background(isLast ? AppTheme.fill : AppTheme.accent, in: Circle())
@@ -579,7 +579,7 @@ struct SkillBlockView: View {
                 Spacer(minLength: 0)
                 if day.estimatedMinutes > 0 {
                     Text("\(day.estimatedMinutes) min")
-                        .font(.caption.bold())
+                        .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -595,7 +595,7 @@ struct SkillBlockView: View {
                         ItemThumbnail(item: catalogueItem, size: 48)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
-                                .font(.subheadline.bold())
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                             Text(DoseFormatter.text(item.dose))

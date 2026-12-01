@@ -33,7 +33,7 @@ struct ProfileButton: View {
             Button { openMe() } label: {
                 Group {
                     if let initial {
-                        Text(initial).font(.headline.weight(.bold))
+                        Text(initial).font(.headline.weight(.semibold))
                     } else {
                         Image(systemName: "person.fill").font(.system(size: 16, weight: .semibold))
                     }

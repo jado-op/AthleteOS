@@ -166,7 +166,7 @@ struct ReportPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(recruiting == nil ? "Training report" : "Athlete profile").font(.system(size: 26, weight: .bold))
+                Text(recruiting == nil ? "Training report" : "Athlete profile").font(.system(size: 26, weight: .semibold))
                 Text([report.name, report.sport, report.position, "Age \(report.age)"].compactMap { $0 }.joined(separator: " · "))
                     .font(.system(size: 13))
                 Text(period).font(.system(size: 11)).foregroundStyle(.secondary)
@@ -215,7 +215,7 @@ struct ReportPage: View {
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, item in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.1).font(.system(size: 18, weight: .bold))
+                            Text(item.1).font(.system(size: 18, weight: .semibold))
                             Text(item.0).font(.system(size: 10)).foregroundStyle(.secondary)
                         }
                     }

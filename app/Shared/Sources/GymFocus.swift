@@ -26,7 +26,7 @@ public enum GymFocus: String, Codable, Sendable, CaseIterable, Identifiable {
 
     public var symbol: String {
         switch self {
-        case .auto: "sparkles"
+        case .auto: "list.bullet.clipboard"
         case .upper: "figure.arms.open"
         case .lower: "figure.step.training"
         case .core: "figure.core.training"

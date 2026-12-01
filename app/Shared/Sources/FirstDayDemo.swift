@@ -45,7 +45,7 @@ struct FirstDayDemo: View {
                             .font(.system(size: 44, weight: .semibold))
                             .foregroundStyle(AppTheme.brand)
                         Text(moment.title)
-                            .font(.system(size: 32, weight: .bold))
+                            .font(.system(size: 32, weight: .semibold))
                             .foregroundStyle(AppTheme.ink)
                         Text(moment.body)
                             .font(.title3)

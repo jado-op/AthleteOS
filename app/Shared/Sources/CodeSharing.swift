@@ -39,7 +39,7 @@ struct CodeShareView: View {
     var body: some View {
         VStack(spacing: 18) {
             Text(link.code)
-                .font(.system(size: 44, weight: .heavy, design: .monospaced))
+                .font(.system(size: 44, weight: .semibold, design: .monospaced))
                 .tracking(4)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)

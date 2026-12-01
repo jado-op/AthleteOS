@@ -199,7 +199,7 @@ struct CompetitionHubView: View {
                             BigFigure("\(days)", unit: "days to go", size: 84)
                         } else {
                             Text(days == 0 ? "Today" : "Tomorrow")
-                                .font(.system(size: 60, weight: .bold))
+                                .font(.system(size: 60, weight: .semibold))
                                 .tracking(-1.2)
                                 .foregroundStyle(AppTheme.ink)
                         }
@@ -222,9 +222,9 @@ struct CompetitionHubView: View {
                 // The twin, where it helps: before the game, what your best ones share.
                 if let bestGames {
                     HStack(alignment: .top, spacing: 12) {
-                        Image(systemName: "sparkles")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AuraTone.mind.mark)
+                        Image(systemName: "trophy")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
                             .padding(.top, 2)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
@@ -335,14 +335,14 @@ struct CompetitionHubView: View {
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 0) {
                 Button { routine = .breathing } label: {
-                    ListRow(systemImage: "wind", color: AppTheme.purple, title: "2-minute breathing", detail: "Calm your nerves or lock in")
+                    ListRow(systemImage: "wind", color: AppTheme.secondaryText, title: "2-minute breathing", detail: "Calm your nerves or lock in")
                 }
                 .buttonStyle(.pressable)
                 Divider().padding(.leading, 54)
                 Button {
                     if ProAccess.isPro { routine = .visualization } else { showingVisualizationPaywall = true }
                 } label: {
-                    ListRow(systemImage: "eye", color: AppTheme.purple, title: "Visualization", detail: "5 minutes: play the \(family.event) in your head first")
+                    ListRow(systemImage: "eye", color: AppTheme.secondaryText, title: "Visualization", detail: "5 minutes: play the \(family.event) in your head first")
                 }
                 .buttonStyle(.pressable)
             }
@@ -380,7 +380,7 @@ struct CompetitionHubView: View {
             ForEach(Array(focus.enumerated()), id: \.element.id) { index, point in
                 HStack(alignment: .top, spacing: 14) {
                     Text("\(index + 1)")
-                        .font(.title3.weight(.bold).monospacedDigit())
+                        .font(.title3.weight(.semibold).monospacedDigit())
                         .foregroundStyle(AuraTone.game.mark)
                         .frame(width: 22, alignment: .leading)
                     VStack(alignment: .leading, spacing: 5) {

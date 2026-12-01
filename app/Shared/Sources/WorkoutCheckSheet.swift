@@ -181,7 +181,7 @@ struct WorkoutCheckSheet: View {
                         .background(Color.white.opacity(0.16), in: Circle())
                     VStack(alignment: .leading, spacing: 3) {
                         Text(activity)
-                            .font(.title3.weight(.bold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(.white)
                         Text("\(when) · \(device)")
                             .font(.subheadline)
@@ -218,24 +218,6 @@ struct WorkoutCheckSheet: View {
     }
 
     /// Easy blue → steady teal → working ember → very hard red-orange → maximal red.
-    static func color(_ rating: Int) -> Color {
-        switch rating {
-        case ...2: Color(rgb: 0x6E9BFF)
-        case 3, 4: Color(rgb: 0x4FD1C5)
-        case 5, 6: Color(rgb: 0xFB923C)
-        case 7, 8: Color(rgb: 0xF2542D)
-        default: Color(rgb: 0xE11D48)
-        }
-    }
-
-    static func color(band: WorkoutTagging.Band) -> Color {
-        switch band {
-        case .light: color(2)
-        case .solid: color(5)
-        case .veryHard: color(8)
-        }
-    }
-
     // MARK: What it trained
 
     private struct RegionChoice: Identifiable {
@@ -289,7 +271,7 @@ struct WorkoutCheckSheet: View {
                         } label: {
                             HStack(spacing: 6) {
                                 Text(item.name).lineLimit(1)
-                                Image(systemName: "xmark").font(.caption.weight(.bold))
+                                Image(systemName: "xmark").font(.caption.weight(.semibold))
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
@@ -324,10 +306,10 @@ struct WorkoutCheckSheet: View {
                     let selected = chosen == band
                     Button { bands[region] = band } label: {
                         Text(band.title)
-                            .font(.subheadline.weight(.bold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(selected ? Color.black : AppTheme.ink)
-                            .frame(maxWidth: .infinity, minHeight: 46)
-                            .background(selected ? Self.color(band: band) : Color.white.opacity(0.06),
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(selected ? Color.white : Color.white.opacity(0.06),
                                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -352,7 +334,7 @@ struct WorkoutCheckSheet: View {
                             .font(.system(size: 60, weight: .light).monospacedDigit())
                             .foregroundStyle(.white)
                         Text(rating.map(WorkoutTagging.word) ?? "Not rated")
-                            .font(.title3.weight(.bold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.85))
                     }
                     Text("\(session.minutes) min of \(activity.lowercased()), counted as today's training.")
@@ -380,7 +362,7 @@ struct WorkoutCheckSheet: View {
                     }
                 }
             }
-            ListRow(systemImage: "figure.stand.line.dotted.figure.stand", color: AuraTone.mind.mark, title: "In your twin",
+            ListRow(systemImage: "figure.stand.line.dotted.figure.stand", color: AppTheme.secondaryText, title: "In your twin",
                     detail: "Body map and weekly training updated") { EmptyView() }
             if hurt {
                 Label("Stop that movement and get it checked. Tomorrow's plan stays lighter.", systemImage: "cross.case.fill")
@@ -500,9 +482,9 @@ struct IconTile: View {
     }
 }
 
-/// The session-effort scale (CR-10, Foster): the chosen number big in its
-/// colour with Foster's word and how it feels; 0–10 tiles tinted from easy
-/// blue to maximal red. Shared by the workout check and the evening's practice.
+/// The session-effort scale (CR-10, Foster): the chosen number big with Foster's word and how it feels;
+/// 0–10 as one neutral row of tiles, the picked one lit (unslop, 2026-12-01: no rainbow).
+/// Shared by the workout check and the evening's practice.
 struct EffortScale: View {
     @Binding var rating: Int?
     /// A measured hint (heart rate), shown as a dot — never pre-picked.
@@ -515,14 +497,14 @@ struct EffortScale: View {
                 if let rating {
                     Text("\(rating)")
                         .font(.system(size: 64, weight: .light).monospacedDigit())
-                        .foregroundStyle(WorkoutCheckSheet.color(rating))
+                        .foregroundStyle(AppTheme.ink)
                         .contentTransition(.numericText())
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(rating.map(WorkoutTagging.word) ?? "Pick a number")
-                        .font(.title3.weight(.bold))
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
-                    Text(rating.map(WorkoutTagging.feel) ?? "0 is rest, 10 is the hardest you can go.")
+                    Text(rating.map(WorkoutTagging.feel) ?? "0 is rest, 10 is the hardest you can go")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -544,25 +526,24 @@ struct EffortScale: View {
     }
 
     private func tile(_ value: Int) -> some View {
+        // Unslop (2026-12-01): one neutral scale, the picked number lit — not a rainbow.
         let selected = rating == value
-        let color = WorkoutCheckSheet.color(value)
         return Button { rating = value } label: {
             Text("\(value)")
-                .font(.title3.weight(.bold).monospacedDigit())
-                .foregroundStyle(selected ? Color.black : color)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(selected ? color : color.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .foregroundStyle(selected ? Color.black : AppTheme.ink)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(selected ? Color.white : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(color.opacity(selected ? 0 : 0.35), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.white.opacity(selected ? 0 : 0.08), lineWidth: 1)
                 }
                 .overlay(alignment: .topTrailing) {
                     if estimate == value {
-                        Circle().fill(selected ? Color.black : Color.white).frame(width: 6, height: 6).padding(7)
+                        Circle().fill(selected ? Color.black : AuraTone.training.mark).frame(width: 6, height: 6).padding(8)
                     }
                 }
-                .scaleEffect(selected ? 1.06 : 1)
-                .animation(.spring(response: 0.25, dampingFraction: 0.7), value: selected)
+                .animation(.easeOut(duration: 0.15), value: selected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(value), \(WorkoutTagging.word(value))")

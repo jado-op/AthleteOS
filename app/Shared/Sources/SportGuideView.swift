@@ -129,7 +129,7 @@ struct SportGuideView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.8))
                 Text(AthleteStats.phaseLabel(phase))
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 30, weight: .semibold))
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                 Text(guide.seasonAdvice(for: phase))
@@ -170,7 +170,7 @@ struct SportGuideView: View {
             ForEach(Array(guide.succeed.enumerated()), id: \.offset) { i, tip in
                 HStack(alignment: .top, spacing: 14) {
                     Text("\(i + 1)")
-                        .font(.headline.weight(.bold))
+                        .font(.headline.weight(.semibold))
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(width: 34, height: 34)
                         .background(AppTheme.accent, in: Circle())
@@ -297,7 +297,7 @@ struct SportGuideView: View {
                 Button { detailItem = item } label: {
                     HStack(spacing: 6) {
                         Text(item?.name ?? displayName(forSlug: s)).lineLimit(1)
-                        if item != nil { Image(systemName: "chevron.right").font(.caption2.weight(.bold)) }
+                        if item != nil { Image(systemName: "chevron.right").font(.caption2.weight(.semibold)) }
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
@@ -342,12 +342,12 @@ struct SportGuideView: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Image(systemName: done ? "checkmark.seal.fill" : "questionmark.bubble.fill")
-                    .font(.title2.weight(.bold))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(width: 52, height: 52)
                     .background(done ? Duo.gold : AuraTone.mind.mark, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(done ? "Quiz passed" : "Test yourself").font(.title3.weight(.bold)).foregroundStyle(AppTheme.ink)
+                    Text(done ? "Quiz passed" : "Test yourself").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
                     Text(done ? "Passed. Take it again any time." : "\(guide.quiz.count) questions about \(sportName).")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)

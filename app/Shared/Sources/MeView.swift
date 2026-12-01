@@ -333,7 +333,7 @@ struct MeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Button { activeSheet = .name } label: {
                         Text(athlete.displayName.flatMap { $0.isEmpty ? nil : $0 } ?? "Add your name")
-                            .font(.system(size: hasName ? 48 : 30, weight: .bold))
+                            .font(.system(size: hasName ? 48 : 30, weight: .semibold))
                             .foregroundStyle(hasName ? AppTheme.ink : AppTheme.secondaryText)
                             .lineLimit(2)
                             .minimumScaleFactor(0.6)
@@ -406,12 +406,14 @@ struct MeView: View {
         Divider().overlay(AppTheme.hairline).padding(.leading, 50)
     }
 
+    /// Unslop (2026-12-01): one quiet icon colour for every row; only a warning keeps its red.
     private func menuIcon(_ name: String, tint: Color) -> some View {
-        Image(systemName: name)
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(tint)
-            .frame(width: 34, height: 34)
-            .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        let color = tint == AppTheme.danger ? AppTheme.danger : AppTheme.secondaryText
+        return Image(systemName: name)
+            .font(.system(size: 15, weight: .regular))
+            .foregroundStyle(color)
+            .frame(width: 32, height: 32)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     private func menuRow(_ title: String, icon: String, tint: Color, detail: String, action: @escaping () -> Void) -> some View {
@@ -953,7 +955,7 @@ struct DataExportView: View {
     private func exportStat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.title2.bold())
+                .font(.title2.weight(.semibold))
                 .foregroundStyle(AppTheme.ink)
             Text(label)
                 .font(.caption)

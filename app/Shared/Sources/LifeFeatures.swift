@@ -120,7 +120,7 @@ struct EmergencyCardDisplay: View {
 
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased()).font(.caption.weight(.bold)).tracking(0.8).foregroundStyle(AppTheme.secondaryText)
+            Text(label).font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
             Text(value).font(.body.weight(.semibold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
         }
     }

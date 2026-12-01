@@ -25,7 +25,7 @@ struct WebLoginApproveSheet: View {
                     if let info, done == nil, info.status == "pending" {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Computer").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
-                            Text(info.device ?? "A web browser").font(.title2.bold()).foregroundStyle(AppTheme.ink)
+                            Text(info.device ?? "A web browser").font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink)
                             Text("Only approve if you're at that computer right now. It stays signed in for 12 hours, or until you sign out there.")
                                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -109,7 +109,7 @@ struct CoachDashboardCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("On a computer").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
-            Text("The coach dashboard").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+            Text("The coach dashboard").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
             Text("Open \(CoachDashboard.shortURL) and scan the code with your iPhone camera. No password.")
                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

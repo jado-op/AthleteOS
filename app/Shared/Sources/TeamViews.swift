@@ -151,7 +151,7 @@ struct MyTeamView: View {
                         ShareHealthToggle(team: team)
                     }
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Join a team").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+                        Text("Join a team").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
                         CodeField(placeholder: "Team code from your coach", text: $code)
                         TextField("Your name on the team", text: $nickname)
                             .font(.title3)
@@ -190,7 +190,7 @@ struct MyTeamView: View {
                         .buttonStyle(.pressable)
                     }
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Athletic trainer").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+                        Text("Athletic trainer").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
                         Text("Enter the trainer code the coach gave you. You'll see the pain reports and training pauses athletes choose to share.")
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -339,7 +339,7 @@ struct CoachView: View {
                         CoachDashboardCard()
                     }
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("New team").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+                        Text("New team").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
                         TextField("Team name, e.g. Varsity Soccer", text: $newTeamName)
                             .font(.title3)
                             .padding(16)
@@ -648,7 +648,7 @@ struct TeamBoardView: View {
             SectionHeader("Athletic trainer", subtitle: "With this code a trainer sees the pain reports and training pauses athletes choose to share. Nothing else.")
             if let trainerCode {
                 Text(trainerCode)
-                    .font(.system(size: 30, weight: .bold, design: .monospaced))
+                    .font(.system(size: 30, weight: .semibold, design: .monospaced))
                     .foregroundStyle(AppTheme.ink)
                     #if os(iOS)
                     .textSelection(.enabled)
@@ -741,7 +741,7 @@ struct AssignWorkoutSheet: View {
                         .font(.headline)
                     field("Title, e.g. Recovery day", text: $title)
                     field("Note for the team (optional)", text: $note)
-                    Text("Exercises").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+                    Text("Exercises").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
                     ForEach(Array(chosen.enumerated()), id: \.offset) { index, item in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -894,7 +894,7 @@ struct ParentSummaryView: View {
     /// The same summary by email every Sunday, once the parent confirms.
     private var emailSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Every Sunday by email").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+            Text("Every Sunday by email").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
             if let email {
                 Label(email.confirmed ? "Sent to \(email.email) every Sunday" : "Waiting for \(email.email) to confirm",
                       systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")

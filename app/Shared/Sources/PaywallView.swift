@@ -117,7 +117,7 @@ public struct PaywallView: View {
             ForEach(features, id: \.self) { feature in
                 HStack(spacing: 12) {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .heavy))
+                        .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(width: 24, height: 24)
                         .background(AppTheme.accent, in: Circle())
@@ -181,7 +181,7 @@ public struct PaywallView: View {
                     Text(title).font(.headline).foregroundStyle(AppTheme.ink)
                     if let badge {
                         Text(badge)
-                            .font(.caption2.bold())
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(AppTheme.onAccent)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
@@ -213,20 +213,15 @@ public struct PaywallView: View {
                         Text(isYearly ? "Yearly" : "Monthly")
                             .font(.headline)
                             .foregroundStyle(AppTheme.ink)
+                        // Unslop (2026-12-01): the saving is quiet text, not a coloured badge.
                         if let offer = offer(for: product), let reduced = reductionText(offer, regular: product) {
                             Text(reduced)
-                                .font(.caption2.bold())
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(AppTheme.brand, in: Capsule())
+                                .font(.footnote.monospacedDigit())
+                                .foregroundStyle(AppTheme.secondaryText)
                         } else if isYearly, let saving = savingText {
                             Text(saving)
-                                .font(.caption2.bold())
-                                .foregroundStyle(AppTheme.onAccent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(AppTheme.accent, in: Capsule())
+                                .font(.footnote.monospacedDigit())
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
                     }
                     if let offer = offer(for: product) {
@@ -234,16 +229,16 @@ public struct PaywallView: View {
                         if offer.paymentMode == .freeTrial {
                             let total = offer.periodCount * offer.period.value
                             Text("Free for \(total) \(unitWord(offer.period.unit, count: total))")
-                                .font(.title3.bold())
-                                .foregroundStyle(AppTheme.brand)
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(AppTheme.ink)
                         } else {
                             HStack(spacing: 6) {
                                 Text(product.displayPrice)
                                     .strikethrough()
                                     .foregroundStyle(AppTheme.secondaryText)
                                 Text(offer.displayPrice)
-                                    .font(.title3.bold())
-                                    .foregroundStyle(AppTheme.brand)
+                                    .font(.title3.weight(.semibold))
+                                    .foregroundStyle(AppTheme.ink)
                                 Text("/ \(unitWord(offer.period.unit, count: 1))")
                                     .foregroundStyle(AppTheme.ink)
                             }
@@ -251,10 +246,10 @@ public struct PaywallView: View {
                         }
                         // What it renews at, as readable as the offer itself.
                         Text(offer.paymentMode == .freeTrial
-                             ? "Then \(product.displayPrice) per \(product.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")."
+                             ? "Then \(product.displayPrice) per \(product.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")"
                              : offerTerms(offer, regular: product))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(isYearly
@@ -285,15 +280,16 @@ public struct PaywallView: View {
         let span = "\(total) \(unitWord(offer.period.unit, count: total))"
         let renewal = "\(regular.displayPrice)/\(regular.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")"
         switch offer.paymentMode {
-        case .freeTrial: return "Free for your first \(span), then \(renewal)."
-        case .payUpFront: return "\(offer.displayPrice) for your first \(span), then \(renewal)."
-        default: return "\(offer.displayPrice)/\(unitWord(offer.period.unit, count: 1)) for your first \(span), then \(renewal)."
+        case .freeTrial: return "Free for your first \(span), then \(renewal)"
+        case .payUpFront: return "\(offer.displayPrice) for your first \(span), then \(renewal)"
+        default: return "\(offer.displayPrice)/\(unitWord(offer.period.unit, count: 1)) for your first \(span), then \(renewal)"
         }
     }
 
     /// "−67%": how much lower the offer is than the regular price per period.
     private func reductionText(_ offer: Product.SubscriptionOffer, regular: Product) -> String? {
-        if offer.paymentMode == .freeTrial { return "Free" }
+        // A free trial already says "Free for 7 days" in the row: no second badge.
+        if offer.paymentMode == .freeTrial { return nil }
         guard offer.paymentMode == .payAsYouGo, regular.price > 0,
               offer.period.unit == regular.subscription?.subscriptionPeriod.unit else { return nil }
         let percent = NSDecimalNumber(decimal: (1 - offer.price / regular.price) * 100).intValue

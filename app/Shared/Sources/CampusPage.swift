@@ -106,7 +106,7 @@ struct CampusAsksSection: View {
                     .buttonStyle(.quiet)
                 }
                 Text(family.fill(question.prompt))
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: 22, weight: .semibold))
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -254,7 +254,7 @@ struct CampusReadingSection: View {
                             }
                             Spacer(minLength: 8)
                             if state.read[briefing.id] != nil {
-                                Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(AppTheme.green)
+                                Image(systemName: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.green)
                             }
                         }
                         .padding(.vertical, 10)
@@ -264,7 +264,7 @@ struct CampusReadingSection: View {
                 }
             }
             Button { showingMentalSkills = true } label: {
-                ListRow(systemImage: "brain.head.profile", color: AuraTone.mind.mark, title: "Mental skills",
+                ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: "Mental skills",
                         detail: "Confidence, focus, talking it through")
             }
             .buttonStyle(.pressable)

@@ -76,7 +76,7 @@ struct ExerciseProgressListView: View {
                                 if let best = summary.best {
                                     VStack(alignment: .trailing, spacing: 2) {
                                         Text(best)
-                                            .font(.subheadline.bold())
+                                            .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(AppTheme.ink)
                                         Text("best")
                                             .font(.caption2)
@@ -227,7 +227,7 @@ struct ExerciseProgressDetailView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(point.date.formatted(.dateTime.weekday(.abbreviated).month().day()))
-                                .font(.subheadline.bold())
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink)
                             Text(countedNoun(point.sets, "set"))
                                 .font(.caption)

@@ -56,11 +56,11 @@ struct ReadinessTile: View {
             HStack(spacing: 8) {
                 Circle().fill(tint).frame(width: large ? 18 : 14, height: large ? 18 : 14)
                 Text(paused ? "Paused" : (member.checkedInToday ? BoardBand.label(band) : "No check-in"))
-                    .font((large ? Font.headline : Font.subheadline).weight(.bold))
+                    .font((large ? Font.headline : Font.subheadline).weight(.semibold))
                     .foregroundStyle(member.checkedInToday || paused ? AppTheme.ink : AppTheme.secondaryText)
             }
             Text(member.nickname)
-                .font(.system(size: large ? 34 : 24, weight: .bold))
+                .font(.system(size: large ? 34 : 24, weight: .semibold))
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -116,12 +116,12 @@ struct SidelineView: View {
             VStack(alignment: .leading, spacing: 22) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("SIDELINE").font(.caption.weight(.bold)).tracking(2).foregroundStyle(AppTheme.brand)
-                        Text(team.name).font(.system(size: 44, weight: .bold)).foregroundStyle(AppTheme.ink)
+                        Text("Sideline").font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                        Text(team.name).font(.system(size: 44, weight: .semibold)).foregroundStyle(AppTheme.ink)
                     }
                     Spacer()
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.title2.weight(.bold)).foregroundStyle(AppTheme.ink)
+                        Image(systemName: "xmark").font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink)
                             .frame(width: 56, height: 56).background(AppTheme.fill, in: Circle())
                     }
                     .accessibilityLabel("Close sideline mode")
@@ -161,7 +161,7 @@ struct SidelineView: View {
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
             ForEach(counts, id: \.0) { item in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(item.1)").font(.system(size: 40, weight: .bold).monospacedDigit()).foregroundStyle(item.2)
+                    Text("\(item.1)").font(.system(size: 40, weight: .semibold).monospacedDigit()).foregroundStyle(item.2)
                     Text(item.0).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

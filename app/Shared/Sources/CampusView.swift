@@ -274,7 +274,7 @@ struct CampusView: View {
             SportGuideCard(athlete: athlete) { showingGuide = true }
             if let lesson = positionLesson {
                 Button { playing = lesson } label: {
-                    ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.brand, title: "Know your position",
+                    ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.secondaryText, title: "Know your position",
                             detail: "\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)")
                 }
                 .buttonStyle(.plain)
@@ -361,7 +361,7 @@ struct CampusView: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                             Text(next.lesson.title)
-                                .font(.system(size: 24, weight: .bold))
+                                .font(.system(size: 24, weight: .semibold))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -371,7 +371,7 @@ struct CampusView: View {
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "play.fill")
-                            .font(.footnote.weight(.bold))
+                            .font(.footnote.weight(.semibold))
                             .foregroundStyle(Color.black)
                             .frame(width: 44, height: 44)
                             .background(Circle().fill(Color.white))
@@ -452,7 +452,7 @@ struct CampusView: View {
             let steps = CampusReview.questions(for: ids).map { CampusStep.question($0) }
             if !steps.isEmpty { reviewing = ReviewSession(lessonIDs: ids, steps: steps) }
         } label: {
-            ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.orange, title: "Review · 2 min",
+            ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Review · 2 min",
                     detail: "\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh")
                 .padding(12)
                 .glassSurface(cornerRadius: 16)
@@ -753,11 +753,11 @@ private struct TeachCard: View {
                 .foregroundStyle(AuraTone.mind.mark)
             if forYou || example {
                 Label(section.heading, systemImage: forYou ? "person.fill.checkmark" : "figure.run")
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(AppTheme.ink)
             } else {
                 Text(section.heading)
-                    .font(.system(size: 26, weight: .bold))
+                    .font(.system(size: 26, weight: .semibold))
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -802,7 +802,7 @@ private struct QuestionView: View {
             switch question {
             case .choice(let prompt, let options, let answer, _):
                 title("Choose the right answer")
-                Text(prompt).font(.title2.weight(.bold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+                Text(prompt).font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
                 let order = stableOrder(options.count, seed: prompt)
                 VStack(spacing: 12) {
                     ForEach(order, id: \.self) { i in
@@ -811,7 +811,7 @@ private struct QuestionView: View {
                 }
             case .trueFalse(let statement, let answer, _):
                 title("True or false?")
-                Text(statement).font(.title2.weight(.bold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+                Text(statement).font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 12) {
                     tile("True", index: 0, answer: answer ? 0 : 1)
                     tile("False", index: 1, answer: answer ? 0 : 1)
@@ -861,7 +861,7 @@ private struct QuestionView: View {
 
     private func sentence(before: String, after: String) -> some View {
         let blank = fillWord ?? "        "
-        return (Text(before + " ") + Text(blank).underline().foregroundColor(Duo.blueLip).bold() + Text(" " + after))
+        return (Text(before + " ") + Text(blank).underline().foregroundColor(Duo.blueLip).fontWeight(.semibold) + Text(" " + after))
             .font(.title2.weight(.semibold))
             .foregroundStyle(AppTheme.ink)
             .lineSpacing(10)

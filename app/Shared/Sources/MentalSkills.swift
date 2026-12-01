@@ -146,14 +146,14 @@ struct MentalSkillsView: View {
                     VStack(spacing: 0) {
                         ForEach(MentalSkill.allCases.filter { !MentalSkillFeedback.isDeclined($0) }) { skill in
                             Button { open = skill } label: {
-                                ListRow(systemImage: "brain.head.profile", color: AppTheme.ink, title: skill.title,
+                                ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: skill.title,
                                         detail: MentalSkillFeedback.isRetired(skill) ? "You said it didn't help — set aside" : skill.oneLine)
                             }
                             .buttonStyle(.plain)
                             Divider().padding(.leading, 54)
                         }
                         Button { drafting = true } label: {
-                            ListRow(systemImage: "text.bubble", color: AppTheme.ink, title: "Talking to your coach or a parent",
+                            ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talking to your coach or a parent",
                                     detail: "A draft you can change and send yourself")
                         }
                         .buttonStyle(.plain)
@@ -191,7 +191,7 @@ struct MentalSkillSheet: View {
                         ForEach(Array(skill.steps.enumerated()), id: \.offset) { index, step in
                             HStack(alignment: .top, spacing: 12) {
                                 Text("\(index + 1)")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(AppTheme.onAccent)
                                     .frame(width: 28, height: 28)
                                     .background(AppTheme.accent, in: Circle())

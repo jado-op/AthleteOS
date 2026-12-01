@@ -133,7 +133,7 @@ struct HeroCTALabel: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(title)
-            Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
+            Image(systemName: "arrow.right").font(.subheadline.weight(.semibold))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -257,11 +257,16 @@ struct GlanceTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(label)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.75))
-                    .lineLimit(1)
+            VStack(alignment: .leading, spacing: 8) {
+                // Quiet tiles (unslop, 2026-12-01): the now slot above carries the screen's one aura; a tile's
+                // colour is only the small dot that says what it is about.
+                HStack(spacing: 8) {
+                    Circle().fill(tone.mark).frame(width: 6, height: 6)
+                    Text(label)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .lineLimit(1)
+                }
                 Text(value)
                     .font(.system(size: 24, weight: .semibold))
                     .monospacedDigit()
@@ -273,17 +278,17 @@ struct GlanceTile: View {
                     .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: value)
                 Text(detail)
                     .font(.caption)
-                    .foregroundStyle(AppTheme.ink.opacity(0.6))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-            .padding(14)
-            .background(AuraBackground(tone, focus: UnitPoint(x: 0.25, y: 0.3), radius: 110))
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(16)
+            .background(Color.white.opacity(0.05))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
             }
         }
@@ -390,14 +395,14 @@ struct PlanStepRow: View {
         switch row.state {
         case .done:
             Image(systemName: "checkmark")
-                .font(.caption.weight(.bold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.green)
                 .frame(width: 28, height: 28)
                 .background(AppTheme.green.opacity(0.15), in: Circle())
                 .transition(.scale(scale: 0.4).combined(with: .opacity))
         case .now:
             Text(number)
-                .font(.footnote.weight(.bold).monospacedDigit())
+                .font(.footnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 28, height: 28)
                 .background(accent.opacity(0.35), in: Circle())

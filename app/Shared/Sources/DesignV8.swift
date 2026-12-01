@@ -125,7 +125,7 @@ public struct Headline: View {
 
     public var body: some View {
         text
-            .font(.system(size: size, weight: .bold))
+            .font(.system(size: size, weight: .semibold))
             .tracking(-0.7)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,7 +191,7 @@ public struct SectionLabel<Trailing: View>: View {
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .font(.system(size: 24, weight: .bold))
+                .font(.system(size: 24, weight: .semibold))
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -280,7 +280,7 @@ public struct QuestionStep<Content: View>: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(question)
-                            .font(.system(size: 34, weight: .bold))
+                            .font(.system(size: 34, weight: .semibold))
                             .tracking(-0.7)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)

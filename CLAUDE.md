@@ -287,6 +287,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   The V7 and V5 sections below are history: where they name violet, telemetry or starfield,
   V8 wins.
 
+- Unslop polish pass (owner, 2026-12-01: "/unslop the whole app", polish mode; the Twin left for its rework): **one aura per
+  screen** — Home's now slot, Workout's training card, Campus's continue card, the gym advice card. Home's glance tiles and the
+  Workout week tiles are quiet surfaces (`white 0.05`, today a step up), a tile's tone only a 6 pt dot. Question flows have no
+  colour wash (`QuestionGlow` gone; the tone stays in the progress bar). Effort 0–10 and the region effort words are one
+  neutral row, the pick lit white (no rainbow). Icons in rows (Me, Campus, check-in, list rows) are one quiet colour
+  (`secondaryText`), only a warning keeps red. No sparkles (the advisor's "You pick" is `list.bullet.clipboard`). Weights:
+  semibold at most outside the Twin; no uppercase tracked labels; no exclamation marks; quiet text instead of coloured price
+  badges on the paywall. Don't bring back tinted icon tiles, washes or extra auras.
+
 ## Design (V7, owner 2026-11-18: "space", done smart — superseded by V8)
 - Deep space, not decoration: `AppBackground` is a quiet seeded starfield (`Starfield`) with two
   faint nebulae, coloured by the time of day (`SkyPalette`: dawn plum/rose, day deep blue with dimmer stars,

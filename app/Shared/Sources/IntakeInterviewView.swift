@@ -185,7 +185,7 @@ struct IntakeInterviewView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.mutedText)
             Text(family.fill(question.prompt))
-                .font(.system(size: 32, weight: .bold))
+                .font(.system(size: 32, weight: .semibold))
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)

@@ -380,7 +380,7 @@ public struct LiveSessionView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 Text(currentItem?.name ?? displayName(forSlug: current.itemSlug))
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 30, weight: .semibold))
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(2)
@@ -477,7 +477,7 @@ public struct LiveSessionView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.bold))
+                            .font(.caption.weight(.semibold))
                     }
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.75))
@@ -502,13 +502,13 @@ public struct LiveSessionView: View {
             AuraCard(.game, focus: UnitPoint(x: 0.15, y: 0.5), radius: 160, padding: 18) {
                 HStack(spacing: 16) {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 34, weight: .bold))
+                        .font(.system(size: 34, weight: .semibold))
                         .foregroundStyle(AppTheme.ink)
                         .frame(width: 76, height: 76)
                         .background(Color.white.opacity(0.18), in: Circle())
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Every set done.")
-                            .font(.title2.weight(.bold))
+                            .font(.title2.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                         Text("Finish to save it — or add an exercise for more.")
                             .font(.subheadline)
@@ -552,13 +552,13 @@ public struct LiveSessionView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(text)
-                    .font(.system(size: size, weight: .bold).monospacedDigit())
+                    .font(.system(size: size, weight: .semibold).monospacedDigit())
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
                 Image(systemName: editingDose ? "chevron.up" : "pencil")
-                    .font(.system(size: size * 0.5, weight: .bold))
+                    .font(.system(size: size * 0.5, weight: .semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.6))
             }
             .frame(minHeight: 44, alignment: .leading)
@@ -624,7 +624,7 @@ public struct LiveSessionView: View {
                           value: LiveSet.clock(reading.remaining), caption: caption, size: 112)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title)
-                        .font(.title2.weight(.bold))
+                        .font(.title2.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -718,7 +718,7 @@ public struct LiveSessionView: View {
             updateActivity()
         } label: {
             Text(delta < 0 ? "\u{2212}15 s" : "+15 s")
-                .font(.subheadline.weight(.bold).monospacedDigit())
+                .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, 14)
                 .frame(minWidth: 64, minHeight: 44)
@@ -771,7 +771,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Where does it hurt?")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 30, weight: .semibold))
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                 Text("Pain means stop. Pick the place and the next workouts leave it alone.")
@@ -790,7 +790,7 @@ public struct LiveSessionView: View {
                                 .foregroundStyle(area == .head ? AppTheme.danger : AppTheme.ink)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.bold))
+                                .font(.caption.weight(.semibold))
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
                         .padding(.horizontal, 16)
@@ -812,7 +812,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(currentItem?.name ?? "How to do it")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 30, weight: .semibold))
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                 if let currentItem {
@@ -859,7 +859,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 Text("This workout")
-                    .font(.system(size: 30, weight: .bold))
+                    .font(.system(size: 30, weight: .semibold))
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                     .padding(.bottom, 12)
@@ -875,9 +875,9 @@ public struct LiveSessionView: View {
                                 Circle()
                                     .fill(finished ? AppTheme.green : (position == index ? AuraTone.training.mark : Color.white.opacity(0.1)))
                                 if finished {
-                                    Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(Color.black)
+                                    Image(systemName: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(Color.black)
                                 } else {
-                                    Text("\(position + 1)").font(.footnote.weight(.bold)).foregroundStyle(AppTheme.ink)
+                                    Text("\(position + 1)").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.ink)
                                 }
                             }
                             .frame(width: 30, height: 30)
@@ -1498,7 +1498,7 @@ struct BigStepper: View {
         HStack {
             Button(action: onMinus) {
                 Image(systemName: "minus")
-                    .font(.title2.bold())
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
                     .frame(width: 60, height: 60)
                     .background(AppTheme.fill, in: Circle())
@@ -1508,7 +1508,7 @@ struct BigStepper: View {
             Spacer()
             VStack(spacing: 2) {
                 Text(value)
-                    .font(.system(size: 34, weight: .bold).monospacedDigit())
+                    .font(.system(size: 34, weight: .semibold).monospacedDigit())
                     .foregroundStyle(AppTheme.ink)
                     .contentTransition(.numericText())
                     .lineLimit(1)
@@ -1520,7 +1520,7 @@ struct BigStepper: View {
             Spacer()
             Button(action: onPlus) {
                 Image(systemName: "plus")
-                    .font(.title2.bold())
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(AppTheme.onAccent)
                     .frame(width: 60, height: 60)
                     .background(AppTheme.accent, in: Circle())

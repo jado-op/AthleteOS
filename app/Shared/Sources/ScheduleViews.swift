@@ -411,7 +411,7 @@ struct ScheduleEventRow: View {
                 .background((event.cancelled ? AppTheme.fill : AppTheme.brand.opacity(0.12)), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.title)
-                    .font(.subheadline.bold())
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(event.cancelled ? AppTheme.secondaryText : AppTheme.ink)
                     .strikethrough(event.cancelled)
                 Text(when)
@@ -671,7 +671,7 @@ struct AddCalendarSheet: View {
                 ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .top, spacing: 10) {
                         Text("\(index + 1)")
-                            .font(.subheadline.bold())
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.onAccent)
                             .frame(width: 26, height: 26)
                             .background(AppTheme.accent, in: Circle())

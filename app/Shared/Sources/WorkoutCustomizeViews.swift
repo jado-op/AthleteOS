@@ -499,7 +499,7 @@ struct ShareWorkoutSheet: View {
                         CodeShareView(link: .workout(code), message: "Try my workout “\(workout.title)” in AthleteOS")
                     } else if !ProAccess.isPro {
                         VStack(alignment: .leading, spacing: 12) {
-                            Label("Sharing workouts is part of AthleteOS Pro", systemImage: "sparkles")
+                            Label("Sharing workouts is part of AthleteOS Pro", systemImage: "square.and.arrow.up")
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.ink)
                             Text("Anyone can open a shared workout for free — sharing your own takes Pro.")
@@ -628,7 +628,7 @@ struct SharedWorkoutSheet: View {
             AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 190) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(shared.title)
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.system(size: 26, weight: .semibold))
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     BigFigure("\(workout.estimatedMinutes)", unit: "min", size: 56)

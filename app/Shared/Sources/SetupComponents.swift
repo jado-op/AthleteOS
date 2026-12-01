@@ -87,7 +87,7 @@ struct SportChooser: View {
             if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 sportList(sports.filter { $0.featured == true })
                 Text("More sports")
-                    .font(.title3.bold())
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
                     .padding(.top, 8)
                 sportList(sports.filter { $0.featured != true })
@@ -130,7 +130,7 @@ struct PositionChooser: View {
             if let format, !sport.formatList.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("How you play")
-                        .font(.title3.bold())
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                     ForEach(Array(sport.formatList.enumerated()), id: \.element.slug) { index, option in
                         let isSelected = format.wrappedValue == option.slug || (format.wrappedValue == nil && index == 0)
@@ -146,7 +146,7 @@ struct PositionChooser: View {
             if !sport.positions.isEmpty {
                 if format != nil, !sport.formatList.isEmpty {
                     Text("Position")
-                        .font(.title3.bold())
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                 }
                 positions

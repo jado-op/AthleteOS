@@ -84,7 +84,7 @@ public struct OnboardingView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         feature("calendar", AuraTone.game.mark, "A weekly plan that knows your season", "Build in the off-season, stay sharp in-season, peak for game day.")
                         feature("figure.run", AuraTone.training.mark, "1 tap to start, every set logged", "Step-by-step pictures with the muscles each exercise trains.")
-                        feature("sparkles", AuraTone.mind.mark, "A coach that notices", "Readiness, muscle balance and what to train next — every week.")
+                        feature("eye", AuraTone.mind.mark, "A coach that notices", "Readiness, muscle balance and what to train next — every week.")
                         feature("hand.raised.fill", AuraTone.body.mark, "Private by design", "Sign in with Apple only. No email, no ads, no tracking.")
                     }
                 }

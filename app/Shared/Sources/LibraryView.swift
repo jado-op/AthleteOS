@@ -165,7 +165,7 @@ public struct LibraryView: View {
                         .background(activeFilterCount == 0 ? AppTheme.card : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                     if activeFilterCount > 0 {
                         Text("\(activeFilterCount)")
-                            .font(.caption2.bold())
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(.white)
                             .frame(width: 18, height: 18)
                             .background(AppTheme.brand, in: Circle())
@@ -454,7 +454,7 @@ struct ItemDetailView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(item.name)
-                        .font(.system(size: 34, weight: .bold))
+                        .font(.system(size: 34, weight: .semibold))
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
                     FlowLayout(spacing: 6) {

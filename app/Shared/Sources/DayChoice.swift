@@ -50,7 +50,7 @@ public enum DayChoice: String, Codable, Sendable, CaseIterable, Identifiable {
         case .game: "trophy.fill"
         case .light: "figure.cooldown"
         case .rest: "bed.double.fill"
-        case .auto: "sparkles"
+        case .auto: "list.bullet.clipboard"
         }
     }
 

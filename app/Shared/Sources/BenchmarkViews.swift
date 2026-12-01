@@ -70,7 +70,7 @@ struct BenchmarksView: View {
                         .accessibilityLabel(title)
                 } else {
                     Text(title)
-                        .font(.system(size: 32, weight: .bold))
+                        .font(.system(size: 32, weight: .semibold))
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -336,7 +336,7 @@ struct HowToSteps: View {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(index + 1)")
-                        .font(.subheadline.bold())
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(width: 28, height: 28)
                         .background(AppTheme.accent, in: Circle())
@@ -447,7 +447,7 @@ struct BenchmarkRunView: View {
                 #if os(iOS)
                 .keyboardType(.decimalPad)
                 #endif
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 34, weight: .semibold))
                 .padding(16)
                 .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             if test.unit == .seconds {
@@ -497,8 +497,8 @@ struct BenchmarkRunView: View {
                     .foregroundStyle(AppTheme.ink)
                     .sensoryFeedback(.success, trigger: newBest)
                 if newBest {
-                    Text(goalReached ? "New personal best. Goal reached!" : "New personal best!")
-                        .font(.title3.bold())
+                    Text(goalReached ? "New personal best. Goal reached" : "New personal best")
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                 }
                 Text(test.name)
@@ -507,7 +507,7 @@ struct BenchmarkRunView: View {
                 BigFigure(test.unit.format(value), size: 72)
                 if let delta = change?.delta, let improved = change?.improved {
                     Text(test.unit.formatChange(delta, higherIsBetter: test.higherIsBetter) + " than last time")
-                        .font(.title3.bold())
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink.opacity(improved ? 1 : 0.8))
                     if !improved {
                         Text("Look at the trend over months, not one day.")
@@ -517,7 +517,7 @@ struct BenchmarkRunView: View {
                     }
                 } else {
                     Text("Saved. This is your starting point.")
-                        .font(.title3.bold())
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                 }
                 ConfirmCircleButton {
@@ -556,7 +556,7 @@ struct SprintStopwatch: View {
             }
             if let split {
                 Text(String(format: "10 m: %.2f s", split))
-                    .font(.title3.bold())
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
             }
             if let finished {
@@ -629,8 +629,8 @@ struct TestCounter: View {
             if let timeLimit {
                 TimelineView(.periodic(from: .now, by: 0.2)) { context in
                     let left = timerStart.map { max(0, Double(timeLimit) - context.date.timeIntervalSince($0)) } ?? Double(timeLimit)
-                    Text(timeUp ? "Time!" : "\(Int(left.rounded(.up))) s")
-                        .font(.title.bold().monospacedDigit())
+                    Text(timeUp ? "Time" : "\(Int(left.rounded(.up))) s")
+                        .font(.title.weight(.semibold).monospacedDigit())
                         .foregroundStyle(timeUp ? AppTheme.red : AppTheme.secondaryText)
                 }
                 if timerStart == nil {
@@ -646,7 +646,7 @@ struct TestCounter: View {
                 #endif
             } label: {
                 Text("\(count)")
-                    .font(.system(size: 80, weight: .heavy).monospacedDigit())
+                    .font(.system(size: 80, weight: .semibold).monospacedDigit())
                     .foregroundStyle(AppTheme.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 200)
                     .background(timeUp ? AppTheme.secondaryText : AppTheme.accent, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -679,7 +679,7 @@ struct TestCounter: View {
 private func bigButton(_ title: String, color: Color, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Text(title)
-            .font(.title.bold())
+            .font(.title.weight(.semibold))
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity, minHeight: 88)
             .background(color, in: RoundedRectangle(cornerRadius: 24, style: .continuous))

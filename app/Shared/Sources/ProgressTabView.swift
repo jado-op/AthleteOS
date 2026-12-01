@@ -263,7 +263,7 @@ struct ProgressTabView: View {
                         if locked { paywall = .fullSeasonCalendar } else { withAnimation(.easeInOut(duration: 0.2)) { zoom = value } }
                     } label: {
                         Text(value.rawValue)
-                        .font(.subheadline.weight(.bold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(zoom == value ? AppTheme.onAccent : AppTheme.ink)
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .background(zoom == value ? AppTheme.accent : AppTheme.fill, in: Capsule())
@@ -333,7 +333,7 @@ struct ProgressTabView: View {
                 .accessibilityLabel("Previous month")
                 Spacer()
                 Text(month.formatted(.dateTime.month(.wide).year()))
-                    .font(.title3.bold())
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
                 Button { month = calendar.date(byAdding: .month, value: 1, to: month) ?? month } label: {
@@ -344,7 +344,7 @@ struct ProgressTabView: View {
             .foregroundStyle(AppTheme.ink)
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol).font(.caption.weight(.bold)).foregroundStyle(AppTheme.secondaryText)
+                    Text(symbol).font(.caption.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
                 }
                 ForEach(0..<blanks, id: \.self) { _ in Color.clear.frame(height: 48) }
                 ForEach(monthDays, id: \.self) { day in
@@ -353,7 +353,7 @@ struct ProgressTabView: View {
                     Button { selectedDay = DayBox(date: day) } label: {
                         VStack(spacing: 5) {
                             Text("\(calendar.component(.day, from: day))")
-                                .font(.subheadline.weight(isToday ? .heavy : .semibold))
+                                .font(.subheadline.weight(isToday ? .semibold : .regular))
                                 .foregroundStyle(isToday ? AppTheme.onAccent : AppTheme.ink)
                                 .frame(width: 30, height: 26)
                                 .background(isToday ? AppTheme.accent : Color.clear, in: Capsule())
@@ -404,7 +404,7 @@ struct ProgressTabView: View {
                     }
                     .accessibilityLabel("Previous year")
                     Spacer()
-                    Text(String(calendar.component(.year, from: month))).font(.title3.bold())
+                    Text(String(calendar.component(.year, from: month))).font(.title3.weight(.semibold))
                     Spacer()
                     Button { month = calendar.date(byAdding: .year, value: 1, to: month) ?? month } label: {
                         Image(systemName: "chevron.right").font(.headline).frame(width: 44, height: 44)
@@ -413,7 +413,7 @@ struct ProgressTabView: View {
                 }
                 .foregroundStyle(AppTheme.ink)
             } else {
-                Text("Your season").font(.title3.bold()).foregroundStyle(AppTheme.ink)
+                Text("Your season").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
             }
             LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(months, id: \.self) { monthStart in
@@ -423,7 +423,7 @@ struct ProgressTabView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(monthStart.formatted(.dateTime.month(.abbreviated)))
-                                .font(.subheadline.weight(.bold))
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(calendar.isDate(monthStart, equalTo: .now, toGranularity: .month) ? AppTheme.brand : AppTheme.ink)
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 3) {
                                 ForEach(0..<leadingBlanks(monthStart), id: \.self) { _ in Color.clear.frame(height: 10) }
@@ -599,15 +599,15 @@ struct ProgressTabView: View {
             // Every look back lives here (docs/CLARITY-PLAN.md): one list.
             VStack(spacing: 0) {
                 Button { sheet = .history } label: {
-                    ListRow(systemImage: "clock.arrow.circlepath", color: AppTheme.ink, title: "All workouts", detail: "\(sessions.count)")
+                    ListRow(systemImage: "clock.arrow.circlepath", color: AppTheme.secondaryText, title: "All workouts", detail: "\(sessions.count)")
                 }
                 .buttonStyle(.pressable)
                 Button { sheet = .checkIns } label: {
-                    ListRow(systemImage: "sun.max.fill", color: AppTheme.ink, title: "Past check-ins", detail: "\(athlete.checkIns.count)")
+                    ListRow(systemImage: "sun.max.fill", color: AppTheme.secondaryText, title: "Past check-ins", detail: "\(athlete.checkIns.count)")
                 }
                 .buttonStyle(.pressable)
                 Button { sheet = .seasonReview } label: {
-                    ListRow(systemImage: "flag.checkered", color: AppTheme.ink, title: "Season review", detail: "Your season, PDF, recruiting")
+                    ListRow(systemImage: "flag.checkered", color: AppTheme.secondaryText, title: "Season review", detail: "Your season, PDF, recruiting")
                 }
                 .buttonStyle(.pressable)
             }
@@ -888,7 +888,7 @@ struct PracticeLogSheet: View {
                                             ratings[component] = ratings[component] == value ? nil : value
                                         } label: {
                                             Text(SportPractice.ratingWords[value - 1])
-                                                .font(.caption.weight(.bold))
+                                                .font(.caption.weight(.semibold))
                                                 .foregroundStyle(ratings[component] == value ? AppTheme.onAccent : AppTheme.ink)
                                                 .frame(maxWidth: .infinity, minHeight: 38)
                                                 .background(ratings[component] == value ? AppTheme.accent : AppTheme.fill, in: Capsule())

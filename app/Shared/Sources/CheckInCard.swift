@@ -499,14 +499,14 @@ struct CheckInSheet: View {
             if let note = heart?.note { heartNote(note) }
             VStack(spacing: 0) {
                 Button { edit(from: .sleepHours) } label: {
-                    ListRow(systemImage: "moon.fill", color: AppTheme.purple,
+                    ListRow(systemImage: "moon.fill", color: AppTheme.secondaryText,
                             title: healthHours.map { "Sleep · \(SleepMath.label($0))" } ?? "Sleep · not recorded",
                             detail: sleepQuality.map { "Quality: \($0.title.lowercased())" + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
                 }
                 .buttonStyle(.plain)
                 Divider().padding(.leading, 54)
                 Button { edit(from: .energy) } label: {
-                    ListRow(systemImage: "bolt.fill", color: AppTheme.amber,
+                    ListRow(systemImage: "bolt.fill", color: AppTheme.secondaryText,
                             title: energy.map { "Energy · \($0.title)" } ?? "Energy",
                             detail: heart?.note != nil ? "Tap to answer" : (energyFromWatch ? energyDetail : "Tap to answer")) { editMark }
                 }
@@ -722,7 +722,7 @@ struct ReadinessBlock: View {
         AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.3), radius: 200) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(level.title)
-                    .font(.system(size: 44, weight: .bold))
+                    .font(.system(size: 44, weight: .semibold))
                     .tracking(-1)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -820,15 +820,12 @@ struct ScaleList: View {
                         Spacer(minLength: 8)
                         if option == usual {
                             Text("your usual")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(isSelected ? Color.black.opacity(0.6) : tone.mark)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 4)
-                                .background(Capsule().fill(isSelected ? Color.black.opacity(0.08) : tone.mark.opacity(0.14)))
+                                .font(.footnote)
+                                .foregroundStyle(isSelected ? Color.black.opacity(0.6) : AppTheme.secondaryText)
                         }
                     }
-                    .padding(.horizontal, 18)
-                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, minHeight: 60)
                     .background {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
                             .fill(isSelected ? Color.white : Color.white.opacity(0.07))
@@ -837,9 +834,7 @@ struct ScaleList: View {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
                             .strokeBorder(Color.white.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
                     }
-                    .shadow(color: isSelected ? tone.mark.opacity(0.55) : .clear, radius: 18)
-                    .scaleEffect(isSelected ? 1.02 : 1)
-                    .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isSelected)
+                    .animation(.easeOut(duration: 0.15), value: isSelected)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(option.title + (option == usual ? ", your usual" : ""))

@@ -688,7 +688,7 @@ struct HomeView: View {
                     Text(dayChipTitle)
                         .lineLimit(1)
                     Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.bold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(AppTheme.mutedText)
                 }
                 .font(.footnote.weight(.semibold))
@@ -741,13 +741,13 @@ struct HomeView: View {
         Button { showingTell = true } label: {
             HStack(spacing: 8) {
                 Image(systemName: "text.bubble")
-                    .foregroundStyle(AppTheme.brightRed)
-                Text("Tell AthleteOS…")
+                    .foregroundStyle(AppTheme.secondaryText)
+                Text("Tell AthleteOS")
                     .foregroundStyle(AppTheme.secondaryText)
                 Spacer(minLength: 0)
             }
             .font(.subheadline)
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 44)
             .glassSurface(cornerRadius: 22)
         }
@@ -903,7 +903,7 @@ struct HomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(clock.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 34, weight: .semibold))
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             Headline(headlineParts)
@@ -1160,9 +1160,9 @@ struct HomeView: View {
 
     private var weekGlance: (value: String, detail: String) {
         let plan = weekPlan
-        let practices = plan.practicesPlanned > 0 ? "\(plan.practicesDone)/\(plan.practicesPlanned) practices" : "Your week"
+        let practices = plan.practicesPlanned > 0 ? "\(plan.practicesDone) of \(plan.practicesPlanned) practices" : "Your week"
         guard plan.workoutsPlanned > 0 else { return ("\(plan.workoutsDone) done", practices) }
-        return ("\(min(plan.workoutsDone, plan.workoutsPlanned))/\(plan.workoutsPlanned)", "workouts · " + practices)
+        return ("\(min(plan.workoutsDone, plan.workoutsPlanned))/\(plan.workoutsPlanned)", "workouts\n" + practices)
     }
 
     /// The one thing to do now — or, when nothing is, what the day is waiting for.
@@ -1430,7 +1430,7 @@ struct HomeView: View {
 
     private func heroTitle(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 32, weight: .bold))
+            .font(.system(size: 32, weight: .semibold))
             .tracking(-0.6)
             .foregroundStyle(AppTheme.ink)
             .multilineTextAlignment(.leading)
@@ -1671,7 +1671,7 @@ struct HomeView: View {
                 Button { withAnimation(.easeInOut(duration: 0.35)) { showingWhy.toggle() } } label: {
                     HStack(spacing: 6) {
                         Text("Why this plan?")
-                        Image(systemName: showingWhy ? "chevron.up" : "chevron.down").font(.caption.weight(.bold))
+                        Image(systemName: showingWhy ? "chevron.up" : "chevron.down").font(.caption.weight(.semibold))
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
@@ -1732,7 +1732,7 @@ struct HomeView: View {
                             .foregroundStyle(AppTheme.ink.opacity(0.85))
                         Spacer(minLength: 8)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 20, weight: .bold))
+                            .font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(Color(rgb: 0x1E40AF))
                             // Once, as the day completes (symbol effects follow Reduce Motion themselves).
                             .symbolEffect(.bounce, value: dayCompleteBounce)
@@ -1776,7 +1776,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel("Tomorrow")
                     tomorrowText(tomorrow)
-                        .font(.system(size: 28, weight: .bold))
+                        .font(.system(size: 28, weight: .semibold))
                         .tracking(-0.5)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1946,7 +1946,7 @@ struct HomeView: View {
     private func startButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text("Start")
-                .font(.subheadline.weight(.bold))
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.onAccent)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 40)
@@ -2016,7 +2016,7 @@ struct DayStatusSheet: View {
             if choice != .active {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("For how long?")
-                        .font(.title3.bold())
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) {
                         ForEach(lengths.indices, id: \.self) { index in
@@ -2125,7 +2125,7 @@ struct SessionPreviewSheet: View {
                 ItemThumbnail(item: catalogueItem)
                     .overlay(alignment: .topLeading) {
                         Text("\(number)")
-                            .font(.caption2.bold())
+                            .font(.caption2.weight(.semibold))
                             .foregroundStyle(AppTheme.onAccent)
                             .frame(width: 22, height: 22)
                             .background(AppTheme.accent, in: Circle())
@@ -2180,7 +2180,7 @@ struct PlanChangeCard: View {
                 Spacer(minLength: 8)
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.bold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 44, height: 44)
                 }
@@ -2238,7 +2238,7 @@ struct AnnouncementCard: View {
                 Spacer(minLength: 8)
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.bold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 44, height: 44)
                 }

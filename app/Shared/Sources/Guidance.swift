@@ -205,7 +205,7 @@ struct AppTourView: View {
                     ForEach(Array(page.steps.enumerated()), id: \.offset) { index, step in
                         HStack(spacing: 14) {
                             Text("\(index + 1)")
-                                .font(.subheadline.bold())
+                                .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.onAccent)
                                 .frame(width: 30, height: 30)
                                 .background(AppTheme.accent, in: Circle())
@@ -270,7 +270,7 @@ struct TipCard: View {
                     .background(AppTheme.accent, in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.subheadline.bold())
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                     Text(message)
                         .font(.footnote)
@@ -282,7 +282,7 @@ struct TipCard: View {
                     withAnimation(.snappy) { dismissed = true }
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.caption2.weight(.bold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 24, height: 24)
                         .background(AppTheme.fill, in: Circle())
@@ -454,8 +454,8 @@ struct ProFeatureSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Image(systemName: "sparkles")
-                .font(.title2.weight(.semibold))
+            Image(systemName: "lightbulb")
+                .font(.title2)
                 .foregroundStyle(AppTheme.onAccent)
                 .frame(width: 52, height: 52)
                 .background(AppTheme.accent, in: Circle())
@@ -506,8 +506,8 @@ struct ProLockCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "sparkles")
-                    .font(.footnote.weight(.bold))
+                Image(systemName: "lightbulb")
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppTheme.onAccent)
                     .frame(width: 32, height: 32)
                     .background(AppTheme.accent, in: Circle())

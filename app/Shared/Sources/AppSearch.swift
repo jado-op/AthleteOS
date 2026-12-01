@@ -317,7 +317,7 @@ struct AppSearchSheet: View {
 
     private func entryRow(_ entry: AppSearchEntry) -> some View {
         Button { onPick(entry.target) } label: {
-            ListRow(systemImage: entry.systemImage, color: AppTheme.ink, title: entry.title, detail: entry.detail)
+            ListRow(systemImage: entry.systemImage, color: AppTheme.secondaryText, title: entry.title, detail: entry.detail)
                 .frame(minHeight: 52)
                 .contentShape(Rectangle())
         }

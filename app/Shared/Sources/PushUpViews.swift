@@ -31,7 +31,7 @@ struct PushUpCard: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Push-ups")
-                        .font(.title3.weight(.bold))
+                        .font(.title3.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                     Text(subtitle)
                         .font(.subheadline.monospacedDigit())
@@ -136,7 +136,7 @@ struct PushUpCard: View {
             Button(action: addTen) {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
-                        .font(.headline.weight(.bold))
+                        .font(.headline.weight(.semibold))
                         .symbolEffect(.bounce, value: added)
                     Text("10 push-ups")
                         .font(.headline)
@@ -271,7 +271,7 @@ private struct RisingTen: View {
 
     var body: some View {
         Text("+10")
-            .font(.headline.weight(.bold).monospacedDigit())
+            .font(.headline.weight(.semibold).monospacedDigit())
             .foregroundStyle(AuraTone.training.mark)
             .offset(x: -8, y: up ? -34 : -4)
             .opacity(up ? 0 : 1)

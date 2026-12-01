@@ -52,7 +52,7 @@ struct GymSetupView: View {
                 AuraCard(.training, focus: UnitPoint(x: 0.15, y: 0.3), radius: 200, padding: 20) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Label("You pick", systemImage: "sparkles")
+                            Label("You pick", systemImage: GymFocus.auto.symbol)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink.opacity(0.85))
                             Spacer()
@@ -63,7 +63,7 @@ struct GymSetupView: View {
                             }
                         }
                         Text(advice.focus.title)
-                            .font(.system(size: 32, weight: .bold))
+                            .font(.system(size: 32, weight: .semibold))
                             .tracking(-0.7)
                             .foregroundStyle(AppTheme.ink)
                         Text(advice.reason)
@@ -105,23 +105,23 @@ struct GymSetupView: View {
         let warning = advice?.notToday[option]
         return VStack(alignment: .leading, spacing: 8) {
             Image(systemName: option.symbol)
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(selected ? Color.black : AuraTone.training.mark)
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(selected ? Color.black : AppTheme.secondaryText)
             Spacer(minLength: 0)
             Text(option.title)
                 .font(.headline)
                 .foregroundStyle(selected ? Color.black : AppTheme.ink)
             Text(warning ?? anchorsLine(option))
                 .font(.caption)
-                .foregroundStyle(selected ? Color.black.opacity(0.65) : (warning == nil ? AppTheme.secondaryText : AuraTone.training.mark))
+                .foregroundStyle(selected ? Color.black.opacity(0.65) : (warning == nil ? AppTheme.secondaryText : AppTheme.ink.opacity(0.85)))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .padding(16)
-        .background(selected ? Color.white : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(selected ? Color.white : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.white.opacity(selected ? 0 : 0.08), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)

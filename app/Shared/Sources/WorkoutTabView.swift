@@ -338,7 +338,7 @@ struct WorkoutTabView: View {
                         Text(session.decision?.gymNote ?? "Change what you train")
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                        Image(systemName: "slider.horizontal.3").font(.caption.weight(.bold))
+                        Image(systemName: "slider.horizontal.3").font(.caption.weight(.semibold))
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.9))
@@ -359,7 +359,7 @@ struct WorkoutTabView: View {
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(band == nil ? "Normal" : "Lighter")
-                            .font(.title3.weight(.bold))
+                            .font(.title3.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                         Text("load")
                             .font(.caption.weight(.semibold))
@@ -446,7 +446,7 @@ struct WorkoutTabView: View {
             HStack(spacing: 5) {
                 Text(title)
                 Image(systemName: "chevron.down")
-                    .font(.caption2.weight(.bold))
+                    .font(.caption2.weight(.semibold))
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
             .font(.footnote.weight(.semibold))
@@ -574,7 +574,7 @@ struct WorkoutTabView: View {
         let calendar = Calendar.current
         let month = athlete.sessions.filter { calendar.isDate($0.startedAt, equalTo: .now, toGranularity: .month) }.count
         return Button { navigation.showingCalendar = true } label: {
-            ListRow(systemImage: "calendar", color: AppTheme.ink, title: "Training calendar",
+            ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "Training calendar",
                     detail: month == 0 ? "Practice, workouts and games" : "\(countedNoun(month, "workout")) this month")
         }
         .buttonStyle(.pressable)
@@ -655,7 +655,7 @@ struct WorkoutTabView: View {
                 .frame(height: 8)
                 Spacer(minLength: 0)
                 Text(main?.title ?? "Rest")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.system(size: 18, weight: .semibold))
                     .tracking(-0.3)
                     .foregroundStyle(main == nil ? AppTheme.secondaryText : AppTheme.ink)
                     .lineLimit(2)
@@ -677,13 +677,14 @@ struct WorkoutTabView: View {
                         .multilineTextAlignment(.leading)
                 }
             }
-            .frame(width: 150, height: 140, alignment: .leading)
-            .padding(14)
-            .background(AuraBackground(isToday ? .training : .calm, focus: UnitPoint(x: 0.2, y: 0.85), radius: 150))
+            .frame(width: 152, height: 140, alignment: .leading)
+            .padding(16)
+            // Unslop (2026-12-01): today's card above carries the ember; today's tile is one surface step up.
+            .background(Color.white.opacity(isToday ? 0.10 : 0.05))
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(Color.white.opacity(isToday ? 0.14 : 0.06), lineWidth: 1)
+                    .strokeBorder(Color.white.opacity(isToday ? 0.16 : 0.06), lineWidth: 1)
             }
             .opacity(isPast ? 0.7 : 1)
         }
@@ -722,7 +723,7 @@ struct WorkoutTabView: View {
             VStack(spacing: 0) {
                 ForEach(days, id: \.block.id) { day in
                     Button { preview = PreviewBox(session: day.session) } label: {
-                        ListRow(systemImage: "target", color: AppTheme.orange, title: "\(day.skillName) drills",
+                        ListRow(systemImage: "target", color: AppTheme.secondaryText, title: "\(day.skillName) drills",
                                 detail: "\(day.session.items.count) drills · \(day.session.estimatedMinutes) min · skill plan")
                     }
                     .buttonStyle(.pressable)
@@ -759,11 +760,11 @@ struct WorkoutTabView: View {
                 .padding(.top, 12)
             VStack(spacing: 4) {
                 Button { showingImprove = true } label: {
-                    ListRow(systemImage: "target", color: AppTheme.ink, title: "Skill plans")
+                    ListRow(systemImage: "target", color: AppTheme.secondaryText, title: "Skill plans")
                 }
                 .buttonStyle(.pressable)
                 Button { showingLibrary = true } label: {
-                    ListRow(systemImage: "books.vertical", color: AppTheme.ink, title: "Exercise library")
+                    ListRow(systemImage: "books.vertical", color: AppTheme.secondaryText, title: "Exercise library")
                 }
                 .buttonStyle(.pressable)
             }
@@ -930,7 +931,7 @@ struct WorkoutTabView: View {
             SectionHeader("Your plan")
             VStack(spacing: 0) {
                 Button { showingPlanSettings = true } label: {
-                    ListRow(systemImage: "calendar", color: AppTheme.ink, title: "Gym days and length", detail: summary)
+                    ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "Gym days and length", detail: summary)
                 }
                 .buttonStyle(.pressable)
                 // Only for athletes who built a new plan before that sheet was cut (focus cut).
@@ -940,7 +941,7 @@ struct WorkoutTabView: View {
                         PlanVariant.backToOriginal()
                         onPlanInputsChanged()
                     } label: {
-                        ListRow(systemImage: "arrow.uturn.backward", color: AppTheme.ink, title: "Back to my first plan")
+                        ListRow(systemImage: "arrow.uturn.backward", color: AppTheme.secondaryText, title: "Back to my first plan")
                     }
                     .buttonStyle(.pressable)
                 }
@@ -1007,7 +1008,7 @@ struct WorkoutTabView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(workout.title).font(.title3.bold()).foregroundStyle(AppTheme.ink)
+                    Text(workout.title).font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
                     Text("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min\(workout.shareCode.map { " · shared as \($0)" } ?? "")")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
