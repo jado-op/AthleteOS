@@ -5,5 +5,5 @@ together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
 - status: in-use
 - by: claude-fb3e2636
-- since: 2026-12-01T14:56:49Z
-- task: Health workouts: Suunto fix + reasons list
+- since: 2026-12-01T15:07:13Z
+- task: Review fixes: push-up reason, Health status
