@@ -386,7 +386,8 @@ struct ReflectionSheet: View {
     /// The day's kind of practice (`PracticeSchedule.kind`), nil for sports with one kind.
     @State private var practiceKindName: String?
     private var practiceKind: SportLanguage.PracticeKind? {
-        words.kind(named: practiceKindName) ?? PracticeSchedule.kind(on: Self.reflectionDay(), sport: words)
+        // Only what the athlete picked here or stated before (day, weekday) — never the sport's first kind as a guess.
+        words.kind(named: practiceKindName) ?? PracticeSchedule.statedKind(on: Self.reflectionDay(), sport: words)
     }
 
     /// "On snow · Dry land": the schedule's guess for the day, one tap to say it was the other.
@@ -652,7 +653,7 @@ struct ReflectionSheet: View {
         log.went = EveningOptions.practiceWent(practice)
         // The kind it was (on snow, dry land): on the log, and for the plan that day.
         if let kind = practiceKind {
-            log.types = Array(Set(log.types).union([kind.name])).sorted()
+            log.kind = kind.name
             if practiceKindName != nil { PracticeSchedule.setKind(kind.name, on: Self.reflectionDay()) }
         }
         // The athlete's own effort and minutes: their word wins over a watch's estimate.

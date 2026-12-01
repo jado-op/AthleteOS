@@ -1074,7 +1074,8 @@ struct HomeView: View {
                 // Better practice data (P14–P17): yesterday in one tap, a routine offered, not assumed.
                 if let day = practiceToAsk {
                     let words = SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug)
-                    let kind = PracticeSchedule.kind(on: day, sport: words)
+                    // The kind the athlete set for that day or weekday — never a guess saved as their answer.
+                    let kind = PracticeSchedule.statedKind(on: day, sport: words)
                     PracticeAskCard(day: day, noun: kind?.noun ?? words.practice) { answer in
                         PracticeAnswers.save(answer, on: day, sportSlug: athlete.activeSport?.sportSlug, kind: kind?.name)
                         withAnimation { practiceRevision += 1 }

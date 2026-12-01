@@ -378,7 +378,7 @@ public extension PlanExplanation {
             (.choseGym, "You chose gym"),
             (.choseLight, "You chose light"),
             (.lightTeamPractice, "Light practice"),
-            (.dryLandToday, "Dry land today"),
+            (.dryLandToday, "Strength and fitness at practice"),
             (.practiceToday, "Practice today"),
             (.strengthAfterPractice, "This week's strength session"),
             (.weeklyHeavyLegs, "A week without heavy legs"),

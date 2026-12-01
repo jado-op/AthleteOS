@@ -390,11 +390,14 @@ public enum TellParser {
                     "war", "waren", "hatten", "hatte", "habe", "haben", "gemacht", "trainiert", "gelaufen", "gesprintet", "yesterday", "gestern"]
         let session = ["practice", "training", "session", "workout", "game", "match", "scrimmage", "scrimmaging", "gym", "lift", "lifting",
                        "sprints", "sprinting", "conditioning", "spiel", "einheit", "leg day", "upper day", "squats", "bench", "deadlifts",
-                       "rdls", "rows", "pull-ups", "pullups", "shooting", "drills", "skills", "ran", "running"]
+                       "rdls", "rows", "pull-ups", "pullups", "shooting", "drills", "skills", "ran", "running",
+                       // A sport's kinds of practice (`SportLanguage.kinds`): "dry land was brutal".
+                       "dry land", "dryland", "trockentraining", "athletiktraining", "off-ice", "off ice", "on snow", "on the snow", "schneetraining", "erg", "ergo", "on the water", "on ice"]
         let intent = ["want", "wanna", "will", "going to", "gonna", "plan", "möchte", "werde", "should", "need to", "tomorrow", "morgen"]
         guard !containsAny(words, sentence, intent) else { return false }
         // "Tons of sprints and my legs are cooked": what practice was made of, said without a verb.
-        let made = ["sprints", "sprinting", "suicides", "conditioning", "scrimmaging", "plyos", "laps", "shuttles", "sprinten", "läufe"]
+        let made = ["sprints", "sprinting", "suicides", "conditioning", "scrimmaging", "plyos", "laps", "shuttles", "sprinten", "läufe",
+                    "trockentraining", "schneetraining", "athletiktraining"]
         return (containsAny(words, sentence, past) && containsAny(words, sentence, session)) || containsAny(words, sentence, made)
     }
 
@@ -445,7 +448,8 @@ public enum TellParser {
                 level = 1
             }
         }
-        let sessionNamed = containsAny(words, sentence, ["practice", "training", "session", "game", "match", "scrimmage", "spiel", "einheit"])
+        let sessionNamed = containsAny(words, sentence, ["practice", "training", "session", "game", "match", "scrimmage", "spiel", "einheit",
+                                                         "dry land", "dryland", "trockentraining", "athletiktraining", "off-ice", "off ice", "on snow", "on the snow", "schneetraining", "erg", "ergo", "on the water", "on ice"])
         if containsAny(words, sentence, hard) || (containsAny(words, sentence, lots) && !qualities.isEmpty && !qualities.contains("lowRunning")) {
             level = 3
         } else if containsAny(words, sentence, easy) {
@@ -654,9 +658,14 @@ public enum TellParser {
 
     /// "pre", "in" or "end" when the sentence is about the season calendar.
     static func seasonPart(_ words: [String], _ sentence: String) -> String? {
-        let pre = ["dryland", "dry land", "preseason", "pre-season", "pre season", "vorbereitung", "saisonvorbereitung", "vorbereitungsphase",
-                   "training camp", "trainingslager", "trockentraining", "athletiktraining"]
+        let pre = ["preseason", "pre-season", "pre season", "vorbereitung", "saisonvorbereitung", "vorbereitungsphase",
+                   "training camp", "trainingslager"]
         if containsAny(words, sentence, pre) { return "pre" }
+        // Dry land is also a kind of practice ("dry land was brutal"): it starts the pre-season only when the sentence
+        // is about the season starting ("the ski season starts with dryland").
+        let dryland = ["dryland", "dry land", "trockentraining", "athletiktraining"]
+        let starting = ["season", "saison", "start", "starts", "starting", "begin", "begins", "beginnt", "startet", "losgeht", "geht los"]
+        if containsAny(words, sentence, dryland), containsAny(words, sentence, starting) { return "pre" }
         let off = ["off-season", "offseason", "off season", "season ends", "season is over", "season will end", "season finishes", "end of the season",
                    "end of season", "last game of the season", "saisonende", "saison endet", "saison ist vorbei", "saison vorbei", "ende der saison"]
         if containsAny(words, sentence, off) { return "end" }

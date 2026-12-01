@@ -111,20 +111,23 @@ public struct SportLanguage: Sendable, Equatable {
         "On the water": ["on the water", "in the boat", "auf dem wasser", "im boot"],
         "In the pool": ["in the pool", "pool", "becken", "schwimmhalle"],
         "Indoor trainer": ["indoor trainer", "turbo trainer", "zwift", "auf der rolle", "rollentraining"],
-        "Off court": ["off court", "off-court", "fitness"],
+        "Off court": ["off court", "off-court"],
         "Off the horse": ["off the horse", "ohne pferd"],
-        "Board & strength": ["hangboard", "fingerboard", "board", "kraftraum"],
+        "Board & strength": ["hangboard", "fingerboard", "kraftraum"],
     ]
 
     /// The kind of practice a sentence names ("dry land was brutal"), for this sport; nil when it names none.
-    public func kindMentioned(in text: String) -> PracticeKind? {
-        guard hasKinds else { return nil }
+    public func kindMentioned(in text: String) -> PracticeKind? { kindsMentioned(in: text).first }
+
+    /// Every kind a message names, in the sport's order.
+    public func kindsMentioned(in text: String) -> [PracticeKind] {
+        guard hasKinds else { return [] }
         let lower = " " + text.lowercased() + " "
         func says(_ phrase: String) -> Bool {
             // Whole words only: "erg" must not match "energy".
             lower.range(of: "(?<![a-zäöüß])\(NSRegularExpression.escapedPattern(for: phrase))(?![a-zäöüß])", options: .regularExpression) != nil
         }
-        return kinds.first { kind in
+        return kinds.filter { kind in
             says(kind.name.lowercased()) || (Self.kindWords[kind.name] ?? []).contains(where: says)
         }
     }
@@ -227,7 +230,7 @@ public struct SportLanguage: Sendable, Equatable {
                                     result: .judged, team: false),
         // Precision sports: a round or a match, strokes or a total.
         "golf": SportLanguage(event: "round", verb: "play", past: "played",
-                              kinds: [PracticeKind("Range", noun: "range practice"), PracticeKind("On the course", noun: "a round")],
+                              kinds: [PracticeKind("Range", noun: "range practice"), PracticeKind("On the course", noun: "course play")],
                               result: .strokes, team: false),
         "disc-golf": SportLanguage(event: "round", verb: "play", past: "played", result: .strokes, team: false),
         "bowling": SportLanguage(event: "match", events: "matches", verb: "bowl", past: "bowled", result: .total, team: true),
@@ -253,7 +256,7 @@ public struct SportLanguage: Sendable, Equatable {
                                       kinds: [PracticeKind("On snow", noun: "on-snow training"), dry()], result: .judged,
                                       positionLabel: "Discipline", team: false),
         "surfing": SportLanguage(event: "contest", verb: "surf", past: "surfed", practice: "training",
-                                 kinds: [PracticeKind("In the water", noun: "a surf session"), dry()], result: .judged, team: false),
+                                 kinds: [PracticeKind("In the water", noun: "surfing"), dry()], result: .judged, team: false),
         "skateboarding": SportLanguage(event: "contest", verb: "skate", past: "skated", practice: "session",
                                        kinds: [PracticeKind("Session", noun: "session")], result: .judged, team: false),
         "bmx": SportLanguage(event: "race", verb: "race", past: "raced", practice: "training",

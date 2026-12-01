@@ -109,6 +109,9 @@ public struct PracticeLog: Codable, Sendable, Equatable, Identifiable {
     /// Session effort 0–10 (CR-10) as the athlete rated it in the evening; nil
     /// when only the 1–5 `hard` is known. Effort × minutes is practice's load.
     public var rpe: Int?
+    /// The kind of practice it was ("On snow", "Dry land"; `SportLanguage.kinds`), only when the athlete said or set it.
+    /// Kept apart from `types` (what the practice was made of), so the stats and their insight never count it.
+    public var kind: String? = nil
 
     /// How it went as the athlete said it (0: not said). Logs made from a watch
     /// workout used to carry an invented "3, 3"; those count as not said.

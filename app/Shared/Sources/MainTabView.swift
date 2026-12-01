@@ -495,7 +495,14 @@ enum WeeklyPlan {
         // Days the athlete picked win over the automatic placement.
         let placed = custom.settings.weekdays.isEmpty
             ? alignToSchedule(tapered, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
-                              preferredDays: cancelled, gameDays: athlete.competitions.map(\.date), calendar: calendar)
+                              preferredDays: cancelled, gameDays: athlete.competitions.map(\.date),
+                              // Dry land already is a strength session: no gym day on top of it.
+                              isDryLandDay: { day in
+                                  PracticeSchedule.hasPractice(on: day, calendar: calendar)
+                                      && PracticeSchedule.kind(on: day, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
+                                                               calendar: calendar)?.covers == .dryLand
+                              },
+                              calendar: calendar)
             : PlanCustomizer.place(tapered, weekdays: custom.settings.weekdays, calendar: calendar)
         // Days the athlete can't train: the workout moves to the nearest free day.
         let aligned = BusyDays.moveOff(placed, isPracticeDay: { PracticeSchedule.hasPractice(on: $0, calendar: calendar) },
@@ -542,7 +549,8 @@ enum WeeklyPlan {
     /// that practises Mon–Thu and plays Saturday used to get only those two —
     /// no real strength session all season.
     static func alignToSchedule(_ week: GeneratedWeek?, isPracticeDay: (Date) -> Bool, preferredDays: [Date],
-                                gameDays: [Date], calendar: Calendar = .current) -> GeneratedWeek? {
+                                gameDays: [Date], isDryLandDay: (Date) -> Bool = { _ in false },
+                                calendar: Calendar = .current) -> GeneratedWeek? {
         guard let week, !week.sessions.isEmpty else { return week }
         let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.weekStart) }
         let preferred = Set(preferredDays.map { calendar.startOfDay(for: $0) })
@@ -552,7 +560,7 @@ enum WeeklyPlan {
             let start = calendar.startOfDay(for: day)
             return games.contains { abs(calendar.dateComponents([.day], from: $0, to: start).day ?? 9) == 1 }
         }
-        let open = days.filter { !games.contains(calendar.startOfDay(for: $0)) }
+        let open = days.filter { !games.contains(calendar.startOfDay(for: $0)) && !isDryLandDay($0) }
         let freeAway = open.filter { !isPracticeDay($0) && !nextToGame($0) }
         let practiceAway = open.filter { isPracticeDay($0) && !nextToGame($0) }
         let freeNext = open.filter { !isPracticeDay($0) && nextToGame($0) }

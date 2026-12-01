@@ -17,8 +17,10 @@ enum PracticeAnswers {
         if let hard = answer.hard {
             if let sportSlug {
                 // The kind it was on the schedule (on snow, dry land) goes on the log.
-                PracticeLogStore.save(PracticeLog(day: day, sportSlug: sportSlug, types: kind.map { [$0] } ?? [], hard: hard, went: 0, mood: 0,
-                                                  note: "Confirmed the next morning"))
+                var log = PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
+                                      note: "Confirmed the next morning")
+                log.kind = kind
+                PracticeLogStore.save(log)
             }
         } else {
             PracticeOverride.set(false, on: day)

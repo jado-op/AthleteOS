@@ -561,8 +561,10 @@ struct TellView: View {
             ?? PracticeLog(day: day, sportSlug: sport, types: [], hard: hard, went: 0, mood: 0, note: "Told AthleteOS")
         log.hard = hard
         // "Dry land was brutal": that day's practice was that kind (on the log and for the plan).
-        if let kind = SportLanguage.of(sport, format: athlete.activeSport?.formatSlug).kindMentioned(in: text) {
-            log.types = Array(Set(log.types).union([kind.name])).sorted()
+        // Only when the message names one kind: "dry land yesterday, on snow today" can't be split safely here.
+        let named = SportLanguage.of(sport, format: athlete.activeSport?.formatSlug).kindsMentioned(in: text)
+        if named.count == 1, let kind = named.first {
+            log.kind = kind.name
             PracticeSchedule.setKind(kind.name, on: date)
         }
         // What was just told wins over an earlier evening's 0–10 that says otherwise.

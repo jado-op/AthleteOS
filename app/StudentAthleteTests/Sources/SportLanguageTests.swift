@@ -93,6 +93,13 @@ final class PracticeKindPlanTests: XCTestCase {
         XCTAssertTrue(decision.avoids(.hardConditioning))
     }
 
+    func testHomesRoutineRequestDoesNotUndoDryLand() {
+        // Home, Workout and the week plan ask for "after practice" on every practice day.
+        let decision = SessionPlanner.decide(day(covers: .dryLand), requested: .afterPractice)
+        XCTAssertEqual(decision.sessionType, .mobility)
+        XCTAssertEqual(SessionPlanner.decide(day(covers: nil), requested: .afterPractice).sessionType, .afterPractice)
+    }
+
     func testTheAthletesGymWordStillWins() {
         var said = day(covers: .dryLand)
         said.said = [.gym, .practice]
@@ -112,5 +119,18 @@ final class SportWordsTellTests: XCTestCase {
         XCTAssertEqual(rowing.kindMentioned(in: "2k on the erg, legs gone")?.name, "Erg")
         XCTAssertNil(rowing.kindMentioned(in: "no energy at practice"), "erg is a whole word, not inside energy")
         XCTAssertNil(SportLanguage.of("soccer").kindMentioned(in: "dry land"), "one kind: nothing to tell apart")
+        XCTAssertEqual(ski.kindsMentioned(in: "Dry land yesterday, on snow today").map(\.name), ["On snow", "Dry land"], "both named: the caller won't guess")
+        XCTAssertNil(SportLanguage.of("tennis").kindMentioned(in: "practice was hard, lots of fitness"), "fitness alone isn't off-court")
+    }
+
+    func testDryLandIsAPracticeUnlessTheSeasonStarts() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 18))!
+        let told = TellParser.parse("Dry land was brutal today", now: now, calendar: calendar).proposals
+        XCTAssertFalse(told.contains { if case .season = $0 { true } else { false } }, "a hard dry land isn't pre-season")
+        XCTAssertTrue(told.contains { if case .training(_, _, let level) = $0 { level == 3 } else { false } }, "\(told)")
+        let german = TellParser.parse("Heute Trockentraining, sehr hart", now: now, calendar: calendar).proposals
+        XCTAssertFalse(german.contains { if case .season = $0 { true } else { false } }, "\(german)")
     }
 }

@@ -639,7 +639,8 @@ public enum SessionPlanner {
         }
         // Home asks for "after practice" on every practice day; the athlete's
         // own word (light, rest, a full gym session) stays.
-        let routineRequest = requested == .afterPractice && (saidLight || saidRest || (saidGym && type == .gymDevelopment))
+        // Dry land already was the strength session: Home's routine "after practice" request doesn't undo it.
+        let routineRequest = requested == .afterPractice && (saidLight || saidRest || (saidGym && type == .gymDevelopment) || reasons.contains(.dryLandToday))
         if let requested, requested != type, !routineRequest {
             switch requested {
             case .mobility:

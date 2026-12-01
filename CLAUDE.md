@@ -414,7 +414,14 @@ Reading files, CI logs or the GitHub API needs no lock.
   "Discipline", "Weight class", "Weapon", "Seat"). `AcademyContent.family(forSport:)` returns the family in the sport's own
   event words, so every existing `family.tokens["Event"]` call follows. The engine's reasons read `TrainingDay.event / events /
   eventPast / practiceWord` (set in `TodayEngine`): "Race tomorrow — legs stay fresh". Swimming says "race", golf "round"
-  (owner kept these, 2026-12-01).
+  (owner kept these, 2026-12-01). **Practice kinds**: Schedule → each practice weekday gets its usual kind
+  (`PracticeSchedule.kinds`); a day can differ (`setKind`, from the evening's one-tap switch or Tell "dry land was brutal" —
+  only when the message names one kind). The evening asks "How did dry land go?"; Home's "Yesterday's dry land" card. Saved as
+  `PracticeLog.kind` (never in `types`, so the stats don't count it), only when the athlete said or set it
+  (`statedKind`; never the sport's first kind as a guess). The plan reads `kind(on:)` (falls back to the first kind):
+  dry land → that day's session is easy movement (`DRY_LAND_TODAY`, also over Home's routine "after practice" request) and the
+  week plan puts no gym day on it; erg / indoor trainer → no hard conditioning. Tell: dry-land words start the pre-season only
+  in a sentence about the season starting.
 - Small motion, Home + Workout (owner, 2026-11-30; the twin side waits for its rework): `riseIn(order)` (one fade + 10 pt
   rise on first show, staggered: glance tiles, week tiles), `.notice` transition for Home's notices, glance values and
   "N of M done" roll (`numericText`), a done step's check pops in, the day-complete check bounces once per run, Start

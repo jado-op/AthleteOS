@@ -51,6 +51,14 @@ public enum PracticeSchedule {
         UserDefaults.standard.set(all, forKey: dayKindsKey)
     }
 
+    /// The kind the athlete stated for that day: their word about the day, else their usual for that weekday.
+    /// Nil when they never said (the evening and Home then ask without a preset answer).
+    public static func statedKind(on date: Date, sport: SportLanguage, calendar: Calendar = .current) -> SportLanguage.PracticeKind? {
+        guard sport.hasKinds else { return nil }
+        let day = (UserDefaults.standard.dictionary(forKey: dayKindsKey) as? [String: String])?[DayKey.of(date, calendar: calendar)]
+        return sport.kind(named: day) ?? sport.kind(named: kinds[calendar.component(.weekday, from: date)])
+    }
+
     /// That day's kind of practice: what the athlete said about the day, else the weekday's usual, else the sport's
     /// first kind. Nil for sports with one kind (nothing to tell apart).
     public static func kind(on date: Date, sport: SportLanguage, calendar: Calendar = .current) -> SportLanguage.PracticeKind? {
