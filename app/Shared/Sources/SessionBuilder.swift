@@ -843,7 +843,7 @@ private struct BuildState {
         }
         if let extra = extraSets[block] { dose.sets = max(1, min(dose.sets + extra, youth ? 3 : 4)) }
         // A region at the week's set ceiling (`WeekBalance`): its smaller work one set lighter.
-        if [.secondaryStrength, .accessory].contains(block), dose.sets > 1,
+        if [.secondaryStrength, .accessory].contains(block), dose.sets > 1, quality != .injuryPrevention,
            (profile.isLower && day.setsFull.contains(.lower)) || (profile.isUpper && !profile.isLower && day.setsFull.contains(.upper)) {
             dose.sets -= 1
         }

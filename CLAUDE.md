@@ -370,7 +370,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   (backed up). No goal, no streak, no reminder; it doesn't feed the twin. Push-up sets logged in a workout (real push-up
   variations with reps, not push-up plus or holds; `PushUpLog.workoutSlugs`) go into the counter by themselves
   (`SessionLogger.logSet` → `PushUpStore.addWorkoutSet`, once per set); Undo and a discarded workout take them back; the week's
-  set count skips those sets (counted once, through the counter). Load (owner, 2026-12-01: "put the push-ups into the
+  count takes them as the workout's sets and only the taps on top from the counter (counted once). Load (owner, 2026-12-01: "put the push-ups into the
   workout load"; `PushUpLoad`, harness): under 100 a day changes nothing; 100+ that is ≥1.5× the athlete's usual (median of the
   previous 28 days with push-ups, needs 14; never shown) or with no usual yet, or 200+ any day, = a hard upper-body day — the gym
   advisor gives the upper body its 48 h and names it ("160 push-ups yesterday — upper body gets its rest"). Only ever adds rest
@@ -385,15 +385,18 @@ Reading files, CI logs or the GitHub API needs no lock.
   keeps the two pulls), pull families lead its accessories, the planner's own mix pulls, the advisor leans upper and says
   "pulling first — 18 pushing sets this week with push-ups to 4 pulling" (`WEEK_PULL_BEHIND`). **Runs, rides, games**: a Health
   workout that works the legs (impact: run, track, hike, stairs, rope, field sport; smooth: ride, row, elliptical, ski, climb; swim
-  none) holds heavy legs when hard (effort 7+ ≥ 30 min, or ≥ 75 min; effort = heart rate or the athlete's rating): impact 48 h,
-  ≥ 90 min 72 h, smooth not the same day — no answer needed. It is leg *load*, never leg strength: it doesn't touch `daysSince`, so
-  leg day never becomes less due (legs the athlete ticked themselves stay a leg session). Planner: no heavy/jumping/max-sprint
+  none) holds heavy legs when hard (effort 7+ ≥ 30 min, or ≥ 75 min; effort = heart rate or the athlete's rating): impact through the
+  next day (an easy long one, effort < 5, only the same day), a run ≥ 90 min at effort 6+ through the second day, smooth not the
+  same day; games stay at the next day (day two is the twin's call). No answer needed. It is leg *load*, never leg strength: it
+  doesn't touch `daysSince`, so leg day never becomes less due — even after the check is answered (it pre-ticks legs); picked leg
+  exercises are sets and count as a lift. Told workouts are never leg cardio (their title isn't an activity). Planner: no heavy/jumping/max-sprint
   legs (`HARD_LEG_CARDIO`); advisor: "Your run yesterday was hard on the legs — ready tomorrow". **Weekly sets**: working sets
   (primary/secondary/accessory, credit-weighted per muscle group like the body map; Health strength workouts by their region
-  sets; push-ups) for quads/glutes/hamstrings and chest/upper back/shoulders against a ceiling — foundation 10, development 14,
-  performance 18, in/post season ≤ 10; a region with < 6 sets of room is full: the advisor looks elsewhere (need −0.8), and a
-  session training it keeps its anchors, cuts accessories to 1 (2 in a full session), smaller work one set lighter, no growing
-  back (`WEEK_SETS_FULL`). Only ever less load or more rest; no number is a score.
+  sets; told workouts; push-ups from workouts as their sets — counter taps count for push/pull only, never toward the ceiling,
+  `PushUpLoad` covers them) for quads/glutes/hamstrings and chest/upper back/shoulders against a ceiling — foundation 12,
+  development 14, performance 18, in/post season ≤ 12; a region with < 4 sets of room is full: the advisor looks elsewhere (need −0.8), and a
+  session training it keeps its anchors, cuts accessories to 1 (2 in a full session), smaller work one set lighter (the sport's
+  prevention staples keep theirs), no growing back (`WEEK_SETS_FULL`). Only ever less load or more rest; no number is a score.
 - Small motion, Home + Workout (owner, 2026-11-30; the twin side waits for its rework): `riseIn(order)` (one fade + 10 pt
   rise on first show, staggered: glance tiles, week tiles), `.notice` transition for Home's notices, glance values and
   "N of M done" roll (`numericText`), a done step's check pops in, the day-complete check bounces once per run, Start

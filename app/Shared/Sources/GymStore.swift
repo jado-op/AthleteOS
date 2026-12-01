@@ -138,6 +138,8 @@ enum GymHistoryBuilder {
         let sessions = athlete.sessions.filter { $0.startedAt >= sixWeeks }.sorted { $0.startedAt < $1.startedAt }
         for session in sessions {
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt), to: today).day ?? 99
+            // A day earlier in the week is planned with what happened up to it, never after it.
+            guard days >= 0 else { continue }
             var regions: Set<GymRegion> = []
             var perLift: [String: Double] = [:]
             for set in session.sets {
@@ -217,35 +219,47 @@ enum GymHistoryBuilder {
         // last 7 days with today. Logged sets, a Health strength workout's sets, and push-ups.
         var sides = WeekBalance.Sides()
         var weekSets: [(daysAgo: Int, muscles: [String: Double])] = []
+        // Push-ups logged in a workout are its sets here; the counter adds only the taps on top.
         let inCounter = PushUpStore.workoutSets()
+        var workoutReps: [String: Int] = [:]
         for session in sessions {
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt), to: today).day ?? 99
             guard days >= 0, days <= 6, session.startedAt <= now else { continue }
-            if HealthWorkoutInbox.isImported(session) {
+            if HealthWorkoutInbox.isImported(session), !HealthWorkoutInbox.isTold(session) {
                 // Strength from Health counts by what the athlete said it trained; a run or a game is leg load, not sets.
                 guard WorkoutTagging.kind(ofActivity: HealthWorkoutInbox.activity(of: session)) == .strength else { continue }
                 weekSets += HealthWorkoutInbox.bodyMapSets(session, catalogue: catalogue).map { (daysAgo: days, muscles: $0.muscles) }
                 continue
             }
+            var counted = 0
             for set in session.sets where set.setIndex >= 0 {
-                // Push-ups already in the counter are counted there, once.
-                if inCounter[set.clientId] != nil { continue }
+                if let entry = inCounter[set.clientId], let day = entry.split(separator: "|").first,
+                   let reps = entry.split(separator: "|").last.flatMap({ Int($0) }) {
+                    workoutReps[String(day), default: 0] += reps
+                }
                 guard let item = catalogue.item(set.itemSlug) else { continue }
                 let profile = item.planProfile
                 guard WeekBalance.countsAsWorkSet(profile) else { continue }
                 weekSets.append((daysAgo: days, muscles: item.muscles))
+                counted += 1
                 switch WeekBalance.side(profile) {
                 case .push: sides.push += 1
                 case .pull: sides.pull += 1
                 case nil: break
                 }
             }
+            // A workout told to AthleteOS without named exercises: what it said it trained.
+            if counted == 0, HealthWorkoutInbox.isTold(session) {
+                weekSets += HealthWorkoutInbox.bodyMapSets(session, catalogue: catalogue).map { (daysAgo: days, muscles: $0.muscles) }
+            }
         }
-        let pushUpMuscles = catalogue.item("push-up")?.muscles ?? [:]
-        for day in WeekBalance.pushUpWeek(pushUps, today: now, calendar: calendar) {
+        // Counter taps are pushing sets (one per ten) but not toward the set ceiling: a day under 100 changes
+        // nothing (`PushUpLoad`), and a big day already rests the upper body there.
+        var taps = pushUps
+        for (day, reps) in workoutReps { taps.remove(reps, on: day) }
+        for day in WeekBalance.pushUpWeek(taps, today: now, calendar: calendar) {
             sides.push += day.sets
             sides.pushUps += day.sets
-            weekSets += Array(repeating: (daysAgo: day.daysAgo, muscles: pushUpMuscles), count: day.sets)
         }
         history.sides = sides
         history.groupSets = WeekBalance.groupSets(weekSets)

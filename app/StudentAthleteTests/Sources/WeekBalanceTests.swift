@@ -108,7 +108,10 @@ final class WeekBalanceTests: XCTestCase {
     func testOnlyHardRunsAndRidesHoldTheLegs() {
         XCTAssertNil(WeekBalance.legBand(activity: "Run", minutes: 40, effort: 5), "an easy run doesn't")
         XCTAssertEqual(WeekBalance.legBand(activity: "Run", minutes: 40, effort: 7), .solid)
-        XCTAssertEqual(WeekBalance.legBand(activity: "Run", minutes: 95, effort: 5), .veryHard, "long is hard whatever the heart rate")
+        XCTAssertEqual(WeekBalance.legBand(activity: "Run", minutes: 95, effort: 7), .veryHard, "a long, hard run")
+        XCTAssertEqual(WeekBalance.legBand(activity: "Run", minutes: 95, effort: 5), .solid, "long counts, but easy isn't very hard")
+        XCTAssertEqual(WeekBalance.legBand(activity: "Soccer", minutes: 95, effort: 8), .solid, "game day two is the twin's call")
+        XCTAssertEqual(WeekBalance.legBand(activity: "Hike", minutes: 120, effort: 3), .light, "a slow hike: not the same day only")
         XCTAssertEqual(WeekBalance.legBand(activity: "Soccer", minutes: 60, effort: 8), .solid, "field sport brakes like running")
         XCTAssertEqual(WeekBalance.legBand(activity: "Ride", minutes: 60, effort: 8), .light, "cycling: not the same day")
         XCTAssertNil(WeekBalance.legBand(activity: "Swim", minutes: 60, effort: 9), "swimming doesn't load the legs like that")
@@ -154,18 +157,18 @@ final class WeekBalanceTests: XCTestCase {
     // MARK: Hard sets per muscle
 
     func testTheCeilingFollowsStageAndSeason() {
-        XCTAssertEqual(WeekBalance.ceiling(stage: .foundation, phase: .offSeason), 10)
+        XCTAssertEqual(WeekBalance.ceiling(stage: .foundation, phase: .offSeason), 12)
         XCTAssertEqual(WeekBalance.ceiling(stage: .development, phase: .offSeason), 14)
         XCTAssertEqual(WeekBalance.ceiling(stage: .performance, phase: .offSeason), 18)
-        XCTAssertEqual(WeekBalance.ceiling(stage: .performance, phase: .inSeason), 10, "in season the job is keeping")
+        XCTAssertEqual(WeekBalance.ceiling(stage: .performance, phase: .inSeason), 12, "in season the job is keeping")
     }
 
     func testABigWeekFillsTheRegion() {
         let squat = Self.items.first { $0.planProfile.group == "squat-bilateral" && $0.planProfile.role == "primary" }!
-        let sets = Array(repeating: (daysAgo: 2, muscles: squat.muscles), count: 9)
+        let sets = Array(repeating: (daysAgo: 2, muscles: squat.muscles), count: 11)
         let groups = WeekBalance.groupSets(sets + [(daysAgo: 8, muscles: squat.muscles)])
-        XCTAssertEqual(groups[.quads] ?? 0, 9, accuracy: 0.01, "last week's sets don't count")
-        XCTAssertEqual(WeekBalance.fullRegions(groups, stage: .development, phase: .offSeason), [.lower], "9 + a session > 14")
+        XCTAssertEqual(groups[.quads] ?? 0, 11, accuracy: 0.01, "last week's sets don't count")
+        XCTAssertEqual(WeekBalance.fullRegions(groups, stage: .development, phase: .offSeason), [.lower], "11 + a session > 14")
         XCTAssertEqual(WeekBalance.fullRegions(groups, stage: .performance, phase: .offSeason), [], "18 has room")
         XCTAssertEqual(WeekBalance.fullest(.lower, in: groups)?.group, .quads)
     }
@@ -181,6 +184,10 @@ final class WeekBalanceTests: XCTestCase {
         let sets = { (s: GeneratedSession) in s.items.filter { [.secondaryStrength, .accessory, .primaryStrength].contains($0.block) }.reduce(0) { $0 + $1.dose.sets } }
         XCTAssertLessThan(sets(trimmed), sets(usual))
         XCTAssertLessThanOrEqual(trimmed.estimatedMinutes, usual.estimatedMinutes)
+        // The sport's prevention work (soccer: Nordics) keeps its sets.
+        let staple = { (s: GeneratedSession) in s.items.filter { self.profile($0.itemSlug)?.group == "hamstring-eccentric" }.map(\.dose.sets) }
+        XCTAssertFalse(staple(trimmed).isEmpty)
+        XCTAssertEqual(staple(trimmed).max(), staple(usual).max(), "fewer extras, but the staple keeps its sets")
     }
 
     func testTheAdvisorPrefersARegionWithRoom() {

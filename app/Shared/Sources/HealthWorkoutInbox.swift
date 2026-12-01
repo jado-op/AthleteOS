@@ -383,11 +383,15 @@ enum HealthWorkoutInbox {
 
     // MARK: For the planner
 
-    /// A run, ride or game from Health whose leg work is load, not strength: an imported workout that
-    /// works the legs (`WeekBalance.legImpact`), unless the athlete ticked legs themselves.
+    /// A run, ride or game from Health whose leg work is load, not strength: an imported cardio or sport
+    /// workout that works the legs (`WeekBalance.legImpact`). Its answer can't make it a leg lift — the check
+    /// pre-ticks legs for every run — but leg exercises the athlete picked are sets and count as a lift.
+    /// A workout told to AthleteOS is never one: its title isn't an activity.
     static func isLegCardio(_ session: Session) -> Bool {
-        guard isImported(session), WeekBalance.legImpact(activity: activity(of: session)) != .none else { return false }
-        return answer(for: session)?.bands[.lower] == nil
+        guard isImported(session), !isTold(session) else { return false }
+        let activity = activity(of: session)
+        guard [.cardio, .sport].contains(WorkoutTagging.kind(ofActivity: activity)) else { return false }
+        return WeekBalance.legImpact(activity: activity) != .none
     }
 
     /// What it did to the legs: the watch's measure (`WeekBalance.legBand`, effort from heart rate or the

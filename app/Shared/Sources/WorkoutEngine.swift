@@ -677,7 +677,7 @@ public enum SessionPlanner {
         // The week's strength session on a practice day: a proper dose after a
         // normal or light practice, away from the game, on a normal day. Few
         // leg sets (high volume stays out), so practice recovery holds.
-        if type == .afterPractice, day.strengthAfterPractice, let practice = day.practice, practice != .hard,
+        if type == .afterPractice, day.strengthAfterPractice, let practice = day.practice, practice != .hard, !reasons.contains(.hardLegCardio),
            (day.daysToNextGame ?? 99) > 2, day.readiness >= .normal, !day.soreLegs, !mustRecover, !day.gameToday {
             legBudget = max(legBudget, 2)
             avoid.insert(.highVolumeLowerBody)

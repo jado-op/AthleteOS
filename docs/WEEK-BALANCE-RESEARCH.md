@@ -44,11 +44,14 @@ Rules (WeekBalance.legBand, LegCardio):
 - **R1.** Impact (run, track, hike, stairs, rope, field sport) vs smooth (ride, row, elliptical, ski, climb) vs none (swim).
 - **R2.** Only a hard one counts: effort 7+ for ≥ 30 min, or ≥ 75 min of anything. Effort comes from heart rate
   (`WearableLoad.effort`) or the athlete's rating. Nothing has to be answered.
-- **R3.** Smooth: no heavy legs the same day (Sporer). Impact: through the next day. ≥ 90 min: through the second day after
-  (Hayashi, Metra; 48/72 h are *judgement* — the evidence says ≥ 24 h, 48 h when sore).
+- **R3.** Smooth: no heavy legs the same day (Sporer). Impact: through the next day; a long easy one (effort < 5, a slow
+  hike) only the same day. A run of ≥ 90 min at effort 6+: through the second day after (Hayashi, Metra). Games and field
+  sport stay at the next day: day two after a game is the twin's call, from the athlete's own mornings. (48/72 h are
+  *judgement* — the evidence says ≥ 24 h, 48 h when sore.)
 - **R4.** While it holds: no heavy, jumping or max-sprint leg work. Light leg work and upper body stay (Sporer: local).
 - **R5.** It is load, not strength. It never counts as a leg session, so leg day doesn't become less due, and the in-season
-  weekly heavy-legs rule still fires.
+  weekly heavy-legs rule still fires. The workout check pre-ticks legs for a run, so its answer can't turn a run into a
+  lift; leg exercises the athlete picked are sets and do count.
 
 ## 3. Hard sets per muscle group a week
 
@@ -69,15 +72,16 @@ Evidence:
 
 Rules (WeekBalance.ceiling, fullRegions):
 - **V1.** Working sets are credit-weighted per muscle group like the body map (main mover 1, clear helper about 0.5,
-  stabilisers 0), over the last 7 days with today. Health strength workouts count by their region sets; push-ups count as
-  push-up sets.
-- **V2.** Ceiling per watched group (quads, glutes, hamstrings; chest, upper back, shoulders): foundation 10, development 14,
-  performance 18 (under Baz-Valle's 20), in or after season ≤ 10 (Spiering: keeping needs far less). These numbers are
+  stabilisers 0), over the last 7 days with today. Health strength and told workouts count by their region sets. Push-ups
+  logged in a workout are that workout's sets; counter taps count for push vs pull only, never toward the ceiling (a day
+  under 100 changes nothing, and a big day already rests the upper body through `PushUpLoad`).
+- **V2.** Ceiling per watched group (quads, glutes, hamstrings; chest, upper back, shoulders): foundation 12, development 14,
+  performance 18 (under Baz-Valle's 20), in or after season ≤ 12 (Spiering: keeping needs far less). These numbers are
   *judgement*, inside the ranges above.
-- **V3.** A region with less than a session's worth of room (6 sets) is full:
+- **V3.** A region with less than 4 sets of room is full (one more session would clearly pass the ceiling):
   - the advisor looks elsewhere first;
   - a session that trains it keeps its anchors, with at most 1 accessory (2 in a full session) and smaller work one set
-    lighter;
+    lighter (the sport's prevention staples keep theirs);
   - it isn't grown back to fill the time.
 
   The heavy sets stay because intensity, not volume, keeps strength (Spiering; Schoenfeld 2019).

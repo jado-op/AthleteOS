@@ -110,16 +110,16 @@ public enum WeekBalance {
     public static func ceiling(stage: TrainingStage, phase: SeasonPhase) -> Int {
         let base: Int
         switch stage {
-        case .foundation: base = 10
+        case .foundation: base = 12
         case .development: base = 14
         case .performance: base = 18
         }
-        return phase == .inSeason || phase == .postSeason ? min(base, 10) : base
+        return phase == .inSeason || phase == .postSeason ? min(base, 12) : base
     }
 
-    /// A gym session gives its main groups about this many sets; less room than this means the
-    /// next session would go past the ceiling.
-    public static let sessionSets = 6.0
+    /// A region is full when fewer than this many sets are left under the ceiling: one more session
+    /// would clearly go past it (a session gives its main group about 4–6).
+    public static let sessionSets = 4.0
 
     /// Credit-weighted working sets per group over the last 7 days (today included).
     /// `sets`: each set's day (0 = today) and its catalogue muscle weights.
@@ -164,12 +164,16 @@ public enum WeekBalance {
     /// What a run, ride or game did to the legs, from the watch alone (effort on the 1–10 scale from
     /// heart rate, `WearableLoad.effort`, or the athlete's rating once they gave one). Only a hard one
     /// counts — effort 7+ for 30 min or more, or 75 min of anything (`WearableLoad.isHard`):
-    /// impact → solid (48 h before heavy legs), 90 min or more → very hard (72 h); smooth → light
-    /// (not the same day). Nil: it doesn't hold the legs.
+    /// - smooth → light (not the same day; Sporer & Wenger 2003);
+    /// - impact → solid (through the next day), but a long easy one (effort under 5, a slow hike) → light;
+    /// - a run of 90 min or more at effort 6+ → very hard (through the second day after). Games and field
+    ///   sport stay at solid: the day-two game caution is the twin's, from the athlete's own mornings.
+    /// Nil: it doesn't hold the legs.
     public static func legBand(activity: String, minutes: Int, effort: Int) -> WorkoutTagging.Band? {
         let impact = legImpact(activity: activity)
         guard impact != .none, (effort >= 7 && minutes >= 30) || minutes >= 75 else { return nil }
-        if impact == .smooth { return .light }
-        return minutes >= 90 ? .veryHard : .solid
+        if impact == .smooth || effort < 5 { return .light }
+        if ["Run", "Track"].contains(activity), minutes >= 90, effort >= 6 { return .veryHard }
+        return .solid
     }
 }
