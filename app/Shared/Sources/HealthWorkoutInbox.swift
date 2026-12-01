@@ -69,7 +69,7 @@ enum HealthWorkoutInbox {
     static let importDays = 3
 
     /// Where a workout from Health stands, in a few words, and whether "Count it" can help.
-    static func status(of workout: ExternalWorkout, sessions: [Session], now: Date = .now,
+    static func status(of workout: ExternalWorkout, sessions: [Session], age: Int, now: Date = .now,
                        calendar: Calendar = .current) -> (line: String, canCount: Bool) {
         guard let id = workout.id else { return ("Saved before this phone read it", false) }
         if sessions.contains(where: { $0.healthKitWorkoutId == id }) || Set(imported.values).contains(id) {
@@ -85,7 +85,7 @@ enum HealthWorkoutInbox {
         }
         if removed.contains(id) { return ("You said it wasn't training", true) }
         if forced.contains(id) { return ("Counts next time the app opens", false) }
-        let needs = WorkoutTagging.minimumMinutes(activity: workout.activity)
+        let needs = WorkoutTagging.minimumMinutes(activity: workout.activity, averageHeartRate: workout.averageHeartRate, age: age)
         if workout.minutes < needs { return ("Not counted: under \(needs) min", true) }
         return ("Not counted yet", true)
     }
@@ -259,6 +259,7 @@ enum HealthWorkoutInbox {
               let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)) else { return 0 }
         let known = Set(imported.values).union(removed)
         let counted = forced
+        let age = PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now)
         // Never twice: also skip one the AthleteOS Watch app already logged.
         let logged = Set(athlete.sessions.compactMap(\.healthKitWorkoutId))
         var added = 0
@@ -266,7 +267,8 @@ enum HealthWorkoutInbox {
         for workout in workouts {
             guard let id = workout.id, !known.contains(id), !logged.contains(id),
                   workout.start >= since, workout.end <= now,
-                  counted.contains(id) || (WorkoutTagging.countsAsTraining(activity: workout.activity, minutes: workout.minutes)
+                  counted.contains(id) || (WorkoutTagging.countsAsTraining(activity: workout.activity, minutes: workout.minutes,
+                                                                           averageHeartRate: workout.averageHeartRate, age: age)
                                            && !duringPractice(workout, calendar: calendar)),
                   // A session the athlete logged in the app at the same time is the same workout.
                   !athlete.sessions.contains(where: { abs($0.startedAt.timeIntervalSince(workout.start)) < 20 * 60 && $0.endedAt != nil })
@@ -284,7 +286,6 @@ enum HealthWorkoutInbox {
                 added += 1
                 continue
             }
-            let age = PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now)
             let session = Session(startedAt: workout.start, endedAt: workout.end,
                                   sessionRPE: WearableLoad.effort(averageHeartRate: workout.averageHeartRate, minutes: workout.minutes, age: age),
                                   minutes: workout.minutes, source: .watch, healthKitWorkoutId: id,

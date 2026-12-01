@@ -121,7 +121,8 @@ struct HealthConnectionView: View {
     }
 
     private func workoutRow(_ workout: ExternalWorkout) -> some View {
-        let status = HealthWorkoutInbox.status(of: workout, sessions: athlete.sessions)
+        let status = HealthWorkoutInbox.status(of: workout, sessions: athlete.sessions,
+                                               age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now))
         return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(workout.activity) · \(workout.minutes) min")

@@ -30,16 +30,16 @@ public enum WorkoutTagging {
     }
 
     /// Whether it is the day's training: a short walk or a stretch isn't.
-    public static func countsAsTraining(activity: String, minutes: Int) -> Bool {
-        minutes >= minimumMinutes(activity: activity)
+    public static func countsAsTraining(activity: String, minutes: Int, averageHeartRate: Double? = nil, age: Int = 16) -> Bool {
+        minutes >= minimumMinutes(activity: activity, averageHeartRate: averageHeartRate, age: age)
     }
 
-    /// The shortest workout of this kind that counts. "Workout" is Health's "Other": many watches (Suunto, COROS,
-    /// some Garmin modes) save their gym, circuit or indoor modes as it (owner, 2026-12-01: a Suunto workout
-    /// never arrived), so it counts like training; the check afterwards asks what it was, and "wasn't training"
-    /// removes it.
-    public static func minimumMinutes(activity: String) -> Int {
-        if activity == "Workout" { return 15 }
+    /// The shortest workout of this kind that counts. "Workout" is Health's "Other": some watches save their gym,
+    /// circuit or indoor modes as it, but a walk can be saved as it too (owner, 2026-12-01: "counting a 15 minute
+    /// walk as a workout is not really good"). So "Other" counts from 15 min only when the heart rate shows real
+    /// effort (average ≥ 60% of max, 208 − 0.7 × age); without that it needs 45 min, like a walk.
+    public static func minimumMinutes(activity: String, averageHeartRate: Double? = nil, age: Int = 16) -> Int {
+        if activity == "Workout", let rate = averageHeartRate, rate > 0, rate / (208 - 0.7 * Double(age)) >= 0.6 { return 15 }
         return kind(ofActivity: activity) == .light ? 45 : 15
     }
 

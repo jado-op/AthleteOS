@@ -496,8 +496,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   it trained (regions or exact exercises), per-region effort when several, anything hurt. Effort sets each region's
   recovery for the gym planner (`WorkoutTagging`, `GymHistory.recoveryOverride`). Evidence: `docs/WORKOUT-CHECK-RESEARCH.md`.
   Answers feed the twin too: body map (`HealthWorkoutInbox.bodyMapSets`), "Ready for hard work again", weekly minutes × effort.
-  Health's "Other" ("Workout") counts from 15 min like training (owner, 2026-12-01: a Suunto workout never arrived — many
-  watches save gym/indoor modes as Other); the import covers today + 2 days (`importDays`). Me → Apple Health lists the
+  Health's "Other" ("Workout") counts from 15 min only with a working heart rate (average ≥ 60% of max), else 45 min like a
+  walk (owner, 2026-12-01: "counting a 15 minute walk as a workout is not really good"); the import covers today + 2 days (`importDays`). Me → Apple Health lists the
   last 3 days of Health workouts with where each stands (`HealthWorkoutInbox.status`: in your training / practice /
   under N min / removed / older) and "Count it" (`countAnyway`, logs it whatever its type or length; not for practice-time ones).
 - "Your last 7 days" (owner, 2026-11-20): the twin page's card under the name opens `TwinWeekView` — the body figure

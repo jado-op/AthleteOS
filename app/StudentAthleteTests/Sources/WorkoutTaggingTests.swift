@@ -14,11 +14,15 @@ final class WorkoutTaggingTests: XCTestCase {
         XCTAssertTrue(WorkoutTagging.countsAsTraining(activity: "Walk", minutes: 60))
     }
 
-    /// Health's "Other" is how many watches (Suunto, COROS…) save a gym or indoor workout: it counts from 15 min,
-    /// and guesses no region (the check asks). A walk or a stretch still needs 45 min.
-    func testOtherWorkoutsFromAWatchCount() {
-        XCTAssertTrue(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 35))
-        XCTAssertFalse(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 10))
+    /// Health's "Other" is how some watches save a gym or indoor workout — and sometimes a walk: it counts from
+    /// 15 min only with a working heart rate, else it needs 45 min like a walk. It guesses no region (the check asks).
+    func testOtherWorkoutsCountWithRealEffort() {
+        // 16-year-old: max ≈ 197, so 120 bpm ≈ 61% (training), 100 bpm ≈ 51% (a walk).
+        XCTAssertTrue(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 35, averageHeartRate: 120, age: 16))
+        XCTAssertFalse(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 20, averageHeartRate: 100, age: 16))
+        XCTAssertFalse(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 20), "no heart rate: like a walk")
+        XCTAssertTrue(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 50))
+        XCTAssertFalse(WorkoutTagging.countsAsTraining(activity: "Workout", minutes: 10, averageHeartRate: 150, age: 16))
         XCTAssertEqual(WorkoutTagging.guessedRegions(activity: "Workout"), [])
         XCTAssertEqual(WorkoutTagging.minimumMinutes(activity: "Yoga"), 45)
         XCTAssertEqual(WorkoutTagging.kind(ofActivity: "Cardio"), .cardio)
