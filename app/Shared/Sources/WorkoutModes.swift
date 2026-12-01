@@ -29,6 +29,36 @@ public enum PracticeSchedule {
             ?? weekdays.contains(calendar.component(.weekday, from: date))
     }
 
+    private static let kindsKey = "schedule.practiceKinds"
+    private static let dayKindsKey = "schedule.practiceKindOnDay"
+
+    /// The usual kind of practice per weekday ("2" → "Dry land"), for sports with more than one
+    /// (`SportLanguage.kinds`, owner 2026-12-01: "skiing can be dry land or on snow team practice").
+    public static var kinds: [Int: String] {
+        get {
+            let raw = UserDefaults.standard.dictionary(forKey: kindsKey) as? [String: String] ?? [:]
+            return Dictionary(uniqueKeysWithValues: raw.compactMap { key, value in Int(key).map { ($0, value) } })
+        }
+        set { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: newValue.map { (String($0.key), $0.value) }), forKey: kindsKey) }
+    }
+
+    /// One day's practice was another kind than usual (the evening or Home said so).
+    public static func setKind(_ name: String?, on date: Date, calendar: Calendar = .current) {
+        var all = UserDefaults.standard.dictionary(forKey: dayKindsKey) as? [String: String] ?? [:]
+        all[DayKey.of(date, calendar: calendar)] = name
+        // Keep about two months.
+        if all.count > 80 { for key in all.keys.sorted().prefix(all.count - 80) { all.removeValue(forKey: key) } }
+        UserDefaults.standard.set(all, forKey: dayKindsKey)
+    }
+
+    /// That day's kind of practice: what the athlete said about the day, else the weekday's usual, else the sport's
+    /// first kind. Nil for sports with one kind (nothing to tell apart).
+    public static func kind(on date: Date, sport: SportLanguage, calendar: Calendar = .current) -> SportLanguage.PracticeKind? {
+        guard sport.hasKinds else { return nil }
+        let day = (UserDefaults.standard.dictionary(forKey: dayKindsKey) as? [String: String])?[DayKey.of(date, calendar: calendar)]
+        return sport.kind(named: day) ?? sport.kind(named: kinds[calendar.component(.weekday, from: date)]) ?? sport.kinds.first
+    }
+
     /// When practice is on that day, if the athlete told us.
     public static func time(on date: Date, calendar: Calendar = .current) -> PracticeTime? {
         if let extra = ExtraPractices.on(DayKey.of(date, calendar: calendar)).first?.time { return extra }

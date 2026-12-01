@@ -62,3 +62,55 @@ final class SportLanguageTests: XCTestCase {
                        "You raced yesterday")
     }
 }
+
+/// Practice kinds steer the plan (owner, 2026-12-01): dry land already trained strength and fitness.
+final class PracticeKindPlanTests: XCTestCase {
+    private func day(covers: SportLanguage.Covers?) -> TrainingDay {
+        var day = TrainingDay(date: Date(timeIntervalSince1970: 1_790_000_000), phase: .inSeason, age: 16, experience: .intermediate,
+                              demands: SportDemandsTable.demands(sport: nil, position: nil), practice: .normal, plannedGymDay: false)
+        day.practiceCovers = covers
+        day.practiceKindNoun = covers == .dryLand ? "dry land" : nil
+        return day
+    }
+
+    func testAfterDryLandOnlyEasyMovement() {
+        let decision = SessionPlanner.decide(day(covers: .dryLand))
+        XCTAssertEqual(decision.sessionType, .mobility)
+        XCTAssertTrue(decision.reasons.contains(.dryLandToday))
+        XCTAssertTrue(decision.avoids(.heavyLowerBody))
+    }
+
+    func testOnSnowStaysTheUsualAfterPractice() {
+        let decision = SessionPlanner.decide(day(covers: nil))
+        XCTAssertEqual(decision.sessionType, .afterPractice)
+        XCTAssertFalse(decision.reasons.contains(.dryLandToday))
+    }
+
+    func testAnErgCoversConditioning() {
+        let decision = SessionPlanner.decide(day(covers: .conditioning))
+        XCTAssertEqual(decision.sessionType, .afterPractice)
+        XCTAssertTrue(decision.reasons.contains(.practiceCoveredConditioning))
+        XCTAssertTrue(decision.avoids(.hardConditioning))
+    }
+
+    func testTheAthletesGymWordStillWins() {
+        var said = day(covers: .dryLand)
+        said.said = [.gym, .practice]
+        XCTAssertNotEqual(SessionPlanner.decide(said).sessionType, .mobility)
+    }
+}
+
+/// Tell AthleteOS hears the sport's own words (owner, 2026-12-01).
+final class SportWordsTellTests: XCTestCase {
+    func testAPracticeKindIsHeardInEnglishAndGerman() {
+        let ski = SportLanguage.of("skiing")
+        XCTAssertEqual(ski.kindMentioned(in: "Dry land was brutal today")?.name, "Dry land")
+        XCTAssertEqual(ski.kindMentioned(in: "Heute Trockentraining, sehr hart")?.name, "Dry land")
+        XCTAssertEqual(ski.kindMentioned(in: "Great day on the snow")?.name, "On snow")
+        XCTAssertNil(ski.kindMentioned(in: "Practice was hard"), "no kind named")
+        let rowing = SportLanguage.of("rowing")
+        XCTAssertEqual(rowing.kindMentioned(in: "2k on the erg, legs gone")?.name, "Erg")
+        XCTAssertNil(rowing.kindMentioned(in: "no energy at practice"), "erg is a whole word, not inside energy")
+        XCTAssertNil(SportLanguage.of("soccer").kindMentioned(in: "dry land"), "one kind: nothing to tell apart")
+    }
+}

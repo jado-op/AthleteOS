@@ -160,6 +160,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     case hardLegCardio = "HARD_LEG_CARDIO"
     case weekPullBehind = "WEEK_PULL_BEHIND"
     case weekSetsFull = "WEEK_SETS_FULL"
+    /// Today's practice is dry land / off-ice / off-court fitness (`SportLanguage.Covers.dryLand`): strength and
+    /// conditioning are already done, so the session after it is easy movement.
+    case dryLandToday = "DRY_LAND_TODAY"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
@@ -379,6 +382,10 @@ public struct TrainingDay: Sendable {
     public var events: String = "games"
     public var eventPast: String = "played"
     public var practiceWord: String = "practice"
+    /// What today's kind of practice already trains (on snow vs dry land; nil: the sport's usual practice).
+    public var practiceCovers: SportLanguage.Covers? = nil
+    /// Its name in a sentence ("dry land").
+    public var practiceKindNoun: String? = nil
     var Event: String { event.prefix(1).uppercased() + event.dropFirst() }
     /// A hard run, ride or game from Health (`WeekBalance.legBand`): while it holds, no heavy legs.
     public var legCardio: LegCardio? = nil
@@ -579,8 +586,17 @@ public enum SessionPlanner {
             // Travelling never overrides a body that needs to recover.
             type = mustRecover ? .mobility : .travel
             if mustRecover { purpose = .recovery }
+        } else if let practice = day.practice, day.practiceCovers == .dryLand, !saidGym {
+            // Dry land already was the strength and fitness session: what's left is easy movement.
+            add(.practiceToday)
+            add(.dryLandToday)
+            if practice == .hard { add(.hardTeamPractice) }
+            type = .mobility
+            purpose = day.beforeSession ? .preTraining : .recovery
+            avoid.formUnion([.hardConditioning, .maxSprinting, .highImpact, .heavyLowerBody])
         } else if let practice = day.practice {
             add(.practiceToday)
+            if day.practiceCovers == .conditioning { add(.practiceCoveredConditioning); avoid.insert(.hardConditioning) }
             if practice == .hard { add(.hardTeamPractice) }
             if practice == .light { add(.lightTeamPractice) }
             type = mustRecover ? .mobility : .afterPractice

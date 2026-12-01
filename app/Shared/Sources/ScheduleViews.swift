@@ -239,6 +239,56 @@ struct ScheduleSheet: View {
                 .cardStyle(padding: 14)
             }
             .buttonStyle(.plain)
+            practiceKindsRows
+        }
+    }
+
+    /// The sport's own words (`SportLanguage`).
+    private var words: SportLanguage { SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug) }
+    @State private var practiceKinds = PracticeSchedule.kinds
+
+    /// "Mon · On snow | Dry land": what each practice day usually is, for sports with more than one kind
+    /// (owner, 2026-12-01). Dry land already trains strength and fitness, so the plan around it changes.
+    @ViewBuilder
+    private var practiceKindsRows: some View {
+        if words.hasKinds, !practiceDays.isEmpty {
+            let symbols = calendar.shortWeekdaySymbols
+            VStack(spacing: 0) {
+                ForEach(Array([2, 3, 4, 5, 6, 7, 1].filter(practiceDays.contains).enumerated()), id: \.element) { index, weekday in
+                    if index > 0 { Divider().overlay(AppTheme.hairline) }
+                    HStack(spacing: 8) {
+                        Text(symbols[weekday - 1])
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                            .frame(width: 44, alignment: .leading)
+                        ScrollView(.horizontal) {
+                            HStack(spacing: 8) {
+                                ForEach(words.kinds, id: \.name) { kind in
+                                    let on = (words.kind(named: practiceKinds[weekday]) ?? words.kinds.first) == kind
+                                    Button {
+                                        practiceKinds[weekday] = kind.name
+                                        PracticeSchedule.kinds = practiceKinds
+                                        onChanged()
+                                    } label: {
+                                        Text(kind.name)
+                                            .font(.subheadline.weight(on ? .semibold : .regular))
+                                            .foregroundStyle(on ? Color.black : AppTheme.ink)
+                                            .padding(.horizontal, 12)
+                                            .frame(minHeight: 36)
+                                            .background(on ? Color.white : Color.white.opacity(0.06), in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("\(symbols[weekday - 1]): \(kind.name)")
+                                    .accessibilityAddTraits(on ? .isSelected : [])
+                                }
+                            }
+                        }
+                        .scrollIndicators(.hidden)
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
+            .cardStyle(padding: 12)
         }
     }
 

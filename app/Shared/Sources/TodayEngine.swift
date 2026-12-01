@@ -255,6 +255,11 @@ enum TodayEngine {
         built.events = words.events
         built.eventPast = words.past
         built.practiceWord = words.practice
+        // The day's kind of practice (on snow, dry land…): what it already trains.
+        if built.practice != nil, let kind = PracticeSchedule.kind(on: date, sport: words, calendar: calendar) {
+            built.practiceCovers = kind.covers == .sport ? nil : kind.covers
+            built.practiceKindNoun = kind.noun
+        }
         // The week behind the session (`WeekBalance`): a hard run or game still in the legs, pulling
         // behind pushing, regions at the week's set ceiling. Read from the same history as the advisor.
         let history = GymHistoryBuilder.history(athlete, catalogue: catalogue, now: isToday ? .now : date, calendar: calendar)
@@ -361,6 +366,9 @@ enum TodayEngine {
                 GymChoiceStore.fingerprint(on: date, calendar: calendar), "\(MeasuredSleepStore.all().count)", "\(HealthWorkoutInbox.revision)", "\(AthleteContextStore.revision)",
                 // The week's pushing vs pulling and sets per muscle (`WeekBalance`) read these.
                 "\(PushUpStore.load().total)", "\(sessions.reduce(0) { $0 + $1.sets.count })",
+                // The day's kind of practice (on snow, dry land) changes the plan.
+                PracticeSchedule.kind(on: date, sport: SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug),
+                                      calendar: calendar)?.name ?? "",
                 twinSteers(athlete, date: date, calendar: calendar).map(\.rawValue).sorted().joined()].joined(separator: "|")
     }
 

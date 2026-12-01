@@ -285,7 +285,9 @@ struct ReflectionSheet: View {
             }
         case .practice:
             VStack(spacing: 0) {
-                scale("How did \(words.practice) go?", EveningOptions.practice + [EveningOptions.skippedPractice], selection: $practice)
+                // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
+                scale("How did \(practiceKind?.noun ?? words.practice) go?", EveningOptions.practice + [EveningOptions.skippedPractice], selection: $practice)
+                kindSwitch
                 skipFooter(.practice)
             }
         case .practiceEffort:
@@ -381,6 +383,36 @@ struct ReflectionSheet: View {
         }
     }
 
+    /// The day's kind of practice (`PracticeSchedule.kind`), nil for sports with one kind.
+    @State private var practiceKindName: String?
+    private var practiceKind: SportLanguage.PracticeKind? {
+        words.kind(named: practiceKindName) ?? PracticeSchedule.kind(on: Self.reflectionDay(), sport: words)
+    }
+
+    /// "On snow · Dry land": the schedule's guess for the day, one tap to say it was the other.
+    @ViewBuilder
+    private var kindSwitch: some View {
+        if words.hasKinds {
+            HStack(spacing: 8) {
+                ForEach(words.kinds, id: \.name) { kind in
+                    let on = practiceKind == kind
+                    Button { practiceKindName = kind.name } label: {
+                        Text(kind.name)
+                            .font(.subheadline.weight(on ? .semibold : .regular))
+                            .foregroundStyle(on ? Color.black : AppTheme.ink)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 40)
+                            .background(on ? Color.white : Color.white.opacity(0.06), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.bottom, 12)
+        }
+    }
+
     /// Reflection is never forced (Backend Knowledge System §20): the first
     /// question, whichever it is, can skip the evening.
     @ViewBuilder
@@ -397,7 +429,7 @@ struct ReflectionSheet: View {
     /// Foster's session effort for the practice, with its minutes already
     /// filled in (watch, else schedule): effort × minutes is its load.
     private var practiceEffortPage: some View {
-        QuestionPage(progress: progress, question: "How hard was practice?", hint: "Think of the whole practice, not just the end.",
+        QuestionPage(progress: progress, question: "How hard was \(practiceKind?.noun ?? words.practice)?", hint: "Think of the whole \(words.practice), not just the end.",
                      buttonTitle: practiceRPE == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() },
                      onButton: { next(from: .practiceEffort) }, tone: .training) {
             EffortScale(rating: $practiceRPE, estimate: practiceEstimate,
@@ -618,6 +650,11 @@ struct ReflectionSheet: View {
         var log = existing ?? PracticeLog(day: key, sportSlug: sportSlug, types: [], hard: EveningOptions.practiceHard(dayHardness: hardness),
                                           went: 0, mood: 0, note: EveningPractice.note)
         log.went = EveningOptions.practiceWent(practice)
+        // The kind it was (on snow, dry land): on the log, and for the plan that day.
+        if let kind = practiceKind {
+            log.types = Array(Set(log.types).union([kind.name])).sorted()
+            if practiceKindName != nil { PracticeSchedule.setKind(kind.name, on: Self.reflectionDay()) }
+        }
         // The athlete's own effort and minutes: their word wins over a watch's estimate.
         if let practiceRPE {
             log.rpe = practiceRPE

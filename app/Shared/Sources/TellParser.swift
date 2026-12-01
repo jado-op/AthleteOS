@@ -783,12 +783,12 @@ public enum TellParser {
         if containsAny(words, sentence, ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft"]) { return .tournament }
         // "meet with my coach", "meet up": not a competition.
         let socialMeet = sentence.contains("meet with") || sentence.contains("meet up") || sentence.contains("meet my") || sentence.contains("to meet")
-        if containsAny(words, sentence, ["race", "regatta", "rennen", "wettkampf", "competition", "lauf"])
+        if containsAny(words, sentence, ["race", "regatta", "rennen", "wettkampf", "competition", "lauf", "contest", "wettbewerb", "horse show"])
             || (!socialMeet && containsAny(words, sentence, ["meet"])) { return .meet }
         // "Finals" at school are exams, not a final.
         let schoolFinals = containsAny(words, sentence, ["finals"]) && containsAny(words, sentence, ["exam", "exams", "school", "study", "studying", "class", "classes"])
         if schoolFinals { return nil }
-        if containsAny(words, sentence, ["game", "match", "final", "finals", "playoff", "playoffs", "derby", "spiel", "finale", "tryout", "tryouts", "probetraining"]) { return .game }
+        if containsAny(words, sentence, ["game", "match", "bout", "final", "finals", "playoff", "playoffs", "derby", "spiel", "finale", "tryout", "tryouts", "probetraining"]) { return .game }
         return nil
     }
 

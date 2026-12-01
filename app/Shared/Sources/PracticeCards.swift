@@ -12,11 +12,12 @@ enum PracticeAnswers {
 
     /// Went: a practice log (how it went stays "not said", 0); didn't go: no
     /// practice that day, so the calendar stops showing it from the schedule.
-    static func save(_ answer: PracticeRoutine.Answer, on date: Date, sportSlug: String?, calendar: Calendar = .current) {
+    static func save(_ answer: PracticeRoutine.Answer, on date: Date, sportSlug: String?, kind: String? = nil, calendar: Calendar = .current) {
         let day = DayKey.of(date, calendar: calendar)
         if let hard = answer.hard {
             if let sportSlug {
-                PracticeLogStore.save(PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
+                // The kind it was on the schedule (on snow, dry land) goes on the log.
+                PracticeLogStore.save(PracticeLog(day: day, sportSlug: sportSlug, types: kind.map { [$0] } ?? [], hard: hard, went: 0, mood: 0,
                                                   note: "Confirmed the next morning"))
             }
         } else {
@@ -40,11 +41,13 @@ enum PracticeAnswers {
 /// "Yesterday's practice?" — one tap, the next morning only (P17).
 struct PracticeAskCard: View {
     let day: Date
+    /// The sport's word, or the day's kind ("dry land"), for the title.
+    var noun: String = "practice"
     let answer: (PracticeRoutine.Answer) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Yesterday's practice", systemImage: "person.3.fill")
+            Label("Yesterday's \(noun)", systemImage: "person.3.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("It was on your schedule. How was it?")

@@ -101,6 +101,34 @@ public struct SportLanguage: Sendable, Equatable {
         return kinds.first { $0.name == name }
     }
 
+    /// Words an athlete uses for each kind (EN + DE), beyond its own name.
+    static let kindWords: [String: [String]] = [
+        "Dry land": ["dry land", "dryland", "dry-land", "trockentraining", "athletiktraining", "athletik"],
+        "On snow": ["on snow", "on the snow", "on the hill", "schneetraining", "auf dem schnee", "auf schnee", "skitraining"],
+        "Off-ice": ["off-ice", "off ice", "athletiktraining"],
+        "On ice": ["on ice", "on the ice", "eistraining", "auf dem eis"],
+        "Erg": ["erg", "ergo", "ergometer", "rowing machine", "ruderergometer"],
+        "On the water": ["on the water", "in the boat", "auf dem wasser", "im boot"],
+        "In the pool": ["in the pool", "pool", "becken", "schwimmhalle"],
+        "Indoor trainer": ["indoor trainer", "turbo trainer", "zwift", "auf der rolle", "rollentraining"],
+        "Off court": ["off court", "off-court", "fitness"],
+        "Off the horse": ["off the horse", "ohne pferd"],
+        "Board & strength": ["hangboard", "fingerboard", "board", "kraftraum"],
+    ]
+
+    /// The kind of practice a sentence names ("dry land was brutal"), for this sport; nil when it names none.
+    public func kindMentioned(in text: String) -> PracticeKind? {
+        guard hasKinds else { return nil }
+        let lower = " " + text.lowercased() + " "
+        func says(_ phrase: String) -> Bool {
+            // Whole words only: "erg" must not match "energy".
+            lower.range(of: "(?<![a-zäöüß])\(NSRegularExpression.escapedPattern(for: phrase))(?![a-zäöüß])", options: .regularExpression) != nil
+        }
+        return kinds.first { kind in
+            says(kind.name.lowercased()) || (Self.kindWords[kind.name] ?? []).contains(where: says)
+        }
+    }
+
     // MARK: Every sport
 
     /// The words for a sport (and its format, where that changes them).

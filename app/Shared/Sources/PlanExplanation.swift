@@ -201,6 +201,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.hardLegCardio), let cardio = day.legCardio {
             behind.append("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : "\(cardio.daysAgo) days ago") was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet.")
         }
+        if r.contains(.dryLandToday) { behind.append("Today's \(day.practiceKindNoun ?? "dry land") already trains strength and fitness, so after it there's only easy movement — the next session on its own day builds on it.") }
         if r.contains(.weekSetsFull) { behind.append("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.") }
         if r.contains(.firstSessionsBack) { behind.append("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.") }
         if r.contains(.taper) { behind.append("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.") }
@@ -377,6 +378,7 @@ public extension PlanExplanation {
             (.choseGym, "You chose gym"),
             (.choseLight, "You chose light"),
             (.lightTeamPractice, "Light practice"),
+            (.dryLandToday, "Dry land today"),
             (.practiceToday, "Practice today"),
             (.strengthAfterPractice, "This week's strength session"),
             (.weeklyHeavyLegs, "A week without heavy legs"),
