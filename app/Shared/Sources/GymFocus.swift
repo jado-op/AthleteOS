@@ -394,7 +394,7 @@ public enum GymAdvisor {
         }
         if focus.regions.contains(.upper), history.sides.pullBehind {
             let sides = history.sides
-            parts.append("pulling first — \(sides.push) pushing sets this week\(sides.pushUps > 0 ? " with push-ups" : "") to \(sides.pull) pulling")
+            parts.append("pulling first: \(sides.push) pushing sets this week, \(sides.pull) pulling")
         }
         for region in [GymRegion.lower, .upper] where focus.regions.contains(region) && full.contains(region) {
             if let top = WeekBalance.fullest(region, in: history.groupSets) {

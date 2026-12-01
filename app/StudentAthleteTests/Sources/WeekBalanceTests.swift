@@ -100,7 +100,7 @@ final class WeekBalanceTests: XCTestCase {
         history.sides = WeekBalance.Sides(push: 18, pull: 4, pushUps: 12)
         let advice = GymAdvisor.advise(day: day(), history: history)
         XCTAssertEqual(advice.focus, .upper)
-        XCTAssertTrue(advice.reason.contains("pulling first — 18 pushing sets this week with push-ups to 4 pulling"), advice.reason)
+        XCTAssertTrue(advice.reason.contains("pulling first: 18 pushing sets this week, 4 pulling"), advice.reason)
     }
 
     // MARK: Runs, rides and sport

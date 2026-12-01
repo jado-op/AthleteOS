@@ -392,7 +392,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   into push (chest, front delts, triceps) or pull (lats, upper back, rear delts, rotator cuff); push-ups add one push set per "+10".
   Pulling is behind at push − pull ≥ 6 and push ≥ 1.5 × pull → an upper session's anchors are row, vertical pull, press (quick
   keeps the two pulls), pull families lead its accessories, the planner's own mix pulls, the advisor leans upper and says
-  "pulling first — 18 pushing sets this week with push-ups to 4 pulling" (`WEEK_PULL_BEHIND`). **Runs, rides, games**: a Health
+  "pulling first: 18 pushing sets this week, 4 pulling" (`WEEK_PULL_BEHIND`). **Runs, rides, games**: a Health
   workout that works the legs (impact: run, track, hike, stairs, rope, field sport; smooth: ride, row, elliptical, ski, climb; swim
   none) holds heavy legs when hard (effort 7+ ≥ 30 min, or ≥ 75 min; effort = heart rate or the athlete's rating): impact through the
   next day (an easy long one, effort < 5, only the same day), a run ≥ 90 min at effort 6+ through the second day, smooth not the

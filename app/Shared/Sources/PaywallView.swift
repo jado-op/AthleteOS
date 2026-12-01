@@ -352,7 +352,7 @@ public struct PaywallView: View {
     /// The selected plan's offer terms, stated in full above the button.
     private var footerTerms: String {
         guard let product = selectedProduct, let offer = offer(for: product) else { return "" }
-        return offerTerms(offer, regular: product) + " "
+        return offerTerms(offer, regular: product) + ". "
     }
 
     private var footer: some View {
