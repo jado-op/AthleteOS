@@ -5,5 +5,5 @@ together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
 - status: in-use
 - by: claude-fb3e2636
-- since: 2026-12-01T22:21:28Z
-- task: Sport language: per-sport words and practice kinds
+- since: 2026-12-01T22:45:04Z
+- task: Practice kinds: review fixes
