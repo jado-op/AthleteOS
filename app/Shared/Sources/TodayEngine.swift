@@ -249,6 +249,13 @@ enum TodayEngine {
                   && HealthWorkoutInbox.regions(of: session).keys.contains { $0 == .lower || $0 == .upper })
         }.map(\.startedAt)
         built.gymComeback = isToday && TrainingDay.isComeback(strengthDays: strengthDays, before: date, calendar: calendar)
+        // The week behind the session (`WeekBalance`): a hard run or game still in the legs, pulling
+        // behind pushing, regions at the week's set ceiling. Read from the same history as the advisor.
+        let history = GymHistoryBuilder.history(athlete, catalogue: catalogue, now: isToday ? .now : date, calendar: calendar)
+        built.legCardio = history.legCardio
+        built.pullBehind = history.sides.pullBehind
+        built.pushUpsThisWeek = history.sides.pushUps > 0
+        built.setsFull = WeekBalance.fullRegions(history.groupSets, stage: built.stage, phase: built.phase)
         // A gym day: what to train and for how long — the athlete's pick, or the advisor's.
         var gym = GymHistoryBuilder.request(athlete, day: built, catalogue: catalogue, calendar: calendar).0
         // Told "only 30 minutes": the session is composed for the length that
@@ -346,6 +353,8 @@ enum TodayEngine {
                 athlete.activeSport.map { "\($0.sportSlug)\($0.positionSlug ?? "")\($0.seasonStart.timeIntervalSince1970)\($0.seasonEnd.timeIntervalSince1970)\(PreSeasonStore.start?.timeIntervalSince1970 ?? 0)" } ?? "",
                 athlete.equipmentAvailable.sorted().joined(), "\(PlanVariant.current)",
                 GymChoiceStore.fingerprint(on: date, calendar: calendar), "\(MeasuredSleepStore.all().count)", "\(HealthWorkoutInbox.revision)", "\(AthleteContextStore.revision)",
+                // The week's pushing vs pulling and sets per muscle (`WeekBalance`) read these.
+                "\(PushUpStore.load().total)", "\(sessions.reduce(0) { $0 + $1.sets.count })",
                 twinSteers(athlete, date: date, calendar: calendar).map(\.rawValue).sorted().joined()].joined(separator: "|")
     }
 

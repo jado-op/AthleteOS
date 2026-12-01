@@ -374,6 +374,23 @@ Reading files, CI logs or the GitHub API needs no lock.
   (`PushUpLoad.merge`); never in minutes × effort (no rating, nothing made up).
   Motion (owner, 2026-11-30): only answering a tap or data arriving, nothing loops — the number rolls, an ember glow
   behind it breathes once, "+10" rises, today's bar is lit and grows; the bars rise once on show. Reduce Motion: none of it.
+- The week behind the session (owner, 2026-12-01: pull balance, runs/rides as leg load, weekly volume — "really dig deep";
+  `WeekBalance.swift`, harness; research `docs/WEEK-BALANCE-RESEARCH.md`). Read once in `GymHistoryBuilder` (last 7 days incl.
+  today) and handed to `TrainingDay` (`pullBehind`, `legCardio`, `setsFull`). **Pull balance**: upper strength/accessory sets sort
+  into push (chest, front delts, triceps) or pull (lats, upper back, rear delts, rotator cuff); push-ups add one push set per "+10".
+  Pulling is behind at push − pull ≥ 6 and push ≥ 1.5 × pull → an upper session's anchors are row, vertical pull, press (quick
+  keeps the two pulls), pull families lead its accessories, the planner's own mix pulls, the advisor leans upper and says
+  "pulling first — 18 pushing sets this week with push-ups to 4 pulling" (`WEEK_PULL_BEHIND`). **Runs, rides, games**: a Health
+  workout that works the legs (impact: run, track, hike, stairs, rope, field sport; smooth: ride, row, elliptical, ski, climb; swim
+  none) holds heavy legs when hard (effort 7+ ≥ 30 min, or ≥ 75 min; effort = heart rate or the athlete's rating): impact 48 h,
+  ≥ 90 min 72 h, smooth not the same day — no answer needed. It is leg *load*, never leg strength: it doesn't touch `daysSince`, so
+  leg day never becomes less due (legs the athlete ticked themselves stay a leg session). Planner: no heavy/jumping/max-sprint
+  legs (`HARD_LEG_CARDIO`); advisor: "Your run yesterday was hard on the legs — ready tomorrow". **Weekly sets**: working sets
+  (primary/secondary/accessory, credit-weighted per muscle group like the body map; Health strength workouts by their region
+  sets; push-ups) for quads/glutes/hamstrings and chest/upper back/shoulders against a ceiling — foundation 10, development 14,
+  performance 18, in/post season ≤ 10; a region with < 6 sets of room is full: the advisor looks elsewhere (need −0.8), and a
+  session training it keeps its anchors, cuts accessories to 1 (2 in a full session), smaller work one set lighter, no growing
+  back (`WEEK_SETS_FULL`). Only ever less load or more rest; no number is a score.
 - Small motion, Home + Workout (owner, 2026-11-30; the twin side waits for its rework): `riseIn(order)` (one fade + 10 pt
   rise on first show, staggered: glance tiles, week tiles), `.notice` transition for Home's notices, glance values and
   "N of M done" roll (`numericText`), a done step's check pops in, the day-complete check bounces once per run, Start

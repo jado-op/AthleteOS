@@ -452,19 +452,28 @@ private struct BuildState {
         }
         skillBlock(why: "A drill of your sport while you're fresh: skill and strength in one session.")
         // Anchors: quick keeps the first two, longer sessions all of them.
-        let slots = GymSlots.anchors(focus, legBudget: decision.legBudget)
+        let pullFirst = day.pullBehind && (focus == .upper || focus == .full)
+        let slots = GymSlots.anchors(focus, legBudget: decision.legBudget, pullFirst: pullFirst)
         let anchorCount = length == .quick ? min(2, slots.count) : slots.count
         let seed = "\(gym.anchorSeed)|\(focus.rawValue)"
         for slot in slots.prefix(anchorCount) { pickAnchor(slot, seed: seed, stalled: gym.stalledAnchors) }
         // Accessories: fresh every session, from the focus's families.
-        let accessoryCount: Int
+        var accessoryCount: Int
         switch length {
         case .quick: accessoryCount = focus == .core ? 2 : 0
         case .standard: accessoryCount = 3
         case .full: accessoryCount = 5
         }
-        let families = GymSlots.accessories(focus)
-        let offset = Int(rng.next() % UInt64(max(families.count, 1)))
+        // The week already holds a lot of hard sets for this focus: anchors stay, extras shrink.
+        if !day.setsFull.isDisjoint(with: focus.regions) { accessoryCount = min(accessoryCount, length == .full ? 2 : 1) }
+        var families = GymSlots.accessories(focus)
+        var offset = Int(rng.next() % UInt64(max(families.count, 1)))
+        if pullFirst, focus == .upper {
+            // Pulling leads the accessories too, then the usual rotation.
+            let pulls = GymSlots.pullFamilies
+            families = pulls + families.filter { family in !pulls.contains(family) && !family.contains("pull-vertical") }
+            offset = 0
+        }
         var added = 0
         for step in 0..<families.count where added < accessoryCount {
             let groups = families[(offset + step) % families.count]
@@ -833,6 +842,11 @@ private struct BuildState {
             }
         }
         if let extra = extraSets[block] { dose.sets = max(1, min(dose.sets + extra, youth ? 3 : 4)) }
+        // A region at the week's set ceiling (`WeekBalance`): its smaller work one set lighter.
+        if [.secondaryStrength, .accessory].contains(block), dose.sets > 1,
+           (profile.isLower && day.setsFull.contains(.lower)) || (profile.isUpper && !profile.isLower && day.setsFull.contains(.upper)) {
+            dose.sets -= 1
+        }
         if youth, dose.kind == "reps" {
             dose.sets = min(max(dose.sets, 1), 3)
             if let reps = dose.reps { dose.reps = min(max(reps, block == .prep || block == .power ? 1 : 6), 15) }
@@ -945,6 +959,9 @@ private struct BuildState {
         let target = decision.durationTarget
         func short(_ margin: Int) -> Bool { minutes(planned()) < target - margin }
         switch decision.sessionType {
+        case .gymDevelopment where decision.gymFocus.map { !day.setsFull.isDisjoint(with: $0.regions) } ?? false:
+            // A focus at the week's set ceiling: shorter is the point — only a little easy range to finish.
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
         case .gymDevelopment where decision.gymFocus != nil:
             // The athlete's own focus: more good sets of the anchors, then one
             // more accessory of the same focus — never another body part.
@@ -955,6 +972,8 @@ private struct BuildState {
                     pickAccessory(groups, avoid: day.gym?.lastAccessories ?? [], why: accessoryWhy(groups.first ?? ""))
                 }
             }
+            if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
+        case .gymDevelopment where !day.setsFull.isEmpty:
             if short(5) { pickGroup(.cooldown, ["mobility-hip", "mobility-thoracic"], role: "mobility", why: "A couple of minutes of easy range to finish.") }
         case .gymDevelopment:
             // More good sets of the main work first, then more exercises.

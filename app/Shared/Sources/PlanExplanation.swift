@@ -197,6 +197,11 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.strengthBeforeCardio) { behind.append("Lifting first, conditioning after — on a bike or rower where possible, because running straight after leg work gets in the way of strength more than cycling.") }
         if r.contains(.sportInjuryRisk) { behind.append("Your sport has a well-known injury risk, and this session includes the exercise that measurably lowers it.") }
         if r.contains(.pullBalancesPush) { behind.append("A little more pulling than pressing keeps the shoulders healthy.") }
+        if r.contains(.weekPullBehind) { behind.append("This week had a lot more pushing than pulling\(day.pushUpsThisWeek ? ", push-ups included" : ""), so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.") }
+        if r.contains(.hardLegCardio), let cardio = day.legCardio {
+            behind.append("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : "\(cardio.daysAgo) days ago") was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet.")
+        }
+        if r.contains(.weekSetsFull) { behind.append("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.") }
         if r.contains(.firstSessionsBack) { behind.append("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.") }
         if r.contains(.taper) { behind.append("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.") }
         if r.contains(.jumpsYesterday) { behind.append("You jumped yesterday. Today's fast work is throws, because legs need about 48 hours between jump sessions.") }
@@ -358,6 +363,7 @@ public extension PlanExplanation {
             (.hardTeamPractice, "Hard practice"),
             (.recentHighSprintExposure, "Lots of sprinting lately"),
             (.lowerBodyTrainedRecently, "Legs trained recently"),
+            (.hardLegCardio, "Legs trained recently"),
             (.jumpsYesterday, "Jumped yesterday"),
             (.practiceCoveredConditioning, "Practice covered conditioning"),
             (.manyDaysInARow, "Many days in a row"),
@@ -366,6 +372,8 @@ public extension PlanExplanation {
             (.limitedEquipment, "The kit you have"),
             (.examOrLongDay, "A long school day"),
             (.firstSessionsBack, "First sessions back"),
+            (.weekSetsFull, "A big week of sets"),
+            (.weekPullBehind, "Pulling catches up"),
             (.choseGym, "You chose gym"),
             (.choseLight, "You chose light"),
             (.lightTeamPractice, "Light practice"),

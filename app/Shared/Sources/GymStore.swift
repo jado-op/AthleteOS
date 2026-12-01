@@ -133,6 +133,8 @@ enum GymHistoryBuilder {
         var recoveryOverride: [GymRegion: Int] = [:]
         // Whether the newest leg session was a hard one (effort 7+).
         var lastLegsHard = false
+        // The newest hard run, ride or game from Health.
+        var legCardio: LegCardio?
         let sessions = athlete.sessions.filter { $0.startedAt >= sixWeeks }.sorted { $0.startedAt < $1.startedAt }
         for session in sessions {
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt), to: today).day ?? 99
@@ -154,7 +156,15 @@ enum GymHistoryBuilder {
             }
             for (slug, value) in perLift { bests[slug, default: []].append(value) }
             // A workout from Health: the regions the athlete said it trained.
-            let rated = HealthWorkoutInbox.regions(of: session)
+            var rated = HealthWorkoutInbox.regions(of: session)
+            // A run, ride or game is leg *load*, not leg strength (owner, 2026-12-01): it holds heavy legs
+            // for a day or two but never makes leg day less due. Legs the athlete ticked stay a leg session.
+            if HealthWorkoutInbox.isLegCardio(session) {
+                let measured = HealthWorkoutInbox.legCardio(session, daysAgo: days, rated: rated[.lower])
+                rated[.lower] = nil
+                // The one that holds the legs longest (the newer on a tie).
+                if let measured, measured.daysLeft >= (legCardio?.daysLeft ?? 0) { legCardio = measured }
+            }
             regions.formUnion(rated.keys)
             for region in regions { recoveryOverride[region] = rated[region] }
             if regions.contains(.lower) {
@@ -202,6 +212,40 @@ enum GymHistoryBuilder {
                                  recoveryOverride: recoveryOverride.compactMapValues { $0 })
         history.legsUsualDays = legsUsual
         history.legsTwinDays = legsTwin
+        history.legCardio = legCardio
+        // The week so far (`WeekBalance`): pushing vs pulling and working sets per muscle group, over the
+        // last 7 days with today. Logged sets, a Health strength workout's sets, and push-ups.
+        var sides = WeekBalance.Sides()
+        var weekSets: [(daysAgo: Int, muscles: [String: Double])] = []
+        for session in sessions {
+            let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt), to: today).day ?? 99
+            guard days >= 0, days <= 6, session.startedAt <= now else { continue }
+            if HealthWorkoutInbox.isImported(session) {
+                // Strength from Health counts by what the athlete said it trained; a run or a game is leg load, not sets.
+                guard WorkoutTagging.kind(ofActivity: HealthWorkoutInbox.activity(of: session)) == .strength else { continue }
+                weekSets += HealthWorkoutInbox.bodyMapSets(session, catalogue: catalogue).map { (daysAgo: days, muscles: $0.muscles) }
+                continue
+            }
+            for set in session.sets where set.setIndex >= 0 {
+                guard let item = catalogue.item(set.itemSlug) else { continue }
+                let profile = item.planProfile
+                guard WeekBalance.countsAsWorkSet(profile) else { continue }
+                weekSets.append((daysAgo: days, muscles: item.muscles))
+                switch WeekBalance.side(profile) {
+                case .push: sides.push += 1
+                case .pull: sides.pull += 1
+                case nil: break
+                }
+            }
+        }
+        let pushUpMuscles = catalogue.item("push-up")?.muscles ?? [:]
+        for day in WeekBalance.pushUpWeek(pushUps, today: now, calendar: calendar) {
+            sides.push += day.sets
+            sides.pushUps += day.sets
+            weekSets += Array(repeating: (daysAgo: day.daysAgo, muscles: pushUpMuscles), count: day.sets)
+        }
+        history.sides = sides
+        history.groupSets = WeekBalance.groupSets(weekSets)
         // A big push-up day is an upper-body session: only ever more rest (owner, 2026-12-01).
         if let push = PushUpLoad.exposure(pushUps, today: now, calendar: calendar) {
             history.gymUpperDaysSince = history.daysSince[.upper]

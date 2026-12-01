@@ -140,6 +140,14 @@ public struct GymHistory: Sendable, Equatable {
     public var gymUpperDaysSince: Int? = nil
     public var gymUpperRecovery: Int = GymRegion.upper.recoveryDays
 
+    /// The newest hard run, ride or game from Health that keeps heavy legs out (`WeekBalance.legBand`).
+    /// Kept apart from `daysSince`: a run isn't leg *strength*, so it never makes leg day less due.
+    public var legCardio: LegCardio? = nil
+    /// The last 7 days' pushing and pulling sets, push-ups included.
+    public var sides = WeekBalance.Sides()
+    /// The last 7 days' working sets per muscle group (`WeekBalance.groupSets`).
+    public var groupSets: [MuscleGroup: Double] = [:]
+
     /// The upper body waits only because of push-ups: the gym sessions alone would have it ready.
     var upperHeldByPushUps: Bool {
         guard let push = pushUps, push.recoveryDays - push.daysAgo > 0 else { return false }
@@ -177,10 +185,17 @@ public struct GymHistory: Sendable, Equatable {
     /// work again (1 = tomorrow). Legs first, then upper body, then core.
     public var stillRecovering: [(region: GymRegion, days: Int)] {
         [GymRegion.lower, .upper, .core].compactMap { region in
-            guard let since = daysSince[region] else { return nil }
-            let left = recoveryDays(region) - since
+            var left = daysSince[region].map { recoveryDays(region) - $0 } ?? 0
+            if region == .lower, let cardio = legCardio { left = max(left, cardio.daysLeft) }
             return left > 0 ? (region, left) : nil
         }
+    }
+
+    /// Legs wait only because of a hard run, ride or game: lifting alone would have them ready.
+    var legsHeldByCardio: LegCardio? {
+        guard let cardio = legCardio, cardio.holdsLegs else { return nil }
+        guard let since = daysSince[.lower] else { return cardio }
+        return since >= recoveryDays(.lower) ? cardio : nil
     }
 }
 
@@ -245,6 +260,10 @@ public enum GymAdvisor {
             legsBlocked = since == 0 ? "Legs trained today" : since == 1 ? "Legs trained yesterday"
                 : "Legs trained \(since == 2 ? "two" : "\(since)") days ago — \(left == 1 ? "one more day" : "\(left) more days") to recover"
         }
+        else if let cardio = history.legsHeldByCardio {
+            let left = cardio.daysLeft
+            legsBlocked = "Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready \(left == 1 ? "tomorrow" : "in \(left) days")"
+        }
         else if let hours = history.measuredSleepHours, hours < 6 { legsBlocked = "Under 6 h of sleep — no heavy legs today" }
         else if let heavy = day.recent.daysSinceHeavyLower, heavy <= 1 { legsBlocked = "Legs trained yesterday" }
         if let legsBlocked {
@@ -267,6 +286,10 @@ public enum GymAdvisor {
         // Two days before a game legs may train, but short and light (Part 2, A6):
         // allowed, not first choice.
         let gameInTwo = day.daysToNextGame == 2 && legsBlocked == nil
+        // The week so far: pulling behind pushing makes the upper body due; a region at its
+        // weekly set ceiling waits for next week unless nothing else fits.
+        let full = WeekBalance.fullRegions(history.groupSets, stage: day.stage, phase: day.phase)
+        let pullBehind = history.sides.pullBehind
 
         // Need: how overdue each region is, plus the sport and goals.
         func need(_ region: GymRegion) -> Double {
@@ -284,10 +307,12 @@ public enum GymAdvisor {
             case .upper:
                 if day.goals.contains(.upperStrength) { value += 0.3 }
                 value += 0.2 * (day.demands.weights[.upperStrength] ?? 0)
+                if pullBehind { value += 0.3 }
             case .core:
                 value -= 0.35 // core rides along in every session; on its own only when it's the gap
             }
             if history.stalledRegions.contains(region) { value += 0.15 }
+            if full.contains(region) { value -= 0.8 }
             return value
         }
         var scores: [GymFocus: Double] = [
@@ -319,7 +344,8 @@ public enum GymAdvisor {
             length = .quick
         }
 
-        return GymAdvice(focus: focus, length: length, reason: reason(focus, history: history, notToday: notToday, sleepNote: sleepNote, day: day),
+        return GymAdvice(focus: focus, length: length,
+                         reason: reason(focus, history: history, notToday: notToday, sleepNote: sleepNote, day: day, full: full),
                          notToday: notToday)
     }
 
@@ -339,7 +365,8 @@ public enum GymAdvisor {
     }
 
     /// "Legs today: upper body yesterday, core two days ago."
-    static func reason(_ focus: GymFocus, history: GymHistory, notToday: [GymFocus: String], sleepNote: String?, day: TrainingDay) -> String {
+    static func reason(_ focus: GymFocus, history: GymHistory, notToday: [GymFocus: String], sleepNote: String?, day: TrainingDay,
+                       full: Set<GymRegion> = []) -> String {
         var parts: [String] = []
         let others = GymRegion.allCases.filter { !focus.regions.contains($0) }
         // Legs blocked by recovery already says when they were trained: say it once.
@@ -365,6 +392,15 @@ public enum GymAdvisor {
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
             parts.append("a week without heavy legs is when strength starts to fade in season")
         }
+        if focus.regions.contains(.upper), history.sides.pullBehind {
+            let sides = history.sides
+            parts.append("pulling first — \(sides.push) pushing sets this week\(sides.pushUps > 0 ? " with push-ups" : "") to \(sides.pull) pulling")
+        }
+        for region in [GymRegion.lower, .upper] where focus.regions.contains(region) && full.contains(region) {
+            if let top = WeekBalance.fullest(region, in: history.groupSets) {
+                parts.append("\(top.group.name) already had \(top.sets) hard sets this week, so the extras stay short")
+            }
+        }
         if let sleepNote { parts.append(sleepNote) }
         if parts.isEmpty { return sentence + "." }
         return sentence + ": " + parts.joined(separator: ", ") + "."
@@ -380,7 +416,9 @@ enum GymSlots {
         let why: String
     }
 
-    static func anchors(_ focus: GymFocus, legBudget: Int) -> [Slot] {
+    /// `pullFirst`: the week pushed well more than it pulled (`WeekBalance`) — the row leads, a vertical
+    /// pull joins as an anchor, and the press comes last (a quick session keeps the two pulls).
+    static func anchors(_ focus: GymFocus, legBudget: Int, pullFirst: Bool = false) -> [Slot] {
         let squat = Slot(block: .primaryStrength, groups: ["squat-bilateral", "single-leg-knee"],
                          why: "Anchor: squat strength — the base for acceleration, jumping and landing.")
         let hinge = Slot(block: .primaryStrength, groups: ["hinge-bilateral", "hinge-hip-extension", "single-leg-hip"],
@@ -405,15 +443,19 @@ enum GymSlots {
         case .lower, .auto:
             return legBudget >= 2 ? [squat, hinge] : [singleLeg]
         case .upper:
-            return [pressH, rowH]
+            return pullFirst ? [rowH, Slot(block: .primaryStrength, groups: pullV.groups, why: pullV.why), pressH] : [pressH, rowH]
         case .core:
             return [antiExt, antiRot]
         case .full:
-            return legBudget >= 2 ? [squat, pressH, rowH] : [pressH, rowH]
+            let upper = pullFirst ? [rowH, pressH] : [pressH, rowH]
+            return legBudget >= 2 ? [squat] + upper : upper
         }
     }
 
     /// Rotating accessories per focus: picked fresh every session.
+    /// Pulling families an upper-body session leads its accessories with while pulling is behind.
+    static let pullFamilies: [[String]] = [["pull-vertical", "pull-horizontal"], ["shoulder-health"]]
+
     static func accessories(_ focus: GymFocus) -> [[String]] {
         switch focus {
         case .lower, .auto:

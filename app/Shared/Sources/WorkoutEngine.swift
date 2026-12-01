@@ -154,6 +154,12 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     case practiceCoveredConditioning = "PRACTICE_COVERED_CONDITIONING"
     case limitedEquipment = "LIMITED_EQUIPMENT"
     case availableTimeToday = "AVAILABLE_TIME_TODAY"
+    /// The week behind the session (`WeekBalance`, owner 2026-12-01): a hard run, ride or game from
+    /// Health holds heavy legs; pushing well ahead of pulling puts the pulls first; a region at its
+    /// weekly set ceiling keeps the main lifts and trims the extras.
+    case hardLegCardio = "HARD_LEG_CARDIO"
+    case weekPullBehind = "WEEK_PULL_BEHIND"
+    case weekSetsFull = "WEEK_SETS_FULL"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
@@ -368,6 +374,14 @@ public struct TrainingDay: Sendable {
     /// days without one (`TrainingDay.isComeback`): fewer sets, easier effort.
     /// Only ever adds caution (twin priors, step 5).
     public var gymComeback: Bool = false
+    /// A hard run, ride or game from Health (`WeekBalance.legBand`): while it holds, no heavy legs.
+    public var legCardio: LegCardio? = nil
+    /// The last 7 days pushed well more than they pulled (`WeekBalance.Sides.pullBehind`): pulls first.
+    public var pullBehind: Bool = false
+    /// Push-ups are part of this week's pushing (for the sentence that says why pulling leads).
+    public var pushUpsThisWeek: Bool = false
+    /// Regions at the week's set ceiling (`WeekBalance.fullRegions`): main lifts stay, extras trimmed.
+    public var setsFull: Set<GymRegion> = []
     /// Within ten days of a tournament or meet: half the gym sets, same weights.
     public var tapering: Bool { (daysToKeyEvent ?? 99) >= 1 && (daysToKeyEvent ?? 99) <= 10 }
     /// Training stage, from age and training age.
@@ -630,6 +644,13 @@ public enum SessionPlanner {
             avoid.insert(.highVolumeLowerBody)
         }
 
+        // A hard run, ride or game from Health still in the legs: running leaves them weaker for a day
+        // or two, so no heavy or jumping legs yet (docs/WEEK-BALANCE-RESEARCH.md).
+        if let cardio = day.legCardio, cardio.holdsLegs, type != .rest, type != .mobility {
+            add(.hardLegCardio)
+            avoid.formUnion([.heavyLowerBody, .highImpact, .maxSprinting])
+        }
+
         // 2. How much leg loading is allowed.
         var legBudget = 3
         if let practice = day.practice {
@@ -742,7 +763,14 @@ public enum SessionPlanner {
 
         // 6. Which patterns (alternate through the week).
         let lower = day.recent.lastLowerPattern == "squat" ? "hinge" : "squat"
-        let upper = day.recent.lastUpperPattern == "push" ? "pull" : "push"
+        // Pushing well ahead this week (push-ups included): pulling leads until it catches up.
+        let upper = day.pullBehind ? "pull" : day.recent.lastUpperPattern == "push" ? "pull" : "push"
+        if day.pullBehind, [.gymDevelopment, .afterPractice, .travel].contains(type), gym.map({ $0.focus.regions.contains(.upper) }) ?? true {
+            add(.weekPullBehind)
+        }
+        // A region at the week's set ceiling: the session keeps its main lifts, the extras go.
+        let trains: Set<GymRegion> = gym?.focus.regions ?? [.upper, .lower]
+        if [.gymDevelopment, .afterPractice].contains(type), !day.setsFull.isDisjoint(with: trains) { add(.weekSetsFull) }
         // Legs asked for on a day they need to stay fresh: lighter leg work, said plainly.
         var gymNote: String? = gym?.note
         if let gym, gym.focus == .lower, legBudget < 2 {

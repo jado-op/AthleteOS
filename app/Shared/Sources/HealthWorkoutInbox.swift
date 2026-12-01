@@ -383,6 +383,25 @@ enum HealthWorkoutInbox {
 
     // MARK: For the planner
 
+    /// A run, ride or game from Health whose leg work is load, not strength: an imported workout that
+    /// works the legs (`WeekBalance.legImpact`), unless the athlete ticked legs themselves.
+    static func isLegCardio(_ session: Session) -> Bool {
+        guard isImported(session), WeekBalance.legImpact(activity: activity(of: session)) != .none else { return false }
+        return answer(for: session)?.bands[.lower] == nil
+    }
+
+    /// What it did to the legs: the watch's measure (`WeekBalance.legBand`, effort from heart rate or the
+    /// athlete's rating), or the athlete's answer (`rated`: days from their effort) when that is longer.
+    /// Nil when it doesn't hold heavy legs at all.
+    static func legCardio(_ session: Session, daysAgo: Int, rated: Int?) -> LegCardio? {
+        let activity = activity(of: session)
+        let effort = session.sessionRPE ?? WearableLoad.effort(averageHeartRate: nil, minutes: session.minutes, age: 16)
+        let measured = WeekBalance.legBand(activity: activity, minutes: session.minutes, effort: effort)
+            .map { WorkoutTagging.recoveryDays(.lower, after: $0) } ?? 0
+        let days = max(measured, rated ?? 0)
+        return days > 0 ? LegCardio(activity: activity, daysAgo: daysAgo, recoveryDays: days) : nil
+    }
+
     /// Regions the athlete's answers say a session trained, with the days each wants.
     static func regions(of session: Session) -> [GymRegion: Int] {
         guard let answer = answers[session.clientId] else { return [:] }
