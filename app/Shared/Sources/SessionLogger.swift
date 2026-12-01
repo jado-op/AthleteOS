@@ -37,11 +37,14 @@ public struct SessionLogger {
         // Changed since its last upload: send it again (the server upserts by clientId).
         session.syncedAt = nil
         try modelContext.save()
+        // Push-ups in a workout go into the push-up counter too (owner, 2026-12-01).
+        PushUpStore.addWorkoutSet(id: set.clientId, slug: itemSlug, reps: reps, setIndex: setIndex, date: .now)
         return set
     }
 
     /// "Undo" right after a set: it's gone from the session as if never logged.
     public func removeSet(_ set: SetLog, from session: Session) throws {
+        PushUpStore.removeWorkoutSet(id: set.clientId)
         modelContext.delete(set)
         session.syncedAt = nil
         try modelContext.save()

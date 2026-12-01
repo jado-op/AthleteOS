@@ -217,6 +217,7 @@ enum GymHistoryBuilder {
         // last 7 days with today. Logged sets, a Health strength workout's sets, and push-ups.
         var sides = WeekBalance.Sides()
         var weekSets: [(daysAgo: Int, muscles: [String: Double])] = []
+        let inCounter = PushUpStore.workoutSets()
         for session in sessions {
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt), to: today).day ?? 99
             guard days >= 0, days <= 6, session.startedAt <= now else { continue }
@@ -227,6 +228,8 @@ enum GymHistoryBuilder {
                 continue
             }
             for set in session.sets where set.setIndex >= 0 {
+                // Push-ups already in the counter are counted there, once.
+                if inCounter[set.clientId] != nil { continue }
                 guard let item = catalogue.item(set.itemSlug) else { continue }
                 let profile = item.planProfile
                 guard WeekBalance.countsAsWorkSet(profile) else { continue }

@@ -367,7 +367,10 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Push-ups (owner, 2026-11-29: "always add ten push-ups and then you see a chart since tracking… no streak"): a card in the
   Workout tab between today's training and "This week" (`PushUpCard`): today's count, "+ 10 push-ups", "−10" to take a tap back, one bar
   chart from the first counted day (zero days shown; per week after 10 weeks; `PushUpLog`, harness), `progress.pushUps`
-  (backed up). No goal, no streak, no reminder; it doesn't feed the twin. Load (owner, 2026-12-01: "put the push-ups into the
+  (backed up). No goal, no streak, no reminder; it doesn't feed the twin. Push-up sets logged in a workout (real push-up
+  variations with reps, not push-up plus or holds; `PushUpLog.workoutSlugs`) go into the counter by themselves
+  (`SessionLogger.logSet` → `PushUpStore.addWorkoutSet`, once per set); Undo and a discarded workout take them back; the week's
+  set count skips those sets (counted once, through the counter). Load (owner, 2026-12-01: "put the push-ups into the
   workout load"; `PushUpLoad`, harness): under 100 a day changes nothing; 100+ that is ≥1.5× the athlete's usual (median of the
   previous 28 days with push-ups, needs 14; never shown) or with no usual yet, or 200+ any day, = a hard upper-body day — the gym
   advisor gives the upper body its 48 h and names it ("160 push-ups yesterday — upper body gets its rest"). Only ever adds rest

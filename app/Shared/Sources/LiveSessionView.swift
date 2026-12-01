@@ -1472,6 +1472,8 @@ public struct LiveSessionView: View {
         if let session {
             // Never restored from the backup later (it may have gone up already).
             CloudSync.discard(sessionClientId: session.clientId)
+            // Its push-ups leave the push-up counter too.
+            for set in session.sets { PushUpStore.removeWorkoutSet(id: set.clientId) }
             modelContext.delete(session)
             try? modelContext.save()
         }

@@ -19,6 +19,18 @@ public struct PushUpLog: Codable, Equatable, Sendable {
     /// The first day anything was counted.
     public var firstDay: String? { days.keys.min() }
 
+    /// Push-ups done in a workout count too (owner, 2026-12-01: "when you do push-ups in a workout they
+    /// automatically go into the counter"): real push-up variations with reps. Not the push-up plus (a
+    /// shoulder-blade drill), a hold, or a sprint start from the push-up position.
+    public static let workoutSlugs: Set<String> = ["push-up", "incline-push-up", "pike-push-up", "plyo-push-up",
+                                                   "push-up-eccentric", "push-up-explosive", "tempo-push-up"]
+
+    /// The push-ups a logged workout set adds to the counter (nil: it isn't one).
+    public static func workoutReps(slug: String, reps: Int?, setIndex: Int) -> Int? {
+        guard workoutSlugs.contains(slug), setIndex >= 0, let reps, reps > 0 else { return nil }
+        return min(reps, 200)
+    }
+
     public mutating func add(_ amount: Int = PushUpLog.step, on day: String) {
         days[day] = min(100_000, count(on: day) + max(0, amount))
     }
@@ -84,6 +96,43 @@ public enum PushUpStore {
 
     public static func today(_ date: Date = .now, calendar: Calendar = .current) -> String {
         PushUpLog.key(date, calendar: calendar)
+    }
+
+    static let workoutKey = "progress.pushUpWorkoutSets"
+
+    /// Workout sets already in the counter: set clientId → "day|reps", so Undo or a discarded workout takes
+    /// exactly those back, and the week's set count (`GymHistoryBuilder`) counts them once.
+    public static func workoutSets(_ defaults: UserDefaults = .standard) -> [String: String] {
+        defaults.dictionary(forKey: workoutKey) as? [String: String] ?? [:]
+    }
+
+    /// A push-up set logged in a workout: into the counter, on the workout's day.
+    public static func addWorkoutSet(id: String, slug: String, reps: Int?, setIndex: Int, date: Date,
+                                     _ defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+        guard let count = PushUpLog.workoutReps(slug: slug, reps: reps, setIndex: setIndex) else { return }
+        var sets = workoutSets(defaults)
+        guard sets[id] == nil else { return }
+        let day = PushUpLog.key(date, calendar: calendar)
+        var log = load(defaults)
+        log.add(count, on: day)
+        save(log, defaults)
+        sets[id] = "\(day)|\(count)"
+        // Two months is plenty for an undo or a discard; the counter keeps the push-ups either way.
+        if sets.count > 400 { sets = Dictionary(uniqueKeysWithValues: sets.sorted { $0.value > $1.value }.prefix(300).map { ($0.key, $0.value) }) }
+        defaults.set(sets, forKey: workoutKey)
+    }
+
+    /// The set was undone, or its workout discarded: its push-ups leave the counter.
+    public static func removeWorkoutSet(id: String, _ defaults: UserDefaults = .standard) {
+        var sets = workoutSets(defaults)
+        guard let entry = sets.removeValue(forKey: id) else { return }
+        let parts = entry.split(separator: "|")
+        if parts.count == 2, let count = Int(parts[1]) {
+            var log = load(defaults)
+            log.remove(count, on: String(parts[0]))
+            save(log, defaults)
+        }
+        defaults.set(sets, forKey: workoutKey)
     }
 }
 
