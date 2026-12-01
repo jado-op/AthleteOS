@@ -111,12 +111,15 @@ enum GymHistoryBuilder {
 
     static func history(_ athlete: Athlete, catalogue: Catalogue, now: Date = .now, calendar: Calendar = .current) -> GymHistory {
         let today = calendar.startOfDay(for: now)
+        let pushUps = PushUpStore.load()
         // Today's own sessions count: a session finished this morning makes that region "trained today".
         let key = "\(DayKey.of(now, calendar: calendar))|\(athlete.checkIns.count)|\(athlete.sessions.count)|\(athlete.sessions.reduce(0) { $0 + $1.sets.count })|\(catalogue.itemsBySlug.count)|\(MeasuredSleepStore.all().count)|\(HealthWorkoutInbox.revision)|\(AthleteContextStore.revision)"
             // "Not right?" on the legs line takes the twin's leg rest out at once.
             + "|\(AcademyStore.load().knowledgeHidden?["body.legs"] == nil)"
             // A finished workout only sets its effort: it decides whether the last leg day was hard.
             + "|\(athlete.sessions.reduce(0) { $0 + ($1.sessionRPE ?? 0) })"
+            // Push-ups counted on the Workout tab (a big day holds the upper body).
+            + "|\(pushUps.days.count)|\(pushUps.total)"
         if let cache, cache.key == key { return cache.history }
         let twoWeeks = calendar.date(byAdding: .day, value: -14, to: today) ?? today.addingTimeInterval(-14 * 86_400)
         let sixWeeks = calendar.date(byAdding: .day, value: -42, to: today) ?? today.addingTimeInterval(-42 * 86_400)
@@ -199,6 +202,13 @@ enum GymHistoryBuilder {
                                  recoveryOverride: recoveryOverride.compactMapValues { $0 })
         history.legsUsualDays = legsUsual
         history.legsTwinDays = legsTwin
+        // A big push-up day is an upper-body session: only ever more rest (owner, 2026-12-01).
+        if let push = PushUpLoad.exposure(pushUps, today: now, calendar: calendar) {
+            let merged = PushUpLoad.merge(daysSince: history.daysSince[.upper], recovery: history.recoveryDays(.upper), with: push)
+            if push.daysAgo < (history.daysSince[.upper] ?? 99) { history.pushUps = push }
+            history.daysSince[.upper] = merged.daysSince
+            history.recoveryOverride[.upper] = merged.recovery
+        }
         cache = (key, history)
         return history
     }

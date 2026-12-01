@@ -133,6 +133,14 @@ public struct GymHistory: Sendable, Equatable {
     /// the advisor say *why* legs wait one more day.
     public var legsUsualDays: Int? = nil
     public var legsTwinDays: Int? = nil
+    /// A big push-up day that holds the upper body (`PushUpLoad`), so the advisor can name it.
+    public var pushUps: PushUpLoad.Exposure? = nil
+
+    /// The upper body waits only because of push-ups (no gym session would hold it).
+    var upperHeldByPushUps: Bool {
+        guard let push = pushUps, let since = daysSince[.upper], since == push.daysAgo else { return false }
+        return since < recoveryDays(.upper)
+    }
 
     /// Days until legs are ready, while only the twin's extra time holds them.
     public var legsHeldByTwin: Int? {
@@ -241,6 +249,10 @@ public enum GymAdvisor {
         if day.context.upperFatigue >= 2 {
             notToday[.upper] = "You said your upper body is still tired"
             if notToday[.full] == nil { notToday[.full] = "You said your upper body is still tired" }
+        } else if history.upperHeldByPushUps, let push = history.pushUps {
+            let why = "\(push.count) push-ups \(ago(push.daysAgo)) — upper body gets its rest"
+            notToday[.upper] = why
+            if notToday[.full] == nil { notToday[.full] = why }
         } else if let since = history.daysSince[.upper], since < history.recoveryDays(.upper) {
             let why = since == 0 ? "Upper body trained today" : "Upper body trained yesterday"
             notToday[.upper] = why
@@ -329,7 +341,9 @@ public enum GymAdvisor {
         let legsNote = notToday[.lower].flatMap { focus != .lower && focus != .full ? $0 : nil }
         for region in others {
             if region == .lower, legsNote != nil, (history.daysSince[.lower] ?? 99) < history.recoveryDays(.lower) { continue }
-            if let days = history.daysSince[region], days <= 3 { parts.append("\(region.title) \(ago(days))") }
+            if region == .upper, let push = history.pushUps, history.daysSince[.upper] == push.daysAgo {
+                parts.append("\(push.count) push-ups \(ago(push.daysAgo))")
+            } else if let days = history.daysSince[region], days <= 3 { parts.append("\(region.title) \(ago(days))") }
         }
         var sentence = "\(focus.title) today"
         if focus == .full {
