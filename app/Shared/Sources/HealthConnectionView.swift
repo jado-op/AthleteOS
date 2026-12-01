@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Me → Apple Health (owner, 2026-11-19): the one way data from a watch, band
@@ -5,9 +6,17 @@ import SwiftUI
 /// to Health. No brand gets its own connection: Apple Watch, Garmin, Suunto,
 /// Fitbit and the rest are all read the same way.
 struct HealthConnectionView: View {
+    let athlete: Athlete
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var model = HealthInsightsViewModel()
     @State private var working = false
+    /// The last few days of workouts other apps and devices wrote to Health (owner, 2026-12-01: "my Suunto
+    /// workout was in Apple Health but the app didn't get it"): each with where it stands.
+    @State private var workouts: [ExternalWorkout] = []
+    @State private var loadingWorkouts = true
+    /// Bumped after "Count it", so each row reads its status again.
+    @State private var statusRevision = 0
 
     /// Who wrote the data, newest measurement first ("Apple Watch", "Garmin Connect").
     private var sources: [String] {
@@ -24,6 +33,7 @@ struct HealthConnectionView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     Headline([.strong("Apple Health."), .soft(" Every watch, band and app, one way in.")], size: 30)
                     status
+                    workoutsSection
                     setup
                     Text("AthleteOS connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents.")
                         .font(.footnote)
@@ -37,6 +47,7 @@ struct HealthConnectionView: View {
             .appScreen()
             .toolbar { CloseToolbarItem { dismiss() } }
             .task { await model.load() }
+            .task { await refreshWorkouts() }
         }
     }
 
@@ -78,6 +89,82 @@ struct HealthConnectionView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    // MARK: Workouts from other apps
+
+    @ViewBuilder private var workoutsSection: some View {
+        if HealthKitManager.shared.isAvailable, !DemoData.isEnabled {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Workouts from the last \(HealthWorkoutInbox.importDays) days")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(AppTheme.ink)
+                if loadingWorkouts {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 60)
+                } else if workouts.isEmpty {
+                    Text("None in Apple Health yet. If your watch recorded one, open its app once so it syncs to Health, then come back.")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(Array(workouts.enumerated()), id: \.offset) { position, workout in
+                            if position > 0 { Divider().opacity(0.4) }
+                            workoutRow(workout)
+                        }
+                    }
+                    .id(statusRevision)
+                }
+            }
+            .cardStyle()
+        }
+    }
+
+    private func workoutRow(_ workout: ExternalWorkout) -> some View {
+        let status = HealthWorkoutInbox.status(of: workout, sessions: athlete.sessions)
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(workout.activity) · \(workout.minutes) min")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(AppTheme.ink)
+                Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? "Health")")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .lineLimit(1)
+                Text(status.line)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(status.line == "In your training" ? AppTheme.green : AppTheme.secondaryText)
+            }
+            Spacer(minLength: 8)
+            if status.canCount, let id = workout.id {
+                Button("Count it") {
+                    HealthWorkoutInbox.countAnyway(id)
+                    if HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext, workouts: workouts) > 0 {
+                        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+                    }
+                    statusRevision += 1
+                }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.secondary)
+                .accessibilityLabel("Count \(workout.activity) as training")
+            }
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Reads Health again (the same read the app does on open) and logs what counts.
+    private func refreshWorkouts() async {
+        guard HealthKitManager.shared.isAvailable, !DemoData.isEnabled else {
+            loadingWorkouts = false
+            return
+        }
+        await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
+        if !athlete.isDeleted, HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext) > 0 {
+            NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        }
+        workouts = ExternalWorkoutStore.recent
+        loadingWorkouts = false
     }
 
     // MARK: Letting a device in

@@ -239,7 +239,7 @@ struct MeView: View {
                 case .dataExport: DataExportView(athlete: athlete, sessions: sessions)
                 case .shared: SharedByMeView()
                 case .reminders: RemindersSheet(athlete: athlete)
-                case .health: HealthConnectionView()
+                case .health: HealthConnectionView(athlete: athlete)
                 case .sports: SportsManagerSheet(athlete: athlete, onChanged: onPlanInputsChanged)
                 case .help: HelpCenterView()
                 case .team: MyTeamView()

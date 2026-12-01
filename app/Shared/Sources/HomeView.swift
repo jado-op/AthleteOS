@@ -631,7 +631,7 @@ struct HomeView: View {
         case .exerciseProgress: ExerciseProgressListView(sessions: allSessions, catalogue: catalogue)
         case .dataExport: DataExportView(athlete: athlete, sessions: allSessions)
         case .reminders: RemindersSheet(athlete: athlete)
-        case .health: HealthConnectionView()
+        case .health: HealthConnectionView(athlete: athlete)
         case .help: HelpCenterView()
         case .team: MyTeamView()
         case .coach: CoachView()

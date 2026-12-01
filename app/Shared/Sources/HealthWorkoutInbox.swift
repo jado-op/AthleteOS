@@ -50,6 +50,45 @@ enum HealthWorkoutInbox {
         set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: removedKey) }
     }
 
+    private static let forcedKey = "health.workoutForced"        // Health UUIDs the athlete said count as training
+
+    /// Workouts the athlete counted by hand (Me → Apple Health): they count whatever their type or length.
+    private static var forced: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: forcedKey) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: forcedKey) }
+    }
+
+    /// "Count it as training": the next import logs it, even a short or practice-time one, or one removed before.
+    static func countAnyway(_ workoutId: String) {
+        forced.insert(workoutId)
+        removed.remove(workoutId)
+    }
+
+    /// How many days back Health workouts are logged: today and the two before (a watch app that syncs late,
+    /// or an app opened a day later, still counts).
+    static let importDays = 3
+
+    /// Where a workout from Health stands, in a few words, and whether "Count it" can help.
+    static func status(of workout: ExternalWorkout, sessions: [Session], now: Date = .now,
+                       calendar: Calendar = .current) -> (line: String, canCount: Bool) {
+        guard let id = workout.id else { return ("Saved before this phone read it", false) }
+        if sessions.contains(where: { $0.healthKitWorkoutId == id }) || Set(imported.values).contains(id) {
+            return ("In your training", false)
+        }
+        if removed.contains(id) { return ("You said it wasn't training", true) }
+        guard let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)),
+              workout.start >= since else { return ("Older than \(importDays) days", false) }
+        if forced.contains(id) { return ("Counts next time the app opens", false) }
+        if workout.end > now { return ("Still going", false) }
+        if duringPractice(workout, calendar: calendar) { return ("Counted as your practice", false) }
+        let needs = WorkoutTagging.minimumMinutes(activity: workout.activity)
+        if workout.minutes < needs { return ("Not counted: under \(needs) min", true) }
+        if sessions.contains(where: { abs($0.startedAt.timeIntervalSince(workout.start)) < 20 * 60 && $0.endedAt != nil }) {
+            return ("Same time as a workout you logged here", false)
+        }
+        return ("Counts next time the app opens", false)
+    }
+
     private static let revisionKey = "health.workoutRevision"
 
     /// Goes up whenever an answer is saved or a workout imported or removed
@@ -209,14 +248,16 @@ enum HealthWorkoutInbox {
 
     // MARK: Import
 
-    /// Logs every counting Health workout of today and yesterday that isn't
+    /// Logs every counting Health workout of the last `importDays` days that isn't
     /// logged yet. Practice-time workouts stay practice (`ExternalWorkoutStore`
     /// logs those), and a workout the athlete removed never comes back.
     @discardableResult
     static func importNew(athlete: Athlete, context: ModelContext, workouts: [ExternalWorkout] = ExternalWorkoutStore.recent,
                           now: Date = .now, calendar: Calendar = .current) -> Int {
-        guard !DemoData.isEnabled, let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) else { return 0 }
+        guard !DemoData.isEnabled,
+              let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)) else { return 0 }
         let known = Set(imported.values).union(removed)
+        let counted = forced
         // Never twice: also skip one the AthleteOS Watch app already logged.
         let logged = Set(athlete.sessions.compactMap(\.healthKitWorkoutId))
         var added = 0
@@ -224,8 +265,8 @@ enum HealthWorkoutInbox {
         for workout in workouts {
             guard let id = workout.id, !known.contains(id), !logged.contains(id),
                   workout.start >= since, workout.end <= now,
-                  WorkoutTagging.countsAsTraining(activity: workout.activity, minutes: workout.minutes),
-                  !duringPractice(workout, calendar: calendar),
+                  counted.contains(id) || (WorkoutTagging.countsAsTraining(activity: workout.activity, minutes: workout.minutes)
+                                           && !duringPractice(workout, calendar: calendar)),
                   // A session the athlete logged in the app at the same time is the same workout.
                   !athlete.sessions.contains(where: { abs($0.startedAt.timeIntervalSince(workout.start)) < 20 * 60 && $0.endedAt != nil })
             else { continue }

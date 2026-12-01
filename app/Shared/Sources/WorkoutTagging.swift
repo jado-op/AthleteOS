@@ -22,7 +22,8 @@ public enum WorkoutTagging {
     public static func kind(ofActivity activity: String) -> Kind {
         switch activity {
         case "Strength training", "Core", "HIIT", "Cross training": .strength
-        case "Run", "Ride", "Swim", "Row", "Elliptical", "Stairs", "Jump rope", "Hike", "Cross-country ski", "Climb": .cardio
+        case "Run", "Ride", "Swim", "Row", "Elliptical", "Stairs", "Jump rope", "Hike", "Cross-country ski", "Climb",
+             "Cardio", "Track", "Water fitness": .cardio
         case "Walk", "Yoga", "Pilates", "Mobility", "Golf", "Workout": .light
         default: .sport
         }
@@ -30,10 +31,16 @@ public enum WorkoutTagging {
 
     /// Whether it is the day's training: a short walk or a stretch isn't.
     public static func countsAsTraining(activity: String, minutes: Int) -> Bool {
-        switch kind(ofActivity: activity) {
-        case .light: minutes >= 45
-        default: minutes >= 15
-        }
+        minutes >= minimumMinutes(activity: activity)
+    }
+
+    /// The shortest workout of this kind that counts. "Workout" is Health's "Other": many watches (Suunto, COROS,
+    /// some Garmin modes) save their gym, circuit or indoor modes as it (owner, 2026-12-01: a Suunto workout
+    /// never arrived), so it counts like training; the check afterwards asks what it was, and "wasn't training"
+    /// removes it.
+    public static func minimumMinutes(activity: String) -> Int {
+        if activity == "Workout" { return 15 }
+        return kind(ofActivity: activity) == .light ? 45 : 15
     }
 
     /// What it probably trained, ticked before the athlete answers.
