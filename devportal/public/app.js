@@ -1,7 +1,10 @@
-// AthleteOS developer portal: tabs, ecosystem, sports, workout matrix, scenario lab, docs.
+// AthleteOS developer portal: everything as a top-down tree.
+import { layersHTML, wire, renderTree } from './tree.js';
+
 const $ = (sel, el = document) => el.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const human = (code) => String(code ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const TYPE = {
   gymDevelopment: { de: 'Gym-Entwicklung', color: '#FB7A35' },
@@ -14,259 +17,141 @@ const TYPE = {
   rest: { de: 'Ruhe', color: '#8a8a93' },
 };
 const typeChip = (t) => `<span class="chip c" style="background:${(TYPE[t] || {}).color || '#888'}">${esc((TYPE[t] || {}).de || t)}</span>`;
+const CAP_DE = { strength: 'Kraft', upperStrength: 'Oberkörperkraft', power: 'Power', speed: 'Schnelligkeit', acceleration: 'Antritt',
+  deceleration: 'Abbremsen', agility: 'Agilität', coordination: 'Koordination', balance: 'Gleichgewicht', aerobic: 'Ausdauer',
+  repeatedEffort: 'Wiederholte Sprints', mobility: 'Mobilität', trunk: 'Rumpf', resilience: 'Belastbarkeit', anaerobic: 'Anaerob' };
+const cap = (c) => CAP_DE[c] || human(c);
 
-let META = null;
+// Which input card a reason comes from, and what it means.
+const REASON = {
+  PRACTICE_TODAY: ['practice', 'Heute Training'], HARD_TEAM_PRACTICE: ['practice', 'Hartes Teamtraining'], LIGHT_TEAM_PRACTICE: ['practice', 'Leichtes Teamtraining'],
+  NO_PRACTICE_TODAY: ['practice', 'Kein Training heute'], SPORT_PROVIDES_CONDITIONING: ['practice', 'Sport liefert schon Kondition'],
+  PRACTICE_COVERED_CONDITIONING: ['practice', 'Training deckte Kondition ab'], WEEK_STRENGTH_AFTER_PRACTICE: ['practice', 'Kraft nach dem Training'],
+  DRY_LAND_TODAY: ['practice', 'Heute Trockentraining'],
+  GAME_TODAY: ['games', 'Spiel heute'], GAME_TOMORROW: ['games', 'Spiel morgen'], GAME_WITHIN_48H: ['games', 'Spiel in 48 h'], GAME_YESTERDAY: ['games', 'Spiel gestern'],
+  TAPER: ['season', 'Turnier naht: weniger Volumen'],
+  LOW_READINESS: ['body', 'Bereitschaft niedrig'], BELOW_NORMAL_READINESS: ['body', 'Bereitschaft unter normal'], SORE_LEGS: ['body', 'Muskelkater Beine'],
+  PAIN_REPORTED: ['body', 'Schmerz gemeldet'], RETURN_AFTER_ILLNESS: ['body', 'Zurück nach Krankheit'], REFLECTION_VERY_HARD: ['body', 'Gestern sehr hart'],
+  REFLECTION_SOMETHING_HURT: ['body', 'Gestern tat etwas weh'], HIGH_LOWER_BODY_FATIGUE: ['body', 'Beine sehr müde'], LOWER_BODY_FATIGUE: ['body', 'Beine müde'],
+  HIGH_UPPER_BODY_FATIGUE: ['body', 'Oberkörper sehr müde'],
+  IN_SEASON: ['season', 'In der Saison'], PRE_SEASON: ['season', 'Pre-Season'], OFF_SEASON: ['season', 'Off-Season'], POST_SEASON: ['season', 'Nach der Saison'],
+  IN_SEASON_KEEP_INTENSITY: ['season', 'Saison: Intensität halten, Volumen runter'],
+  EXAM_OR_LONG_SCHOOL_DAY: ['context', 'Prüfung / langer Schultag'], LIMITED_TIME: ['context', 'Wenig Zeit'], AVAILABLE_TIME_TODAY: ['context', 'Zeit heute begrenzt'],
+  TRAVELLING: ['context', 'Unterwegs'], PLANNED_REST_DAY: ['context', 'Geplanter Ruhetag'], ATHLETE_CHOSE_GYM: ['context', 'Athlet will Gym'],
+  ATHLETE_CHOSE_LIGHT: ['context', 'Athlet will etwas Leichtes'], ATHLETE_CHOSE_REST: ['context', 'Athlet will Ruhe'],
+  ATHLETE_CHOSE_GYM_MADE_LIGHTER: ['context', 'Gym gewünscht, aber leichter'], TWIN_SLOW_GAME_RECOVERY: ['context', 'Twin: langsame Erholung nach Spielen'],
+  TWIN_LOAD_SPIKE: ['context', 'Twin: Belastungssprung'], TWIN_SPEED_FOCUS: ['context', 'Twin: Schnelligkeit zuerst'],
+  MANY_DAYS_IN_A_ROW: ['week', 'Viele Tage am Stück'], CONDITIONING_GAP: ['week', 'Kondition fehlt diese Woche'],
+  LOWER_BODY_TRAINED_RECENTLY: ['week', 'Beine kürzlich trainiert'], LANDINGS_CAPPED: ['week', 'Sprünge gedeckelt'], JUMPS_YESTERDAY: ['week', 'Gestern Sprünge'],
+  WEEKLY_HEAVY_LEGS: ['week', 'Schwere Beine diese Woche fällig'], RECENT_HIGH_SPRINT_EXPOSURE: ['week', 'Viele Sprints zuletzt'],
+  HARD_LEG_CARDIO: ['week', 'Harter Lauf / Ritt gestern'], WEEK_PULL_BEHIND: ['week', 'Ziehen hängt hinter Drücken'], WEEK_SETS_FULL: ['week', 'Wochensätze voll'],
+  FIRST_SESSIONS_BACK: ['week', 'Erste Einheiten zurück'],
+  NEW_TO_LIFTING: ['athlete', 'Neu im Krafttraining'], DEVELOPMENT_GOAL: ['athlete', 'Entwicklungsziel'], YOUNG_ATHLETE: ['athlete', 'Junger Athlet'],
+  STAGE_FOUNDATION: ['athlete', 'Stufe: Grundlagen'], STAGE_PERFORMANCE: ['athlete', 'Stufe: Leistung'], STRENGTH_BEFORE_CARDIO: ['athlete', 'Kraft vor Ausdauer'],
+  SPORT_INJURY_RISK: ['athlete', 'Verletzungsvorbeugung der Sportart'], PULL_BALANCES_PUSH: ['athlete', 'Ziehen gleicht Drücken aus'],
+  LIMITED_EQUIPMENT: ['athlete', 'Wenig Ausrüstung'],
+};
+const reasonInfo = (code) => REASON[code] || ['context', human(code)];
 
-// ---------------------------------------------------------------- Tabs
+// ------------------------------------------------------------------ Tabs
 function show(tab) {
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === tab));
-  if (location.hash.split('?')[0] !== '#' + tab) history.replaceState(null, '', '#' + tab + (tab === 'lab' && location.hash.includes('?') ? '?' + location.hash.split('?')[1] : ''));
+  if (tab !== 'lab') history.replaceState(null, '', '#' + tab);
+  else if (last) history.replaceState(null, '', '#lab?' + encodeURIComponent(JSON.stringify(toRequest(readForm()))));
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 }
 document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
 
-// ---------------------------------------------------------------- Ökosystem
-const ECO = [
-  { col: 'Inhalte', nodes: [
-    { id: 'catalogue', title: 'Übungskatalog', sub: '869 Grundübungen → 1.022 Varianten', accent: '#FB7A35',
-      text: 'Jede Übung mit Muskeln, Qualitäten, Equipment, Untergrund, Mindestalter, Dosis und eigenem 3D-Bewegungsmuster.',
-      files: ['content/src/catalogue.js', 'content/src/profiles.js', 'content/src/poses/*', 'content/src/rig3d.js'] },
-    { id: 'guides', title: 'Sport-Guides', sub: '29 Hauptsportarten, recherchiert', accent: '#A3D9A5',
-      text: 'Anforderungen, Positionen, Formate und Drills pro Sportart. Quellen nur aus sources.js.',
-      files: ['content/src/guides/*.js', 'content/src/guides/sources.js'] },
-    { id: 'academy', title: 'Academy-Inhalte', sub: 'Briefings, Interview, Campus', accent: '#E879C0',
-      text: 'Lange Coach-Briefings (~10 Min), das Twin-Interview und ~100 Campus-Lektionen in 9 Kategorien.',
-      files: ['content/src/academy/', 'app/Shared/Sources/CampusLibrary.swift'] },
-    { id: 'build', title: 'Content-Build', sub: 'node scripts/build.mjs', accent: '#8a8a93',
-      text: 'Baut die Sport-Packs (JSON), animations.json und generierten Swift-Code. Packs und Animationen liefert das Backend aus; Animations-Fixes brauchen kein App-Update.',
-      files: ['content/scripts/build.mjs', 'content/dist/', 'app/Shared/Sources/Generated/'] },
-  ] },
-  { col: 'Algorithmus (auf dem Handy)', nodes: [
-    { id: 'today', title: 'TodayEngine', sub: 'Baut den Tag aus echten Daten', accent: '#FB7A35',
-      text: 'Liest Check-in, Kalender, Spiele, Training, Schmerz, Health, Twin und die letzten 7 Tage und macht daraus einen TrainingDay.',
-      files: ['app/Shared/Sources/TodayEngine.swift', 'app/Shared/Sources/AthleteContext.swift'] },
-    { id: 'planner', title: 'SessionPlanner', sub: 'Entscheidet: welche Einheit, wie lang, was meiden', accent: '#FB7A35',
-      text: 'Regelbasiert nach docs/TRAINING-RESEARCH.md. Ergebnis: SessionDecision mit Typ, Dauer, Zielen, Verboten und Gründen.',
-      files: ['app/Shared/Sources/WorkoutEngine.swift', 'app/Shared/Sources/SportDemands.swift', 'app/Shared/Sources/ConditioningEngine.swift'] },
-    { id: 'gym', title: 'Gym-Planer', sub: 'Oberkörper / Beine / Core / Ganzkörper', accent: '#FB7A35',
-      text: 'GymAdvisor wählt Fokus und Länge aus Erholung je Region, Spielen, Training, Schlaf und Zielen. Anker halten 4 Wochen, Zubehör rotiert.',
-      files: ['app/Shared/Sources/GymFocus.swift', 'app/Shared/Sources/GymStore.swift', 'docs/GYM-ALGORITHM-RESEARCH.md'] },
-    { id: 'builder', title: 'SessionBuilder', sub: 'Wählt die Übungen', accent: '#FB7A35',
-      text: 'Füllt Blöcke (Vorbereitung, Power, Sport, Kraft, Rumpf, Kondition, Mobilität) mit Übungen, die zur Sportart, Position, Ausrüstung, zum Alter und zu Schmerzen passen. Dazu "Warum dieser Plan?".',
-      files: ['app/Shared/Sources/SessionBuilder.swift', 'app/Shared/Sources/PlanExplanation.swift'] },
-  ] },
-  { col: 'App', nodes: [
-    { id: 'home', title: 'Home', sub: 'Check-in, Plan des Tages, Wettkämpfe', accent: '#6E9BFF',
-      text: 'Morgen-Check-in (Bereitschaft als Wort, nie als Zahl), heutiger Plan, Wettkampf-Hub, Tell AthleteOS.',
-      files: ['app/Shared/Sources/HomeView.swift', 'app/Shared/Sources/CompetitionViews.swift'] },
-    { id: 'workout', title: 'Workout', sub: 'Gym nach Fokus, Live-Session, Logs', accent: '#FB7A35',
-      text: 'Gym-Auswahl, Live-Session mit Sätzen und Pausen, Körperkarte, Training-Historie.',
-      files: ['app/Shared/Sources/WorkoutTabView.swift', 'app/Shared/Sources/LiveSessionView.swift', 'app/Shared/Sources/GymSetupView.swift'] },
-    { id: 'twin', title: 'Academy · Twin', sub: 'Analyse des Athleten, keine Scores', accent: '#E879C0',
-      text: 'TwinAnalysis findet Erkenntnisse aus den eigenen Daten; "Deine letzten 7 Tage" zeigt den Körper nach Belastung gefärbt. Campus und Fortschritt liegen auch hier.',
-      files: ['app/Shared/Sources/TwinAnalysis.swift', 'app/Shared/Sources/TwinWeekView.swift', 'app/Shared/Sources/CampusPage.swift'] },
-    { id: 'health', title: 'Apple Health', sub: 'Einzige Wearable-Quelle', accent: '#6E9BFF',
-      text: 'Schlaf, Herz, Schritte, Workouts von jeder Uhr über HealthKit. Health-Workouts zählen als Training und werden kurz nachgefragt. Bleibt auf dem Handy.',
-      files: ['app/Shared/Sources/HealthKitManager.swift', 'app/Shared/Sources/HealthWorkoutInbox.swift', 'app/Shared/Sources/HealthMetric.swift'] },
-  ] },
-  { col: 'Server & Werkzeuge', nodes: [
-    { id: 'backend', title: 'Backend', sub: 'api.lejacob.dev/fitness', accent: '#A3D9A5',
-      text: 'Express + Prisma + Postgres: Sync (Twin verschlüsselt), Teams und Coach-Dashboard, Eltern-E-Mails, Packs und Animationen. Deploy per docker compose auf eurem Server.',
-      files: ['backend/', 'backend/deploy/'] },
-    { id: 'ci', title: 'CI & TestFlight', sub: 'GitHub Actions', accent: '#8a8a93',
-      text: 'check.yml baut und testet jeden Push; testflight.yml lädt Builds hoch (täglich 06:00 UTC); screenshots.yml; asc-*.yml für App Store Connect.',
-      files: ['.github/workflows/', 'tools/asc.mjs'] },
-    { id: 'agents', title: 'Claude-Agenten', sub: 'Team-Sync, Content-Check, Release', accent: '#E879C0',
-      text: 'Laufen auf platform.claude.com: Team-Sync Mo/Mi/Fr, Content-Check montags, Release-Helfer bei Bedarf. Berichten als GitHub-Issues.',
-      files: ['~/athleteos-agents (lokal)'] },
-    { id: 'portal', title: 'Diese Seite', sub: 'Render, baut bei jedem Push', accent: '#FB7A35',
-      text: 'Führt den echten Swift-Algorithmus der App aus (tools/engine-sources.sh kompiliert dieselben Dateien wie der Test-Harness).',
-      files: ['devportal/', 'render.yaml', 'tools/engine-sources.sh'] },
-  ] },
-];
+let META = null;
 
-const FLOW = [
-  ['Morgen-Check-in', 'Schlaf, Energie, Muskelkater, Stress, Schmerz → ReadinessLevel (low / below normal / normal / good).'],
-  ['Der Tag wird gebaut', 'TodayEngine: Sportart, Position, Saisonphase, heute Training oder Spiel, Tage bis zum nächsten Spiel, Prüfungswoche, Reisen, Health-Schlaf, die letzten 7 Tage (RecentLoad).'],
-  ['Twin & Reflexion lenken', 'Twin-Erkenntnisse (langsame Erholung, Belastungssprung, Kraft ohne Schnelligkeit) und die Abend-Reflexion verschieben die Entscheidung.'],
-  ['Entscheidung', 'SessionPlanner.decide → Typ (Gym, nach dem Training, Vorabend, Kondition, Regeneration, Mobilität, Unterwegs, Ruhe), Dauer, Hauptziele, was heute gemieden wird, und die Gründe als Codes.'],
-  ['Gym-Fokus', 'GymAdvisor: Oberkörper, Beine, Core oder Ganzkörper und 30/60/90 Min, aus Erholung je Region und den nächsten Spielen.'],
-  ['Übungen', 'SessionBuilder füllt die Blöcke aus dem Katalog: nur allgemeine Übungen und Drills der eigenen Sportart/Position, passend zu Ausrüstung, Alter, Erfahrung und Schmerz.'],
-  ['Erklärung', 'PlanExplanation beantwortet "Warum dieser Plan?" in zehn Fragen.'],
-  ['Training & Rückfluss', 'Gelogte Sätze und Health-Workouts fließen in Körperkarte, Twin und den nächsten Tag zurück.'],
-];
-
-function renderOverview() {
-  $('#eco').innerHTML = ECO.map((c) => `<div class="col"><h4>${esc(c.col)}</h4>${c.nodes.map((n) =>
-    `<button class="node" data-node="${n.id}" style="--accent:${n.accent}"><b>${esc(n.title)}</b><span>${esc(n.sub)}</span></button>`).join('')}</div>`).join('');
-  $('#eco').addEventListener('click', (e) => {
-    const btn = e.target.closest('.node'); if (!btn) return;
-    const node = ECO.flatMap((c) => c.nodes).find((n) => n.id === btn.dataset.node);
-    document.querySelectorAll('.node').forEach((b) => b.classList.toggle('on', b === btn));
-    const d = $('#eco-detail'); d.classList.add('on');
-    d.innerHTML = `<h3>${esc(node.title)}</h3><p>${esc(node.text)}</p><ul>${node.files.map((f) => `<li><code>${esc(f)}</code></li>`).join('')}</ul>`;
-  });
-  $('#flow').innerHTML = FLOW.map(([t, s]) => `<li><div><b>${esc(t)}</b><span>${esc(s)}</span></div></li>`).join('');
-}
-
-function renderCounts() {
-  const c = META.counts;
-  $('#counts').innerHTML = [[c.featuredSports, 'Hauptsportarten'], [c.sports, 'Sportarten insgesamt'], [c.items, 'Übungen im Katalog'],
-    [META.choices.sessionType.length, 'Einheitstypen'], [META.choices.planReason.length, 'Entscheidungsgründe']]
-    .map(([v, l]) => `<div class="count"><b>${v}</b><span>${l}</span></div>`).join('');
-}
-
-// ---------------------------------------------------------------- Sportarten
-let currentSport = null;
-function renderSportList() {
-  const q = $('#sport-search').value.trim().toLowerCase();
-  const onlyFeatured = $('#sport-featured').checked;
-  const list = META.sports.filter((s) => (!onlyFeatured || s.featured) && (!q || s.name.toLowerCase().includes(q)));
-  $('#sport-list').innerHTML = list.map((s) => `<button data-slug="${s.slug}" class="${s.slug === currentSport ? 'on' : ''}">${esc(s.name)}<small>${s.drills} Drills</small></button>`).join('');
-  if (!currentSport && list[0]) showSport(list[0].slug);
-}
-function showSport(slug) {
-  currentSport = slug;
-  document.querySelectorAll('#sport-list button').forEach((b) => b.classList.toggle('on', b.dataset.slug === slug));
-  const s = META.sports.find((x) => x.slug === slug);
-  const weights = Object.entries(s.weights).sort((a, b) => b[1] - a[1]);
-  const max = Math.max(...weights.map((w) => w[1]), 1);
-  const cells = META.matrix[slug];
-  $('#sport-detail').innerHTML = `
-    <h2 style="margin-top:0">${esc(s.name)} ${s.featured ? '<span class="chip">Hauptsportart</span>' : ''}</h2>
-    <div class="kv">
-      <div><b>${s.drills}</b><span>eigene Drills</span></div>
-      <div><b>${s.exercisesThatFit}</b><span>passende Übungen gesamt</span></div>
-      <div><b>${s.typicalSessionLength}</b><span>Min typisches Training</span></div>
-      <div><b>${s.typicalWeeklyGames}</b><span>Spiele pro Woche</span></div>
-      <div><b>${s.practiceConditioning}/3</b><span>Kondition durchs Training</span></div>
-      <div><b>${s.practiceLegLoad}/3</b><span>Beinbelastung durchs Training</span></div>
-      <div><b>${s.weeklyConditioningWithoutPractice}</b><span>Min Kondition/Woche ohne Training</span></div>
-      <div><b>${esc(human(s.conditioningNeed))}</b><span>Konditionsbedarf</span></div>
-    </div>
-    <h3>Was die Sportart braucht (Gewichtung im Algorithmus)</h3>
-    <div class="bars">${weights.map(([k, v]) => `<div class="bar">${esc(human(k))}<i style="width:${(v / max) * 100}%"></i><em>${v.toFixed(2)}</em></div>`).join('')}</div>
-    <h3>Positionen</h3><div class="tags">${s.positions.map((p) => `<span class="chip">${esc(p.name)}</span>`).join('') || '<span class="muted">keine</span>'}</div>
-    ${s.formats.length ? `<h3>Formate</h3><div class="tags">${s.formats.map((p) => `<span class="chip">${esc(p.name)}</span>`).join('')}</div>` : ''}
-    <h3>Belastete Bereiche</h3><div class="tags">${s.commonLoadAreas.map((a) => `<span class="chip">${esc(a)}</span>`).join('')}</div>
-    <p class="muted">Saison: ${esc(s.season)} · Kontakt: ${esc(s.contactLevel)}</p>
-    ${cells ? `<h3>Was der Algorithmus typischerweise plant</h3>${cells.map((c) => `<p>${typeChip(c.sessionType)} ${esc(SCENARIO_DE[c.scenario] || scenarioTitle(c.scenario))}${c.minutes ? ` · ${c.minutes} Min` : ''}</p>`).join('')}` : ''}
-    <p><button class="quiet" id="sport-to-lab">Im Labor ausprobieren</button></p>`;
-  $('#sport-to-lab').onclick = () => { setForm({ ...DEFAULTS, sport: slug }); show('lab'); run(); };
-}
-$('#sport-search').addEventListener('input', renderSportList);
-$('#sport-featured').addEventListener('change', renderSportList);
-$('#sport-list').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showSport(b.dataset.slug); });
-
-// ---------------------------------------------------------------- Matrix
-const scenarioTitle = (id) => (META.matrixScenarios.find((s) => s.id === id) || {}).title || id;
-const SCENARIO_DE = {
-  'offseason-gym': 'Off-Season, kein Training', 'preseason-gym': 'Pre-Season, kein Training',
-  'inseason-after-practice': 'Saison, nach normalem Training', 'game-eve': 'Saison, morgen Spiel',
-  'day-after-game': 'Tag nach dem Spiel', tired: 'Müde, Muskelkater in den Beinen',
-};
-const SCENARIO_FORM = {
-  'offseason-gym': { phase: 'OFF_SEASON' }, 'preseason-gym': { phase: 'PRE_SEASON' },
-  'inseason-after-practice': { phase: 'IN_SEASON', practice: 'normal', daysToNextGame: 3 },
-  'game-eve': { phase: 'IN_SEASON', daysToNextGame: 1 },
-  'day-after-game': { phase: 'IN_SEASON', daysToNextGame: 6, daysSinceLastGame: 1 },
-  tired: { phase: 'IN_SEASON', readiness: 'low', soreLegs: true },
-};
-function renderMatrix() {
-  $('#type-legend').innerHTML = Object.keys(TYPE).map(typeChip).join('');
-  const sports = META.sports.filter((s) => META.matrix[s.slug]);
-  $('#matrix-table').innerHTML = `<thead><tr><th>Sportart</th>${META.matrixScenarios.map((s) => `<th>${esc(SCENARIO_DE[s.id] || s.title)}</th>`).join('')}</tr></thead>
-    <tbody>${sports.map((s) => `<tr><th>${esc(s.name)}</th>${META.matrix[s.slug].map((c, i) =>
-      `<td data-sport="${s.slug}" data-i="${i}"><button class="cell">${typeChip(c.sessionType)}<small>${c.minutes ? c.minutes + ' Min · ' : ''}${c.exercises.length} Übungen</small></button></td>`).join('')}</tr>`).join('')}</tbody>`;
-}
-$('#matrix-table').addEventListener('click', (e) => {
-  const td = e.target.closest('td[data-sport]'); if (!td) return;
-  document.querySelectorAll('#matrix-table td').forEach((x) => x.classList.toggle('on', x === td));
-  const c = META.matrix[td.dataset.sport][+td.dataset.i];
-  const sport = META.sports.find((s) => s.slug === td.dataset.sport);
-  const d = $('#matrix-detail'); d.classList.add('on');
-  d.innerHTML = `<h3>${esc(sport.name)} · ${esc(SCENARIO_DE[c.scenario] || c.scenario)}</h3>
-    <p>${typeChip(c.sessionType)} ${esc(c.title || '')} ${c.minutes ? '· ' + c.minutes + ' Min' : ''}</p>
-    <p class="muted">Gründe: ${c.reasons.map(human).join(' · ') || '–'}</p>
-    <ol>${c.exercises.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
-    <button class="quiet" id="matrix-to-lab">Im Labor öffnen und verändern</button>`;
-  $('#matrix-to-lab').onclick = () => { setForm({ ...DEFAULTS, sport: sport.slug, ...SCENARIO_FORM[c.scenario] }); show('lab'); run(); };
-});
-
-// ---------------------------------------------------------------- Labor
+// ------------------------------------------------------------------ Algorithmus-Baum: inputs
 const DEFAULTS = {
-  sport: 'soccer', position: '', format: '', age: 16, experience: 'intermediate', phase: 'IN_SEASON', goals: [],
-  practice: '', gameToday: false, daysToNextGame: '', daysSinceLastGame: '', daysToKeyEvent: '',
-  readiness: 'normal', soreLegs: false, painAreas: [], illnessReturnDay: '', examOrLongDay: false, daysTrainedInARow: 0,
-  availableMinutes: '', plannedGymDay: true, travelling: false, beforeSession: false, evening: false,
-  twin: [], said: [], reflectionDayFelt: '', reflectionBodyFelt: '', requested: '',
-  gymFocus: 'auto', gymLength: '', lowerDaysAgo: '', upperDaysAgo: '', coreDaysAgo: '',
-  equipment: 'fullGym', contactsLeft: 100, jumpedYesterday: false, trainsUnderCoach: false, seed: '1',
-  recent: [],
+  sport: 'soccer', position: '', format: '', age: 16, experience: 'intermediate', equipment: 'fullGym', trainsUnderCoach: false, goals: [],
+  phase: 'IN_SEASON', daysToKeyEvent: '',
+  practice: '',
+  gameToday: false, daysToNextGame: '', daysSinceLastGame: '',
+  readiness: 'normal', soreLegs: false, painAreas: [], illnessReturnDay: '', reflectionDayFelt: '', reflectionBodyFelt: '',
+  recent: [], daysTrainedInARow: 0, lowerDaysAgo: '', upperDaysAgo: '', coreDaysAgo: '', jumpedYesterday: false, contactsLeft: 100,
+  availableMinutes: '', plannedGymDay: true, travelling: false, examOrLongDay: false, beforeSession: false, evening: false, said: [], twin: [],
+  gymFocus: 'auto', gymLength: '', requested: '', seed: '1',
 };
-const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(cur) === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
+const FIELD_GROUP = {
+  sport: 'athlete', position: 'athlete', format: 'athlete', age: 'athlete', experience: 'athlete', equipment: 'athlete', trainsUnderCoach: 'athlete', goals: 'athlete',
+  phase: 'season', daysToKeyEvent: 'season', practice: 'practice', gameToday: 'games', daysToNextGame: 'games', daysSinceLastGame: 'games',
+  readiness: 'body', soreLegs: 'body', painAreas: 'body', illnessReturnDay: 'body', reflectionDayFelt: 'body', reflectionBodyFelt: 'body',
+  recent: 'week', daysTrainedInARow: 'week', lowerDaysAgo: 'week', upperDaysAgo: 'week', coreDaysAgo: 'week', jumpedYesterday: 'week', contactsLeft: 'week',
+  availableMinutes: 'context', plannedGymDay: 'context', travelling: 'context', examOrLongDay: 'context', beforeSession: 'context', evening: 'context',
+  said: 'context', twin: 'context', gymFocus: 'gym', gymLength: 'gym', requested: 'gym', seed: 'gym',
+};
+const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`;
 const PHASE_DE = { OFF_SEASON: 'Off-Season', PRE_SEASON: 'Pre-Season', IN_SEASON: 'In der Saison', POST_SEASON: 'Nach der Saison' };
-const READY_DE = { low: 'Niedrig (Erholen)', belowNormal: 'Etwas unter normal', normal: 'Normal', good: 'Gut' };
+const READY_DE = { low: 'Niedrig', belowNormal: 'Unter normal', normal: 'Normal', good: 'Gut' };
+const PAIN_DE = { head: 'Kopf', neck: 'Nacken', shoulder: 'Schulter', chest: 'Brust', arm: 'Arm', back: 'Rücken', core: 'Bauch', hip: 'Hüfte', leg: 'Bein', knee: 'Knie', ankle: 'Knöchel', other: 'Anderes' };
+const SAID_DE = { practice: 'Training', gym: 'Gym', game: 'Spiel', light: 'Leicht', rest: 'Ruhe', auto: 'Egal' };
+const TWIN_DE = { slowGameRecovery: 'Langsame Erholung', loadSpike: 'Belastungssprung', strengthNotSpeed: 'Kraft ohne Tempo' };
+const DAY_OPTS = [['', '–'], ['light', 'Training leicht'], ['normal', 'Training'], ['hard', 'Training hart'], ['game', 'Spiel'], ['heavy', 'Harte Beine'], ['cond', 'Kondition']];
 
-function buildForm() {
+const num = (name, ph, min, max) => `<input type="number" name="${name}" min="${min}" max="${max}" placeholder="${ph}">`;
+const field = (label, control) => `<label class="f"><span>${label}</span>${control}</label>`;
+const check = (name, label) => `<label class="ck"><input type="checkbox" name="${name}"><span>${label}</span></label>`;
+const multi = (key, values, labels) => `<div class="multi" data-multi="${key}">${values.map((x) => `<label><input type="checkbox" value="${x}"><span>${esc(labels[x] || human(x))}</span></label>`).join('')}</div>`;
+
+function inputCards() {
   const c = META.choices;
   const sports = META.sports;
-  $('#lab-form').innerHTML = `
-    <fieldset><legend>Athlet</legend>
-      <label class="field">Sportart<select name="sport">${sports.map((s) => opt(s.slug, s.name + (s.featured ? '' : ' ·'))).join('')}</select></label>
-      <label class="field">Position<select name="position"></select></label>
-      <label class="field">Format<select name="format"></select></label>
-      <label class="field">Alter<input type="number" name="age" min="13" max="25"></label>
-      <label class="field">Erfahrung<select name="experience">${c.experience.map((x) => opt(x, human(x))).join('')}</select></label>
-      <label class="field">Ausrüstung<select name="equipment">${opt('fullGym', 'Volles Gym')}${opt('home', 'Zuhause (Hanteln, Bänder)')}${opt('bodyweight', 'Nur Körpergewicht')}</select></label>
-      <label class="field">Trainiert unter Coach<input type="checkbox" name="trainsUnderCoach"></label>
-      <div>Ziele<div class="multi" data-multi="goals">${c.capacity.map((x) => `<label><input type="checkbox" value="${x}">${esc(human(x))}</label>`).join('')}</div></div>
-    </fieldset>
-    <fieldset><legend>Der Tag</legend>
-      <label class="field">Saisonphase<select name="phase">${c.phase.map((x) => opt(x, PHASE_DE[x] || x)).join('')}</select></label>
-      <label class="field">Training heute<select name="practice">${opt('', 'Kein Training')}${opt('light', 'Leicht')}${opt('normal', 'Normal')}${opt('hard', 'Hart')}</select></label>
-      <label class="field">Spiel heute<input type="checkbox" name="gameToday"></label>
-      <label class="field">Tage bis zum nächsten Spiel<input type="number" name="daysToNextGame" min="0" max="30" placeholder="keins"></label>
-      <label class="field">Tage seit dem letzten Spiel<input type="number" name="daysSinceLastGame" min="0" max="30" placeholder="–"></label>
-      <label class="field">Tage bis Turnier/Meisterschaft<input type="number" name="daysToKeyEvent" min="0" max="60" placeholder="keins"></label>
-      <label class="field">Verfügbare Minuten<input type="number" name="availableMinutes" min="5" max="120" placeholder="offen"></label>
-      <label class="field">Geplanter Gym-Tag<input type="checkbox" name="plannedGymDay"></label>
-      <label class="field">Unterwegs / Reise<input type="checkbox" name="travelling"></label>
-      <label class="field">Prüfung / langer Tag<input type="checkbox" name="examOrLongDay"></label>
-      <label class="field">Vor dem Training<input type="checkbox" name="beforeSession"></label>
-      <label class="field">Abends<input type="checkbox" name="evening"></label>
-      <label class="field">Tage am Stück trainiert<input type="number" name="daysTrainedInARow" min="0" max="14"></label>
-      <div>Athlet sagt heute<div class="multi" data-multi="said">${c.dayChoice.map((x) => `<label><input type="checkbox" value="${x}">${esc(human(x))}</label>`).join('')}</div></div>
-    </fieldset>
-    <fieldset><legend>Körper</legend>
-      <label class="field">Bereitschaft<select name="readiness">${c.readiness.map((x) => opt(x, READY_DE[x] || x)).join('')}</select></label>
-      <label class="field">Muskelkater Beine<input type="checkbox" name="soreLegs"></label>
-      <label class="field">Zurück nach Krankheit (Tag)<input type="number" name="illnessReturnDay" min="1" max="14" placeholder="–"></label>
-      <div>Schmerz<div class="multi" data-multi="painAreas">${c.painArea.map((x) => `<label><input type="checkbox" value="${x}">${esc(human(x))}</label>`).join('')}</div></div>
-      <label class="field">Reflexion: Tag war (1–4)<input type="number" name="reflectionDayFelt" min="1" max="4" placeholder="–"></label>
-      <label class="field">Reflexion: Körper (1–4)<input type="number" name="reflectionBodyFelt" min="1" max="4" placeholder="–"></label>
-      <div>Twin-Steuerung<div class="multi" data-multi="twin">${c.twinSteer.map((x) => `<label><input type="checkbox" value="${x}">${esc(human(x))}</label>`).join('')}</div></div>
-    </fieldset>
-    <fieldset><legend>Letzte 7 Tage</legend>
-      <div class="recent" id="recent"></div>
-    </fieldset>
-    <fieldset><legend>Gym & Sonstiges</legend>
-      <label class="field">Gym-Fokus<select name="gymFocus">${c.gymFocus.map((x) => opt(x, x === 'auto' ? 'Algorithmus wählt' : human(x))).join('')}</select></label>
-      <label class="field">Gym-Länge<select name="gymLength">${opt('', 'Algorithmus wählt')}${c.gymLength.map((x) => opt(x, x + ' Min')).join('')}</select></label>
-      <label class="field">Beine zuletzt vor (Tagen)<input type="number" name="lowerDaysAgo" min="0" max="14" placeholder="> 14"></label>
-      <label class="field">Oberkörper zuletzt vor<input type="number" name="upperDaysAgo" min="0" max="14" placeholder="> 14"></label>
-      <label class="field">Core zuletzt vor<input type="number" name="coreDaysAgo" min="0" max="14" placeholder="> 14"></label>
-      <label class="field">Einheit erzwingen<select name="requested">${opt('', 'Nein, Algorithmus entscheidet')}${c.sessionType.map((x) => opt(x, (TYPE[x] || {}).de || x)).join('')}</select></label>
-      <label class="field">Sprünge übrig diese Woche<input type="number" name="contactsLeft" min="0" max="200"></label>
-      <label class="field">Gestern Sprungblock<input type="checkbox" name="jumpedYesterday"></label>
-      <label class="field">Variante (Seed)<input type="text" name="seed" style="background:var(--panel2);border:1px solid var(--line2);color:var(--ink);border-radius:10px;padding:8px 10px"></label>
-      <button type="button" class="quiet" id="reset">Zurücksetzen</button>
-    </fieldset>`;
-  $('#lab-form').addEventListener('change', (e) => {
-    if (e.target.name === 'sport') { fillPositions(e.target.value); }
-    if (e.target.closest('.multi')) e.target.closest('label').classList.toggle('on', e.target.checked);
-  });
-  $('#reset').onclick = () => { setForm(DEFAULTS); run(); };
+  const cards = [
+    ['athlete', 'Athlet', `
+      ${field('Sportart', `<select name="sport">${sports.map((s) => opt(s.slug, s.name)).join('')}</select>`)}
+      ${field('Position', '<select name="position"></select>')}
+      ${field('Format', '<select name="format"></select>')}
+      ${field('Alter', num('age', '16', 13, 25))}
+      ${field('Erfahrung', `<select name="experience">${opt('beginner', 'Anfänger')}${opt('intermediate', 'Fortgeschritten')}${opt('experienced', 'Erfahren')}</select>`)}
+      ${field('Ausrüstung', `<select name="equipment">${opt('fullGym', 'Volles Gym')}${opt('home', 'Zuhause')}${opt('bodyweight', 'Körpergewicht')}</select>`)}
+      ${check('trainsUnderCoach', 'Unter Coach')}
+      <div class="sub">Ziele</div>${multi('goals', c.capacity, CAP_DE)}`],
+    ['season', 'Saison', `
+      ${field('Phase', `<select name="phase">${c.phase.map((x) => opt(x, PHASE_DE[x] || x)).join('')}</select>`)}
+      ${field('Turnier in Tagen', num('daysToKeyEvent', 'keins', 0, 60))}`],
+    ['practice', 'Training heute', `
+      ${field('Teamtraining', `<select name="practice">${opt('', 'Keins')}${opt('light', 'Leicht')}${opt('normal', 'Normal')}${opt('hard', 'Hart')}</select>`)}`],
+    ['games', 'Spiele', `
+      ${check('gameToday', 'Spiel heute')}
+      ${field('Nächstes in Tagen', num('daysToNextGame', 'keins', 0, 30))}
+      ${field('Letztes vor Tagen', num('daysSinceLastGame', '–', 0, 30))}`],
+    ['body', 'Körper', `
+      ${field('Bereitschaft', `<select name="readiness">${c.readiness.map((x) => opt(x, READY_DE[x] || x)).join('')}</select>`)}
+      ${check('soreLegs', 'Muskelkater Beine')}
+      ${field('Nach Krankheit, Tag', num('illnessReturnDay', '–', 1, 14))}
+      ${field('Gestern: Tag (1–4)', num('reflectionDayFelt', '–', 1, 4))}
+      ${field('Gestern: Körper (1–4)', num('reflectionBodyFelt', '–', 1, 4))}
+      <div class="sub">Schmerz</div>${multi('painAreas', c.painArea, PAIN_DE)}`],
+    ['week', 'Letzte 7 Tage', `
+      <div class="days" id="days">${[7, 6, 5, 4, 3, 2, 1].map((d) => `<label class="day"><span>-${d}</span><select data-day="${d}">${DAY_OPTS.map(([v, l]) => opt(v, l)).join('')}</select></label>`).join('')}</div>
+      ${field('Tage am Stück', num('daysTrainedInARow', '0', 0, 14))}
+      ${field('Beine zuletzt vor', num('lowerDaysAgo', '>14', 0, 14))}
+      ${field('Oberkörper vor', num('upperDaysAgo', '>14', 0, 14))}
+      ${field('Core vor', num('coreDaysAgo', '>14', 0, 14))}
+      ${check('jumpedYesterday', 'Gestern Sprungblock')}
+      ${field('Sprünge übrig', num('contactsLeft', '100', 0, 200))}`],
+    ['context', 'Kontext', `
+      ${field('Minuten verfügbar', num('availableMinutes', 'offen', 5, 120))}
+      ${check('plannedGymDay', 'Geplanter Gym-Tag')}
+      ${check('travelling', 'Unterwegs')}
+      ${check('examOrLongDay', 'Prüfung / langer Tag')}
+      ${check('beforeSession', 'Vor dem Training')}
+      ${check('evening', 'Abends')}
+      <div class="sub">Athlet sagt</div>${multi('said', c.dayChoice, SAID_DE)}
+      <div class="sub">Twin</div>${multi('twin', c.twinSteer, TWIN_DE)}`],
+    ['gym', 'Gym', `
+      ${field('Fokus', `<select name="gymFocus">${c.gymFocus.map((x) => opt(x, x === 'auto' ? 'Algorithmus' : ({ upper: 'Oberkörper', lower: 'Beine', core: 'Core', full: 'Ganzkörper' }[x] || x))).join('')}</select>`)}
+      ${field('Länge', `<select name="gymLength">${opt('', 'Algorithmus')}${c.gymLength.map((x) => opt(x, x + ' Min')).join('')}</select>`)}
+      ${field('Einheit erzwingen', `<select name="requested">${opt('', 'Nein')}${c.sessionType.map((x) => opt(x, (TYPE[x] || {}).de || x)).join('')}</select>`)}
+      ${field('Variante', '<input type="text" name="seed">')}`],
+  ];
+  $('#inputs').innerHTML = cards.map(([id, title, body]) => `<div class="tnode input" data-id="in-${id}"><div class="ntitle">${title}</div>${body}</div>`).join('');
+  $('#inputs').addEventListener('change', onInput);
+  $('#inputs').addEventListener('input', (e) => { if (e.target.matches('input[type=number], input[type=text]')) onInput(e); });
 }
 
 function fillPositions(slug, pos = '', fmt = '') {
@@ -275,134 +160,329 @@ function fillPositions(slug, pos = '', fmt = '') {
   $('[name=format]').innerHTML = opt('', 'Standard') + s.formats.map((p) => opt(p.slug, p.name, fmt)).join('');
 }
 
-function renderRecent(recent) {
-  const byDay = Object.fromEntries((recent || []).map((r) => [r.daysAgo, r]));
-  $('#recent').innerHTML = `<div class="row"><span></span><span>Training</span><span>Spiel / harte Beine</span><span>Kond.-Min</span></div>` +
-    [1, 2, 3, 4, 5, 6, 7].map((d) => { const r = byDay[d] || {}; return `<div class="row" data-day="${d}">
-      <span>vor ${d} T.</span>
-      <select data-k="practice">${opt('', '–', r.practice || '')}${opt('light', 'leicht', r.practice)}${opt('normal', 'normal', r.practice)}${opt('hard', 'hart', r.practice)}</select>
-      <select data-k="extra">${opt('', '–', '')}${opt('game', 'Spiel', r.game ? 'game' : '')}${opt('heavy', 'harte Beine', r.heavyLower && !r.game ? 'heavy' : '')}</select>
-      <input type="number" data-k="cond" min="0" max="120" value="${r.conditioningMinutes || ''}" placeholder="0">
-    </div>`; }).join('');
-}
-
 function setForm(s) {
-  const f = $('#lab-form');
+  const f = $('#inputs');
   f.querySelector('[name=sport]').value = s.sport;
   fillPositions(s.sport, s.position, s.format);
   for (const [k, v] of Object.entries(s)) {
     const el = f.querySelector(`[name="${k}"]`);
     if (el && k !== 'sport') { if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; }
-    const multi = f.querySelector(`[data-multi="${k}"]`);
-    if (multi) multi.querySelectorAll('input').forEach((i) => { i.checked = (v || []).includes(i.value); i.closest('label').classList.toggle('on', i.checked); });
+    const m = f.querySelector(`[data-multi="${k}"]`);
+    if (m) m.querySelectorAll('input').forEach((i) => { i.checked = (v || []).includes(i.value); i.closest('label').classList.toggle('on', i.checked); });
   }
-  renderRecent(s.recent);
+  const byDay = Object.fromEntries((s.recent || []).map((r) => [r.daysAgo, r]));
+  f.querySelectorAll('[data-day]').forEach((sel) => {
+    const r = byDay[sel.dataset.day] || {};
+    sel.value = r.game ? 'game' : r.heavyLower ? 'heavy' : r.conditioningMinutes ? 'cond' : (r.practice || '');
+  });
 }
 
 function readForm() {
-  const f = $('#lab-form');
+  const f = $('#inputs');
   const s = {};
   for (const el of f.querySelectorAll('[name]')) s[el.name] = el.type === 'checkbox' ? el.checked : el.value;
   f.querySelectorAll('[data-multi]').forEach((m) => { s[m.dataset.multi] = [...m.querySelectorAll('input:checked')].map((i) => i.value); });
-  s.recent = [...f.querySelectorAll('#recent .row[data-day]')].map((row) => {
-    const p = row.querySelector('[data-k=practice]').value, x = row.querySelector('[data-k=extra]').value, c = +row.querySelector('[data-k=cond]').value || 0;
-    return { daysAgo: +row.dataset.day, practice: p || undefined, game: x === 'game', heavyLower: x === 'heavy', conditioningMinutes: c };
-  }).filter((r) => r.practice || r.game || r.heavyLower || r.conditioningMinutes);
+  s.recent = [...f.querySelectorAll('[data-day]')].map((sel) => {
+    const v = sel.value, d = +sel.dataset.day;
+    if (!v) return null;
+    if (v === 'game') return { daysAgo: d, game: true };
+    if (v === 'heavy') return { daysAgo: d, heavyLower: true };
+    if (v === 'cond') return { daysAgo: d, conditioningMinutes: 30 };
+    return { daysAgo: d, practice: v };
+  }).filter(Boolean);
   return s;
 }
 
-// The form as the engine's request: numbers as numbers, blanks left out.
 function toRequest(s) {
   const out = {};
   const ints = ['age', 'daysToNextGame', 'daysSinceLastGame', 'daysToKeyEvent', 'illnessReturnDay', 'daysTrainedInARow', 'availableMinutes',
     'reflectionDayFelt', 'reflectionBodyFelt', 'gymLength', 'lowerDaysAgo', 'upperDaysAgo', 'coreDaysAgo', 'contactsLeft'];
   for (const [k, v] of Object.entries(s)) {
-    if (v === '' || v === undefined || (Array.isArray(v) && !v.length && k !== 'recent')) continue;
+    if (v === '' || v === undefined || (Array.isArray(v) && !v.length)) continue;
     out[k] = ints.includes(k) ? Number(v) : v;
   }
   return out;
 }
 
-let pinned = null, last = null;
+let timer = null;
+function onInput(e) {
+  if (e.target.name === 'sport') fillPositions(e.target.value);
+  if (e.target.closest('.multi')) e.target.closest('label').classList.toggle('on', e.target.checked);
+  clearTimeout(timer);
+  timer = setTimeout(run, 280);
+}
+
+// ------------------------------------------------------------------ Algorithmus-Baum: run + tree
+let last = null, base = null, runId = 0;
+
 async function run() {
+  const id = ++runId;
   const scenario = readForm();
-  history.replaceState(null, '', '#lab?' + encodeURIComponent(JSON.stringify(toRequest(scenario))));
-  $('#result').innerHTML = '<p class="muted">Algorithmus läuft…</p>';
+  const request = toRequest(scenario);
+  history.replaceState(null, '', '#lab?' + encodeURIComponent(JSON.stringify(request)));
+  $('#lab-tree').classList.add('busy');
   try {
-    const res = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(toRequest(scenario)) });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    last = { scenario, out: data };
-    $('#pin').disabled = false;
-    renderResult();
+    const res = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request) });
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error || res.statusText);
+    if (id !== runId) return;
+    const compare = base || last;
+    renderLab({ request, out }, compare);
+    last = { request, out };
   } catch (e) {
-    $('#result').innerHTML = `<p class="err">Fehler: ${esc(e.message)}</p>`;
+    $('#lab-out').innerHTML = `<p class="err">Fehler: ${esc(e.message)}</p>`;
+  } finally {
+    if (id === runId) $('#lab-tree').classList.remove('busy');
   }
 }
 
-function changedFields(a, b) {
+function changedGroups(a, b) {
+  if (!b) return new Set();
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys].filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+  return new Set([...keys].filter((k) => !same(a[k], b[k])).map((k) => FIELD_GROUP[k]).filter(Boolean));
 }
 
-function resultCard(out, other) {
-  const d = out.decision;
-  const otherSlugs = other ? new Set(other.items.map((i) => i.slug)) : null;
+function itemsByBlock(out) {
   const blocks = [];
   for (const it of out.items) {
     const key = it.blockTitle || 'Weitere';
     let b = blocks.find((x) => x.key === key); if (!b) blocks.push(b = { key, items: [] });
     b.items.push(it);
   }
-  const gone = other ? other.items.filter((i) => !out.items.some((x) => x.slug === i.slug)) : [];
-  return `<div class="panel">
-    <div class="res-head">
-      <div>${typeChip(d.sessionType)}</div>
-      <div class="type">${esc(out.title || (TYPE[d.sessionType] || {}).de || d.sessionType)}</div>
-      ${out.summary ? `<div class="sum">${esc(out.summary)}</div>` : ''}
-    </div>
-    <div class="figs" style="margin-top:12px">
-      <div><b>${out.minutes ?? d.durationTarget}</b><span>Minuten (Ziel ${d.durationTarget})</span></div>
-      <div><b>${out.items.length}</b><span>Übungen</span></div>
-      <div><b>${esc(human(out.stage))}</b><span>Trainingsstufe</span></div>
-      <div><b>${d.legBudget}</b><span>Bein-Budget</span></div>
-      ${d.conditioning ? `<div><b>${esc(human(d.conditioning))}</b><span>Kondition ${d.conditioningMinutes} Min</span></div>` : ''}
-    </div>
-    <h3>Warum (Gründe)</h3><div class="tags">${out.reasons.map((r) => `<span class="chip" title="${esc(r.code)}">${esc(human(r.code))}</span>`).join('') || '–'}</div>
-    <h3>Ziele</h3><div class="tags">${d.primaryTargets.map((x) => `<span class="chip">${esc(human(x))}</span>`).join('')}${d.maintain.map((x) => `<span class="chip" style="opacity:.6">halten: ${esc(human(x))}</span>`).join('')}</div>
-    ${out.avoid.length ? `<h3>Heute gemieden</h3><div class="tags">${out.avoid.map((a) => `<span class="chip">${esc(a.text)}</span>`).join('')}</div>` : ''}
-    ${out.gym ? `<h3>Gym-Berater</h3><p class="muted">Vorschlag: <b>${esc(human(out.gym.focus))}</b>, ${out.gym.length} Min – ${esc(out.gym.reason)}${out.gym.chosenFocus !== out.gym.focus ? ` · gewählt: ${esc(human(out.gym.chosenFocus))}` : ''}</p>
-      ${Object.keys(out.gym.notToday).length ? `<p class="muted">Heute nicht: ${Object.entries(out.gym.notToday).map(([k, v]) => `${esc(human(k))} (${esc(v)})`).join(' · ')}</p>` : ''}` : ''}
-    ${d.gymNote && (!out.gym || d.gymNote !== out.gym.reason) ? `<p class="muted">${esc(d.gymNote)}</p>` : ''}
-    ${blocks.map((b) => `<div class="block"><h4>${esc(b.key)}</h4>${b.items.map((it) => `
-      <div class="item ${otherSlugs && !otherSlugs.has(it.slug) ? 'new' : ''}">
-        <b>${esc(it.name)}</b><span class="dose">${esc(it.dose)}${it.restSec ? ` · ${it.restSec}s Pause` : ''}</span>
-        <span class="why">${esc(it.rationale)}${it.effort ? ' · ' + esc(it.effort) : ''}${it.muscles.length ? ' · ' + esc(it.muscles.slice(0, 4).join(', ')) : ''}</span>
-      </div>`).join('')}</div>`).join('')}
-    ${gone.length ? `<div class="block"><h4>Im Vergleich weggefallen</h4>${gone.map((it) => `<div class="item gone"><b>${esc(it.name)}</b><span class="dose">${esc(it.dose)}</span></div>`).join('')}</div>` : ''}
-    ${out.explanation.length ? `<details><summary>"Warum dieser Plan?" wie in der App</summary>${out.explanation.map((p) => `<div class="qa"><b>${esc(p.question)}</b><span>${esc(p.answer)}</span></div>`).join('')}</details>` : ''}
-    <details><summary>Rohdaten (JSON)</summary><pre>${esc(JSON.stringify(out, null, 2))}</pre></details>
-  </div>`;
+  return blocks;
 }
 
-function renderResult() {
-  if (!last) return;
-  if (pinned) {
-    const changes = changedFields(toRequest(pinned.scenario), toRequest(last.scenario));
-    $('#result').innerHTML = `<p class="diffnote">Verändert: <b>${changes.map(esc).join(', ') || 'nichts'}</b>. Links gemerkt, rechts aktuell; grün = neu, durchgestrichen = weggefallen.</p>
-      <div class="cols two">${resultCard(pinned.out, null)}${resultCard(last.out, pinned.out)}</div>`;
-  } else {
-    $('#result').innerHTML = `<div class="cols">${resultCard(last.out, null)}</div>`;
+const STRENGTH_BLOCKS = ['Main strength', 'Secondary strength', 'Trunk & resilience', 'Power & speed'];
+const BLOCK_DE = { 'Movement prep': 'Vorbereitung', 'Power & speed': 'Power & Tempo', 'Your sport': 'Deine Sportart', 'Main strength': 'Hauptkraft',
+  'Secondary strength': 'Nebenkraft', 'Trunk & resilience': 'Rumpf & Belastbarkeit', Conditioning: 'Kondition', Mobility: 'Mobilität', 'Cool-down': 'Cool-down' };
+
+function renderLab(cur, cmp) {
+  const out = cur.out, d = out.decision, prev = cmp?.out, pd = prev?.decision;
+  const groups = changedGroups(cur.request, cmp?.request);
+  document.querySelectorAll('#inputs .input').forEach((el) => el.classList.toggle('changed', groups.has(el.dataset.id.slice(3))));
+  $('#diff-against').textContent = base ? 'Verglichen mit dem gemerkten Ausgangspunkt' : 'Verglichen mit dem letzten Lauf';
+
+  const edges = [];
+  // 2 · Was der Algorithmus liest
+  const codes = out.reasons.map((r) => r.code);
+  const prevCodes = prev ? prev.reasons.map((r) => r.code) : codes;
+  const reasonNode = (code, cls) => {
+    const [group, label] = reasonInfo(code);
+    edges.push([`in-${group}`, `r-${code}`, cls === 'removed' ? 'removed' : cls]);
+    edges.push([`r-${code}`, 'decision', cls === 'removed' ? 'removed' : cls]);
+    return { id: `r-${code}`, cls: `reason ${cls}`, html: `<span class="dot g-${group}"></span>${esc(label)}<small>${esc(code)}</small>` };
+  };
+  const reasonNodes = [
+    ...codes.map((c) => reasonNode(c, prev && !prevCodes.includes(c) ? 'added' : '')),
+    ...prevCodes.filter((c) => !codes.includes(c)).map((c) => reasonNode(c, 'removed')),
+  ];
+
+  // 3 · Entscheidung
+  const typeChanged = pd && pd.sessionType !== d.sessionType;
+  const minsChanged = prev && (prev.minutes ?? pd.durationTarget) !== (out.minutes ?? d.durationTarget);
+  const decision = {
+    id: 'decision', cls: `decision ${typeChanged || minsChanged ? 'changed' : ''}`,
+    html: `<div>${typeChip(d.sessionType)}</div>
+      <div class="dtitle">${esc(out.title || (TYPE[d.sessionType] || {}).de)}</div>
+      <div class="dfigs"><span><b>${out.minutes ?? d.durationTarget}</b> Min</span><span><b>${out.items.length}</b> Übungen</span><span>Stufe <b>${esc(human(out.stage))}</b></span><span>Bein-Budget <b>${d.legBudget}</b></span></div>
+      ${typeChanged || minsChanged ? `<div class="was">vorher: ${esc((TYPE[pd.sessionType] || {}).de || pd.sessionType)}, ${prev.minutes ?? pd.durationTarget} Min</div>` : ''}
+      ${out.summary ? `<div class="dsum">${esc(out.summary)}</div>` : ''}`,
+  };
+
+  // 4 · Was daraus folgt
+  const targets = [...d.primaryTargets.map(cap), ...d.maintain.map((m) => 'halten: ' + cap(m))];
+  const pTargets = pd ? [...pd.primaryTargets.map(cap), ...pd.maintain.map((m) => 'halten: ' + cap(m))] : targets;
+  const avoid = out.avoid.map((a) => a.text), pAvoid = prev ? prev.avoid.map((a) => a.text) : avoid;
+  const chips = (now, before) => [...now.map((x) => `<span class="chip ${before.includes(x) ? '' : 'added'}">${esc(x)}</span>`),
+    ...before.filter((x) => !now.includes(x)).map((x) => `<span class="chip removed">${esc(x)}</span>`)].join('') || '<span class="muted">nichts</span>';
+  const next = [
+    { id: 'n-targets', cls: same(targets, pTargets) ? '' : 'changed', html: `<div class="ntitle">Ziele</div><div class="chips">${chips(targets, pTargets)}</div>` },
+    { id: 'n-avoid', cls: same(avoid, pAvoid) ? '' : 'changed', html: `<div class="ntitle">Heute gemieden</div><div class="chips">${chips(avoid, pAvoid)}</div>` },
+  ];
+  edges.push(['decision', 'n-targets'], ['decision', 'n-avoid']);
+  const gymish = ['gymDevelopment', 'afterPractice', 'primer'].includes(d.sessionType);
+  if (out.gym && gymish) {
+    const g = out.gym, pg = prev?.gym;
+    const gChanged = pg && (pg.chosenFocus !== g.chosenFocus || pg.chosenLength !== g.chosenLength);
+    const FOCUS = { upper: 'Oberkörper', lower: 'Beine', core: 'Core', full: 'Ganzkörper' };
+    next.push({ id: 'n-gym', cls: gChanged ? 'changed' : '', html: `<div class="ntitle">Gym-Berater</div>
+      <div class="big">${esc(FOCUS[g.chosenFocus] || g.chosenFocus)} · ${g.chosenLength} Min</div>
+      <div class="small">${esc(g.reason)}</div>
+      ${Object.keys(g.notToday).length ? `<div class="small muted">Heute nicht: ${Object.entries(g.notToday).map(([k, v]) => `${esc(FOCUS[k] || k)} (${esc(v)})`).join(' · ')}</div>` : ''}
+      ${gChanged ? `<div class="was">vorher: ${esc(FOCUS[pg.chosenFocus] || pg.chosenFocus)} · ${pg.chosenLength} Min</div>` : ''}` });
+    edges.push(['decision', 'n-gym']);
   }
+  if (d.conditioning) {
+    next.push({ id: 'n-cond', cls: pd && (pd.conditioning !== d.conditioning || pd.conditioningMinutes !== d.conditioningMinutes) ? 'changed' : '',
+      html: `<div class="ntitle">Kondition</div><div class="big">${esc(human(d.conditioning))}</div><div class="small">${d.conditioningMinutes} Min</div>` });
+    edges.push(['decision', 'n-cond']);
+  }
+
+  // 5 · Blöcke und Übungen
+  const blocks = itemsByBlock(out), pBlocks = prev ? itemsByBlock(prev) : blocks;
+  const allKeys = [...blocks.map((b) => b.key), ...pBlocks.map((b) => b.key).filter((k) => !blocks.some((b) => b.key === k))];
+  const blockNodes = allKeys.map((key, i) => {
+    const b = blocks.find((x) => x.key === key), pb = pBlocks.find((x) => x.key === key);
+    const items = b?.items || [], pItems = pb?.items || [];
+    const pSlugs = new Set(pItems.map((x) => x.slug));
+    const rows = [
+      ...items.map((it) => {
+        const before = pItems.find((x) => x.slug === it.slug);
+        const cls = !prev ? '' : !pSlugs.has(it.slug) ? 'added' : before && before.dose !== it.dose ? 'changed' : '';
+        return `<li class="${cls}" title="${esc(it.rationale)}"><b>${esc(it.name)}</b><span>${esc(it.dose)}</span>${cls === 'changed' ? `<em>vorher ${esc(before.dose)}</em>` : ''}</li>`;
+      }),
+      ...pItems.filter((x) => !items.some((y) => y.slug === x.slug)).map((x) => `<li class="removed"><b>${esc(x.name)}</b><span>${esc(x.dose)}</span></li>`),
+    ];
+    const cls = !b ? 'removed' : !pb && prev ? 'added' : '';
+    const id = `b-${i}`;
+    edges.push(['n-targets', id, cls]);
+    if (STRENGTH_BLOCKS.includes(key)) edges.push(['n-gym', id, cls]);
+    if (key === 'Conditioning') edges.push(['n-cond', id, cls]);
+    return { id, cls: `block ${cls}`, html: `<div class="ntitle">${esc(BLOCK_DE[key] || key)}</div><ul>${rows.join('')}</ul>` };
+  });
+  if (!blockNodes.length) blockNodes.push({ id: 'b-rest', cls: 'block', html: `<div class="ntitle">Keine Übungen</div><div class="small">${d.sessionType === 'rest' ? 'Ruhe ist Teil des Plans.' : 'Leere Einheit.'}</div>` });
+
+  const layers = [
+    { title: '2 · Was der Algorithmus daraus liest', nodes: reasonNodes },
+    { title: '3 · Entscheidung', nodes: [decision] },
+    { title: '4 · Was daraus folgt', nodes: next },
+    { title: '5 · Die Einheit', nodes: blockNodes },
+  ];
+  $('#lab-out').innerHTML = layersHTML(layers) + (out.explanation.length ? `
+    <details class="panel why"><summary>„Warum dieser Plan?“ wie in der App</summary>${out.explanation.map((p) => `<div class="qa"><b>${esc(p.question)}</b><span>${esc(p.answer)}</span></div>`).join('')}</details>` : '')
+    + `<details class="panel why"><summary>Rohdaten (JSON)</summary><pre>${esc(JSON.stringify(out, null, 2))}</pre></details>`;
+  wire($('#lab-tree'), edges);
 }
 
-$('#run').onclick = (e) => { e.preventDefault(); run(); };
-$('#pin').onclick = () => { pinned = last; $('#unpin').hidden = false; renderResult(); };
-$('#unpin').onclick = () => { pinned = null; $('#unpin').hidden = true; renderResult(); };
+$('#baseline').onclick = () => { if (!last) return; base = last; $('#unbaseline').hidden = false; $('#baseline').hidden = true; run(); };
+$('#unbaseline').onclick = () => { base = null; $('#unbaseline').hidden = true; $('#baseline').hidden = false; run(); };
+$('#reset').onclick = () => { setForm(DEFAULTS); run(); };
 $('#share').onclick = async () => { await navigator.clipboard.writeText(location.href).catch(() => {}); $('#share').textContent = 'Kopiert'; setTimeout(() => ($('#share').textContent = 'Link kopieren'), 1500); };
-$('#lab-form').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
 
-// ---------------------------------------------------------------- Doku
+// ------------------------------------------------------------------ Ökosystem-Baum
+const ECO_LAYERS = [
+  ['Quellen', [
+    ['catalogue', 'Übungskatalog', '871 Grundübungen → 1.022', 'Jede Übung mit Muskeln, Qualitäten, Equipment, Untergrund, Mindestalter, Dosis und eigenem 3D-Bewegungsmuster.', ['content/src/catalogue.js', 'content/src/profiles.js', 'content/src/poses/*']],
+    ['guides', 'Sport-Guides', '60 Sportarten, 29 recherchiert', 'Anforderungen, Positionen, Formate, Drills und die Wörter jeder Sportart.', ['content/src/guides/*.js', 'app/Shared/Sources/SportLanguage.swift']],
+    ['academy-content', 'Academy-Inhalte', 'Briefings, Interview, Campus', 'Lange Coach-Briefings, das Twin-Interview und ~100 Campus-Lektionen.', ['content/src/academy/', 'app/Shared/Sources/CampusLibrary.swift']],
+    ['athlete', 'Athlet', 'Check-in, Abend, Tell, Kalender', 'Morgen-Check-in, Abend-Reflexion, Tell AthleteOS, Trainingsplan, Spiele, Ergebnisse.', ['app/Shared/Sources/HomeView.swift', 'app/Shared/Sources/TellParser.swift', 'app/Shared/Sources/AthleteContext.swift']],
+    ['health', 'Apple Health', 'Schlaf, Herz, Workouts', 'Jede Uhr über HealthKit. Bleibt auf dem Handy.', ['app/Shared/Sources/HealthKitManager.swift', 'app/Shared/Sources/HealthWorkoutInbox.swift']],
+  ]],
+  ['Aufbereitung', [
+    ['content-build', 'Content-Build', 'Packs + generierter Swift-Code', 'node scripts/build.mjs baut Sport-Packs, animations.json und Generated/*.swift.', ['content/scripts/build.mjs', 'content/dist/']],
+    ['context', 'Kontext & Speicher', 'Was der Athlet gesagt hat', 'AthleteContext (Müdigkeit, Belastungen, Zeit, Ausrüstung), Check-ins, Trainings-Logs, Push-ups.', ['app/Shared/Sources/AthleteContext.swift', 'app/Shared/Sources/DailyLoop.swift']],
+    ['health-pipe', 'Health-Pipeline', 'Nächte, Herzzeichen, Workouts', 'HealthDataRepository, HeartSignals (4 Körperzeichen), Health-Workouts werden Training.', ['app/Shared/Sources/HealthDataRepository.swift', 'app/Shared/Sources/HeartSignals.swift']],
+    ['twin-analysis', 'Twin-Analyse', 'Muster aus eigenen Daten', 'TwinAnalysis und TwinKnowledge finden, was zum Athleten gehört — nie ein Score.', ['app/Shared/Sources/TwinAnalysis.swift', 'app/Shared/Sources/TwinKnowledge.swift']],
+  ]],
+  ['Gehirn', [
+    ['today', 'TodayEngine', 'Ein Gehirn: todaysPick', 'Baut den TrainingDay aus allen Daten. Home, Workout, Widgets und Uhr zeigen nur, was hier entschieden wird.', ['app/Shared/Sources/TodayEngine.swift']],
+    ['week-balance', 'Woche dahinter', 'Ziehen/Drücken, Beinlast, Sätze', 'WeekBalance liest die letzten 7 Tage: Zug hinter Druck, harte Läufe, volle Wochensätze.', ['app/Shared/Sources/WeekBalance.swift', 'app/Shared/Sources/GymStore.swift']],
+  ]],
+  ['Entscheidung', [
+    ['planner', 'SessionPlanner', 'Welche Einheit, wie lang, was meiden', 'Regelbasiert nach docs/TRAINING-RESEARCH.md: Typ, Dauer, Ziele, Gemiedenes, Gründe.', ['app/Shared/Sources/WorkoutEngine.swift', 'app/Shared/Sources/SportDemands.swift']],
+    ['gym', 'Gym-Berater', 'Fokus + Länge', 'Erholung je Region, Spiele, Training, Schlaf, Ziele, Twin-Ruhe.', ['app/Shared/Sources/GymFocus.swift']],
+  ]],
+  ['Bauen', [
+    ['builder', 'SessionBuilder', 'Übungen in Blöcken', 'Nur allgemeine Übungen und Drills der eigenen Sportart, passend zu Ausrüstung, Alter, Schmerz. Dazu „Warum dieser Plan?“.', ['app/Shared/Sources/SessionBuilder.swift', 'app/Shared/Sources/PlanExplanation.swift']],
+    ['plan-store', 'PlanStore', 'Eine Woche, alle lesen sie', 'Heute + 7 Tage als PlanRecord; Planänderungen werden einmal gesagt.', ['app/Shared/Sources/PlanRecord.swift', 'app/Shared/Sources/PlanChanges.swift']],
+  ]],
+  ['Bildschirme', [
+    ['home', 'Home', 'Jetzt, Kacheln, Plan', 'Fester Aufbau: der jetzige Schritt, drei Kacheln, heute + morgen + warum, Hinweise.', ['app/Shared/Sources/HomeView.swift']],
+    ['workout', 'Workout', 'Live-Session, Woche, Kalender', 'Gym-Auswahl, Live-Workout, Push-ups, Trainingskalender, Woche bearbeiten.', ['app/Shared/Sources/WorkoutTabView.swift', 'app/Shared/Sources/LiveSessionView.swift']],
+    ['academy', 'Academy · Twin', 'Analyse + Campus', 'Twin-Bühne mit Körper, drei Boxen, Evidenz; Campus-Lektionen.', ['app/Shared/Sources/TwinPage.swift', 'app/Shared/Sources/CampusPage.swift']],
+    ['lock', 'Sperrbildschirm', 'Morgenkarte, Widgets', 'Die Karte für morgen wird am Abend geschrieben.', ['app/Widgets/']],
+  ]],
+  ['Server & Werkzeuge', [
+    ['backend', 'Backend', 'Sync, Teams, Eltern', 'Express + Prisma + Postgres. Twin verschlüsselt. Liefert Packs und Animationen aus.', ['backend/']],
+    ['ci', 'CI & TestFlight', 'Jeder Push gebaut', 'check.yml, testflight.yml (täglich 06:00 UTC), screenshots.yml.', ['.github/workflows/']],
+    ['portal', 'Dieses Portal', 'Echter Algorithmus', 'Kompiliert dieselben Engine-Dateien wie der Test-Harness.', ['devportal/', 'tools/engine-sources.sh']],
+    ['agents', 'Claude-Agenten', 'Sync, Content, Release', 'Berichten als GitHub-Issues.', ['~/athleteos-agents']],
+  ]],
+];
+const ECO_EDGES = [
+  ['catalogue', 'content-build'], ['guides', 'content-build'], ['academy-content', 'content-build'],
+  ['athlete', 'context'], ['athlete', 'twin-analysis'], ['health', 'health-pipe'], ['health-pipe', 'twin-analysis'],
+  ['content-build', 'builder'], ['content-build', 'backend'], ['content-build', 'portal'],
+  ['context', 'today'], ['context', 'week-balance'], ['health-pipe', 'today'], ['twin-analysis', 'today'], ['twin-analysis', 'academy'],
+  ['today', 'planner'], ['today', 'gym'], ['week-balance', 'gym'], ['week-balance', 'planner'],
+  ['planner', 'builder'], ['gym', 'builder'], ['planner', 'plan-store'], ['planner', 'portal'],
+  ['builder', 'workout'], ['plan-store', 'home'], ['plan-store', 'lock'], ['plan-store', 'workout'], ['builder', 'home'],
+  ['home', 'backend'], ['academy', 'backend'], ['workout', 'ci'],
+];
+function renderEco() {
+  const layers = ECO_LAYERS.map(([title, nodes]) => ({ title, nodes: nodes.map(([id, t, sub]) => ({ id, cls: 'eco', html: `<b>${esc(t)}</b><span>${esc(sub)}</span>` })) }));
+  renderTree($('#eco-tree'), { layers, edges: ECO_EDGES });
+  $('#eco-tree').addEventListener('click', (e) => {
+    const n = e.target.closest('.tnode'); if (!n) return;
+    const node = ECO_LAYERS.flatMap(([, ns]) => ns).find((x) => x[0] === n.dataset.id);
+    const ins = ECO_EDGES.filter(([, b]) => b === node[0]).map(([a]) => a), outs = ECO_EDGES.filter(([a]) => a === node[0]).map(([, b]) => b);
+    const name = (id) => (ECO_LAYERS.flatMap(([, ns]) => ns).find((x) => x[0] === id) || [])[1];
+    const d = $('#eco-detail'); d.classList.add('on');
+    d.innerHTML = `<h3>${esc(node[1])}</h3><p>${esc(node[3])}</p>
+      <div class="flowline">${ins.map((x) => `<span class="chip">${esc(name(x))}</span>`).join('') || '<span class="muted">Quelle</span>'}<span class="arrow">→</span><span class="chip c" style="background:#fff">${esc(node[1])}</span><span class="arrow">→</span>${outs.map((x) => `<span class="chip">${esc(name(x))}</span>`).join('') || '<span class="muted">Ende</span>'}</div>
+      <ul>${node[4].map((f) => `<li><code>${esc(f)}</code></li>`).join('')}</ul>`;
+  });
+  const c = META.counts;
+  $('#counts').innerHTML = [[c.featuredSports, 'Hauptsportarten'], [c.sports, 'Sportarten'], [c.items, 'Übungen'],
+    [META.choices.sessionType.length, 'Einheitstypen'], [META.choices.planReason.length, 'Entscheidungsgründe']]
+    .map(([v, l]) => `<div class="count"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+
+// ------------------------------------------------------------------ Sportarten-Baum
+const SCENARIOS = [
+  ['offseason-gym', 'Off-Season, kein Training', { phase: 'OFF_SEASON' }],
+  ['preseason-gym', 'Pre-Season, kein Training', { phase: 'PRE_SEASON' }],
+  ['inseason-after-practice', 'Saison, nach dem Training', { phase: 'IN_SEASON', practice: 'normal', daysToNextGame: 3 }],
+  ['game-eve', 'Saison, morgen Spiel', { phase: 'IN_SEASON', daysToNextGame: 1 }],
+  ['day-after-game', 'Tag nach dem Spiel', { phase: 'IN_SEASON', daysToNextGame: 6, daysSinceLastGame: 1 }],
+  ['tired', 'Müde, Muskelkater Beine', { phase: 'IN_SEASON', readiness: 'low', soreLegs: true }],
+];
+function fillSportPick() {
+  const only = $('#sport-featured').checked;
+  const cur = $('#sport-pick').value || 'soccer';
+  $('#sport-pick').innerHTML = META.sports.filter((s) => !only || s.featured).map((s) => opt(s.slug, s.name, cur)).join('');
+}
+async function renderSport() {
+  const slug = $('#sport-pick').value;
+  const s = META.sports.find((x) => x.slug === slug);
+  let cells = META.matrix[slug];
+  if (!cells) {
+    $('#sport-tree').innerHTML = '<p class="muted">Algorithmus läuft…</p>';
+    cells = await Promise.all(SCENARIOS.map(async ([id, , sc]) => {
+      const o = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sport: slug, ...sc }) }).then((r) => r.json());
+      return { scenario: id, sessionType: o.decision.sessionType, minutes: o.minutes, exercises: o.items.map((i) => i.name), reasons: o.reasons.map((r) => r.code) };
+    }));
+  }
+  const weights = Object.entries(s.weights).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const max = weights[0]?.[1] || 1;
+  const layers = [
+    { nodes: [{ id: 'sport', cls: 'decision', html: `<div class="dtitle">${esc(s.name)}</div><div class="dfigs"><span>${s.featured ? 'Hauptsportart' : 'Sportart'}</span><span><b>${s.drills}</b> eigene Drills</span><span><b>${s.exercisesThatFit}</b> passende Übungen</span><span>Saison ${esc(human(s.season))}</span></div>` }] },
+    { title: 'Was die Sportart braucht', nodes: [
+      ...weights.map(([k, v]) => ({ id: `w-${k}`, cls: 'weight', html: `<b>${esc(cap(k))}</b><i style="width:${(v / max) * 100}%"></i><small>${v.toFixed(2)}</small>` })),
+      { id: 'practice', cls: '', html: `<div class="ntitle">Teamtraining liefert</div><div class="small">Kondition ${s.practiceConditioning}/3 · Beine ${s.practiceLegLoad}/3</div><div class="small muted">${s.weeklyConditioningWithoutPractice} Min Kondition/Woche ohne Training</div>` },
+      { id: 'positions', cls: '', html: `<div class="ntitle">Positionen</div><div class="chips">${s.positions.map((p) => `<span class="chip">${esc(p.name)}</span>`).join('') || '<span class="muted">keine</span>'}</div>` },
+    ] },
+    { title: 'Typische Situationen → was der Algorithmus plant', nodes: SCENARIOS.map(([id, title]) => {
+      const c = cells.find((x) => x.scenario === id) || {};
+      return { id: `s-${id}`, cls: 'situation', html: `<div class="ntitle">${esc(title)}</div>${typeChip(c.sessionType)}<div class="small">${c.minutes ? c.minutes + ' Min · ' : ''}${(c.exercises || []).length} Übungen</div>
+        <ul class="mini">${(c.exercises || []).slice(0, 4).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button class="quiet inline" data-open="${id}">Im Baum öffnen</button>` };
+    }) },
+  ];
+  const edges = [
+    ...weights.map(([k]) => ['sport', `w-${k}`]), ['sport', 'practice'], ['sport', 'positions'],
+    ...weights.slice(0, 3).flatMap(([k]) => [[`w-${k}`, 's-offseason-gym'], [`w-${k}`, 's-preseason-gym']]),
+    ['practice', 's-inseason-after-practice'], ['practice', 's-game-eve'], ['practice', 's-day-after-game'], ['practice', 's-tired'],
+  ];
+  renderTree($('#sport-tree'), { layers, edges });
+  $('#sport-tree').querySelectorAll('[data-open]').forEach((b) => b.onclick = () => {
+    const sc = SCENARIOS.find((x) => x[0] === b.dataset.open)[2];
+    setForm({ ...DEFAULTS, sport: slug, ...sc }); base = null; last = null; show('lab'); run();
+  });
+}
+$('#sport-featured').addEventListener('change', () => { fillSportPick(); renderSport(); });
+$('#sport-pick').addEventListener('change', renderSport);
+
+// ------------------------------------------------------------------ Doku
 async function loadDocs() {
   const files = await fetch('/api/docs').then((r) => r.json());
   $('#doc-list').innerHTML = files.map((f) => `<button data-f="${esc(f)}">${esc(f.replace(/\.md$/, ''))}</button>`).join('');
@@ -415,24 +495,22 @@ async function openDoc(f) {
   $('#doc-body').innerHTML = window.marked ? window.marked.parse(text.replace(/</g, '&lt;')) : `<pre>${esc(text)}</pre>`;
 }
 
-// ---------------------------------------------------------------- Start
+// ------------------------------------------------------------------ Start
 (async function start() {
-  renderOverview();
   fetch('/api/info').then((r) => r.json()).then((i) => { $('#build').textContent = 'Stand ' + String(i.commit).slice(0, 7); }).catch(() => {});
   try {
     META = await fetch('/api/meta').then((r) => { if (!r.ok) throw new Error('meta ' + r.status); return r.json(); });
   } catch (e) {
-    $('#counts').innerHTML = `<p class="err">Algorithmus nicht erreichbar: ${esc(e.message)}</p>`; return;
+    $('#lab-out').innerHTML = `<p class="err">Algorithmus nicht erreichbar: ${esc(e.message)}</p>`; return;
   }
-  renderCounts();
-  renderSportList();
-  renderMatrix();
-  buildForm();
+  inputCards();
   let initial = DEFAULTS;
   const [tab, query] = location.hash.slice(1).split('?');
   if (tab === 'lab' && query) { try { initial = { ...DEFAULTS, ...JSON.parse(decodeURIComponent(query)) }; } catch {} }
   setForm(initial);
-  if (tab) show(tab);
-  if (tab === 'lab') run();
+  renderEco();
+  fillSportPick(); renderSport();
+  show(['lab', 'overview', 'sports', 'docs'].includes(tab) ? tab : 'lab');
+  run();
   loadDocs().catch(() => {});
 })();

@@ -627,6 +627,12 @@ Reading files, CI logs or the GitHub API needs no lock.
   compiled with the app's sources). `tools/engine-sources.sh` holds the one list of Foundation-only engine files for both
   the portal and `tools/engine-harness.sh`: a new engine file goes there. A new `TrainingDay` input belongs in the lab too
   (`Scenario` in main.swift, the form in `devportal/public/app.js`).
+- Everything is a top-down tree (owner, 2026-12-03: "more a fan of diagrams than text"; `devportal/public/tree.js`):
+  the **Algorithmus-Baum** (inputs as editable cards on top → reasons, each wired to the input that causes it via
+  `REASON` in app.js → decision → targets / avoided / gym advisor / conditioning → blocks with exercises; every change
+  re-runs and colours what changed, what's new and what dropped, against the last run or a kept baseline), the
+  **Ökosystem** tree (hover lights a node's whole path) and the **Sportarten** tree. A new reason code gets its
+  input card and German label in `REASON`.
 
 ## Cloud sessions (claude.ai/code)
 - No `gh` CLI: use the GitHub MCP tools (e.g. dispatch `testflight.yml` via actions_run_trigger).
