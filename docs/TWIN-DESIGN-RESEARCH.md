@@ -405,3 +405,12 @@ Each step: implement → independent review → fixes → push → CI → TestFl
 - **The data-arrival moment** plays at most once per new data, not on every open.
 - **Haptics:** a selection haptic while scrubbing only. Drop the firm impact on open.
 - **Upper-body sports** may need an upper-body slot. Decide in the mockup.
+
+## 9. Owner decisions (2026-12-02)
+
+- **The Recovery word on the body (chest slot) is OK** at depth 0. This reverses the 2026-11-27 rule that put it one
+  level down. Without a watch, the slot uses the check-in's readiness word.
+- **`TwinAnalysis.sleepBase`** changes from "average 8 h or more" to "steady around your own usual". This finishes
+  removing population values from the twin.
+- **Next step:** a high-fidelity mockup that follows these rules, at https://claude.ai/artifact/NcnqUgiRjjLTy19BKjzqGE
+  (private to the owner).
