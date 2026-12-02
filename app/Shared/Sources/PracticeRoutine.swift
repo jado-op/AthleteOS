@@ -13,17 +13,18 @@ import Foundation
 public enum PracticeRoutine {
     /// A workout from Apple Health might have been the athlete's practice (owner, 2026-12-02: "it could be that the
     /// workout was the team practice on that day so you should ask that"). A watch workout during the scheduled
-    /// practice time already is the practice (`ExternalWorkoutStore`); any other one is asked about, unless:
-    /// - the athlete has no sport;
+    /// practice time already is the practice (`ExternalWorkoutStore`). Any other one is asked about when that day
+    /// could have had practice — a practice day on the schedule, no schedule set yet, or the workout is a sport
+    /// (soccer, basketball…) — unless:
+    /// - the athlete has no sport, or it was a game day (then it was the game);
     /// - it was under 20 minutes, or a walk, yoga, pilates or mobility (never a practice);
     /// - another watch workout already stands for that day's practice.
-    public static func mightBePractice(activity: String, minutes: Int, hasSport: Bool, dayHasWatchPractice: Bool) -> Bool {
-        guard hasSport, !dayHasWatchPractice, minutes >= 20 else { return false }
-        return !["Walk", "Yoga", "Pilates", "Mobility"].contains(activity)
+    public static func mightBePractice(activity: String, minutes: Int, hasSport: Bool, dayHasWatchPractice: Bool,
+                                       practiceDay: Bool, scheduleSet: Bool, gameDay: Bool) -> Bool {
+        guard hasSport, !gameDay, !dayHasWatchPractice, minutes >= 20,
+              !["Walk", "Yoga", "Pilates", "Mobility"].contains(activity) else { return false }
+        return practiceDay || !scheduleSet || WorkoutTagging.kind(ofActivity: activity) == .sport
     }
-
-    /// Practice's 1–5 hardness from a 0–10 effort (as a watch practice reads its heart rate).
-    public static func hard(fromEffort effort: Int) -> Int { min(5, max(1, (effort + 1) / 2)) }
 
     public static let weeksLooked = 4
     public static let weeksNeeded = 3

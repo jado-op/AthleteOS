@@ -62,7 +62,6 @@ enum HealthWorkoutInbox {
     static func countAnyway(_ workoutId: String) {
         forced.insert(workoutId)
         removed.remove(workoutId)
-        asPractice.remove(workoutId)
     }
 
     private static let practiceKey = "health.workoutPractice"   // Health UUIDs the athlete said were their practice
@@ -360,51 +359,59 @@ enum HealthWorkoutInbox {
         try? context.save()
     }
 
-    /// Into today's pain report, joined with anything already reported.
-    private static func reportPain(_ painAreas: [PainArea], level painLevel: PainLevel) {
+    /// Into today's pain report, joined with anything already reported. The head pauses training at once.
+    static func reportPain(_ painAreas: [PainArea], level painLevel: PainLevel) {
         let existing = PainStore.report(on: .now)
         let areas = Array(Set((existing?.areas ?? []) + (painAreas.isEmpty ? [.other] : painAreas))).sorted { $0.rawValue < $1.rawValue }
         let rank = { (level: PainLevel) in PainLevel.allCases.firstIndex(of: level) ?? 0 }
         let level = existing.map { rank($0.level) > rank(painLevel) ? $0.level : painLevel } ?? painLevel
         PainStore.set(PainReport(day: DayKey.of(.now), areas: areas, level: level))
+        if painAreas.contains(.head), DayStatusStore.status() != .concussion {
+            DayStatusStore.set(.concussion, days: nil)
+            HealthShare.send(kind: "paused")
+        }
     }
 
     // MARK: Was it practice?
 
     /// Whether to ask "Was this your practice?" (`PracticeRoutine.mightBePractice`): an imported workout, not one told
-    /// to AthleteOS, on a day no other watch workout already stands for the practice.
+    /// to AthleteOS, on a day that could have had practice and no other watch workout already stands for it.
     static func mightBePractice(_ session: Session, sportSlug: String?, calendar: Calendar = .current) -> Bool {
         guard isImported(session), !isTold(session) else { return false }
         let day = DayKey.of(session.startedAt, calendar: calendar)
         let watchPractice = sportSlug.flatMap { PracticeLogStore.log(on: day, sportSlug: $0) }
             .map { $0.minutes != nil && $0.note?.hasPrefix("From your ") == true } ?? false
+        let gameDay = session.athlete?.competitions.contains { calendar.isDate($0.date, inSameDayAs: session.startedAt) } ?? false
         return PracticeRoutine.mightBePractice(activity: activity(of: session), minutes: session.minutes,
-                                               hasSport: sportSlug != nil, dayHasWatchPractice: watchPractice)
+                                               hasSport: sportSlug != nil, dayHasWatchPractice: watchPractice,
+                                               practiceDay: PracticeSchedule.hasPractice(on: session.startedAt, calendar: calendar),
+                                               scheduleSet: PracticeSchedule.isSet, gameDay: gameDay)
     }
 
     /// "Yes, it was practice": the workout becomes that day's practice log and stops being a workout (never both,
     /// never added again). What the athlete already said about that practice stays; the watch adds its minutes,
     /// their effort the load, the kind only when they picked one.
-    static func saveAsPractice(_ session: Session, sportSlug: String, kind: String?, rating: Int?, hurt: Bool,
-                               painAreas: [PainArea] = [], painLevel: PainLevel = .some, context: ModelContext,
+    static func saveAsPractice(_ session: Session, sportSlug: String, kind: String?, rating: Int?, context: ModelContext,
                                calendar: Calendar = .current) {
         let day = DayKey.of(session.startedAt, calendar: calendar)
         let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
         // The watch's own estimate stands in for "how hard" only until the athlete rates it.
-        let effort = rating ?? session.sessionRPE ?? 5
+        let effort = rating ?? session.sessionRPE ?? WearableLoad.effort(averageHeartRate: nil, minutes: session.minutes, age: 16)
         var log = PracticeLogStore.log(on: day, sportSlug: sportSlug)
-            ?? PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeRoutine.hard(fromEffort: effort), went: 0, mood: 0,
+            ?? PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeLog.hard(fromRPE: effort), went: 0, mood: 0,
                            note: "From your \(device)")
         if log.minutes == nil { log.minutes = session.minutes }
         if let rating {
             log.rpe = rating
-            log.hard = PracticeRoutine.hard(fromEffort: rating)
+            log.hard = PracticeLog.hard(fromRPE: rating)
         }
         if log.kind == nil, let kind { log.kind = kind }
         PracticeLogStore.save(log)
-        // That day had practice (also when it wasn't on the schedule, or "Didn't go" was tapped before).
-        if PracticeOverride.hasPractice(on: day) != true { PracticeOverride.set(true, on: day) }
-        if hurt { reportPain(painAreas, level: painLevel) }
+        // The plan reads the day's kind (dry land → easy movement that day).
+        if let kind { PracticeSchedule.setKind(kind, on: session.startedAt, calendar: calendar) }
+        // That day had practice: also when it wasn't on the schedule, or "Didn't go" was said before.
+        if !PracticeSchedule.hasPractice(on: session.startedAt, calendar: calendar) { PracticeOverride.set(true, on: day) }
+        if EveningPractice.skipped(on: day) { EveningPractice.setSkipped(false, on: day) }
         if let id = imported[session.clientId] { asPractice.insert(id) }
         var map = imported
         map[session.clientId] = nil

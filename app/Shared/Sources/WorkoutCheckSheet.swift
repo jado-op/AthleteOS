@@ -51,17 +51,28 @@ struct WorkoutCheckSheet: View {
 
     private var words: SportLanguage { SportLanguage.of(sportSlug, format: formatSlug) }
 
-    private var activity: String { HealthWorkoutInbox.activity(of: session) }
+    /// What the page shows of the workout, copied on appear: "Yes, it was practice" deletes the session as the
+    /// sheet closes, and a deleted model must not be read while it goes.
+    private struct Seen { let minutes: Int; let start: Date; let notes: String? }
+    @State private var seen: Seen?
+    private var minutes: Int { seen?.minutes ?? session.minutes }
+    private var start: Date { seen?.start ?? session.startedAt }
+    private var notes: String? {
+        if let seen { return seen.notes }
+        return session.notes
+    }
+
+    private var activity: String { (notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout" }
 
     private var device: String {
-        let parts = (session.notes ?? "").components(separatedBy: " · from your ")
+        let parts = (notes ?? "").components(separatedBy: " · from your ")
         return parts.count > 1 ? parts[1] : "watch"
     }
 
     private var when: String {
         let calendar = Calendar.current
-        let day = calendar.isDateInToday(session.startedAt) ? "Today" : "Yesterday"
-        return "\(day), \(session.startedAt.formatted(date: .omitted, time: .shortened))"
+        let day = calendar.isDateInToday(start) ? "Today" : "Yesterday"
+        return "\(day), \(start.formatted(date: .omitted, time: .shortened))"
     }
 
     private var steps: [Step] {
@@ -244,7 +255,7 @@ struct WorkoutCheckSheet: View {
                     Spacer(minLength: 0)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 22) {
-                    stat("\(session.minutes)", unit: "min")
+                    stat("\(minutes)", unit: "min")
                     if let heartRate { stat("\(heartRate)", unit: "bpm avg") }
                 }
             }
@@ -395,7 +406,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.85))
                     }
-                    Text("\(session.minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout.")
+                    Text("\(minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
@@ -403,7 +414,7 @@ struct WorkoutCheckSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "In your training calendar",
-                    detail: "\(words.Practice) on \(session.startedAt.formatted(.dateTime.weekday(.wide)))") { EmptyView() }
+                    detail: "\(words.Practice) on \(start.formatted(.dateTime.weekday(.wide)))") { EmptyView() }
             if hurt {
                 Label("Stop that movement and get it checked. Tomorrow's plan stays lighter.", systemImage: "cross.case.fill")
                     .font(.subheadline.weight(.semibold))
@@ -414,7 +425,7 @@ struct WorkoutCheckSheet: View {
     }
 
     private var workoutSummary: some View {
-        let ready = WorkoutTagging.readyAfter(answer, minutes: session.minutes)
+        let ready = WorkoutTagging.readyAfter(answer, minutes: minutes)
         return VStack(alignment: .leading, spacing: 14) {
             AuraCard(.training, focus: .topLeading, radius: 230, padding: 20) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -426,7 +437,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.85))
                     }
-                    Text("\(session.minutes) min of \(activity.lowercased()), counted as today's training.")
+                    Text("\(minutes) min of \(activity.lowercased()), counted as today's training.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
@@ -464,7 +475,7 @@ struct WorkoutCheckSheet: View {
 
     private func readyText(_ days: Int) -> String {
         let calendar = Calendar.current
-        let day = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: session.startedAt)) ?? .now
+        let day = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: start)) ?? .now
         if day <= calendar.startOfDay(for: .now) { return "Ready now" }
         if calendar.isDateInTomorrow(day) { return "Tomorrow" }
         return day.formatted(.dateTime.weekday(.wide))
@@ -477,6 +488,7 @@ struct WorkoutCheckSheet: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
+        seen = Seen(minutes: session.minutes, start: session.startedAt, notes: session.notes)
         asksPractice = startStep == .effort && HealthWorkoutInbox.answer(for: session) == nil
             && HealthWorkoutInbox.mightBePractice(session, sportSlug: sportSlug)
         step = asksPractice ? .practice : startStep
@@ -499,7 +511,7 @@ struct WorkoutCheckSheet: View {
 
     /// "Dry land", or the sport's word ("practice"), inside a sentence.
     private var practiceNoun: String {
-        words.kind(named: practiceKind).map { words.hasKinds ? $0.name.lowercased() : $0.noun } ?? words.practice
+        words.kind(named: practiceKind)?.noun ?? words.practice
     }
 
     /// "Yes, it was practice" (with the kind they tapped, when the sport has kinds).
@@ -512,6 +524,8 @@ struct WorkoutCheckSheet: View {
     private func save() {
         if !DemoData.isEnabled {
             if wasPractice, sportSlug != nil {
+                // Pain is saved now, not when the sheet closes; only the workout's delete waits.
+                if hurt { HealthWorkoutInbox.reportPain(Array(painAreas), level: painLevel) }
                 practicePending = true
             } else {
                 HealthWorkoutInbox.save(answer, for: session, painAreas: Array(painAreas), painLevel: painLevel, context: modelContext)
@@ -530,8 +544,7 @@ struct WorkoutCheckSheet: View {
     private func finish() {
         if practicePending, let sportSlug {
             practicePending = false
-            HealthWorkoutInbox.saveAsPractice(session, sportSlug: sportSlug, kind: practiceKind, rating: rating, hurt: hurt,
-                                              painAreas: Array(painAreas), painLevel: painLevel, context: modelContext)
+            HealthWorkoutInbox.saveAsPractice(session, sportSlug: sportSlug, kind: practiceKind, rating: rating, context: modelContext)
         }
         onDone()
         dismiss()

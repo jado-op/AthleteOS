@@ -53,25 +53,33 @@ final class PracticeRoutineTests: XCTestCase {
 
     // MARK: A Health workout that may have been practice (owner, 2026-12-02)
 
+    private func asks(_ activity: String, _ minutes: Int = 60, sport: Bool = true, watchPractice: Bool = false,
+                      practiceDay: Bool = true, scheduleSet: Bool = true, gameDay: Bool = false) -> Bool {
+        PracticeRoutine.mightBePractice(activity: activity, minutes: minutes, hasSport: sport, dayHasWatchPractice: watchPractice,
+                                        practiceDay: practiceDay, scheduleSet: scheduleSet, gameDay: gameDay)
+    }
+
     func testHealthWorkoutIsAskedAboutAsPractice() {
-        XCTAssertTrue(PracticeRoutine.mightBePractice(activity: "Soccer", minutes: 90, hasSport: true, dayHasWatchPractice: false))
-        XCTAssertTrue(PracticeRoutine.mightBePractice(activity: "Run", minutes: 45, hasSport: true, dayHasWatchPractice: false))
-        XCTAssertTrue(PracticeRoutine.mightBePractice(activity: "Strength training", minutes: 60, hasSport: true, dayHasWatchPractice: false))
+        // A practice day on the schedule: any real workout might have been it.
+        XCTAssertTrue(asks("Run", 45))
+        XCTAssertTrue(asks("Strength training"))
+        // No schedule yet: asked.
+        XCTAssertTrue(asks("Run", practiceDay: false, scheduleSet: false))
+        // A sport workout on a day without practice on the schedule: still asked (an extra practice).
+        XCTAssertTrue(asks("Soccer", 90, practiceDay: false))
     }
 
-    func testNotAskedWithoutSportShortOrLightOrAlreadyPractice() {
-        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Soccer", minutes: 90, hasSport: false, dayHasWatchPractice: false))
-        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Soccer", minutes: 15, hasSport: true, dayHasWatchPractice: false))
-        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Walk", minutes: 60, hasSport: true, dayHasWatchPractice: false))
-        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Yoga", minutes: 60, hasSport: true, dayHasWatchPractice: false))
+    func testNotAskedWhenItCannotHaveBeenPractice() {
+        XCTAssertFalse(asks("Soccer", sport: false))
+        XCTAssertFalse(asks("Soccer", 15))
+        XCTAssertFalse(asks("Walk"))
+        XCTAssertFalse(asks("Yoga"))
         // Another watch workout already is that day's practice: this one is extra.
-        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Run", minutes: 40, hasSport: true, dayHasWatchPractice: true))
-    }
-
-    func testPracticeHardFromEffort() {
-        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 0), 1)
-        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 5), 3)
-        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 7), 4)
-        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 10), 5)
+        XCTAssertFalse(asks("Run", watchPractice: true))
+        // A gym session or run on a day without practice, with a schedule set: their own workout.
+        XCTAssertFalse(asks("Strength training", practiceDay: false))
+        XCTAssertFalse(asks("Run", practiceDay: false))
+        // A game day: it was the game.
+        XCTAssertFalse(asks("Soccer", gameDay: true))
     }
 }

@@ -551,6 +551,14 @@ Reading files, CI logs or the GitHub API needs no lock.
   Answers feed the twin too: body map (`HealthWorkoutInbox.bodyMapSets`), "Ready for hard work again", weekly minutes × effort.
   Health's "Other" ("Workout") counts from 15 min only with a working heart rate (average ≥ 60% of max), else 45 min like a
   walk (owner, 2026-12-01: "counting a 15 minute walk as a workout is not really good"); the import covers today + 2 days (`importDays`). Me → Apple Health lists the
+  **Was it practice?** (owner, 2026-12-02: "it could be that the workout was the team practice on that day so you should ask
+  that"): a Health workout outside the practice window is asked "Was this your practice?" first (sport's words; one row per
+  kind, "Yes · Dry land") when that day could have had practice — a schedule practice day, no schedule yet, or a sport
+  workout — never on a game day, under 20 min, for walk/yoga/pilates/mobility, or when another watch workout already is that
+  day's practice (`PracticeRoutine.mightBePractice`, harness). Yes → effort → hurt → it becomes that day's `PracticeLog`
+  (keeps what was said, watch minutes, effort as rpe, the kind only when tapped, also `PracticeSchedule.setKind`), the day
+  counts as practice, the workout is deleted as the sheet closes and never re-imported (`HealthWorkoutInbox.saveAsPractice`,
+  `health.workoutPractice`). Never both a practice and a workout.
   last 3 days of Health workouts with where each stands (`HealthWorkoutInbox.status`: in your training / practice /
   under N min / removed / older) and "Count it" (`countAnyway`, logs it whatever its type or length; not for practice-time ones).
 - "Your last 7 days" (owner, 2026-11-20): the twin page's card under the name opens `TwinWeekView` — the body figure
