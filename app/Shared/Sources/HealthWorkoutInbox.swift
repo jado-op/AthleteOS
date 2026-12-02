@@ -120,6 +120,10 @@ enum HealthWorkoutInbox {
         var minutes: Int
         var km: Double?
         var averageHeartRate: Double?
+        /// The app or device that recorded it (heart rates are compared one device with itself).
+        var source: String? = nil
+        /// Elapsed seconds (pace without minute rounding).
+        var seconds: Double? = nil
     }
 
     private static let cardioKey = "health.cardioLog.v1"
@@ -138,7 +142,8 @@ enum HealthWorkoutInbox {
         guard WorkoutTagging.kind(ofActivity: activity) == .cardio else { return }
         var log = cardioLog.filter { $0.session != session }
         log.append(CardioEntry(session: session, date: workout.start, activity: activity, minutes: workout.minutes,
-                               km: workout.distanceKm, averageHeartRate: workout.averageHeartRate))
+                               km: workout.distanceKm, averageHeartRate: workout.averageHeartRate, source: workout.source,
+                               seconds: workout.end.timeIntervalSince(workout.start)))
         cardioLog = log
     }
 
@@ -405,6 +410,7 @@ enum HealthWorkoutInbox {
                 toldSession.endedAt = workout.end
                 toldSession.minutes = workout.minutes
                 toldSession.healthKitWorkoutId = id
+                logCardio(session: toldSession.clientId, workout: workout, activity: workout.activity)
                 map[toldSession.clientId] = id
                 added += 1
                 continue
@@ -468,8 +474,11 @@ enum HealthWorkoutInbox {
                 if let km = answer.distanceKm { log[index].km = km }
                 if WorkoutTagging.kind(ofActivity: named) != .cardio { log.remove(at: index) }
             } else if WorkoutTagging.kind(ofActivity: named) == .cardio {
+                // What Health had about it (heart rate, source), with the athlete's own name and distance.
+                let health = imported[session.clientId].flatMap { id in ExternalWorkoutStore.recent.first { $0.id == id } }
                 log.append(CardioEntry(session: session.clientId, date: session.startedAt, activity: named, minutes: session.minutes,
-                                       km: answer.distanceKm, averageHeartRate: nil))
+                                       km: answer.distanceKm ?? health?.distanceKm, averageHeartRate: health?.averageHeartRate,
+                                       source: health?.source, seconds: health.map { $0.end.timeIntervalSince($0.start) }))
             }
             cardioLog = log
         }

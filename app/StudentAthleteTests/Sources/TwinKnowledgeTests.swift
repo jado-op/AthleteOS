@@ -199,7 +199,7 @@ final class TwinKnowledgeTests: XCTestCase {
         var input = KnowledgeInput(base: TwinInput(now: now))
         for back in 0..<12 { input.bedtimes[morningKey(back)] = -70 + Double(back % 3) * 10 }  // 22:50 … 23:10
         let line = build(input).lines.first { $0.id == "habits.bedtime" }
-        XCTAssertEqual(line?.text, "You usually fall asleep around 23:00, most nights within half an hour of that — a steady rhythm.")
+        XCTAssertEqual(line?.text, "You usually fall asleep around 23:00, most nights within half an hour of that.")
         var few = KnowledgeInput(base: TwinInput(now: now))
         for back in 0..<5 { few.bedtimes[morningKey(back)] = -60 }
         XCTAssertEqual(build(few).learning.first { $0.id == "habits.bedtime" }?.have, 5)
@@ -214,8 +214,10 @@ final class TwinKnowledgeTests: XCTestCase {
         }
         XCTAssertEqual(build(input).lines.first { $0.id == "habits.activeSleep" }?.text,
                        "On your more active days you usually fall asleep about 40 minutes earlier.")
-        // The newer half goes the other way: still checking, nothing said.
-        for back in 1...20 { input.bedtimes[morningKey(back - 1)] = back % 2 == 0 ? -40 : -80 }
+        // Older half strongly one way (+60), newer half slightly the other (−15): overall still 20+, but it doesn't
+        // hold now and before (T6), so nothing is said.
+        for back in 21...40 { input.bedtimes[morningKey(back - 1)] = back % 2 == 0 ? -100 : -40 }
+        for back in 1...20 { input.bedtimes[morningKey(back - 1)] = back % 2 == 0 ? -45 : -60 }
         XCTAssertNil(build(input).lines.first { $0.id == "habits.activeSleep" })
     }
 

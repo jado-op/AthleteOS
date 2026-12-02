@@ -217,7 +217,7 @@ public enum TwinPage {
         }
         let weekAgo = calendar.date(byAdding: .day, value: -7, to: now) ?? now
         // The heart never leads the page: its note lives in the check-in.
-        if let learned = lines.filter({ $0.id != "body.heart" && $0.id != "body.hrv" && (firstSeen[$0.id] ?? .distantPast) > weekAgo })
+        if let learned = lines.filter({ $0.id != "body.heart" && $0.id != "body.hrv" && $0.id != "body.easyRuns" && (firstSeen[$0.id] ?? .distantPast) > weekAgo })
             .max(by: { (firstSeen[$0.id] ?? .distantPast) < (firstSeen[$1.id] ?? .distantPast) }) {
             return TwinHero(kind: .learned, eyebrow: "New about you", text: learned.text, insight: nil, lineID: learned.id)
         }

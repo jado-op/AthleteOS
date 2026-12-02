@@ -42,8 +42,10 @@ enum MeasuredSleepStore {
         UserDefaults.standard.set(today, forKey: "sleep.backfilledDay")
         // When each night started (the twin's bedtime line, research G), and steps per finished day (I).
         var beds = bedtimes()
-        for night in health {
-            beds[DayKey.of(night.morning, calendar: calendar)] = night.fellAsleep.timeIntervalSince(calendar.startOfDay(for: night.morning)) / 60
+        for night in health where night.asleepHours >= 3 {
+            // A real night: falling asleep between 18:00 and 06:00 (a long afternoon nap is no bedtime).
+            let minutes = night.fellAsleep.timeIntervalSince(calendar.startOfDay(for: night.morning)) / 60
+            if minutes >= -360, minutes <= 360 { beds[DayKey.of(night.morning, calendar: calendar)] = minutes }
         }
         UserDefaults.standard.set(trimmed(beds), forKey: bedtimeKey)
         if let series = try? await HealthKitManager.shared.dailySeries(.steps, days: 56, calendar: calendar) {

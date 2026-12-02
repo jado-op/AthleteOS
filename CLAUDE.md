@@ -230,7 +230,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   `habits.activeSleep` — days above their own median steps vs that night's bedtime, 20+ pairs in 8 weeks, ≥ 20 min apart and the
   same way in the older and newer half (goes with; steps are never load); `training.distance` — km per activity in 4 weeks (3+
   sessions with a distance); `body.easyRuns` — median heart rate on runs within 5 % of their usual pace, last 4 weeks vs 6–12 weeks
-  ago (3+ each), said at a 3 %+ change. Data: `MeasuredSleepStore.bedtimes/steps` (`sleep.bedtime`, `health.steps.daily`),
+  ago (3+ each, one device: the one with most runs), said at a 3 %+ change, never leads the twin page. Only workouts still
+  in training count (removed or practice ones drop out); bedtimes only from nights of 3 h+ starting 18:00–06:00. Data: `MeasuredSleepStore.bedtimes/steps` (`sleep.bedtime`, `health.steps.daily`),
   `HealthWorkoutInbox.cardioLog` (`health.cardioLog.v1`, 6 months; takes the athlete's named activity and typed distance) — phone
   only. Not built: VO2 max in the twin (Apple's estimate stays a Health tile), cadence (no steps per run kept), a bedtime-vs-wake-ups
   pattern (watch wake detection too rough).

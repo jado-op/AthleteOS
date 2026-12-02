@@ -67,12 +67,18 @@ public struct KnowledgeInput: Sendable {
         public var minutes: Int
         public var km: Double?
         public var averageHeartRate: Double?
-        public init(date: Date, activity: String, minutes: Int, km: Double? = nil, averageHeartRate: Double? = nil) {
+        /// The recording app or device: heart rates are compared one device with itself.
+        public var source: String?
+        public var seconds: Double?
+        public init(date: Date, activity: String, minutes: Int, km: Double? = nil, averageHeartRate: Double? = nil,
+                    source: String? = nil, seconds: Double? = nil) {
             self.date = date
             self.activity = activity
             self.minutes = minutes
             self.km = km
             self.averageHeartRate = averageHeartRate
+            self.source = source
+            self.seconds = seconds
         }
     }
 
@@ -540,12 +546,6 @@ public enum TwinKnowledgeEngine {
 
     // MARK: Step 3 (owner, 2026-12-02, docs/HEALTH-DATA-RESEARCH.md G–I)
 
-    /// "22:50", from minutes around midnight.
-    static func clock(_ minutes: Double) -> String {
-        let total = ((Int(minutes.rounded()) % 1440) + 1440) % 1440
-        return String(format: "%02ld:%02ld", total / 60, total % 60)
-    }
-
     /// When the athlete usually falls asleep and how steady it is (G): 10 of the last 14 nights. A plain time
     /// and minutes, never an index or a score; the Campus lesson on consistency goes deeper.
     static func bedtime(_ input: KnowledgeInput, calendar: Calendar) -> Result {
@@ -557,11 +557,13 @@ public enum TwinKnowledgeEngine {
             return .learning(LearningItem(id: "habits.bedtime", area: .habits, question: "When you usually fall asleep",
                                           have: recent.count, need: need, unit: "nights from your watch"))
         }
+        let within = recent.filter { abs($0 - usual) <= 30 }.count
         let spread = median(recent.map { abs($0 - usual) }) ?? 0
         let minutes = Int((spread / 5).rounded()) * 5
-        let text = minutes <= 30
-            ? "You usually fall asleep around \(clock(usual)), most nights within half an hour of that — a steady rhythm."
-            : "You usually fall asleep around \(clock(usual)), but it moves about \(minutes) minutes night to night. Steadier times make the same hours count for more."
+        let around = "You usually fall asleep around \(SleepSchedule.clock(usual))"
+        let text = 3 * within >= 2 * recent.count
+            ? "\(around), most nights within half an hour of that."
+            : "\(around); a usual night is about \(minutes) minutes either side of that."
         return .line(KnowledgeLine(id: "habits.bedtime", area: .habits, text: text,
                                    basis: "Your last \(recent.count) nights from Apple Health"))
     }
@@ -633,10 +635,14 @@ public enum TwinKnowledgeEngine {
         guard let twelve = calendar.date(byAdding: .day, value: -84, to: now),
               let four = calendar.date(byAdding: .day, value: -28, to: now),
               let six = calendar.date(byAdding: .day, value: -42, to: now) else { return .none }
-        let runs = input.cardio.filter { ($0.activity == "Run") && $0.date >= twelve && $0.date <= now && $0.minutes >= 15 }
+        let all = input.cardio.filter { ($0.activity == "Run") && $0.date >= twelve && $0.date <= now && $0.minutes >= 15 }
+        // One device compared with itself (a chest strap and a wrist read differently): the one with most runs.
+        let sources = Dictionary(grouping: all.filter { $0.averageHeartRate != nil }, by: { $0.source ?? "" }).mapValues(\.count)
+        let device = sources.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
+        let runs = all.filter { ($0.source ?? "") == (device ?? "") }
             .compactMap { run -> (date: Date, pace: Double, heart: Double)? in
                 guard let km = run.km, km > 0.5, let heart = run.averageHeartRate, heart > 0 else { return nil }
-                return (run.date, Double(run.minutes) / km, heart)
+                return (run.date, (run.seconds.map { $0 / 60 } ?? Double(run.minutes)) / km, heart)
             }
         guard !runs.isEmpty else { return .none }  // Not a runner (or no heart rate): nothing to learn here.
         guard let pace = median(runs.map(\.pace)) else { return .none }
@@ -645,7 +651,7 @@ public enum TwinKnowledgeEngine {
         let before = comparable.filter { $0.date < six }.map(\.heart)
         guard recent.count >= 3, before.count >= 3, let nowHeart = median(recent), let thenHeart = median(before) else {
             return .learning(LearningItem(id: "body.easyRuns", area: .body, question: "How your runs at your usual pace change",
-                                          have: min(comparable.count, 6), need: 6, unit: "runs at your usual pace"))
+                                          have: min(recent.count, 3) + min(before.count, 3), need: 6, unit: "runs at your usual pace"))
         }
         let change = (nowHeart - thenHeart) / thenHeart
         guard abs(change) >= 0.03 else { return .none }
