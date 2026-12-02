@@ -62,6 +62,15 @@ enum HealthWorkoutInbox {
     static func countAnyway(_ workoutId: String) {
         forced.insert(workoutId)
         removed.remove(workoutId)
+        asPractice.remove(workoutId)
+    }
+
+    private static let practiceKey = "health.workoutPractice"   // Health UUIDs the athlete said were their practice
+
+    /// Workouts the athlete said were their practice: a practice log, never a workout too.
+    private static var asPractice: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: practiceKey) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: practiceKey) }
     }
 
     /// How many days back Health workouts are logged: today and the two before (a watch app that syncs late,
@@ -83,6 +92,7 @@ enum HealthWorkoutInbox {
         if sessions.contains(where: { abs($0.startedAt.timeIntervalSince(workout.start)) < 20 * 60 && $0.endedAt != nil }) {
             return ("Same time as a workout you logged here", false)
         }
+        if asPractice.contains(id) { return ("You said it was your practice", false) }
         if removed.contains(id) { return ("You said it wasn't training", true) }
         if forced.contains(id) { return ("Counts next time the app opens", false) }
         let needs = WorkoutTagging.minimumMinutes(activity: workout.activity, averageHeartRate: workout.averageHeartRate, age: age)
@@ -257,7 +267,7 @@ enum HealthWorkoutInbox {
                           now: Date = .now, calendar: Calendar = .current) -> Int {
         guard !DemoData.isEnabled,
               let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)) else { return 0 }
-        let known = Set(imported.values).union(removed)
+        let known = Set(imported.values).union(removed).union(asPractice)
         let counted = forced
         let age = PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now)
         // Never twice: also skip one the AthleteOS Watch app already logged.
@@ -332,14 +342,7 @@ enum HealthWorkoutInbox {
             let set = SetLog(itemSlug: slug, setIndex: index, session: session)
             context.insert(set)
         }
-        if answer.hurt == true {
-            // Into today's pain report, joined with anything already reported.
-            let existing = PainStore.report(on: .now)
-            let areas = Array(Set((existing?.areas ?? []) + (painAreas.isEmpty ? [.other] : painAreas))).sorted { $0.rawValue < $1.rawValue }
-            let rank = { (level: PainLevel) in PainLevel.allCases.firstIndex(of: level) ?? 0 }
-            let level = existing.map { rank($0.level) > rank(painLevel) ? $0.level : painLevel } ?? painLevel
-            PainStore.set(PainReport(day: DayKey.of(.now), areas: areas, level: level))
-        }
+        if answer.hurt == true { reportPain(painAreas, level: painLevel) }
         var all = answers
         all[session.clientId] = answer
         answers = all
@@ -354,6 +357,60 @@ enum HealthWorkoutInbox {
                                                         reported: ["Very hard \(activity(of: session).lowercased())"], regions: regions, level: 2))
         }
         bump()
+        try? context.save()
+    }
+
+    /// Into today's pain report, joined with anything already reported.
+    private static func reportPain(_ painAreas: [PainArea], level painLevel: PainLevel) {
+        let existing = PainStore.report(on: .now)
+        let areas = Array(Set((existing?.areas ?? []) + (painAreas.isEmpty ? [.other] : painAreas))).sorted { $0.rawValue < $1.rawValue }
+        let rank = { (level: PainLevel) in PainLevel.allCases.firstIndex(of: level) ?? 0 }
+        let level = existing.map { rank($0.level) > rank(painLevel) ? $0.level : painLevel } ?? painLevel
+        PainStore.set(PainReport(day: DayKey.of(.now), areas: areas, level: level))
+    }
+
+    // MARK: Was it practice?
+
+    /// Whether to ask "Was this your practice?" (`PracticeRoutine.mightBePractice`): an imported workout, not one told
+    /// to AthleteOS, on a day no other watch workout already stands for the practice.
+    static func mightBePractice(_ session: Session, sportSlug: String?, calendar: Calendar = .current) -> Bool {
+        guard isImported(session), !isTold(session) else { return false }
+        let day = DayKey.of(session.startedAt, calendar: calendar)
+        let watchPractice = sportSlug.flatMap { PracticeLogStore.log(on: day, sportSlug: $0) }
+            .map { $0.minutes != nil && $0.note?.hasPrefix("From your ") == true } ?? false
+        return PracticeRoutine.mightBePractice(activity: activity(of: session), minutes: session.minutes,
+                                               hasSport: sportSlug != nil, dayHasWatchPractice: watchPractice)
+    }
+
+    /// "Yes, it was practice": the workout becomes that day's practice log and stops being a workout (never both,
+    /// never added again). What the athlete already said about that practice stays; the watch adds its minutes,
+    /// their effort the load, the kind only when they picked one.
+    static func saveAsPractice(_ session: Session, sportSlug: String, kind: String?, rating: Int?, hurt: Bool,
+                               painAreas: [PainArea] = [], painLevel: PainLevel = .some, context: ModelContext,
+                               calendar: Calendar = .current) {
+        let day = DayKey.of(session.startedAt, calendar: calendar)
+        let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
+        // The watch's own estimate stands in for "how hard" only until the athlete rates it.
+        let effort = rating ?? session.sessionRPE ?? 5
+        var log = PracticeLogStore.log(on: day, sportSlug: sportSlug)
+            ?? PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeRoutine.hard(fromEffort: effort), went: 0, mood: 0,
+                           note: "From your \(device)")
+        if log.minutes == nil { log.minutes = session.minutes }
+        if let rating {
+            log.rpe = rating
+            log.hard = PracticeRoutine.hard(fromEffort: rating)
+        }
+        if log.kind == nil, let kind { log.kind = kind }
+        PracticeLogStore.save(log)
+        // That day had practice (also when it wasn't on the schedule, or "Didn't go" was tapped before).
+        if PracticeOverride.hasPractice(on: day) != true { PracticeOverride.set(true, on: day) }
+        if hurt { reportPain(painAreas, level: painLevel) }
+        if let id = imported[session.clientId] { asPractice.insert(id) }
+        var map = imported
+        map[session.clientId] = nil
+        imported = map
+        bump()
+        context.delete(session)
         try? context.save()
     }
 

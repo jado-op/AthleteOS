@@ -480,7 +480,8 @@ struct HomeView: View {
                 case .workoutCheck:
                     if let checkSession {
                         WorkoutCheckSheet(session: checkSession, catalogue: catalogue, sports: SportVisibility.sports(for: athlete),
-                                          startStep: checkStartStep) {
+                                          sportSlug: athlete.activeSport?.sportSlug ?? athlete.sports.first?.sportSlug,
+                                          formatSlug: athlete.activeSport?.formatSlug, startStep: checkStartStep) {
                             revision += 1
                             // The answer sets each region's rest: tomorrow's plan reads it.
                             onPlanInputsChanged()

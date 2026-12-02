@@ -13,6 +13,9 @@ struct WorkoutCheckSheet: View {
     let session: Session
     let catalogue: Catalogue
     let sports: [SportVisibility.Sport]
+    /// The athlete's sport: a workout from Health may have been its practice ("Was this your practice?").
+    var sportSlug: String? = nil
+    var formatSlug: String? = nil
     /// Screenshots open later steps (`-sheet workoutCheckTrained|workoutCheckDone`).
     var startStep: Step = .effort
     let onDone: () -> Void
@@ -20,7 +23,7 @@ struct WorkoutCheckSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    enum Step: Hashable { case effort, trained, split, hurt, pain, done }
+    enum Step: Hashable { case practice, effort, trained, split, hurt, pain, done }
 
     @State private var step: Step = .effort
     @State private var rating: Int?
@@ -37,6 +40,16 @@ struct WorkoutCheckSheet: View {
     @State private var confirmingRemove = false
     @State private var savedCount = 0
     @State private var prepared = false
+    /// Ask "Was this your practice?" first (`HealthWorkoutInbox.mightBePractice`).
+    @State private var asksPractice = false
+    /// The athlete's answer: it was their practice (then no "what did it train").
+    @State private var wasPractice = false
+    /// The kind they picked ("Dry land"), only when the sport has kinds.
+    @State private var practiceKind: String?
+    /// Saved as practice when the sheet closes: the workout is deleted then, not while "Saved." still shows it.
+    @State private var practicePending = false
+
+    private var words: SportLanguage { SportLanguage.of(sportSlug, format: formatSlug) }
 
     private var activity: String { HealthWorkoutInbox.activity(of: session) }
 
@@ -52,7 +65,8 @@ struct WorkoutCheckSheet: View {
     }
 
     private var steps: [Step] {
-        [.effort, .trained] + (regions.count > 1 ? [.split] : []) + [.hurt] + (hurt ? [.pain] : []) + [.done]
+        (asksPractice ? [.practice] : []) + [.effort] + (wasPractice ? [] : [.trained] + (regions.count > 1 ? [.split] : []))
+            + [.hurt] + (hurt ? [.pain] : []) + [.done]
     }
 
     private var progress: Double {
@@ -89,12 +103,34 @@ struct WorkoutCheckSheet: View {
 
     @ViewBuilder private var page: some View {
         switch step {
-        case .effort:
-            QuestionPage(progress: progress, question: "How hard was it overall?",
-                         hint: "Think of the whole session, not just the end.",
-                         buttonTitle: rating == nil ? nil : "Next", onClose: later, onButton: { go(.trained) }, tone: .training) {
+        case .practice:
+            QuestionPage(progress: progress, question: "Was this your \(words.practice)?",
+                         hint: "Then it counts as your \(words.practice), not as an extra workout.",
+                         buttonTitle: nil, onClose: later, tone: .training) {
                 workoutCard
-                effortScale
+                VStack(spacing: 8) {
+                    if words.hasKinds {
+                        ForEach(words.kinds, id: \.name) { kind in
+                            Button { answerPractice(kind.name) } label: {
+                                OptionRow(title: "Yes · \(kind.name)", subtitle: nil, systemImage: "person.3.fill", isSelected: false)
+                            }
+                            .buttonStyle(.pressable)
+                        }
+                    } else {
+                        Button { answerPractice(nil) } label: {
+                            OptionRow(title: "Yes, it was \(words.practice)", subtitle: nil, systemImage: "person.3.fill", isSelected: false)
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                    Button {
+                        wasPractice = false
+                        practiceKind = nil
+                        go(.effort)
+                    } label: {
+                        OptionRow(title: "No, my own workout", subtitle: nil, systemImage: "figure.run", isSelected: false)
+                    }
+                    .buttonStyle(.pressable)
+                }
                 ButtonRow {
                     Button(action: later) { Label("Ask me later", systemImage: "clock") }
                         .buttonStyle(.secondary)
@@ -102,6 +138,24 @@ struct WorkoutCheckSheet: View {
                         .buttonStyle(.secondary)
                 }
                 .padding(.top, 6)
+            }
+        case .effort:
+            QuestionPage(progress: progress, question: wasPractice ? "How hard was \(practiceNoun)?" : "How hard was it overall?",
+                         hint: "Think of the whole session, not just the end.",
+                         buttonTitle: rating == nil ? nil : "Next", onClose: later,
+                         onBack: asksPractice ? { go(.practice) } : nil,
+                         onButton: { go(wasPractice ? .hurt : .trained) }, tone: .training) {
+                if !asksPractice { workoutCard }
+                effortScale
+                if !asksPractice {
+                    ButtonRow {
+                        Button(action: later) { Label("Ask me later", systemImage: "clock") }
+                            .buttonStyle(.secondary)
+                        Button { confirmingRemove = true } label: { Label("Not training", systemImage: "xmark.circle") }
+                            .buttonStyle(.secondary)
+                    }
+                    .padding(.top, 6)
+                }
             }
         case .trained:
             QuestionPage(progress: progress, question: "What did it train?", hint: "Tick everything that worked. Your gym plan rests what you trained.",
@@ -124,7 +178,7 @@ struct WorkoutCheckSheet: View {
             }
         case .hurt:
             QuestionPage(progress: progress, question: "Did anything hurt?", hint: "Pain, not the usual muscle burn.",
-                         buttonTitle: nil, onClose: later, onBack: { go(regions.count > 1 ? .split : .trained) }, tone: .training) {
+                         buttonTitle: nil, onClose: later, onBack: { go(wasPractice ? .effort : regions.count > 1 ? .split : .trained) }, tone: .training) {
                 HStack(spacing: 10) {
                     Button { hurt = false; save() } label: {
                         IconTile(symbol: "checkmark.circle.fill", title: "All good", detail: "Nothing hurt", tint: AuraTone.game.mark, isSelected: false)
@@ -324,7 +378,42 @@ struct WorkoutCheckSheet: View {
 
     // MARK: What it changed
 
-    private var summary: some View {
+    @ViewBuilder private var summary: some View {
+        if wasPractice { practiceSummary } else { workoutSummary }
+    }
+
+    /// Saved as practice: what it now counts as.
+    private var practiceSummary: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            AuraCard(.training, focus: .topLeading, radius: 230, padding: 20) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(rating.map(String.init) ?? "–")
+                            .font(.system(size: 60, weight: .light).monospacedDigit())
+                            .foregroundStyle(.white)
+                        Text(rating.map(WorkoutTagging.word) ?? "Not rated")
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                    Text("\(session.minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout.")
+                        .font(.subheadline)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "In your training calendar",
+                    detail: "\(words.Practice) on \(session.startedAt.formatted(.dateTime.weekday(.wide)))") { EmptyView() }
+            if hurt {
+                Label("Stop that movement and get it checked. Tomorrow's plan stays lighter.", systemImage: "cross.case.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.danger)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var workoutSummary: some View {
         let ready = WorkoutTagging.readyAfter(answer, minutes: session.minutes)
         return VStack(alignment: .leading, spacing: 14) {
             AuraCard(.training, focus: .topLeading, radius: 230, padding: 20) {
@@ -388,7 +477,9 @@ struct WorkoutCheckSheet: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        step = startStep
+        asksPractice = startStep == .effort && HealthWorkoutInbox.answer(for: session) == nil
+            && HealthWorkoutInbox.mightBePractice(session, sportSlug: sportSlug)
+        step = asksPractice ? .practice : startStep
         if regions.isEmpty { regions = WorkoutTagging.guessedRegions(activity: activity) }
         if WorkoutTagging.kind(ofActivity: activity) == .cardio { cardio = true }
         // The import's heart-rate estimate, shown as a hint, never pre-picked.
@@ -406,9 +497,25 @@ struct WorkoutCheckSheet: View {
 
     private func go(_ next: Step) { step = next }
 
+    /// "Dry land", or the sport's word ("practice"), inside a sentence.
+    private var practiceNoun: String {
+        words.kind(named: practiceKind).map { words.hasKinds ? $0.name.lowercased() : $0.noun } ?? words.practice
+    }
+
+    /// "Yes, it was practice" (with the kind they tapped, when the sport has kinds).
+    private func answerPractice(_ kind: String?) {
+        wasPractice = true
+        practiceKind = kind
+        go(.effort)
+    }
+
     private func save() {
         if !DemoData.isEnabled {
-            HealthWorkoutInbox.save(answer, for: session, painAreas: Array(painAreas), painLevel: painLevel, context: modelContext)
+            if wasPractice, sportSlug != nil {
+                practicePending = true
+            } else {
+                HealthWorkoutInbox.save(answer, for: session, painAreas: Array(painAreas), painLevel: painLevel, context: modelContext)
+            }
         }
         savedCount += 1
         go(.done)
@@ -421,6 +528,11 @@ struct WorkoutCheckSheet: View {
     }
 
     private func finish() {
+        if practicePending, let sportSlug {
+            practicePending = false
+            HealthWorkoutInbox.saveAsPractice(session, sportSlug: sportSlug, kind: practiceKind, rating: rating, hurt: hurt,
+                                              painAreas: Array(painAreas), painLevel: painLevel, context: modelContext)
+        }
         onDone()
         dismiss()
     }

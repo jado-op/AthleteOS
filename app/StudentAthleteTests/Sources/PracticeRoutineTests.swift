@@ -50,4 +50,28 @@ final class PracticeRoutineTests: XCTestCase {
         XCTAssertNil(PracticeRoutine.Answer.didntGo.hard)
         XCTAssertEqual(PracticeRoutine.Answer.hard.hard, 4)
     }
+
+    // MARK: A Health workout that may have been practice (owner, 2026-12-02)
+
+    func testHealthWorkoutIsAskedAboutAsPractice() {
+        XCTAssertTrue(PracticeRoutine.mightBePractice(activity: "Soccer", minutes: 90, hasSport: true, dayHasWatchPractice: false))
+        XCTAssertTrue(PracticeRoutine.mightBePractice(activity: "Run", minutes: 45, hasSport: true, dayHasWatchPractice: false))
+        XCTAssertTrue(PracticeRoutine.mightBePractice(activity: "Strength training", minutes: 60, hasSport: true, dayHasWatchPractice: false))
+    }
+
+    func testNotAskedWithoutSportShortOrLightOrAlreadyPractice() {
+        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Soccer", minutes: 90, hasSport: false, dayHasWatchPractice: false))
+        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Soccer", minutes: 15, hasSport: true, dayHasWatchPractice: false))
+        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Walk", minutes: 60, hasSport: true, dayHasWatchPractice: false))
+        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Yoga", minutes: 60, hasSport: true, dayHasWatchPractice: false))
+        // Another watch workout already is that day's practice: this one is extra.
+        XCTAssertFalse(PracticeRoutine.mightBePractice(activity: "Run", minutes: 40, hasSport: true, dayHasWatchPractice: true))
+    }
+
+    func testPracticeHardFromEffort() {
+        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 0), 1)
+        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 5), 3)
+        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 7), 4)
+        XCTAssertEqual(PracticeRoutine.hard(fromEffort: 10), 5)
+    }
 }
