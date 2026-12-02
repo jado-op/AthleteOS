@@ -48,7 +48,9 @@ public struct CompetitionResult: Codable, Equatable, Sendable, Identifiable {
         let value = score.flatMap { $0.isEmpty ? nil : $0 }
         guard outcome == .placed else { return [outcome.title, value].compactMap { $0 }.joined(separator: " ") }
         let place = placement.map { "Placed \(CompetitionCoach.ordinal($0))" }
-        return [place, value].compactMap { $0 }.joined(separator: " · ")
+        let text = [place, value].compactMap { $0 }.joined(separator: " · ")
+        // Saved for how it went, without a place or a time.
+        return text.isEmpty ? "Finished" : text
     }
 }
 

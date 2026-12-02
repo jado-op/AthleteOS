@@ -171,5 +171,6 @@ final class ResultEntryTests: XCTestCase {
         XCTAssertEqual(CompetitionResult(id: "x", outcome: .placed, score: "1:02.45", rating: 0).summary, "1:02.45")
         XCTAssertEqual(CompetitionResult(id: "x", outcome: .placed, placement: 3, score: "1:02.45", rating: 0).summary, "Placed 3rd · 1:02.45")
         XCTAssertEqual(CompetitionResult(id: "x", outcome: .loss, rating: 0).summary, "Lost")
+        XCTAssertEqual(CompetitionResult(id: "x", outcome: .placed, rating: 4).summary, "Finished", "rated, no place or time: never blank")
     }
 }
