@@ -50,6 +50,10 @@ extension Font {
 /// Where the Twin page goes one level down: the evidence behind the portrait.
 enum TwinRoute: Hashable {
     case performing, body, mind, allHealth
+    /// The twin rework (owner, 2026-12-02): a reading on the body, every change in one area, the evidence of a line.
+    case reading(TwinReading.Kind)
+    case changes(TwinChange.Area)
+    case evidence(String)
 }
 
 struct AcademyHomeView: View {
@@ -75,7 +79,6 @@ struct AcademyHomeView: View {
     @State private var recovering: [(region: GymRegion, days: Int)] = []
     /// "Your last 7 days": the body lit by this week only, and one line about it.
     @State private var weekGroups: [MuscleTraining.GroupWeek] = []
-    @State private var weekSentence = "How hard each part of your body worked, and your week's numbers."
     @State private var showingWeek = false
     /// "What I know about you" shows three lines until "See all".
     @State private var showingAllKnown = false
@@ -105,6 +108,10 @@ struct AcademyHomeView: View {
     @ObservedObject private var navigation = AcademyNavigation.shared
     @State private var addingPerformance = false
     @State private var openRecord: PerformanceRecord?
+    /// The four readings pinned to the body, and every change for the three boxes (twin rework, 2026-12-02).
+    @State private var readings: [TwinReading] = []
+    @State private var changes: [TwinChange] = []
+    @State private var provenance = ""
 
     struct ReadingTarget: Identifiable {
         let briefing: Briefing
@@ -147,9 +154,15 @@ struct AcademyHomeView: View {
                     // 1. Whose twin, the one line that matters now, the body.
                     identity.padding(.top, 26)
                     hero.padding(.top, 22)
-                    // Owner, 2026-11-20: tap the twin, see the week on your body.
-                    TwinWeekCard(heat: TwinHeat.map(weekGroups), sentence: weekSentence) { showingWeek = true }
-                        .padding(.top, 14)
+                    // The twin itself (owner, 2026-12-02): the body with four readings pinned to it. Tap a reading
+                    // for its chart, the body for the week muscle by muscle.
+                    TwinStage(readings: readings, heat: TwinHeat.map(weekGroups), provenance: provenance,
+                              onReading: { path.append(.reading($0)) }, onBody: { showingWeek = true })
+                        .padding(.top, 22)
+                    // Three boxes rotating through the biggest changes; a tap lists every change.
+                    TwinDoors(changes: changes) { path.append(.changes($0)) }
+                        .padding(.top, 10)
+                        .id("evidence")
                     if let letter {
                         TwinLetterCard(letter: letter) {
                             TwinKnowledgeStore.closeLetter(letter.month)
@@ -160,8 +173,6 @@ struct AcademyHomeView: View {
                     // 2. What it knows and, right under it, what it's learning next
                     // (one section — redesign 2026-11-28: the page was busy).
                     knowSection.padding(.top, 44).id("know")
-                    // 3. The evidence, one level down.
-                    evidence.padding(.top, 44).id("evidence")
                     // 4. One quiet footer: help, whose this is, the way out.
                     footer.padding(.top, 44)
                     Color.clear.frame(height: 24)
@@ -343,11 +354,31 @@ struct AcademyHomeView: View {
         recovering = gym?.stillRecovering ?? []
         if !catalogue.itemsBySlug.isEmpty {
             weekGroups = MuscleTraining.week(MuscleTraining.loggedSets(athlete.sessions, catalogue: catalogue), now: now)
-            weekSentence = weekGroups.isEmpty ? "A rested week so far. Your week's numbers are inside." : TwinHeat.sentence(weekGroups)
         }
         // One place works out what the twin changes (Home's Body tile reads the same).
         effects = TwinKnowledgeStore.planEffects(athlete, history: gym, now: now)
         let calendar = Calendar.current
+        // The four readings on the body (twin rework, 2026-12-02), each against the athlete's own usual.
+        let knowledgeInput = TwinKnowledgeStore.input(athlete, state: state, now: now, calendar: calendar)
+        var readingInput = ReadingsInput(now: now)
+        readingInput.sleep = TwinKnowledgeEngine.sleepByDay(knowledgeInput, calendar)
+        readingInput.restingHeart = HeartSignals.oneSource(HeartStore.resting, now: now, calendar: calendar)
+            .map { TwinPoint(date: calendar.startOfDay(for: $0.date), value: $0.value) }
+        readingInput.morning = HeartStore.morning(now: now, calendar: calendar)
+        readingInput.checkInWord = athlete.checkIns.first { calendar.isDateInToday($0.date) }?.readinessBand.map(TwinTrends.readinessWord)
+        readingInput.weeklyMinutes = weekLoads.map { TwinPoint(date: $0.start, value: Double($0.minutes)) }
+        readingInput.legsReadyIn = recovering.first { $0.region == .lower }?.days ?? 0
+        readingInput.legRecoveryDays = knowledge.legRecoveryDays
+        readingInput.legEpisodes = knowledge.lines.first { $0.id == "body.legs" }?.evidence?.points ?? []
+        readings = TwinReadings.build(readingInput, calendar: calendar)
+        changes = TwinKnowledgeStore.changes(athlete, state: state, records: records, now: now, calendar: calendar)
+        let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let checkIns = athlete.checkIns.filter { $0.date >= weekStart }.count
+        let watch = HeartStore.resting.contains { $0.date >= calendar.date(byAdding: .day, value: -2, to: now) ?? now }
+        var sources: [String] = []
+        if watch { sources.append("your watch") }
+        if checkIns > 0 { sources.append(countedNoun(checkIns, "check-in") + " this week") }
+        provenance = "Read \(now.formatted(date: .omitted, time: .shortened))" + (sources.isEmpty ? "" : " · " + sources.joined(separator: " and "))
         let today = calendar.startOfDay(for: now)
         readinessDays = (0..<7).reversed().compactMap { back -> (date: Date, band: ReadinessBand?)? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
@@ -424,14 +455,11 @@ struct AcademyHomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
             heroAction(line).padding(.top, 4)
         }
-        .padding(22)
+        .padding(line.kind == .safety ? 22 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            if line.kind == .safety {
-                Color(rgb: 0x0C0C0F)
-            } else {
-                AuraBackground(.mind, focus: UnitPoint(x: 0.85, y: 0.2), radius: 230)
-            }
+            // One aura per screen, and it is the body's: the hero is the lit sentence, not a card (rework D3).
+            if line.kind == .safety { Color(rgb: 0x0C0C0F) }
         }
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .overlay {
@@ -541,6 +569,20 @@ struct AcademyHomeView: View {
             // them that extra day"); the note adds only this week's day.
             let thisWeek = effects.first { $0.id == line.id }?.now ?? false
             KnowledgeRow(line: line, effect: thisWeek ? effect : nil) { correcting = line }
+            // Every line with data behind it opens its evidence (never a pain line: its own safety path).
+            if line.evidence != nil, !line.safety {
+                Button { path.append(.evidence(line.id)) } label: {
+                    HStack(spacing: 4) {
+                        Text("See the evidence")
+                        Image(systemName: "chevron.right")
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .frame(minHeight: 44)
+                    .padding(.horizontal, 18)
+                }
+                .buttonStyle(.pressable)
+            }
         case .insight(let insight), .strength(let insight):
             TwinInsightRow(insight: insight, effect: effect,
                            read: insight.briefing.map { state.read[$0.id] != nil } ?? false) { briefing in
@@ -622,31 +664,6 @@ struct AcademyHomeView: View {
         }
     }
 
-    // MARK: 4. The evidence
-
-    private var evidence: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionLabel("The evidence")
-            VStack(spacing: 0) {
-                Button { path.append(.performing) } label: {
-                    ListRow(systemImage: "chart.line.uptrend.xyaxis", color: AuraTone.training.mark, title: "How are you performing?",
-                            detail: records.isEmpty ? "Lifts, tests and performances" : "\(countedNoun(records.count, "performance")), lifts and tests")
-                }
-                .buttonStyle(.pressable)
-                Button { path.append(.body) } label: {
-                    ListRow(systemImage: "figure.stand", color: AuraTone.body.mark, title: "How are you changing?",
-                            detail: health.phase == .ready ? "Your body, training load, sleep and Health" : "Your body, training load and sleep")
-                }
-                .buttonStyle(.pressable)
-                Button { path.append(.mind) } label: {
-                    ListRow(systemImage: "brain.head.profile", color: AuraTone.mind.mark, title: "How is your mind evolving?",
-                            detail: "Calm, and how training felt, week by week")
-                }
-                .buttonStyle(.pressable)
-            }
-        }
-    }
-
     @ViewBuilder
     private func destination(_ route: TwinRoute) -> some View {
         switch route {
@@ -654,6 +671,19 @@ struct AcademyHomeView: View {
         case .body: evidencePage("How are you changing?") { changing }
         case .mind: evidencePage("How is your mind evolving?") { mind }
         case .allHealth: MoreHealthInsightsView(model: health, age: athleteAge, readinessDays: readinessDays)
+        case .reading(let kind):
+            if let reading = readings.first(where: { $0.kind == kind }) {
+                TwinReadingView(reading: reading, heat: TwinHeat.map(weekGroups),
+                                lines: reading.lineIDs.compactMap { id in visibleLines.first { $0.id == id } }) { path.append(.evidence($0)) }
+            }
+        case .changes(let area):
+            TwinChangesView(area: area, changes: TwinChanges.area(changes, area),
+                            evidenceLines: Set(visibleLines.filter { $0.evidence != nil && !$0.safety }.map(\.id)),
+                            openEvidence: { path.append(.evidence($0)) },
+                            moreTitle: area == .performing ? "Performances and tests" : area == .changing ? "Your body, load, sleep and Health" : "Calm and how training felt",
+                            openMore: { path.append(area == .performing ? .performing : area == .changing ? .body : .mind) })
+        case .evidence(let id):
+            if let line = knowledge.lines.first(where: { $0.id == id }) { TwinEvidenceView(line: line) }
         }
     }
 

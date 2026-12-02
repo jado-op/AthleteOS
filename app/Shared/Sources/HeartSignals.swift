@@ -84,6 +84,10 @@ public enum HeartSignals {
     public static let baselineNights = 28
     public static let minimumNights = 14
 
+    /// A resting heart rate at or above this is "raised" for this usual: usual + max(3 bpm, 5 %). One rule, read by
+    /// the morning signs and the twin's chart band.
+    public static func raisedLine(usual: Double) -> Double { usual + max(3, usual * 0.05) }
+
     /// The usual (median) of the nights in the 28 days before `day`, if 14+.
     public static func usual(_ nights: [HeartNight], before day: Date, calendar: Calendar = .current) -> (value: Double, count: Int)? {
         let start = calendar.startOfDay(for: day)
@@ -130,7 +134,7 @@ public enum HeartSignals {
         let base = usual(rhr, before: pair.0, calendar: calendar)
         var raised = false
         if let base, lastTwo.count == 2 {
-            let threshold = base.value + max(3, base.value * 0.05)
+            let threshold = raisedLine(usual: base.value)
             raised = lastTwo.allSatisfy { $0 >= threshold }
         }
         // Variability: the three complete days up to yesterday (today's is a

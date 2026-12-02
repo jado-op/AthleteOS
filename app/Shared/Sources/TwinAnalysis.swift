@@ -150,7 +150,7 @@ public struct TwinInput: Sendable {
 }
 
 /// One point of evidence on a chart.
-public struct TwinPoint: Sendable, Hashable {
+public struct TwinPoint: Sendable, Hashable, Codable {
     public var date: Date
     public var value: Double
     /// Highlighted (the night before a game, the morning after one…).
@@ -164,8 +164,8 @@ public struct TwinPoint: Sendable, Hashable {
 }
 
 /// The data behind an insight, ready to chart.
-public struct TwinEvidence: Sendable, Hashable {
-    public enum Style: Sendable { case bars, lines }
+public struct TwinEvidence: Sendable, Hashable, Codable {
+    public enum Style: String, Sendable, Codable { case bars, lines }
 
     public var style: Style
     public var points: [TwinPoint]
@@ -173,6 +173,18 @@ public struct TwinEvidence: Sendable, Hashable {
     public var caption: String
     /// A second line to compare against (sprint against strength).
     public var comparison: [TwinPoint]?
+    /// Two groups side by side (best games vs the others, short nights vs usual ones): every real value, so the
+    /// evidence screen can draw each point and its count. Nil when the evidence is one series.
+    public var groups: [TwinEvidenceGroup]?
+    /// The pattern was checked in the older and the newer half of the data and held in both (T6).
+    public var halvesAgree: Bool?
+}
+
+/// One side of a comparison: "after short nights" and the athlete's own values.
+public struct TwinEvidenceGroup: Sendable, Hashable, Codable {
+    public var label: String
+    public var values: [Double]
+    public init(label: String, values: [Double]) { self.label = label; self.values = values }
 }
 
 /// Something the twin found in the athlete's data.
@@ -724,13 +736,16 @@ public enum TwinAnalysis {
                            strength: .strong, basis: "\(total) sessions", evidence: nil, values: [:], reason: "", positive: true)
     }
 
+    /// Steady sleep around the athlete's own usual (owner, 2026-12-02: no "8 h or more" — that's a population value):
+    /// 10 or more of the last 14 nights within 45 minutes of their usual, and none of them short for them.
     static func sleepBase(_ c: Context) -> TwinInsight? {
+        guard let usual = usualSleep(c) else { return nil }
         let recent = c.mornings.suffix(14).compactMap(\.sleepHours).filter { $0 > 0 }
-        guard recent.count >= 5 else { return nil }
-        let average = mean(recent)
-        guard average >= 8 else { return nil }
-        return TwinInsight(kind: .sleepBase, headline: "You average \(one(average)) h of sleep — a strong base.",
-                           detail: "It's where your training turns into progress.",
+        guard recent.count >= 10 else { return nil }
+        let steady = recent.filter { abs($0 - usual) <= 0.75 }.count
+        guard steady >= 10, !recent.contains(where: { $0 <= usual - 1 }) else { return nil }
+        return TwinInsight(kind: .sleepBase, headline: "Your sleep is steady: \(steady) of your last \(recent.count) nights close to your usual.",
+                           detail: "Steady nights are where your training turns into progress.",
                            strength: .strong, basis: "\(recent.count) nights", evidence: nil, values: [:], reason: "", positive: true)
     }
 

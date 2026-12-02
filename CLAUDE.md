@@ -140,18 +140,33 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Twin page order (owner, 2026-11-27: "shape the twin page around the ecosystem"; rules in `TwinPage.swift`, harness):
   name + meta, then **one hero line** with what it's read from — fixed priority, each only while its cause lasts: pain
   that came back → a twin plan change touching this week (`TwinPlanEffect.now`) → a line learned this week → the top
-  insight (+ its briefing) → the coach's read; then the body figure (`TwinWeekCard`), the monthly letter, **What I know
+  insight (+ its briefing) → the coach's read; then the twin stage and the three boxes (see Twin rework below), the monthly letter, **What I know
   about you** inline (one portrait: knowledge lines + `TwinAnalysis` insights + strengths by area, pain first, lines that
   steer the plan first with "In your plan: …"; an older insight saying the same as a knowledge line is dropped,
   `TwinPage.sameSubject`), the goals as one line, and **Learning next** inside it as slim rows (interview first while open,
   then the 2–3 closest to known, each with the one action that adds what's missing: check in, rate your last game), then
-  **The evidence** — three rows pushing one level down (performing / changing incl. Health / mind), then one quiet footer
+  one quiet footer
   (help link, how it reads + privacy, Delete twin). The heart note never leads the page (it lives in the check-in). Don't
   bring back the separate Coach's read card, "Your training", "What's working" or the knowledge sheet.
   Calmer pass (owner, 2026-11-28: "busy / not organised"): the header is the name + one line (sport · phase · season date ·
   "N weeks of your data") — the hero has no counts footnote; no intro paragraphs under section titles. Campus (embedded):
   one header sentence with the lesson count → "Campus asks" → next lesson / review → Your sport → Long reads + Mental
   skills → "Lessons by area" as a two-column tile grid → "What you've told Campus" (interview answers) at the bottom.
+- **Twin rework** (owner, 2026-12-02: "Iron Man… the more you press the more you see"; research + review
+  `docs/TWIN-DESIGN-RESEARCH.md`, §8 review and §9 owner decisions win): three depths, never more. **Page**: the hero is a lit
+  sentence, not a card; the **stage** (`TwinStage`) is the real anatomy body lit by the week's heat with four readings pinned
+  by thin lines — head Sleep, chest Recovery (owner OK to have the recovery word on the page; no watch → the check-in's word),
+  core This week, legs Legs (`TwinReadings`, harness) — each a value/word + a band glyph; only Sleep and Recovery may light, and
+  only by the engine's own rule (sleep an hour under the usual, two body signs); training and legs never light. Tap a reading →
+  `TwinReadingView` (the body zooms to the part, a chart against the athlete's own band `TwinBand`: median + middle half, plus
+  the engine's line where one exists; 7 d / 4 wk / 3 mo; scrub with a selection haptic; recovery lists its four signs; "What the
+  twin reads here"). Tap the body → `TwinWeekView`. **Three boxes** (`TwinDoors`) under the stage: Performing / Changing / Mind,
+  each rotating through its top four changes every ~4 s — the owner's one exception to "nothing loops"; Reduce Motion stops it —
+  a tap lists every change biggest first (`TwinChanges`, harness; `TwinChangesView`), each row opens every step and "What goes
+  with it" → its evidence; the list ends in the old performing / changing incl. Health / mind pages. **Evidence**
+  (`TwinEvidenceView`): every knowledge line with data carries `TwinEvidence` (points, or two groups with every value, n, halves
+  agree; never stored, never on pain lines) — a paired dot plot or a series, the counts, the raw readings. Population values
+  gone: sleep marks and the sleep strength (`sleepBase`: steady around the athlete's own usual, owner OK) use the athlete's usual.
 - The twin across the app (owner, 2026-11-27: "everything turns into the twin and ecosystem. But everything solves a
   purpose"): **one place works out what the twin changes** (`TwinKnowledgeStore.planEffects`) — the Twin page and Home's
   Body tile ("Ready · Legs ready Sunday") read it. **After an input** (check-in, game rating — only inputs that move
@@ -595,7 +610,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   (keeps what was said, watch minutes, effort as rpe, the kind only when tapped, also `PracticeSchedule.setKind`), the day
   counts as practice, the workout is deleted as the sheet closes and never re-imported (`HealthWorkoutInbox.saveAsPractice`,
   `health.workoutPractice`). Never both a practice and a workout.
-- "Your last 7 days" (owner, 2026-11-20): the twin page's card under the name opens `TwinWeekView` — the body figure
+- "Your last 7 days" (owner, 2026-11-20): tapping the body on the twin stage opens `TwinWeekView` — the body figure
   lit by this week's training, the week's numbers floating around it (sleep → head, heart → chest, steps → legs,
   training → core), dashed lines to the body, tap a number for its 7-day chart, tap the body to turn it around. Rules in
   `TwinWeek.swift` (harness). Screenshot: `-tab academy -sheet week`. Muscles are coloured by how hard they worked

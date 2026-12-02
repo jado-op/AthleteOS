@@ -50,55 +50,6 @@ enum TwinHeat {
     }
 }
 
-/// The twin page's way in: a calm dark plate with the heat body glowing in it.
-struct TwinWeekCard: View {
-    let heat: [String: WorkoutTagging.Band]
-    let sentence: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Your last 7 days")
-                        .font(.system(size: 24, weight: .semibold))
-                        .tracking(-0.4)
-                        .foregroundStyle(AppTheme.ink)
-                    Text(sentence)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 6) {
-                        Text("Open")
-                        Image(systemName: "arrow.right")
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.black)
-                    .padding(.horizontal, 16)
-                    .frame(height: 36)
-                    .background(Color.white, in: Capsule())
-                    .padding(.top, 4)
-                }
-                Spacer(minLength: 0)
-                TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
-                    .frame(width: 84, height: 168)
-            }
-            .padding(22)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    Color(rgb: 0x0C0C0F)
-                    RadialGradient(colors: [AuraTone.training.mark.opacity(0.16), .clear], center: UnitPoint(x: 0.82, y: 0.5),
-                                   startRadius: 0, endRadius: 150)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1) }
-        }
-        .buttonStyle(.pressable)
-        .accessibilityHint("Shows how hard each part of your body worked, and your week's numbers")
-    }
-}
 
 /// A hairline from a callout to the body that draws itself in.
 private struct LeaderLine: Shape {

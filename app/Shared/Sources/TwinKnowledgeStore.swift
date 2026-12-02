@@ -75,6 +75,30 @@ enum TwinKnowledgeStore {
         return knowledge
     }
 
+    /// Every change in the athlete's own data for the three boxes under the twin's body (owner, 2026-12-02).
+    static func changes(_ athlete: Athlete, state: AcademyState, records: [PerformanceRecord], now: Date = .now,
+                        calendar: Calendar = .current) -> [TwinChange] {
+        let knowledge = input(athlete, state: state, now: now, calendar: calendar)
+        let base = knowledge.base
+        var changes = ChangesInput(now: now)
+        changes.performances = records
+        changes.restingHeart = HeartStore.resting
+        changes.variability = HeartStore.variability
+        // Whole weeks only: this week's half-done total isn't a change.
+        let loads = base.loads + base.practices.compactMap { practice in
+            practice.minutes.map { TwinInput.Load(date: practice.date, minutes: $0, rpe: practice.rpe ?? practice.hard * 2) }
+        }
+        changes.weeklyMinutes = TwinTrends.weeklyLoad(loads, now: now, weeks: 27, calendar: calendar).dropLast()
+            .map { TwinPoint(date: $0.start, value: Double($0.minutes)) }
+        changes.sleep = TwinKnowledgeEngine.sleepByDay(knowledge, calendar)
+        changes.bedtimes = knowledge.bedtimes
+        // The mind reads only what the athlete answered.
+        let answered = base.mornings.filter { !$0.assumed && !$0.assumedItems.contains("mood") }
+        changes.calm = TwinTrends.weekly(answered.filter { $0.stress > 0 }.map { ($0.date, Double(6 - $0.stress)) }, now: now, weeks: 26, calendar: calendar)
+        changes.felt = TwinTrends.weekly(base.reflections.compactMap { r in r.feeling.map { (r.date, Double($0)) } }, now: now, weeks: 26, calendar: calendar)
+        return TwinChanges.build(changes, calendar: calendar)
+    }
+
     /// How hard each session worked the legs (CR-10): the athlete's own
     /// answer for a workout from Health or told, else a logged gym session's
     /// effort when it had leg strength work.

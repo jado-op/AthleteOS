@@ -117,13 +117,19 @@ public struct KnowledgeLine: Identifiable, Equatable, Sendable, Codable {
     public var basis: String
     /// Show it to someone (pain that came back).
     public var safety: Bool = false
+    /// The athlete's own data behind the sentence, for the evidence screen (twin rework, 2026-12-02): every point,
+    /// or two groups side by side with their counts. Never on a pain line (its own safety path). Not stored.
+    public var evidence: TwinEvidence?
 
-    public init(id: String, area: Area, text: String, basis: String, safety: Bool = false) {
+    enum CodingKeys: String, CodingKey { case id, area, text, basis, safety }
+
+    public init(id: String, area: Area, text: String, basis: String, safety: Bool = false, evidence: TwinEvidence? = nil) {
         self.id = id
         self.area = area
         self.text = text
         self.basis = basis
         self.safety = safety
+        self.evidence = evidence
     }
 }
 
@@ -242,14 +248,18 @@ public enum TwinKnowledgeEngine {
     static func usualSleep(_ input: KnowledgeInput, calendar: Calendar) -> Result {
         let since = calendar.date(byAdding: .day, value: -28, to: input.base.now) ?? input.base.now
         // Check-ins and Apple Health's nights: with a watch the usual is known on day one.
-        let nights = sleepByDay(input, calendar).filter { $0.key >= dayKey(since, calendar) && $0.key <= input.base.now }.map(\.value)
+        let recent = sleepByDay(input, calendar).filter { $0.key >= dayKey(since, calendar) && $0.key <= input.base.now }
+        let nights = recent.map(\.value)
         let need = 7
         guard nights.count >= need, let usual = median(nights) else {
             return .learning(LearningItem(id: "habits.sleep", area: .habits, question: "How much you usually sleep",
                                           have: nights.count, need: need, unit: "nights"))
         }
+        let points = recent.sorted { $0.key < $1.key }.map { TwinPoint(date: $0.key, value: $0.value, marked: $0.value <= usual - 1) }
         return .line(KnowledgeLine(id: "habits.sleep", area: .habits, text: "You usually sleep about \(hours(usual)).",
-                                   basis: "Middle value of your last \(nights.count) nights"))
+                                   basis: "Middle value of your last \(nights.count) nights",
+                                   evidence: TwinEvidence(style: .bars, points: points, unit: "h",
+                                                          caption: "Your last \(nights.count) nights · marked: an hour or more under your usual")))
     }
 
     /// "You train about 3 times a week, plus 2 team practices" — last 4 weeks.
@@ -304,8 +314,10 @@ public enum TwinKnowledgeEngine {
            byWeekday.filter({ $0.key != hardest.key }).allSatisfy({ hardest.value - $0.value >= 2 }) {
             text += " \(calendar.weekdaySymbols[hardest.key - 1])'s is usually the hardest."
         }
+        let points = rated.sorted { $0.date < $1.date }.compactMap { practice in practice.rpe.map { TwinPoint(date: practice.date, value: Double($0)) } }
         return .line(KnowledgeLine(id: "training.practice", area: .training, text: text,
-                                   basis: "median of \(rated.count) practices you rated in the last 8 weeks"))
+                                   basis: "median of \(rated.count) practices you rated in the last 8 weeks",
+                                   evidence: TwinEvidence(style: .bars, points: points, unit: "/10", caption: "How hard each practice felt, 0–10")))
     }
 
     // MARK: - Games (research §1)
@@ -404,6 +416,24 @@ public enum TwinKnowledgeEngine {
         return found
     }
 
+    static func gameFactorUnit(_ id: String) -> String {
+        switch id {
+        case "sleep": "h"
+        case "legs": ""
+        default: "/5"
+        }
+    }
+
+    static func gameFactorCaption(_ id: String) -> String {
+        switch id {
+        case "sleep": "Sleep over the two nights before each game"
+        case "soreness": "How sore you felt on the morning of each game, 1–5"
+        case "stress": "How nervous you felt on the morning of each game, 1–5"
+        case "practice": "Your hardest practice in the two days before, 1–5"
+        default: "A hard leg session in the two days before (1 = yes)"
+        }
+    }
+
     static let minimumRatedGames = 10
     /// A pattern must also have held before the last this-many games (T6).
     static let replicationGames = 3
@@ -433,10 +463,17 @@ public enum TwinKnowledgeEngine {
                                           have: games.count, need: games.count + replicationGames,
                                           unit: "rated games", checking: true))
         }
+        let bestGames = best.sorted().map { games[$0] }
+        let otherGames = games.indices.filter { !best.contains($0) }.map { games[$0] }
         return .lines(held.prefix(2).map { pattern in
-            KnowledgeLine(id: "games.best.\(pattern.factor.id)", area: .games,
-                          text: pattern.factor.say(pattern.best, pattern.others, pattern.count),
-                          basis: "Your \(games.count) rated games; it held again in your newest ones. It goes with playing well — it doesn't decide it.")
+            let factor = pattern.factor
+            let groups = [TwinEvidenceGroup(label: "your best-rated games", values: bestGames.compactMap(factor.value)),
+                          TwinEvidenceGroup(label: "your other games", values: otherGames.compactMap(factor.value))]
+            return KnowledgeLine(id: "games.best.\(factor.id)", area: .games,
+                                 text: factor.say(pattern.best, pattern.others, pattern.count),
+                                 basis: "Your \(games.count) rated games; it held again in your newest ones. It goes with playing well — it doesn't decide it.",
+                                 evidence: TwinEvidence(style: .bars, points: [], unit: gameFactorUnit(factor.id),
+                                                        caption: gameFactorCaption(factor.id), groups: groups, halvesAgree: true))
         })
     }
 
@@ -454,6 +491,7 @@ public enum TwinKnowledgeEngine {
         }
         let hard = input.efforts.filter { $0.region == "legs" && $0.effort >= 7 }.sorted { $0.date < $1.date }
         var episodes: [Int] = []
+        var episodeDays: [Date] = []
         var lastDay: Date?
         let hardDays = Set(hard.map { dayKey($0.date, calendar) })
         let gameDays = Set(input.base.games.map { dayKey($0, calendar) })
@@ -471,8 +509,10 @@ public enum TwinKnowledgeEngine {
             // above on day 4 = "5 or later"; never answered as back = unknown.
             if let back = after.enumerated().first(where: { $0.element.map { Double($0) <= usual } ?? false }) {
                 episodes.append(back.offset + 1)
+                episodeDays.append(day)
             } else if let fourth = after[3], Double(fourth) > usual {
                 episodes.append(5)
+                episodeDays.append(day)
             }
         }
         guard episodes.count >= 4, let personal = median(episodes.map(Double.init)) else {
@@ -485,16 +525,19 @@ public enum TwinKnowledgeEngine {
         let longer = days > defaultLegRecoveryDays && recent.filter { $0 >= defaultLegRecoveryDays + 1 }.count >= 3
         let shorter = days < defaultLegRecoveryDays && recent.filter { $0 <= defaultLegRecoveryDays - 1 }.count >= 3
         let agree = episodes.filter { longer ? $0 >= days : $0 <= days }.count
+        let legEvidence = TwinEvidence(style: .bars, points: zip(episodeDays, episodes).map { TwinPoint(date: $0, value: Double($1)) },
+                                       unit: "days", caption: "Days until your legs felt normal again after each hard leg session")
         guard longer || shorter else {
             return (.line(KnowledgeLine(id: "body.legs", area: .body,
                                         text: "After your hardest leg days your legs usually feel normal again by day \(defaultLegRecoveryDays) — what your plan expects.",
-                                        basis: "\(episodes.count) hard leg sessions with check-ins after")), defaultLegRecoveryDays)
+                                        basis: "\(episodes.count) hard leg sessions with check-ins after", evidence: legEvidence)), defaultLegRecoveryDays)
         }
         let text = longer
             ? "After your hardest leg days your legs usually feel normal again on day \(min(days, 5))\(days >= 5 ? " or later" : ""), not day \(defaultLegRecoveryDays) (\(agree) of \(episodes.count) times). Your plan gives them that extra day."
             : "After your hardest leg days your legs usually feel normal again by day \(days) (\(agree) of \(episodes.count) times). Your plan still keeps \(defaultLegRecoveryDays) days between heavy leg sessions."
         return (.line(KnowledgeLine(id: "body.legs", area: .body, text: text,
-                                    basis: "\(episodes.count) hard leg sessions and your soreness answers on the days after")), longer ? days : nil)
+                                    basis: "\(episodes.count) hard leg sessions and your soreness answers on the days after",
+                                    evidence: legEvidence)), longer ? days : nil)
     }
 
     /// The athlete's usual resting heart rate and how it moved over two months
@@ -513,7 +556,9 @@ public enum TwinKnowledgeEngine {
                 : " It's up from about \(Int(was.rounded())) two months ago. That can go with hard training, short sleep, stress or being run down."
         }
         return .line(KnowledgeLine(id: "body.heart", area: .body, text: text,
-                                   basis: "Middle value of your last \(heart.nights) nights from Apple Health. Compared only with you."))
+                                   basis: "Middle value of your last \(heart.nights) nights from Apple Health. Compared only with you.",
+                                   evidence: heartEvidence(input.restingHeart, now: input.base.now, unit: "bpm",
+                                                           caption: "Your resting heart rate, one watch, last 8 weeks", calendar: calendar)))
     }
 
     /// Flat days with the body agreeing (research F, owner OK 2026-12-02): said once while it lasts; only ever
@@ -541,7 +586,19 @@ public enum TwinKnowledgeEngine {
                 : " It's down from about \(Int(was.rounded())) two months ago. That can go with hard training, short sleep, stress or being run down."
         }
         return .line(KnowledgeLine(id: "body.hrv", area: .body, text: text,
-                                   basis: "Middle value of your last \(hrv.days) days from Apple Health, one watch. Compared only with you."))
+                                   basis: "Middle value of your last \(hrv.days) days from Apple Health, one watch. Compared only with you.",
+                                   evidence: heartEvidence(input.variability, now: input.base.now, unit: "ms",
+                                                           caption: "Your heart rate variability, one watch, last 8 weeks", calendar: calendar)))
+    }
+
+    /// The last 8 weeks of one device (the one the twin reads), oldest first.
+    static func heartEvidence(_ nights: [HeartNight], now: Date, unit: String, caption: String, calendar: Calendar) -> TwinEvidence {
+        let since = calendar.date(byAdding: .day, value: -56, to: now) ?? now
+        let points = HeartSignals.oneSource(nights, now: now, calendar: calendar)
+            .filter { $0.date >= since && $0.date <= now }
+            .sorted { $0.date < $1.date }
+            .map { TwinPoint(date: $0.date, value: $0.value) }
+        return TwinEvidence(style: .lines, points: points, unit: unit, caption: caption)
     }
 
     // MARK: Step 3 (owner, 2026-12-02, docs/HEALTH-DATA-RESEARCH.md G–I)
@@ -551,7 +608,8 @@ public enum TwinKnowledgeEngine {
     static func bedtime(_ input: KnowledgeInput, calendar: Calendar) -> Result {
         guard !input.bedtimes.isEmpty else { return .none }  // No watch at night: nothing to learn here.
         let since = dayKey(calendar.date(byAdding: .day, value: -13, to: input.base.now) ?? input.base.now, calendar)
-        let recent = input.bedtimes.filter { $0.key >= since && $0.key <= input.base.now }.map(\.value)
+        let recentNights = input.bedtimes.filter { $0.key >= since && $0.key <= input.base.now }.sorted { $0.key < $1.key }
+        let recent = recentNights.map(\.value)
         let need = 10
         guard recent.count >= need, let usual = median(recent) else {
             return .learning(LearningItem(id: "habits.bedtime", area: .habits, question: "When you usually fall asleep",
@@ -565,7 +623,9 @@ public enum TwinKnowledgeEngine {
             ? "\(around), most nights within half an hour of that."
             : "\(around); a usual night is about \(minutes) minutes either side of that."
         return .line(KnowledgeLine(id: "habits.bedtime", area: .habits, text: text,
-                                   basis: "Your last \(recent.count) nights from Apple Health"))
+                                   basis: "Your last \(recent.count) nights from Apple Health",
+                                   evidence: TwinEvidence(style: .lines, points: recentNights.map { TwinPoint(date: $0.key, value: $0.value) },
+                                                          unit: "clock", caption: "When you fell asleep, minutes from midnight")))
     }
 
     /// Active days and that night's sleep (I): days above vs below the athlete's own median steps, and when they
@@ -591,11 +651,15 @@ public enum TwinKnowledgeEngine {
               let older = difference(pairs[..<half]), let newer = difference(pairs[half...]),
               older.sign == all.sign, newer.sign == all.sign, abs(older) >= 10, abs(newer) >= 10 else { return .none }
         let minutes = Int((abs(all) / 5).rounded()) * 5
+        let groups = [TwinEvidenceGroup(label: "after your more active days", values: pairs.filter { $0.steps > middle }.map(\.bed)),
+                      TwinEvidenceGroup(label: "after your quieter days", values: pairs.filter { $0.steps <= middle }.map(\.bed))]
         let text = all > 0
             ? "On your more active days you usually fall asleep about \(minutes) minutes earlier."
             : "On your more active days you usually fall asleep about \(minutes) minutes later."
         return .line(KnowledgeLine(id: "habits.activeSleep", area: .habits, text: text,
-                                   basis: "\(pairs.count) days of steps and the night after, from Apple Health. Goes with, not caused by."))
+                                   basis: "\(pairs.count) days of steps and the night after, from Apple Health. Goes with, not caused by.",
+                                   evidence: TwinEvidence(style: .bars, points: [], unit: "clock", caption: "When you fell asleep, minutes from midnight",
+                                                          groups: groups, halvesAgree: true)))
     }
 
     static func cardioWord(_ activity: String, _ count: Int) -> (doing: String, noun: String) {
@@ -623,8 +687,10 @@ public enum TwinKnowledgeEngine {
         }
         guard !parts.isEmpty else { return .none }
         let joined = parts.count == 1 ? parts[0] : parts.dropLast().joined(separator: ", ") + " and " + parts[parts.count - 1]
+        let points = recent.sorted { $0.date < $1.date }.compactMap { session in session.km.map { TwinPoint(date: session.date, value: $0) } }
         return .line(KnowledgeLine(id: "training.distance", area: .training, text: "In the last four weeks: \(joined).",
-                                   basis: "Workouts from Apple Health with a distance"))
+                                   basis: "Workouts from Apple Health with a distance",
+                                   evidence: TwinEvidence(style: .bars, points: points, unit: "km", caption: "Each session with a distance, last 4 weeks")))
     }
 
     /// Easy runs at the athlete's usual pace (H, Buchheit 2014: heart rate at a fixed pace is the steadiest marker):
@@ -659,8 +725,11 @@ public enum TwinKnowledgeEngine {
         let text = change < 0
             ? "Your runs at your usual pace take about \(beats) fewer beats a minute than two months ago — that often goes with getting fitter."
             : "Your runs at your usual pace take about \(beats) more beats a minute than two months ago. That can go with hard training, heat, short sleep or being run down."
+        let groups = [TwinEvidenceGroup(label: "last 4 weeks", values: recent), TwinEvidenceGroup(label: "6–12 weeks ago", values: before)]
         return .line(KnowledgeLine(id: "body.easyRuns", area: .body, text: text,
-                                   basis: "\(recent.count + before.count) runs within 5 % of your usual pace, from Apple Health"))
+                                   basis: "\(recent.count + before.count) runs within 5 % of your usual pace, from Apple Health",
+                                   evidence: TwinEvidence(style: .bars, points: [], unit: "bpm", caption: "Average heart rate on runs at your usual pace",
+                                                          groups: groups)))
     }
 
     /// Pain in the same area on two separate occasions within 8 weeks (T9).
@@ -750,9 +819,13 @@ public enum TwinKnowledgeEngine {
         let lower = pairs.filter { isShort($0.sleep) && $0.went < usualWent }.count
         if let all, let first, let second, all <= -0.5, first < 0, second < 0 {
             let step = all <= -1 ? "about a step" : "a little"
+            let groups = [TwinEvidenceGroup(label: "after your usual nights", values: pairs.filter { !isShort($0.sleep) }.map(\.went)),
+                          TwinEvidenceGroup(label: "after short nights", values: pairs.filter { isShort($0.sleep) }.map(\.went))]
             return .line(KnowledgeLine(id: "training.sleep", area: .training,
                                        text: "On days after short nights you rated practice \(step) lower (\(lower) of \(shortCount) times).",
-                                       basis: "\(pairs.count) practices; short = an hour under your usual \(hours(usual)). Exam, travel and sick days left out."))
+                                       basis: "\(pairs.count) practices; short = an hour under your usual \(hours(usual)). Exam, travel and sick days left out.",
+                                       evidence: TwinEvidence(style: .bars, points: [], unit: "/5", caption: "How practice went, 1–5",
+                                                              groups: groups, halvesAgree: true)))
         }
         // No difference yet is not "short sleep is fine" — it is "keep watching".
         // Different in the two halves, or the other way round: keep watching.
