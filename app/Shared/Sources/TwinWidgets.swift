@@ -76,7 +76,7 @@ enum TwinTrends {
         // Marked = short for this athlete (an hour under their own usual of these nights), never a fixed hour count.
         let values = byDay.values.sorted()
         let usual: Double? = values.count >= 14 ? (values.count % 2 == 0 ? (values[values.count / 2 - 1] + values[values.count / 2]) / 2 : values[values.count / 2]) : nil
-        return byDay.sorted { $0.key < $1.key }.map { TwinPoint(date: $0.key, value: $0.value, marked: usual.map { usual in $0.value <= usual - 1 } ?? false) }
+        return byDay.sorted { $0.key < $1.key }.map { night in TwinPoint(date: night.key, value: night.value, marked: usual.map { night.value <= $0 - 1 } ?? false) }
     }
 
     /// Weekly averages (oldest first) of a 1…5 value; weeks without data left out.
