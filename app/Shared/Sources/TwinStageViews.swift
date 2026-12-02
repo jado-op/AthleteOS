@@ -371,7 +371,7 @@ struct TwinChangesView: View {
                         Text(change.fromTo).font(.footnote).monospacedDigit().foregroundStyle(AppTheme.secondaryText)
                     }
                     Spacer(minLength: 8)
-                    Sparkline(points: change.points, tone: tone).frame(width: 64, height: 28)
+                    TwinSparkline(points: change.points, tone: tone).frame(width: 64, height: 28)
                     Text(change.change)
                         .font(.system(size: 19, weight: .light))
                         .monospacedDigit()
@@ -438,7 +438,7 @@ struct TwinChangesView: View {
 }
 
 /// A word-sized line, no axes (Tufte): the shape of a change.
-struct Sparkline: View {
+struct TwinSparkline: View {
     let points: [TwinPoint]
     let tone: Color
 
