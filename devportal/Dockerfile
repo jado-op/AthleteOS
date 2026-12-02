@@ -10,6 +10,8 @@ RUN node scripts/build.mjs
 FROM swift:6.0-jammy AS engine
 WORKDIR /src
 COPY app/Shared/Sources app/Shared/Sources
+# Generated/*.swift isn't in git: the content build above writes it.
+COPY --from=content /src/app/Shared/Sources/Generated app/Shared/Sources/Generated
 COPY tools/engine-sources.sh tools/engine-sources.sh
 COPY devportal/engine devportal/engine
 RUN sh tools/engine-sources.sh devportal/engine/Sources/aos-engine copy \
