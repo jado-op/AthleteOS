@@ -403,15 +403,11 @@ struct SleepReadinessWidget: View {
                     BigFigure(String(format: "%.1f", average), unit: "h a night", size: 44)
                     Spacer(minLength: 0)
                 }
-                Text(average < 8 ? "Teens need 8–10 hours. An earlier night is the easiest extra strength there is."
-                     : "Right in the 8–10 hours your body builds on.")
+                Text("Your average over the last \(nights.count) \(nights.count == 1 ? "night" : "nights").")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Chart {
-                    RuleMark(y: .value("Goal", 8))
-                        .foregroundStyle(Color.white.opacity(0.18))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                     ForEach(Array(nights.enumerated()), id: \.offset) { _, night in
                         BarMark(x: .value("Night", night.date, unit: .day), y: .value("Hours", night.value), width: .ratio(0.62))
                             .foregroundStyle(night.marked ? AuraTone.body.mark.opacity(0.45) : AuraTone.body.mark)

@@ -11,7 +11,7 @@ enum TwinInputBuilder {
         // else what the check-in said.
         let measured = MeasuredSleepStore.all()
         let mornings = athlete.checkIns.map {
-            TwinInput.Morning(date: $0.date, sleepHours: measured[DayKey.of($0.date, calendar: calendar)] ?? $0.sleepHours.flatMap { $0 > 0 ? $0 : nil },
+            TwinInput.Morning(date: $0.date, sleepHours: Self.sleep(said: $0.sleepHours, measured: measured[DayKey.of($0.date, calendar: calendar)]),
                               energy: $0.energy, soreness: $0.soreness,
                               stress: $0.stress, assumed: OneTapCheckIns.isWholeDay($0.date, calendar: calendar),
                               assumedItems: OneTapCheckIns.items(on: $0.date, calendar: calendar))
@@ -50,18 +50,36 @@ enum TwinInputBuilder {
         let watched = HealthWorkoutInbox.gameWorkouts
         let gameLoads = athlete.competitions.compactMap { game -> TwinInput.Load? in
             let watch = watched[game.id].flatMap { $0.count == 2 ? (minutes: $0[0], effort: $0[1]) : nil }
+            // The watch's effort never makes a game count lighter than the usual 8 (only ever adds load).
+            let watchEffort = watch.map { max($0.effort, 8) }
             if let evening = evenings[game.id], evening.rpe != nil || evening.played == GameEvening.Played.benched {
-                let minutes = evening.played == GameEvening.Played.benched ? 0 : (watch?.minutes ?? evening.minutes)
-                return TwinInput.Load(date: game.date, minutes: minutes, rpe: evening.rpe ?? watch?.effort)
+                let minutes: Int
+                switch evening.played {
+                case .benched?: minutes = 0
+                // Part of it: the watch also ran through warm-up, half-time and the bench.
+                case .part?: minutes = min(watch?.minutes ?? evening.minutes, evening.minutes)
+                default: minutes = watch?.minutes ?? evening.minutes
+                }
+                return TwinInput.Load(date: game.date, minutes: minutes, rpe: evening.rpe ?? watchEffort)
             }
-            guard let watch else { return nil }
-            return TwinInput.Load(date: game.date, minutes: watch.minutes, rpe: watch.effort)
+            guard let watch, let watchEffort else { return nil }
+            return TwinInput.Load(date: game.date, minutes: watch.minutes, rpe: watchEffort)
         }
         var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.sessions.map(\.startedAt),
                          lifts: lifts, tests: results, reflections: reflections, practices: practices, loads: loads, intake: state.intake,
                          sportSlug: athlete.activeSport?.sportSlug, now: now)
         built.gameLoads = gameLoads
         return built
+    }
+
+    /// A night's hours: the watch's exact hours when the check-in's answer was the watch's, rounded (within
+    /// 45 minutes), or when the check-in said nothing; what the athlete typed otherwise (a watch that died
+    /// mid-night never overrules them).
+    static func sleep(said: Double?, measured: Double?) -> Double? {
+        let said = said.flatMap { $0 > 0 ? $0 : nil }
+        guard let measured else { return said }
+        guard let said else { return measured }
+        return abs(said - measured) <= 0.75 ? measured : said
     }
 
     static func unit(_ unit: BenchmarkUnit) -> String {

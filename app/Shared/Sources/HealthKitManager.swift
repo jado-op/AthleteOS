@@ -196,8 +196,11 @@ public final class HealthKitManager: @unchecked Sendable {
     /// A Health workout as the plan keeps it: times, activity, average heart rate, distance, source.
     static func external(_ workout: HKWorkout) -> ExternalWorkout {
         let bpm = HKUnit.count().unitDivided(by: .minute())
-        let distanceTypes: [HKQuantityTypeIdentifier] = [.distanceWalkingRunning, .distanceCycling, .distanceSwimming,
+        var distanceTypes: [HKQuantityTypeIdentifier] = [.distanceWalkingRunning, .distanceCycling, .distanceSwimming,
                                                          .distanceDownhillSnowSports]
+        if #available(iOS 18.0, watchOS 11.0, *) {
+            distanceTypes += [.distanceRowing, .distancePaddleSports, .distanceCrossCountrySkiing]
+        }
         let meters = distanceTypes.lazy
             .compactMap { workout.statistics(for: HKQuantityType($0))?.sumQuantity()?.doubleValue(for: .meter()) }
             .first { $0 > 0 }

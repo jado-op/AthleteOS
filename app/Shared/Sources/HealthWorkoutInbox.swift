@@ -62,6 +62,7 @@ enum HealthWorkoutInbox {
     static func countAnyway(_ workoutId: String) {
         forced.insert(workoutId)
         removed.remove(workoutId)
+        asGame.remove(workoutId)
     }
 
     private static let practiceKey = "health.workoutPractice"   // Health UUIDs the athlete said were their practice
@@ -81,18 +82,33 @@ enum HealthWorkoutInbox {
         set { UserDefaults.standard.set(Array(newValue.suffix(200)), forKey: asGameKey) }
     }
 
-    /// The game a Health workout was: a game that day, and the workout either overlaps its start time (when the
-    /// game has one) or is a sport workout (soccer, basketball…) of 20 minutes or more.
+    /// The game a Health workout was, 20 minutes or more, never a gym or light session:
+    /// - a game with a start time: the workout starts between 45 minutes before and an hour after it;
+    /// - a game without one: a workout of that sport that day (any sport workout when the sport has no Health name).
     static func game(for workout: ExternalWorkout, in competitions: [Competition], calendar: Calendar = .current) -> Competition? {
-        guard workout.minutes >= 20 else { return nil }
+        let kind = WorkoutTagging.kind(ofActivity: workout.activity)
+        guard workout.minutes >= 20, kind == .sport || kind == .cardio else { return nil }
         return competitions.first { game in
             guard calendar.isDate(game.date, inSameDayAs: workout.start) else { return false }
             let timed = calendar.component(.hour, from: game.date) != 0 || calendar.component(.minute, from: game.date) != 0
-            if timed, workout.start < game.date.addingTimeInterval(4 * 3600), workout.end > game.date.addingTimeInterval(-45 * 60) {
-                return true
+            if timed {
+                let offset = workout.start.timeIntervalSince(game.date)
+                return offset >= -45 * 60 && offset <= 3600
             }
-            return WorkoutTagging.kind(ofActivity: workout.activity) == .sport
+            guard kind == .sport else { return false }
+            let name = sportActivityName(game.sportSlug)
+            return name.map { $0 == workout.activity } ?? true
         }
+    }
+
+    /// The Health activity name of a sport ("Soccer"), nil when Health has none for it.
+    private static func sportActivityName(_ sportSlug: String) -> String? {
+        #if canImport(HealthKit)
+        let name = HealthKitManager.activityName(HealthKitManager.activityType(for: sportSlug))
+        return WorkoutTagging.kind(ofActivity: name) == .sport ? name : nil
+        #else
+        return nil
+        #endif
     }
 
     /// Workouts the athlete said were their practice: a practice log, never a workout too.
@@ -109,11 +125,18 @@ enum HealthWorkoutInbox {
     static func status(of workout: ExternalWorkout, sessions: [Session], age: Int, competitions: [Competition] = [], now: Date = .now,
                        calendar: Calendar = .current) -> (line: String, canCount: Bool) {
         guard let id = workout.id else { return ("Saved before this phone read it", false) }
-        if asGame.contains(id) || (game(for: workout, in: competitions, calendar: calendar) != nil && !forced.contains(id)) {
-            return ("Game day: it counts as your game", false)
-        }
         if sessions.contains(where: { $0.healthKitWorkoutId == id }) || Set(imported.values).contains(id) {
             return ("In your training", false)
+        }
+        if asGame.contains(id) || (game(for: workout, in: competitions, calendar: calendar) != nil && !forced.contains(id)) {
+            return ("Game day: it counts as your game", true)
+        }
+        // The same session from another app or device, already in.
+        let inIDs = Set(imported.values).union(sessions.compactMap(\.healthKitWorkoutId))
+        if let twin = ExternalWorkoutStore.recent.first(where: { other in
+            other.id != id && other.id.map(inIDs.contains) == true && overlapShare(other, workout) > 0.5
+        }) {
+            return ("Same session as your \(twin.activity.lowercased()) from \(twin.source ?? "Health")", false)
         }
         guard let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)),
               workout.start >= since else { return ("Older than \(importDays) days", false) }
@@ -290,6 +313,15 @@ enum HealthWorkoutInbox {
 
     // MARK: Import
 
+    /// How much two time spans overlap, as a share of the shorter one.
+    static func overlap(_ a: (Date, Date), _ b: (Date, Date)) -> Double {
+        let shared = min(a.1, b.1).timeIntervalSince(max(a.0, b.0))
+        let shorter = min(a.1.timeIntervalSince(a.0), b.1.timeIntervalSince(b.0))
+        return shared > 0 && shorter > 0 ? shared / shorter : 0
+    }
+
+    static func overlapShare(_ a: ExternalWorkout, _ b: ExternalWorkout) -> Double { overlap((a.start, a.end), (b.start, b.end)) }
+
     /// Logs every counting Health workout of the last `importDays` days that isn't
     /// logged yet. Practice-time workouts stay practice (`ExternalWorkoutStore`
     /// logs those), and a workout the athlete removed never comes back.
@@ -309,11 +341,6 @@ enum HealthWorkoutInbox {
         var gameIDs = asGame
         // One copy per session: the same run from a watch and again from another app counts once, the copy with
         // the most detail first (heart-rate series, distance, average). Also against workouts already in.
-        func overlap(_ a: (Date, Date), _ b: (Date, Date)) -> Double {
-            let shared = min(a.1, b.1).timeIntervalSince(max(a.0, b.0))
-            let shorter = min(a.1.timeIntervalSince(a.0), b.1.timeIntervalSince(b.0))
-            return shared > 0 && shorter > 0 ? shared / shorter : 0
-        }
         var taken: [(Date, Date)] = athlete.sessions.compactMap { session in
             session.healthKitWorkoutId != nil ? session.endedAt.map { (session.startedAt, $0) } : nil
         }
@@ -327,12 +354,14 @@ enum HealthWorkoutInbox {
                                            && !duringPractice(workout, calendar: calendar)),
                   // A session the athlete logged in the app at the same time is the same workout.
                   !athlete.sessions.contains(where: { abs($0.startedAt.timeIntervalSince(workout.start)) < 20 * 60 && $0.endedAt != nil }),
-                  !taken.contains(where: { overlap($0, (workout.start, workout.end)) > 0.5 })
+                  counted.contains(id) || !taken.contains(where: { overlap($0, (workout.start, workout.end)) > 0.5 })
             else { continue }
-            // A recorded game is the game: its minutes and effort go to the game, never an extra workout.
+            // A recorded game is the game: its minutes and effort go to the game, never an extra workout. The
+            // richest copy comes first and keeps its numbers; a second copy only joins the game's ids.
             if !counted.contains(id), let game = game(for: workout, in: athlete.competitions, calendar: calendar) {
-                games[game.id] = [workout.minutes, workout.effort(age: age)]
+                if games[game.id] == nil { games[game.id] = [workout.minutes, workout.effort(age: age)] }
                 gameIDs.insert(id)
+                taken.append((workout.start, workout.end))
                 continue
             }
             taken.append((workout.start, workout.end))
@@ -358,8 +387,9 @@ enum HealthWorkoutInbox {
             map[session.clientId] = id
             added += 1
         }
-        if games != gameWorkouts {
-            gameWorkouts = games
+        if games != gameWorkouts || gameIDs != asGame {
+            // Games of the last four months are plenty for the twin's weeks.
+            gameWorkouts = games.count > 120 ? Dictionary(uniqueKeysWithValues: games.sorted { $0.key < $1.key }.suffix(120).map { ($0.key, $0.value) }) : games
             asGame = gameIDs
         }
         guard added > 0 else { return 0 }
@@ -400,7 +430,14 @@ enum HealthWorkoutInbox {
         if let named = answer.activity {
             let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
             session.notes = "\(named) · from your \(device)"
-            if WorkoutTagging.kind(ofActivity: named) == .strength { SessionKinds.record(session.clientId, .gym) }
+            if WorkoutTagging.kind(ofActivity: named) == .strength {
+                SessionKinds.record(session.clientId, .gym)
+            } else if SessionKinds.kind(of: session.clientId) == .gym {
+                // "Cross training" was filed as gym at import; it was a run or a ride after all.
+                var kinds = SessionKinds.all
+                kinds[session.clientId] = nil
+                SessionKinds.all = kinds
+            }
         }
         for (index, slug) in answer.exercises.enumerated() where !session.sets.contains(where: { $0.itemSlug == slug }) {
             let set = SetLog(itemSlug: slug, setIndex: index, session: session)

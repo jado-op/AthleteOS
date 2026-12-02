@@ -551,6 +551,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   Answers feed the twin too: body map (`HealthWorkoutInbox.bodyMapSets`), "Ready for hard work again", weekly minutes × effort.
   Health's "Other" ("Workout") counts from 15 min only with a working heart rate (average ≥ 60% of max), else 45 min like a
   walk (owner, 2026-12-01: "counting a 15 minute walk as a workout is not really good"); the import covers today + 2 days (`importDays`). Me → Apple Health lists the
+  last 3 days of Health workouts with where each stands (`HealthWorkoutInbox.status`: in your training / practice /
+  under N min / removed / older) and "Count it" (`countAnyway`, logs it whatever its type or length; not for practice-time ones).
   **Health data, step 1** (owner, 2026-12-02: "do all of it", `docs/HEALTH-DATA-RESEARCH.md` A–C): every sport has its Health
   name (fencing, squash, cricket… never "Workout"); board/water sports are no leg load, ski/snowboard/skate smooth
   (`WeekBalance.legImpact`). Effort without a rating: the athlete's own Workout-app rating (`workoutEffortScore`, iOS 18,
@@ -560,7 +562,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   copy first). A Health workout that was a game (timed overlap, or a sport workout that day) goes to the game, never a
   workout (`HealthWorkoutInbox.gameWorkouts`: its minutes and effort feed the twin's weekly load; the athlete's own effort
   wins). One night definition everywhere (`healthNights(from:to:)`, longest sleep, naps never add); `TwinAnalysis` reads
-  Health nights; Health screens show no population values (no "Teens need 8–10", no WHO goal line). New Health workouts
+  Health nights; Health and twin sleep cards show no population values (no "Teens need 8–10", no 8 h line, no WHO goal line). Effort zones use 208 − 0.7 × age (not an observed max: that could only lower efforts). Typed distances are stored with the answer for the twin's runs and rides (step 3). Not fixed on purpose: the Watch's older energy pre-fill (Watch on hold). New Health workouts
   import as they arrive (`ExternalWorkoutStore.changed`). **What did you do?** (owner: "apple shares you did a 30 min
   exercise… the app will ask you what did you do"): "Workout"/"Cardio"/"Cross training" ask Gym · Run · Bike ride · Swim ·
   Other cardio · Mobility; gym → muscles or exercises; run/ride/swim/walk/hike/row → "How far?" when the watch saved no
@@ -573,8 +575,6 @@ Reading files, CI logs or the GitHub API needs no lock.
   (keeps what was said, watch minutes, effort as rpe, the kind only when tapped, also `PracticeSchedule.setKind`), the day
   counts as practice, the workout is deleted as the sheet closes and never re-imported (`HealthWorkoutInbox.saveAsPractice`,
   `health.workoutPractice`). Never both a practice and a workout.
-  last 3 days of Health workouts with where each stands (`HealthWorkoutInbox.status`: in your training / practice /
-  under N min / removed / older) and "Count it" (`countAnyway`, logs it whatever its type or length; not for practice-time ones).
 - "Your last 7 days" (owner, 2026-11-20): the twin page's card under the name opens `TwinWeekView` — the body figure
   lit by this week's training, the week's numbers floating around it (sleep → head, heart → chest, steps → legs,
   training → core), dashed lines to the body, tap a number for its 7-day chart, tap the body to turn it around. Rules in

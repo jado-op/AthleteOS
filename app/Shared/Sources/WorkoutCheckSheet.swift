@@ -232,6 +232,7 @@ struct WorkoutCheckSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
+                if isFirst { firstPageButtons }
             }
         case .trained:
             QuestionPage(progress: progress, question: "What did it train?", hint: "Tick everything that worked. Your gym plan rests what you trained.",
@@ -245,6 +246,7 @@ struct WorkoutCheckSheet: View {
                 }
                 .buttonStyle(.pressable)
                 exerciseList
+                if isFirst { firstPageButtons }
             }
         case .split:
             QuestionPage(progress: progress, question: "Which part worked hardest?", hint: "Each part rests as long as its effort needs.",
@@ -612,6 +614,8 @@ struct WorkoutCheckSheet: View {
     ]
 
     private func pick(_ choice: String) {
+        // The same pick again (after Back) keeps what was answered since.
+        guard choice != chosenActivity else { goNext(); return }
         chosenActivity = choice
         // What it usually trains, ticked again for the new activity (the athlete can change it).
         regions = WorkoutTagging.guessedRegions(activity: choice)
@@ -656,11 +660,11 @@ struct WorkoutCheckSheet: View {
         case "Ride": return "About \(Int((km / (Double(minutes) / 60)).rounded())) km/h"
         case "Swim":
             let per100 = Double(minutes) * 60 / (km * 10)
-            return "About \(Int(per100) / 60):\(String(format: "%02d", Int(per100) % 60)) per 100 m"
+            return "About \(Int(per100) / 60):\(String(format: "%02ld", Int(per100) % 60)) per 100 m"
         default:
             let perKm = Double(minutes) * 60 / km
             guard perKm < 60 * 60 else { return nil }
-            return "About \(Int(perKm) / 60):\(String(format: "%02d", Int(perKm) % 60)) min per km"
+            return "About \(Int(perKm) / 60):\(String(format: "%02ld", Int(perKm) % 60)) min per km"
         }
     }
 

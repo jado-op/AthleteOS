@@ -366,6 +366,11 @@ struct HealthSleepWidget: View {
 
     private var now: Date { .now }
     private var lastNight: HealthNight? { nights.last { Calendar.current.isDate($0.morning, inSameDayAs: now) } }
+    /// The athlete's own average of the shown nights: bars at or above it are brighter (no population line).
+    private var ownAverage: Double {
+        let shown = nights.suffix(14).map(\.asleepHours)
+        return shown.isEmpty ? 0 : shown.reduce(0, +) / Double(shown.count)
+    }
 
     var body: some View {
         AuraCard(.calm, padding: 20) {
@@ -383,18 +388,12 @@ struct HealthSleepWidget: View {
                     }
                 }
                 Chart {
-                    RuleMark(y: .value("Goal", 8))
-                        .foregroundStyle(Color.white.opacity(0.22))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                        .annotation(position: .top, alignment: .leading) {
-                            Text("8 h").font(.caption2).foregroundStyle(AppTheme.mutedText)
-                        }
                     ForEach(Array(nights.suffix(14).enumerated()), id: \.offset) { index, night in
                         BarMark(x: .value("Night", night.morning, unit: .day), y: .value("Hours", night.asleepHours), width: .ratio(0.6))
                             .foregroundStyle(index == min(nights.count, 14) - 1
                                              ? AnyShapeStyle(LinearGradient(colors: [Color(rgb: 0x9CC3FF), AuraTone.body.mark],
                                                                             startPoint: .top, endPoint: .bottom))
-                                             : AnyShapeStyle(AuraTone.body.mark.opacity(night.asleepHours >= 8 ? 0.7 : 0.38)))
+                                             : AnyShapeStyle(AuraTone.body.mark.opacity(night.asleepHours >= ownAverage ? 0.7 : 0.38)))
                             .cornerRadius(5)
                     }
                 }

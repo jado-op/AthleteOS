@@ -255,7 +255,7 @@ public enum WorkoutTagging {
             .sorted { $0.date < $1.date }
         let minutes = Int(end.timeIntervalSince(start) / 60)
         guard minutes >= 10, let first = inside.first, let last = inside.last,
-              first.date.timeIntervalSince(start) <= 120, end.timeIntervalSince(last.date) <= 120 else { return nil }
+              first.date.timeIntervalSince(start) <= 60, end.timeIntervalSince(last.date) <= 120 else { return nil }
         for (a, b) in zip(inside, inside.dropFirst()) where b.date.timeIntervalSince(a.date) > 120 { return nil }
         var sums = [Double](repeating: 0, count: minutes)
         var weights = [Double](repeating: 0, count: minutes)
