@@ -68,7 +68,19 @@ public enum ExternalWorkoutStore {
 
     public static var recent: [ExternalWorkout] {
         get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([ExternalWorkout].self, from: $0) } ?? [] }
-        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: key) }
+        // Health can hold one workout twice (two apps, or the same app writing it again): one copy is kept, the
+        // richest, so nothing downstream (import, games, the twin's runs, leg load) ever sees it twice.
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(unique(newValue)), forKey: key) }
+    }
+
+    /// One copy per session (`HealthWorkouts.distinct`), newest first.
+    public static func unique(_ workouts: [ExternalWorkout]) -> [ExternalWorkout] {
+        let spans = workouts.map { workout in
+            HealthWorkouts.WorkoutSpan(id: workout.id, start: workout.start, end: workout.end,
+                                       richness: (workout.heartRateByMinute != nil ? 4 : 0) + (workout.distanceKm != nil ? 2 : 0)
+                                           + (workout.averageHeartRate != nil ? 1 : 0) + (workout.ratedEffort != nil ? 1 : 0))
+        }
+        return HealthWorkouts.distinct(spans).map { workouts[$0] }.sorted { $0.start > $1.start }
     }
 
     /// Reads the last three days from Health, and logs today's and
@@ -77,7 +89,7 @@ public enum ExternalWorkoutStore {
     public static func refresh(sportSlug: String?, birthDate: Date, now: Date = .now, calendar: Calendar = .current) async {
         guard HealthKitManager.shared.isAvailable,
               let since = calendar.date(byAdding: .day, value: -3, to: calendar.startOfDay(for: now)) else { return }
-        let workouts = await HealthKitManager.shared.externalWorkouts(since: since).sorted { $0.start > $1.start }
+        let workouts = unique(await HealthKitManager.shared.externalWorkouts(since: since))
         recent = workouts
         guard let sportSlug else { return }
         let age = PlanGenerator.ageInYears(birthDate: birthDate, now: now)

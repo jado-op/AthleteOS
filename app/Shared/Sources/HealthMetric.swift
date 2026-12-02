@@ -320,20 +320,53 @@ public struct HealthWorkout: Sendable, Equatable, Identifiable {
 }
 
 public enum HealthWorkouts {
-    /// The same session recorded twice (a Garmin and the iPhone, or a watch
-    /// and its phone app) counts once: workouts from different sources that
-    /// overlap by more than half of the shorter one are one workout, and the
-    /// copy with the most detail stays. Newest first.
+    /// The same session recorded twice (a Garmin and the iPhone, a watch and its phone app, or Health writing one
+    /// workout twice from the same source — owner, 2026-12-02) counts once: `distinct`. Newest first.
     public static func unique(_ workouts: [HealthWorkout]) -> [HealthWorkout] {
-        var kept: [HealthWorkout] = []
-        let ordered = workouts.sorted { lhs, rhs in
-            lhs.richness != rhs.richness ? lhs.richness > rhs.richness : lhs.minutes > rhs.minutes
+        let kept = distinct(workouts.map { WorkoutSpan(id: $0.id, start: $0.start, end: $0.end, richness: $0.richness) })
+        return kept.map { workouts[$0] }.sorted { $0.start > $1.start }
+    }
+
+    /// One workout as the duplicate check sees it.
+    public struct WorkoutSpan: Sendable {
+        public var id: String?
+        public var start: Date
+        public var end: Date
+        /// How much the copy knows (heart rate, distance, route): the richest copy stays.
+        public var richness: Int
+
+        public init(id: String?, start: Date, end: Date, richness: Int) {
+            self.id = id
+            self.start = start
+            self.end = end
+            self.richness = richness
         }
-        for workout in ordered where !kept.contains(where: { $0.id == workout.id }) {
-            if kept.contains(where: { $0.source != workout.source && $0.overlap(with: workout) > 0.5 }) { continue }
-            kept.append(workout)
+    }
+
+    /// Whether two recordings are one session: the same Health id, more than half of the shorter one shared (one
+    /// person can't do two workouts at once, whatever app or device saved them), or the same start and end within a
+    /// minute (a zero-length copy has no overlap to measure).
+    public static func isSameSession(_ a: WorkoutSpan, _ b: WorkoutSpan) -> Bool {
+        if let id = a.id, id == b.id { return true }
+        if abs(a.start.timeIntervalSince(b.start)) < 60 && abs(a.end.timeIntervalSince(b.end)) < 60 { return true }
+        let shared = min(a.end, b.end).timeIntervalSince(max(a.start, b.start))
+        let shorter = min(a.end.timeIntervalSince(a.start), b.end.timeIntervalSince(b.start))
+        return shared > 0 && shorter > 0 && shared / shorter > 0.5
+    }
+
+    /// The indices to keep (in the input's order), one per session: the richest copy, then the longest, then the first.
+    public static func distinct(_ spans: [WorkoutSpan]) -> [Int] {
+        let ordered = spans.indices.sorted { lhs, rhs in
+            let a = spans[lhs], b = spans[rhs]
+            if a.richness != b.richness { return a.richness > b.richness }
+            let lengthA = a.end.timeIntervalSince(a.start), lengthB = b.end.timeIntervalSince(b.start)
+            return lengthA != lengthB ? lengthA > lengthB : lhs < rhs
         }
-        return kept.sorted { $0.start > $1.start }
+        var kept: [Int] = []
+        for index in ordered where !kept.contains(where: { isSameSession(spans[$0], spans[index]) }) {
+            kept.append(index)
+        }
+        return kept.sorted()
     }
 }
 

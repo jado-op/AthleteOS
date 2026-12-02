@@ -55,7 +55,7 @@ struct BandGlyph: View {
 // MARK: - Depth 0: the stage
 
 /// The body, lit by this week's training, with the four readings pinned to it by thin lines. Tap a reading for its
-/// chart; tap the body for this week muscle by muscle.
+/// chart; tap the body for this week's training (the This week reading, never the old week page).
 struct TwinStage: View {
     let readings: [TwinReading]
     let heat: [String: WorkoutTagging.Band]
@@ -81,19 +81,20 @@ struct TwinStage: View {
         Pin(kind: .week, leading: true, top: 122, anchor: CGPoint(x: 44, y: 75)),
         Pin(kind: .legs, leading: false, top: 194, anchor: CGPoint(x: 61, y: 118)),
     ]
-    private let bodySize = CGSize(width: 170, height: 340)
-    private let height: CGFloat = 386
+    /// The body is 170 × 340 at full size; on a narrower phone it shrinks a little so the readings stay beside it.
+    private func bodySize(_ width: CGFloat) -> CGSize {
+        let w = min(170, max(128, width - 2 * 90))
+        return CGSize(width: w, height: w * 2)
+    }
+    private func height(_ body: CGSize) -> CGFloat { body.height + 46 }
 
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
                 stackedLayout
             } else {
-                // Narrow phones: the readings would cover the arms, so they stack under the body instead.
-                ViewThatFits(in: .horizontal) {
-                    pinnedLayout.frame(minWidth: 350)
-                    stackedLayout
-                }
+                // Always beside the body, like the mockup (a narrow phone shrinks the body, never drops the pins).
+                pinnedLayout
             }
         }
         .background { stageBackground }
@@ -112,29 +113,31 @@ struct TwinStage: View {
         .accessibilityHidden(true)
     }
 
-    private var bodyFigure: some View {
+    private func bodyFigure(_ size: CGSize) -> some View {
         Button(action: onBody) {
             TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
-                .frame(width: bodySize.width, height: bodySize.height)
+                .frame(width: size.width, height: size.height)
                 .opacity(drawn ? 1 : 0.35)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Your body this week")
-        .accessibilityHint("Shows how hard each muscle worked this week")
+        .accessibilityHint("Opens this week's training")
     }
 
     private var pinnedLayout: some View {
         GeometryReader { proxy in
-            let origin = CGPoint(x: (proxy.size.width - bodySize.width) / 2, y: 20)
+            let size = bodySize(proxy.size.width)
+            let scale = size.height / 340
+            let origin = CGPoint(x: (proxy.size.width - size.width) / 2, y: 20)
             ZStack(alignment: .topLeading) {
-                bodyFigure.offset(x: origin.x, y: origin.y)
+                bodyFigure(size).offset(x: origin.x, y: origin.y)
                 // The lines: from each reading's inner edge to its body part.
                 Canvas { context, _ in
                     for pin in pins {
                         guard let reading = readings.first(where: { $0.kind == pin.kind }) else { continue }
-                        let end = CGPoint(x: origin.x + pin.anchor.x / 100 * bodySize.width, y: origin.y + pin.anchor.y / 200 * bodySize.height)
-                        let startX: CGFloat = pin.leading ? 118 : proxy.size.width - 118
-                        let y = pin.top + 30
+                        let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
+                        let startX: CGFloat = pin.leading ? 116 : proxy.size.width - 116
+                        let y = pin.top * scale + 30
                         var line = Path()
                         line.move(to: CGPoint(x: startX, y: y))
                         line.addLine(to: CGPoint(x: end.x, y: y))
@@ -150,25 +153,27 @@ struct TwinStage: View {
                 ForEach(pins, id: \.kind) { pin in
                     if let reading = readings.first(where: { $0.kind == pin.kind }) {
                         slot(reading, leading: pin.leading)
-                            .frame(width: 116, alignment: pin.leading ? .leading : .trailing)
-                            .offset(x: pin.leading ? 6 : proxy.size.width - 122, y: pin.top)
+                            .frame(width: 112, alignment: pin.leading ? .leading : .trailing)
+                            .offset(x: pin.leading ? 8 : proxy.size.width - 120, y: pin.top * scale)
                     }
                 }
                 Text(provenance)
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .padding(.horizontal, 16)
                     .frame(width: proxy.size.width)
-                    .offset(y: height - 30)
+                    .offset(y: height(size) - 34)
             }
         }
-        .frame(height: height)
+        .frame(height: 386)
     }
 
     /// Very large text: the body, then the readings as a plain list.
     private var stackedLayout: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack { Spacer(); bodyFigure; Spacer() }
+            HStack { Spacer(); bodyFigure(CGSize(width: 170, height: 340)); Spacer() }
             ForEach(readings) { reading in slot(reading, leading: true) }
             Text(provenance).font(.caption).foregroundStyle(AppTheme.secondaryText)
         }
@@ -464,7 +469,7 @@ struct TwinSparkline: View {
 
 // MARK: - The chart every depth shares
 
-/// One series against the athlete's own band: bars or a line with dots, gaps left as gaps, the engine's line when it
+/// One series against the athlete's own band: a line with dots, gaps left as gaps, the engine's line when it
 /// has one, scrubbing with a light tick.
 struct SeriesChart: View {
     let points: [TwinPoint]
@@ -473,14 +478,27 @@ struct SeriesChart: View {
     let unit: String
     let tone: Color
     let daily: Bool
-    /// One bar per day or per week; nil = one bar per event (two sessions on one day stay two bars).
+    /// One point per day or per week; nil = one point per event. (`bars` is kept for callers; every chart is a line.)
     var bins: Calendar.Component? = nil
 
     @State private var selected: Date?
 
+    /// One point per day or week when binned (a week's minutes summed, a day's longest night), else every point.
+    private var plotted: [TwinPoint] {
+        guard let bins else { return points }
+        let calendar = Calendar.current
+        let grouped = Dictionary(grouping: points) { calendar.dateInterval(of: bins, for: $0.date)?.start ?? $0.date }
+        return grouped.map { start, group in
+            let values = group.map(\.value)
+            return TwinPoint(date: start, value: bins == .day ? (values.max() ?? 0) : values.reduce(0, +),
+                             marked: group.contains { $0.marked })
+        }
+        .sorted { $0.date < $1.date }
+    }
+
     private var selectedPoint: TwinPoint? {
         guard let selected else { return nil }
-        return points.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
+        return plotted.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
     }
 
     /// Runs of points without a gap of more than two days (weekly series: more than ten).
@@ -488,6 +506,7 @@ struct SeriesChart: View {
         var out: [(Int, TwinPoint)] = []
         var run = 0
         let limit: TimeInterval = (daily ? 2 : 10) * 86_400 + 3_600
+        let points = plotted
         for (index, point) in points.enumerated() {
             if index > 0, point.date.timeIntervalSince(points[index - 1].date) > limit { run += 1 }
             out.append((run, point))
@@ -519,28 +538,15 @@ struct SeriesChart: View {
                         }
                 }
             }
-            if bars {
-                ForEach(Array(points.enumerated()), id: \.offset) { index, point in
-                    let style = isLit(point) ? AnyShapeStyle(tone) : AnyShapeStyle(Color.white.opacity(index == points.count - 1 ? 0.85 : 0.32))
-                    if let bins {
-                        BarMark(x: .value("Day", point.date, unit: bins), y: .value("Value", point.value), width: .ratio(0.6))
-                            .foregroundStyle(style)
-                            .cornerRadius(3)
-                    } else {
-                        BarMark(x: .value("Day", point.date), y: .value("Value", point.value), width: .fixed(6))
-                            .foregroundStyle(style)
-                            .cornerRadius(3)
-                    }
-                }
-            } else {
-                ForEach(Array(runs.enumerated()), id: \.offset) { _, entry in
-                    LineMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value), series: .value("Run", entry.id))
-                        .foregroundStyle(Color.white.opacity(0.5))
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                    PointMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value))
-                        .foregroundStyle(isLit(entry.point) ? tone : Color.white.opacity(0.85))
-                        .symbolSize(isLit(entry.point) ? 36 : (points.count > 40 ? 10 : 20))
-                }
+            // Always a plain line with its dots (owner, 2026-12-02: line charts like the mockup, not bars).
+            ForEach(Array(runs.enumerated()), id: \.offset) { index, entry in
+                LineMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value), series: .value("Run", entry.id))
+                    .foregroundStyle(Color.white.opacity(0.55))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+                PointMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value))
+                    .foregroundStyle(isLit(entry.point) ? tone : Color.white.opacity(index == runs.count - 1 ? 1 : 0.85))
+                    .symbolSize(isLit(entry.point) || index == runs.count - 1 ? 40 : (plotted.count > 40 ? 10 : 20))
             }
             if let point = selectedPoint {
                 RuleMark(x: .value("Day", point.date))
@@ -577,10 +583,9 @@ struct SeriesChart: View {
     }
 
     private var yDomain: ClosedRange<Double> {
-        var values = points.map(\.value)
+        var values = plotted.map(\.value)
         if let band { values += [band.low, band.high, band.usual] + [band.limit].compactMap { $0 } }
         guard let low = values.min(), let high = values.max() else { return 0...1 }
-        if bars { return 0...max(high * 1.1, 1) }
         let pad = max((high - low) * 0.15, abs(high) * 0.02, 0.1)
         return (low - pad)...(high + pad)
     }

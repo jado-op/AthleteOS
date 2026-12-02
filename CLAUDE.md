@@ -160,7 +160,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   only by the engine's own rule (sleep an hour under the usual, two body signs); training and legs never light. Tap a reading →
   `TwinReadingView` (the body zooms to the part, a chart against the athlete's own band `TwinBand`: median + middle half, plus
   the engine's line where one exists; 7 d / 4 wk / 3 mo; scrub with a selection haptic; recovery lists its four signs; "What the
-  twin reads here"). Tap the body → `TwinWeekView`. **Three boxes** (`TwinDoors`) under the stage: Performing / Changing / Mind,
+  twin reads here"). Tap the body → the This week reading (owner, 2026-12-02: not the old `TwinWeekView`). The readings always sit
+  beside the body (a narrow phone shrinks the body, never stacks them); every chart is a line with dots, never bars (owner). **Three boxes** (`TwinDoors`) under the stage: Performing / Changing / Mind,
   each rotating through its top four changes every ~4 s — the owner's one exception to "nothing loops"; Reduce Motion stops it —
   a tap lists every change biggest first (`TwinChanges`, harness; `TwinChangesView`), each row opens every step and "What goes
   with it" → its evidence; the list ends in the old performing / changing incl. Health / mind pages. **Evidence**
@@ -595,8 +596,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   (`WeekBalance.legImpact`). Effort without a rating: the athlete's own Workout-app rating (`workoutEffortScore`, iOS 18,
   their answer — the check skips the effort question), else time in heart-rate zones from the workout's HR series
   (`WorkoutTagging.byMinute` / `zoneEffort`, Edwards, needs a series with no gap > 2 min), never below the average-HR
-  effort (`measuredEffort`; `ExternalWorkout.effort(age:)`). One copy per session across sources (> 50 % overlap, richest
-  copy first). A Health workout that was a game (timed overlap, or a sport workout that day) goes to the game, never a
+  effort (`measuredEffort`; `ExternalWorkout.effort(age:)`). One copy per session, from any source or the same one twice (owner, 2026-12-02: Health can write a
+  workout twice; same id, > 50 % overlap or the same start and end — `HealthWorkouts.distinct`, applied when
+  `ExternalWorkoutStore.recent` is saved; richest copy first). A Health workout that was a game (timed overlap, or a sport workout that day) goes to the game, never a
   workout (`HealthWorkoutInbox.gameWorkouts`: its minutes and effort feed the twin's weekly load; the athlete's own effort
   wins). One night definition everywhere (`healthNights(from:to:)`, longest sleep, naps never add); `TwinAnalysis` reads
   Health nights; Health and twin sleep cards show no population values (no "Teens need 8–10", no 8 h line, no WHO goal line). Effort zones use 208 − 0.7 × age (not an observed max: that could only lower efforts). Typed distances are stored with the answer for the twin's runs and rides (step 3). Not fixed on purpose: the Watch's older energy pre-fill (Watch on hold). New Health workouts

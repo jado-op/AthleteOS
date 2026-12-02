@@ -157,7 +157,7 @@ struct AcademyHomeView: View {
                     // The twin itself (owner, 2026-12-02): the body with four readings pinned to it. Tap a reading
                     // for its chart, the body for the week muscle by muscle.
                     TwinStage(readings: readings, heat: TwinHeat.map(weekGroups), provenance: provenance,
-                              onReading: { path.append(.reading($0)) }, onBody: { showingWeek = true })
+                              onReading: { path.append(.reading($0)) }, onBody: { path.append(.reading(.week)) })
                         .padding(.top, 22)
                     // Three boxes rotating through the biggest changes; a tap lists every change.
                     TwinDoors(changes: changes) { path.append(.changes($0)) }
