@@ -63,7 +63,7 @@ struct CheckInSheet: View {
     @State private var answeredItems: Set<String> = []
     private var quickMode: Bool { usual != nil }
     /// Either heart sign: energy is always asked (T12), never assumed.
-    private var heartSign: Bool { (heart?.raised ?? false) || (heart?.variabilityLow ?? false) }
+    private var heartSign: Bool { (heart?.signs ?? 0) > 0 }
 
     @State private var step: Step = .loading
     @State private var sleepHours: CheckInOption?
@@ -754,7 +754,7 @@ enum QuickCheckIn {
             && PainStore.report() == nil
             && AthleteContextStore.questions().isEmpty
             // Either heart sign (raised resting HR, low HRV): ask, don't assume "normal".
-            && !HeartStore.morning(now: now).raised && !HeartStore.morning(now: now).variabilityLow
+            && HeartStore.morning(now: now).signs == 0
             && usual(athlete, now: now) != nil
     }
 

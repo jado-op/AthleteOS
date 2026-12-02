@@ -50,8 +50,8 @@ public enum WearableRead {
         let measured = !morning.lastTwo.isEmpty || morning.variabilityRecent != nil
         guard measured else { return nil }
         guard morning.usual != nil || morning.variabilityUsual != nil else { return .learning }
-        if morning.raised && morning.variabilityLow { return .takeItEasy }
-        if morning.raised || morning.variabilityLow { return .slightlyTired }
+        if morning.signs >= 2 { return .takeItEasy }
+        if morning.signs == 1 { return .slightlyTired }
         return morning.lastTwo.count == 2 || morning.variabilityRecent != nil ? .recovered : nil
     }
 

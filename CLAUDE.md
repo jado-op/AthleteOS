@@ -215,6 +215,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   no HRV value called good or bad. The twin says the usual resting HR and a 2-month change of 3+ bpm (same device only).
   The twin Health section's recovery word reads the same (owner OK, 2026-11-27): two signs = "Take it easy", one = "A bit tired",
   neither = "Recovered" (`WearableRead.recovery(HeartMorning)`, fed `HeartStore.morning()` in the app).
+  **More body signs** (owner, 2026-12-02: "D is fine too"; `docs/HEALTH-DATA-RESEARCH.md` D–F): breathing rate during sleep
+  (last two nights ≥ usual + max(1 breath/min, the athlete's own spread)) and wrist temperature (last two nights ≥ usual + 0.5 °C)
+  join resting HR and HRV; HRV is also low when the 7-day rolling ln(HRV) is under the 28 days before by more than max(half the
+  athlete's spread, 5 %) — only an extra way to the same sign. **Any two of the four** → the same calm check-in note (no alert, no
+  illness word; temperature never alone); any one sign asks energy and blocks the one-tap check-in (`HeartMorning.signs`).
+  Nights stored per device by morning (`health.night.*`, never backed up). The twin says the usual HRV on this watch and a 2-month
+  change of 10 %+ (`body.hrv`, never good/bad, never leads the page). **Flat days**: two+ signs and the athlete's own answered
+  energy ≤ usual − 1 on 3 of their last 5 check-ins → twin line `body.flat` "…felt flatter than usual, and your body signs agree.
+  An easier few days may help. If it keeps going, talk to your athletic trainer or a doctor." (`HeartSignals.flat`).
 - Practice data (P14–P17): Home asks about yesterday's unlogged scheduled practice once ("Went · normal / Went · hard
   / Didn't go"; `PracticeRoutine`, `PracticeCards.swift`) and offers a weekday logged in 3 of the last 4 weeks as a
   practice day (Yes / Not quite / No = 6 weeks quiet; never with a team calendar). A Health workout during practice

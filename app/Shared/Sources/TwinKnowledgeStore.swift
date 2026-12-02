@@ -26,7 +26,9 @@ enum TwinKnowledgeStore {
         let key = [DayKey.of(now, calendar: calendar), "\(mornings.hashValue)", "\(athlete.sessions.count)", "\(efforts)",
                    "\(athlete.competitions.count)", "\(results.hashValue)", "\(pains.hashValue)",
                    "\(practices.hashValue)", "\(HealthWorkoutInbox.revision)", "\(AthleteContextStore.revision)",
-                   "\(HeartStore.resting.count)\(HeartStore.resting.last?.value ?? 0)", "\(MeasuredSleepStore.all().count)"].joined(separator: "|")
+                   "\(HeartStore.resting.count)\(HeartStore.resting.last?.value ?? 0)", "\(MeasuredSleepStore.all().count)",
+                   "\(HeartStore.variability.count)\(HeartStore.variability.last?.value ?? 0)",
+                   "\(HeartStore.breathing.count)\(HeartStore.temperature.count)"].joined(separator: "|")
         if let cache, cache.key == key { return cache.knowledge }
         let knowledge = TwinKnowledgeEngine.build(input(athlete, state: state, now: now, calendar: calendar), calendar: calendar)
         cache = (key, knowledge)
@@ -47,6 +49,12 @@ enum TwinKnowledgeStore {
         }
         var knowledge = KnowledgeInput(base: base, ratedGames: rated, pains: pains, efforts: legEfforts(athlete),
                                        excludedDays: excludedDays(now: now, calendar: calendar), restingHeart: HeartStore.resting)
+        knowledge.variability = HeartStore.variability
+        // Flat days (research F): the body signs this morning and the athlete's own answered energy.
+        let energies = athlete.checkIns
+            .filter { !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) && !OneTapCheckIns.items(on: $0.date, calendar: calendar).contains("energy") }
+            .map { (date: $0.date, value: $0.energy) }
+        knowledge.bodyFlat = HeartSignals.flat(HeartStore.morning(now: now, calendar: calendar), energies: energies, now: now, calendar: calendar)
         knowledge.measuredSleep = Dictionary(MeasuredSleepStore.all().compactMap { key, hours in
             TwinInputBuilder.day(key, calendar: calendar).map { ($0, hours) }
         }, uniquingKeysWith: { first, _ in first })

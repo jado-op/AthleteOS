@@ -48,6 +48,11 @@ public struct KnowledgeInput: Sendable {
     /// Hours asleep Apple Health measured, by the morning (start of day): the
     /// usual sleep is known from Health's history, not only from check-ins.
     public var measuredSleep: [Date: Double] = [:]
+    /// HRV per day and device from Apple Health.
+    public var variability: [HeartNight] = []
+    /// Two or more body signs this morning and the athlete's own energy under their usual on 3 of the last 5
+    /// check-ins (`HeartSignals.flat`).
+    public var bodyFlat = false
 
     public init(base: TwinInput, ratedGames: [RatedGame] = [], pains: [Pain] = [], efforts: [RegionEffort] = [], excludedDays: Set<Date> = [],
                 restingHeart: [HeartNight] = []) {
@@ -144,7 +149,9 @@ public enum TwinKnowledgeEngine {
         let recovery = legRecovery(input, calendar: calendar)
         add(recovery.result)
         add(painReturns(input, calendar: calendar))
+        add(flatDays(input))
         add(restingHeart(input, calendar: calendar))
+        add(variability(input, calendar: calendar))
         add(sleepAndPractice(input, calendar: calendar))
         return TwinKnowledge(lines: lines, learning: learning,
                              legRecoveryDays: recovery.days.flatMap { $0 > defaultLegRecoveryDays ? $0 : nil })
@@ -475,6 +482,34 @@ public enum TwinKnowledgeEngine {
         }
         return .line(KnowledgeLine(id: "body.heart", area: .body, text: text,
                                    basis: "Middle value of your last \(heart.nights) nights from Apple Health. Compared only with you."))
+    }
+
+    /// Flat days with the body agreeing (research F, owner OK 2026-12-02): said once while it lasts; only ever
+    /// suggests easier days, never a label or a diagnosis.
+    static func flatDays(_ input: KnowledgeInput) -> Result {
+        guard input.bodyFlat else { return .none }
+        return .line(KnowledgeLine(id: "body.flat", area: .body,
+                                   text: "The last few days you've felt flatter than usual, and your body signs agree. An easier few days may help. If it keeps going, talk to your athletic trainer or a doctor.",
+                                   basis: "Your energy answers and your watch's night readings, compared only with you"))
+    }
+
+    /// The athlete's usual HRV on their watch and how it moved over two months (research E): their own number,
+    /// never good or bad (T14), one device only.
+    static func variability(_ input: KnowledgeInput, calendar: Calendar) -> Result {
+        guard !input.variability.isEmpty else { return .none }
+        let hrv = HeartSignals.variabilityKnowledge(input.variability, now: input.base.now, calendar: calendar)
+        guard let usual = hrv.usual else {
+            return .learning(LearningItem(id: "body.hrv", area: .body, question: "Your usual heart rate variability",
+                                          have: hrv.days, need: HeartSignals.minimumNights, unit: "days from your watch"))
+        }
+        var text = "Your usual heart rate variability on this watch is about \(Int(usual.rounded())) ms."
+        if let was = hrv.was {
+            text += usual > was
+                ? " It's up from about \(Int(was.rounded())) two months ago — that often goes with getting fitter or sleeping better."
+                : " It's down from about \(Int(was.rounded())) two months ago. That can go with hard training, short sleep, stress or being run down."
+        }
+        return .line(KnowledgeLine(id: "body.hrv", area: .body, text: text,
+                                   basis: "Middle value of your last \(hrv.days) days from Apple Health, one watch. Compared only with you."))
     }
 
     /// Pain in the same area on two separate occasions within 8 weeks (T9).

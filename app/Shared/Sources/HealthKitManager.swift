@@ -108,9 +108,22 @@ public final class HealthKitManager: @unchecked Sendable {
     /// so a new watch or a second band never looks like a change in the body
     /// (`HeartSignals` compares one device with itself).
     public func dailyBySource(resting: Bool, days: Int, calendar: Calendar = .current) async -> [HeartNight] {
-        guard isAvailable else { return [] }
         let type = resting ? HKQuantityType(.restingHeartRate) : HKQuantityType(.heartRateVariabilitySDNN)
         let unit = resting ? HKUnit.count().unitDivided(by: .minute()) : HKUnit.secondUnit(with: .milli)
+        return await bySource(type, unit: unit, days: days, byMorning: false, calendar: calendar)
+    }
+
+    /// Breathing rate (breaths a minute) or wrist temperature (°C) during sleep, one value per night and device,
+    /// dated by the morning the night ends on (owner, 2026-12-02, research D).
+    public func nightlyBySource(temperature: Bool, days: Int, calendar: Calendar = .current) async -> [HeartNight] {
+        let type = temperature ? HKQuantityType(.appleSleepingWristTemperature) : HKQuantityType(.respiratoryRate)
+        let unit = temperature ? HKUnit.degreeCelsius() : HKUnit.count().unitDivided(by: .minute())
+        return await bySource(type, unit: unit, days: days, byMorning: true, calendar: calendar)
+    }
+
+    /// Daily averages per device. `byMorning`: a night's readings (evening and after midnight) belong to its morning.
+    private func bySource(_ type: HKQuantityType, unit: HKUnit, days: Int, byMorning: Bool, calendar: Calendar) async -> [HeartNight] {
+        guard isAvailable else { return [] }
         let today = calendar.startOfDay(for: .now)
         guard let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) else { return [] }
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: [])
@@ -125,7 +138,7 @@ public final class HealthKitManager: @unchecked Sendable {
         var perDay: [String: [Double]] = [:]
         var dates: [String: Date] = [:]
         for (date, source, value) in samples {
-            let day = calendar.startOfDay(for: date)
+            let day = calendar.startOfDay(for: byMorning ? date.addingTimeInterval(12 * 3600) : date)
             let key = "\(day.timeIntervalSince1970)|\(source)"
             perDay[key, default: []].append(value)
             dates[key] = day

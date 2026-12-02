@@ -33,14 +33,31 @@ public struct HeartMorning: Sendable, Equatable {
     /// The three complete days' HRV average and its usual (nil: not enough data).
     public var variabilityRecent: Double? = nil
     public var variabilityUsual: Double? = nil
+    /// Breathing rate during sleep above the athlete's usual on the last two nights (research D, 2026-12-02).
+    public var breathingRaised: Bool = false
+    /// Wrist temperature during sleep at least 0.5 °C over the usual on the last two nights. Never a sign on
+    /// its own (a cycle, a warm room) — it only counts next to another one.
+    public var temperatureRaised: Bool = false
+
+    /// How many body signs agree this morning (resting heart rate, HRV, breathing, temperature).
+    public var signs: Int { [raised, variabilityLow, breathingRaised, temperatureRaised].filter { $0 }.count }
 
     /// The check-in's note, calm, with the numbers — only when two signs
-    /// agree (T8: a raised resting heart rate *and* low variability). One
-    /// sign alone stays quiet; it only stops the app guessing "normal".
+    /// agree (T8). One sign alone stays quiet; it only stops the app
+    /// guessing "normal". Never an alert, never an illness word.
     public var note: String? {
-        guard raised, variabilityLow, let usual, let latest = lastTwo.last else { return nil }
-        return "Your resting heart rate has been higher than your usual for two nights (\(Int(latest.rounded())), usually \(Int(usual.rounded()))). "
-            + "That often comes with hard training, short sleep, stress or a cold starting. How do you feel?"
+        guard signs >= 2 else { return nil }
+        let ending = "That often comes with hard training, short sleep, stress or a cold starting. How do you feel?"
+        if raised, let usual, let latest = lastTwo.last {
+            return "Your resting heart rate has been higher than your usual for two nights (\(Int(latest.rounded())), usually \(Int(usual.rounded()))). "
+                + ending
+        }
+        var parts: [String] = []
+        if variabilityLow { parts.append("heart rate variability lower") }
+        if breathingRaised { parts.append("breathing rate higher") }
+        if temperatureRaised { parts.append("wrist temperature higher") }
+        let list = parts.count == 2 ? "\(parts[0]) and \(parts[1])" : parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "")
+        return "Your watch saw your \(list) than your usual over the last nights. " + ending
     }
 }
 
@@ -75,7 +92,8 @@ public enum HeartSignals {
     /// This morning: is the resting heart rate raised two nights running, and
     /// is variability low? The baseline ends before those two nights so they
     /// don't hide themselves.
-    public static func morning(restingHeartRate allResting: [HeartNight], variability allVariability: [HeartNight], now: Date,
+    public static func morning(restingHeartRate allResting: [HeartNight], variability allVariability: [HeartNight],
+                               breathing allBreathing: [HeartNight] = [], temperature allTemperature: [HeartNight] = [], now: Date,
                                calendar: Calendar = .current) -> HeartMorning {
         let rhr = oneSource(allResting, now: now, calendar: calendar)
         let hrv = oneSource(allVariability, now: now, calendar: calendar)
@@ -109,8 +127,76 @@ public enum HeartSignals {
             hrvRecent = average
             if let hrvBase { low = average <= hrvBase.value * 0.9 }
         }
-        return HeartMorning(usual: base?.value, lastTwo: lastTwo, raised: raised, variabilityLow: low,
-                            variabilityRecent: hrvRecent, variabilityUsual: hrvBase?.value)
+        // Or the sturdier way (Plews): the 7-day rolling HRV under the usual by more than half the athlete's own
+        // day-to-day spread. Only ever an extra way to the same sign.
+        if !low { low = rollingVariabilityLow(hrv, now: now, calendar: calendar) }
+        var morning = HeartMorning(usual: base?.value, lastTwo: lastTwo, raised: raised, variabilityLow: low,
+                                   variabilityRecent: hrvRecent, variabilityUsual: hrvBase?.value)
+        let breaths = oneSource(allBreathing, now: now, calendar: calendar)
+        morning.breathingRaised = nightsAbove(breaths, now: now, floor: 1.0, spreadTimes: 1, calendar: calendar)
+        let wrist = oneSource(allTemperature, now: now, calendar: calendar)
+        morning.temperatureRaised = nightsAbove(wrist, now: now, floor: 0.5, spreadTimes: 0, calendar: calendar)
+        return morning
+    }
+
+    /// Last night and the one before both above the usual (median of the 28 nights before them, 14+ needed) by at
+    /// least max(`floor`, `spreadTimes` × the athlete's own standard deviation). Nights are dated by their morning.
+    static func nightsAbove(_ series: [HeartNight], now: Date, floor: Double, spreadTimes: Double, calendar: Calendar) -> Bool {
+        let today = calendar.startOfDay(for: now)
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+              let lastNight = series.last(where: { calendar.isDate($0.date, inSameDayAs: today) })?.value,
+              let nightBefore = series.last(where: { calendar.isDate($0.date, inSameDayAs: yesterday) })?.value,
+              let base = usual(series, before: yesterday, calendar: calendar),
+              let from = calendar.date(byAdding: .day, value: -baselineNights, to: yesterday) else { return false }
+        let values = series.filter { $0.date >= from && $0.date < yesterday }.map(\.value)
+        let mean = values.reduce(0, +) / Double(values.count)
+        let spread = (values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(max(1, values.count - 1))).squareRoot()
+        let threshold = base.value + max(floor, spreadTimes * spread)
+        return lastNight >= threshold && nightBefore >= threshold
+    }
+
+    /// The 7 days to yesterday (at least 4 with a reading) average ln(HRV) under the 28 days before them by more
+    /// than half their own standard deviation (Plews 2012: rolling means, the athlete's own band).
+    static func rollingVariabilityLow(_ series: [HeartNight], now: Date, calendar: Calendar) -> Bool {
+        let today = calendar.startOfDay(for: now)
+        guard let weekStart = calendar.date(byAdding: .day, value: -7, to: today),
+              let baseStart = calendar.date(byAdding: .day, value: -baselineNights, to: weekStart) else { return false }
+        let week = series.filter { $0.date >= weekStart && $0.date < today && $0.value > 0 }.map { log($0.value) }
+        let base = series.filter { $0.date >= baseStart && $0.date < weekStart && $0.value > 0 }.map { log($0.value) }
+        guard week.count >= 4, base.count >= minimumNights else { return false }
+        let baseMean = base.reduce(0, +) / Double(base.count)
+        let spread = (base.map { ($0 - baseMean) * ($0 - baseMean) }.reduce(0, +) / Double(base.count - 1)).squareRoot()
+        let weekMean = week.reduce(0, +) / Double(week.count)
+        // At least 5 % lower too: a watch whose readings barely move would otherwise fire on noise.
+        return weekMean < baseMean - max(0.5 * spread, 0.05)
+    }
+
+    /// Several flat mornings and the body agreeing (research F, owner OK 2026-12-02): two or more body signs this
+    /// morning, and the athlete's own energy under their usual on 3 of their last 5 answered check-ins. The usual
+    /// is the median of the answered check-ins before those five (needs 7). Only ever suggests easier days.
+    public static func flat(_ morning: HeartMorning, energies: [(date: Date, value: Int)], now: Date, calendar: Calendar = .current) -> Bool {
+        guard morning.signs >= 2 else { return false }
+        let ordered = energies.filter { $0.date <= now && $0.value > 0 }.sorted { $0.date < $1.date }
+        guard let from = calendar.date(byAdding: .day, value: -35, to: now) else { return false }
+        let recent = ordered.suffix(5)
+        guard recent.count == 5, let first = recent.first, first.date >= calendar.date(byAdding: .day, value: -8, to: now) ?? now else { return false }
+        let before = ordered.dropLast(5).filter { $0.date >= from }.map(\.value).sorted()
+        guard before.count >= 7 else { return false }
+        let usual = Double(before[before.count / 2] + before[(before.count - 1) / 2]) / 2
+        return recent.filter { Double($0.value) <= usual - 1 }.count >= 3
+    }
+
+    /// The twin's HRV line: the usual on this watch and how it moved over two months (a change of 10 % or more,
+    /// 14+ days at both ends). No value is called good or bad (T14).
+    public static func variabilityKnowledge(_ all: [HeartNight], now: Date, calendar: Calendar = .current) -> (usual: Double?, was: Double?, days: Int) {
+        let hrv = oneSource(all, now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        let nowUsual = usual(hrv, before: today, calendar: calendar)
+        let then = calendar.date(byAdding: .day, value: -56, to: today).flatMap { usual(hrv, before: $0, calendar: calendar) }
+        let days = hrv.filter { $0.date < today && $0.date >= (calendar.date(byAdding: .day, value: -baselineNights, to: today) ?? today) }.count
+        guard let nowUsual else { return (nil, nil, days) }
+        guard let then, abs(then.value - nowUsual.value) >= 0.1 * then.value else { return (nowUsual.value, nil, days) }
+        return (nowUsual.value, then.value, days)
     }
 
     /// The check-in's energy guess from the heart: nothing without a usual
@@ -118,7 +204,7 @@ public enum HeartSignals {
     /// otherwise "good", which the athlete confirms or changes.
     public static func energyPrefill(_ morning: HeartMorning) -> Int? {
         // A usual and both recent days measured — no reading, no guess (T1, T3).
-        guard morning.usual != nil, morning.lastTwo.count == 2, !morning.raised, !morning.variabilityLow else { return nil }
+        guard morning.usual != nil, morning.lastTwo.count == 2, morning.signs == 0 else { return nil }
         return 4
     }
 

@@ -8,11 +8,16 @@ enum HeartStore {
     /// Day → device → value.
     static let restingKey = "health.heart.resting.v2"
     static let variabilityKey = "health.heart.variability.v2"
+    /// Breathing rate and wrist temperature during sleep (research D), by morning.
+    static let breathingKey = "health.night.breathing.v1"
+    static let temperatureKey = "health.night.temperature.v1"
     /// Enough for a 28-night usual now and two months ago.
     static let keepDays = 100
 
     static var resting: [HeartNight] { load(restingKey) }
     static var variability: [HeartNight] { load(variabilityKey) }
+    static var breathing: [HeartNight] { load(breathingKey) }
+    static var temperature: [HeartNight] { load(temperatureKey) }
 
     /// Reads the last 90 days from Health (any watch or band that writes
     /// there). When anything new arrived, the plan and Home redraw with it.
@@ -21,16 +26,21 @@ enum HeartStore {
         guard HealthKitManager.shared.isAvailable, !DemoData.isEnabled else { return }
         let rhr = await HealthKitManager.shared.dailyBySource(resting: true, days: 90)
         let hrv = await HealthKitManager.shared.dailyBySource(resting: false, days: 90)
+        let breaths = await HealthKitManager.shared.nightlyBySource(temperature: false, days: 60)
+        let wrist = await HealthKitManager.shared.nightlyBySource(temperature: true, days: 60)
         let restingChanged = save(rhr, key: restingKey)
         let variabilityChanged = save(hrv, key: variabilityKey)
-        let changed = restingChanged || variabilityChanged
+        let breathingChanged = save(breaths, key: breathingKey, decimals: 10)
+        let temperatureChanged = save(wrist, key: temperatureKey, decimals: 100)
+        let changed = restingChanged || variabilityChanged || breathingChanged || temperatureChanged
         if changed { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) }
         #endif
     }
 
     /// This morning, read the careful way.
     static func morning(now: Date = .now, calendar: Calendar = .current) -> HeartMorning {
-        HeartSignals.morning(restingHeartRate: resting, variability: variability, now: now, calendar: calendar)
+        HeartSignals.morning(restingHeartRate: resting, variability: variability, breathing: breathing, temperature: temperature,
+                             now: now, calendar: calendar)
     }
 
     private static func load(_ key: String) -> [HeartNight] {
@@ -53,12 +63,12 @@ enum HeartStore {
     /// Merges what Health returned (it may hold less than we kept: a reset
     /// phone, a watch unpaired) and drops days older than `keepDays`.
     /// Returns whether anything changed; writes only then.
-    private static func save(_ nights: [HeartNight], key: String) -> Bool {
+    private static func save(_ nights: [HeartNight], key: String, decimals: Double = 10) -> Bool {
         guard !nights.isEmpty else { return false }
         let before = UserDefaults.standard.dictionary(forKey: key) as? [String: [String: Double]] ?? [:]
         var values = before
         for night in nights where night.value > 0 {
-            values[DayKey.of(night.date), default: [:]][night.source ?? "unknown"] = (night.value * 10).rounded() / 10
+            values[DayKey.of(night.date), default: [:]][night.source ?? "unknown"] = (night.value * decimals).rounded() / decimals
         }
         let cutoff = DayKey.of(Calendar.current.date(byAdding: .day, value: -keepDays, to: .now) ?? .now)
         values = values.filter { $0.key >= cutoff }
