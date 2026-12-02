@@ -499,6 +499,8 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Watch app on hold: it stays in the project and must keep compiling (Shared/Sources builds into
   it — wrap iPhone-only SwiftUI like `Menu` in `#if os(iOS)`), but no Watch features, design work
   or Watch-specific fixes unless the owner asks. Never let the Watch shape or slow iPhone work.
+- Don't hold TestFlight for `check.yml`'s "Watch app build" job (owner, 2026-12-02: "Fuck the watch build"): when the
+  iPhone build, tests and UI tests are green and only the Watch job failed or was cancelled, dispatch anyway.
 
 ## Working rules
 - Every milestone ships with real, reachable UI — no headless engine code, no
