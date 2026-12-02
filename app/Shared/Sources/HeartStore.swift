@@ -19,7 +19,8 @@ enum HeartStore {
     static var breathing: [HeartNight] { load(breathingKey) }
     static var temperature: [HeartNight] { load(temperatureKey) }
 
-    /// Reads the last 90 days from Health (any watch or band that writes
+    /// Reads the last 90 days of resting heart rate and HRV and 60 nights of
+    /// breathing rate and wrist temperature from Health (any watch or band that writes
     /// there). When anything new arrived, the plan and Home redraw with it.
     static func refresh() async {
         #if canImport(HealthKit)

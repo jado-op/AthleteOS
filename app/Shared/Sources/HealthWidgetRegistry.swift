@@ -99,13 +99,15 @@ public enum HealthRecovery {
         public var heartRate: SignalReading?
         public var variability: SignalReading?
         public var recovery: WearableRead.Recovery?
+        /// Signs behind the word that aren't the two numbers (breathing, temperature, the week's HRV).
+        public var otherSigns: [String] = []
 
         /// The numbers behind the word.
         public var lines: [String] {
             var lines: [String] = []
             if let heartRate { lines.append(WearableRead.heartRateLine(heartRate)) }
             if let variability { lines.append(WearableRead.variabilityLine(variability)) }
-            return lines
+            return lines + otherSigns
         }
     }
 
@@ -119,6 +121,6 @@ public enum HealthRecovery {
             now: now, calendar: calendar)
         let heart = morning.lastTwo.last.map { SignalReading(today: $0, usual: morning.usual) }
         let hrv = morning.variabilityRecent.map { SignalReading(today: $0, usual: morning.variabilityUsual) }
-        return Reading(heartRate: heart, variability: hrv, recovery: WearableRead.recovery(morning))
+        return Reading(heartRate: heart, variability: hrv, recovery: WearableRead.recovery(morning), otherSigns: morning.otherSignLines)
     }
 }

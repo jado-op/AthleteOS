@@ -28,7 +28,7 @@ enum TwinKnowledgeStore {
                    "\(practices.hashValue)", "\(HealthWorkoutInbox.revision)", "\(AthleteContextStore.revision)",
                    "\(HeartStore.resting.count)\(HeartStore.resting.last?.value ?? 0)", "\(MeasuredSleepStore.all().count)",
                    "\(HeartStore.variability.count)\(HeartStore.variability.last?.value ?? 0)",
-                   "\(HeartStore.breathing.count)\(HeartStore.temperature.count)"].joined(separator: "|")
+                   "\(HeartStore.morning(now: now, calendar: calendar).signs)"].joined(separator: "|")
         if let cache, cache.key == key { return cache.knowledge }
         let knowledge = TwinKnowledgeEngine.build(input(athlete, state: state, now: now, calendar: calendar), calendar: calendar)
         cache = (key, knowledge)

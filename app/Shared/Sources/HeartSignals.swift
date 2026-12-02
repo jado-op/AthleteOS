@@ -8,6 +8,9 @@ import Foundation
 /// - One night is noise. A resting heart rate above usual by at least
 ///   max(3 bpm, 5%) on the last **two** nights is a sign (T3); HRV at least
 ///   10% below usual over three days is a second sign.
+/// - Since 2026-12-02 (research D–F): breathing rate and wrist temperature during
+///   sleep (two nights over the usual) and a 7-day rolling HRV are signs too;
+///   any two give the note, temperature never counts alone.
 /// - It never diagnoses (T8): "your body is working harder than usual" —
 ///   hard training, short sleep, stress or a cold starting. It shows only in
 ///   the morning check-in, never as a push, and the plan changes only
@@ -39,8 +42,24 @@ public struct HeartMorning: Sendable, Equatable {
     /// its own (a cycle, a warm room) — it only counts next to another one.
     public var temperatureRaised: Bool = false
 
-    /// How many body signs agree this morning (resting heart rate, HRV, breathing, temperature).
-    public var signs: Int { [raised, variabilityLow, breathingRaised, temperatureRaised].filter { $0 }.count }
+    /// HRV was low by the 7-day rolling rule (not the 3-day one): said "this week".
+    public var variabilityLowWeek: Bool = false
+
+    /// How many body signs agree this morning (resting heart rate, HRV, breathing, temperature). Temperature counts
+    /// only next to another sign — a warm room or a cycle phase alone changes nothing.
+    public var signs: Int {
+        let core = [raised, variabilityLow, breathingRaised].filter { $0 }.count
+        return core + (temperatureRaised && core > 0 ? 1 : 0)
+    }
+
+    /// The plain lines behind the signs that aren't resting heart rate (for the recovery card).
+    public var otherSignLines: [String] {
+        var lines: [String] = []
+        if variabilityLowWeek { lines.append("Heart rate variability lower than your usual this week.") }
+        if breathingRaised { lines.append("Breathing rate in your sleep above your usual two nights.") }
+        if temperatureRaised, signs > 0 { lines.append("Wrist temperature above your usual two nights.") }
+        return lines
+    }
 
     /// The check-in's note, calm, with the numbers — only when two signs
     /// agree (T8). One sign alone stays quiet; it only stops the app
@@ -57,7 +76,7 @@ public struct HeartMorning: Sendable, Equatable {
         if breathingRaised { parts.append("breathing rate higher") }
         if temperatureRaised { parts.append("wrist temperature higher") }
         let list = parts.count == 2 ? "\(parts[0]) and \(parts[1])" : parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "")
-        return "Your watch saw your \(list) than your usual over the last nights. " + ending
+        return "Your watch saw your \(list) than your usual over the last few days. " + ending
     }
 }
 
@@ -129,11 +148,13 @@ public enum HeartSignals {
         }
         // Or the sturdier way (Plews): the 7-day rolling HRV under the usual by more than half the athlete's own
         // day-to-day spread. Only ever an extra way to the same sign.
-        if !low { low = rollingVariabilityLow(hrv, now: now, calendar: calendar) }
-        var morning = HeartMorning(usual: base?.value, lastTwo: lastTwo, raised: raised, variabilityLow: low,
+        let week = !low && rollingVariabilityLow(hrv, now: now, calendar: calendar)
+        var morning = HeartMorning(usual: base?.value, lastTwo: lastTwo, raised: raised, variabilityLow: low || week,
                                    variabilityRecent: hrvRecent, variabilityUsual: hrvBase?.value)
+        morning.variabilityLowWeek = week
         let breaths = oneSource(allBreathing, now: now, calendar: calendar)
-        morning.breathingRaised = nightsAbove(breaths, now: now, floor: 1.0, spreadTimes: 1, calendar: calendar)
+        // A fixed floor, never widened by the athlete's own spread (a noisy history must not make it fire less).
+        morning.breathingRaised = nightsAbove(breaths, now: now, floor: 1.0, spreadTimes: 0, calendar: calendar)
         let wrist = oneSource(allTemperature, now: now, calendar: calendar)
         morning.temperatureRaised = nightsAbove(wrist, now: now, floor: 0.5, spreadTimes: 0, calendar: calendar)
         return morning

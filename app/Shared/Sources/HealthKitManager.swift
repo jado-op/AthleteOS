@@ -138,6 +138,8 @@ public final class HealthKitManager: @unchecked Sendable {
         var perDay: [String: [Double]] = [:]
         var dates: [String: Date] = [:]
         for (date, source, value) in samples {
+            // A night runs 18:00 → noon (the app's one night window); a reading between noon and 18:00 is no night's.
+            if byMorning, (12..<18).contains(calendar.component(.hour, from: date)) { continue }
             let day = calendar.startOfDay(for: byMorning ? date.addingTimeInterval(12 * 3600) : date)
             let key = "\(day.timeIntervalSince1970)|\(source)"
             perDay[key, default: []].append(value)

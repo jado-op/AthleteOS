@@ -490,7 +490,7 @@ public enum TwinKnowledgeEngine {
         guard input.bodyFlat else { return .none }
         return .line(KnowledgeLine(id: "body.flat", area: .body,
                                    text: "The last few days you've felt flatter than usual, and your body signs agree. An easier few days may help. If it keeps going, talk to your athletic trainer or a doctor.",
-                                   basis: "Your energy answers and your watch's night readings, compared only with you"))
+                                   basis: "Your energy answers and your watch's readings, compared only with you"))
     }
 
     /// The athlete's usual HRV on their watch and how it moved over two months (research E): their own number,

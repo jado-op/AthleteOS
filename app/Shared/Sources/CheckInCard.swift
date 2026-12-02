@@ -753,7 +753,7 @@ enum QuickCheckIn {
         DayStatusStore.status() == .active
             && PainStore.report() == nil
             && AthleteContextStore.questions().isEmpty
-            // Either heart sign (raised resting HR, low HRV): ask, don't assume "normal".
+            // Any body sign (resting HR, HRV, breathing; temperature only with another): ask, don't assume "normal".
             && HeartStore.morning(now: now).signs == 0
             && usual(athlete, now: now) != nil
     }
