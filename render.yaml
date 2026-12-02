@@ -1,0 +1,26 @@
+# Render blueprint: the developer portal (devportal/README.md).
+services:
+  - type: web
+    name: athleteos-devportal
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: master
+    dockerfilePath: ./devportal/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    # Rebuild only when the engine, the content, the docs or the portal change.
+    buildFilter:
+      paths:
+        - app/Shared/Sources/**
+        - content/src/**
+        - content/scripts/**
+        - devportal/**
+        - docs/**
+        - CLAUDE.md
+        - tools/engine-sources.sh
+        - render.yaml
+    envVars:
+      - key: DEVPORTAL_PASSWORD
+        sync: false

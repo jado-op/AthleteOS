@@ -15,24 +15,8 @@ H=${1:-/tmp/aos-engine-harness}
 rm -rf "$H"
 mkdir -p "$H/Sources/Engine" "$H/Tests/EngineTests"
 
-for f in CatalogueModels ExerciseProfile SportDemands WorkoutEngine GymFocus DayChoice ConditioningEngine SessionBuilder PlanExplanation \
-         PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan \
-         CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
-         CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching \
-         AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage LiveSet PushUps WeekBalance SportLanguage \
-         Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles; do
-  ln -s "$SRC/$f.swift" "$H/Sources/Engine/$(basename "$f").swift"
-done
-# App-only lines stripped.
-grep -v "KnowledgeReleaseStore" "$SRC/CatalogueStore.swift" > "$H/Sources/Engine/CatalogueStore.swift"
-awk '/^\/\/\/ Today.s workouts with today.s pain/{exit} {print}' "$SRC/PainFilter.swift" > "$H/Sources/Engine/PainFilter.swift"
-{ echo "import Foundation"; awk '/^public enum LessonPicker/,/^}/' "$SRC/CampusToday.swift"; } > "$H/Sources/Engine/LessonPicker.swift"
-{
-  echo "import Foundation"
-  awk '/^public enum PainArea/,/^}/' "$SRC/DailyLoop.swift"
-  awk '/^public struct EveningSignal/,/^}/' "$SRC/DailyLoop.swift"
-  awk '/^public struct Dose: Codable/,/^}/' "$SRC/AthleteModels.swift"
-} > "$H/Sources/Engine/Shims.swift"
+# The engine sources: one list, shared with the developer portal (devportal/).
+"$REPO/tools/engine-sources.sh" "$H/Sources/Engine" link
 
 for t in WorkoutEngineTests TrainingRulesTests ReflectionInsightTests CampusLessonTests TodayPlanTests TwinAnalysisTests TellParserTests IntakeDraftTests MuscleTrainingTests SleepMathTests GymFocusTests ProgressionEngineTests WearableSignalsTests HealthInsightsTests WorkoutTaggingTests TwinWeekTests AthleteContextTests WorkoutVoiceTests PlanBecauseTests TrainingCalendarTests PlanRecordTests PlanChangesTests TwinKnowledgeTests PracticeRoutineTests HeartSignalsTests TwinPageTests LiveSetTests PushUpTests PushUpLoadTests WeekBalanceTests SportLanguageTests; do
   ln -s "$TESTS/$t.swift" "$H/Tests/EngineTests/$t.swift"

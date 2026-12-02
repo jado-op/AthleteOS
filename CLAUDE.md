@@ -606,6 +606,13 @@ Reading files, CI logs or the GitHub API needs no lock.
   rclone remote once configured), uptime + backup check every 5 min (`uptime.sh`). Their
   secrets and the alert address live in `/root/.config`, never in the repo.
 
+## Developer portal (owner, 2026-12-03)
+- `devportal/` on Render (`render.yaml`, free plan, password `DEVPORTAL_PASSWORD` set in Render only): ecosystem,
+  sports, a workout matrix and a scenario lab that runs the app's real engine (`devportal/engine/Sources/aos-engine/main.swift`
+  compiled with the app's sources). `tools/engine-sources.sh` holds the one list of Foundation-only engine files for both
+  the portal and `tools/engine-harness.sh`: a new engine file goes there. A new `TrainingDay` input belongs in the lab too
+  (`Scenario` in main.swift, the form in `devportal/public/app.js`).
+
 ## Cloud sessions (claude.ai/code)
 - No `gh` CLI: use the GitHub MCP tools (e.g. dispatch `testflight.yml` via actions_run_trigger).
 - Node 22 is available: `npm test` in `content/` and `backend/` runs locally.

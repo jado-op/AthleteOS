@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AthleteOS Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>AthleteOS <span class="muted">Developer</span></div>
+  <nav id="tabs">
+    <button data-tab="overview" class="on">Ökosystem</button>
+    <button data-tab="sports">Sportarten</button>
+    <button data-tab="matrix">Workouts</button>
+    <button data-tab="lab">Szenario-Labor</button>
+    <button data-tab="docs">Doku</button>
+  </nav>
+  <div class="build muted" id="build"></div>
+</header>
+
+<main>
+  <!-- Ökosystem -->
+  <section id="overview" class="tab on">
+    <h1>Wie AthleteOS zusammenhängt</h1>
+    <p class="lead">Von den Inhalten über den Algorithmus bis aufs Handy. Tippe auf einen Baustein für Details und die Dateien dahinter.</p>
+    <div id="counts" class="counts"></div>
+    <div id="eco" class="eco"></div>
+    <div id="eco-detail" class="panel eco-detail"></div>
+    <h2>Der Tag eines Athleten im Algorithmus</h2>
+    <ol id="flow" class="flow"></ol>
+  </section>
+
+  <!-- Sportarten -->
+  <section id="sports" class="tab">
+    <h1>Sportarten</h1>
+    <div class="toolbar">
+      <input id="sport-search" type="search" placeholder="Sportart suchen" aria-label="Sportart suchen">
+      <label class="check"><input type="checkbox" id="sport-featured" checked> Nur die 29 Hauptsportarten</label>
+    </div>
+    <div class="split">
+      <div id="sport-list" class="list"></div>
+      <div id="sport-detail" class="panel"></div>
+    </div>
+  </section>
+
+  <!-- Workouts-Matrix -->
+  <section id="matrix" class="tab">
+    <h1>Welches Workout wann?</h1>
+    <p class="lead">Der echte Algorithmus für jede Hauptsportart in sechs typischen Situationen (16 Jahre, Fortgeschritten, volles Gym). Tippe auf eine Zelle für die Übungen.</p>
+    <div class="legend" id="type-legend"></div>
+    <div class="matrix-wrap"><table id="matrix-table" class="matrix"></table></div>
+    <div id="matrix-detail" class="panel"></div>
+  </section>
+
+  <!-- Labor -->
+  <section id="lab" class="tab">
+    <h1>Szenario-Labor</h1>
+    <p class="lead">Stell einen Tag zusammen und schau, wie der Algorithmus der App entscheidet. Es läuft genau der Code aus <code>app/Shared/Sources</code>.</p>
+    <div class="lab">
+      <form id="lab-form" class="panel lab-form" autocomplete="off"></form>
+      <div class="lab-out">
+        <div class="lab-actions">
+          <button id="run" class="primary">Algorithmus ausführen</button>
+          <button id="pin" class="quiet" disabled>Als Vergleich merken</button>
+          <button id="unpin" class="quiet" hidden>Vergleich löschen</button>
+          <button id="share" class="quiet">Link kopieren</button>
+        </div>
+        <div id="result" class="result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Doku -->
+  <section id="docs" class="tab">
+    <h1>Doku aus dem Repo</h1>
+    <div class="split">
+      <div id="doc-list" class="list"></div>
+      <article id="doc-body" class="panel doc"></article>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

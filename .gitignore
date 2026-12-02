@@ -36,3 +36,8 @@ app/Shared/Sources/Generated/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Developer portal: engine sources copied in at build time
+devportal/engine/Sources/aos-engine/*
+!devportal/engine/Sources/aos-engine/main.swift
+devportal/engine/.build/

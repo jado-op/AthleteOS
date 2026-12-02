@@ -1,0 +1,10 @@
+# Only what devportal/Dockerfile needs (applies to this Dockerfile only; the backend has its own).
+**
+!content/
+content/node_modules
+content/dist
+!app/Shared/Sources/
+!tools/engine-sources.sh
+!devportal/
+!docs/
+!CLAUDE.md
