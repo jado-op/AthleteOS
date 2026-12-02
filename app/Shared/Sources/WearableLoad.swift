@@ -20,7 +20,7 @@ public enum WearableLoad {
     }
 
     public static func isHard(_ workout: ExternalWorkout, age: Int) -> Bool {
-        let effort = effort(averageHeartRate: workout.averageHeartRate, minutes: workout.minutes, age: age)
+        let effort = workout.effort(age: age)
         return (effort >= 7 && workout.minutes >= 30) || workout.minutes >= 75
     }
 
@@ -52,8 +52,8 @@ public enum WearableLoad {
                                    age: Int, calendar: Calendar = .current) -> PracticeLog? {
         guard let workout = workouts.first(where: { overlaps($0, practice: practice, day: day, calendar: calendar) && $0.minutes >= 20 })
         else { return nil }
-        let effort = effort(averageHeartRate: workout.averageHeartRate, minutes: workout.minutes, age: age)
-        let hard = min(5, max(1, (effort + 1) / 2))
+        let effort = workout.effort(age: age)
+        let hard = PracticeLog.hard(fromRPE: effort)
         return PracticeLog(day: DayKey.of(day, calendar: calendar), sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
                            minutes: workout.minutes, note: "From your \(workout.device)")
     }
@@ -63,6 +63,8 @@ public enum WearableLoad {
 /// is never backed up to the server).
 public enum ExternalWorkoutStore {
     static let key = "health.externalWorkouts"
+    /// New workouts arrived from Health while the app runs (an observer wake).
+    public static let changed = Notification.Name("ExternalWorkoutStore.changed")
 
     public static var recent: [ExternalWorkout] {
         get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([ExternalWorkout].self, from: $0) } ?? [] }

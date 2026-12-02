@@ -155,8 +155,11 @@ public enum WeekBalance {
     public static func legImpact(activity: String) -> LegImpact {
         switch activity {
         case "Run", "Track", "Hike", "Stairs", "Jump rope": return .impact
-        case "Ride", "Row", "Elliptical", "Cross-country ski", "Climb", "Cardio": return .smooth
-        case "Swim", "Water fitness": return .none
+        case "Ride", "Row", "Elliptical", "Cross-country ski", "Climb", "Cardio",
+             "Downhill ski", "Snowboard", "Snow sports", "Skate": return .smooth
+        // Sports that barely load the legs (and water sports): no leg hold.
+        case "Swim", "Water fitness", "Water polo", "Water sports", "Paddle", "Surf", "Sailing", "Archery", "Bowling",
+             "Equestrian", "Curling", "Golf": return .none
         default: return WorkoutTagging.kind(ofActivity: activity) == .sport ? .impact : .none
         }
     }

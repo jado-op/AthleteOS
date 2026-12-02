@@ -109,11 +109,18 @@ extension HealthKitManager {
     /// source merged so overlaps count once, never "in bed"), when sleep
     /// started and ended, and the stages from the device that recorded most.
     public func healthNights(days: Int = 14, calendar: Calendar = .current) async throws -> [HealthNight] {
-        #if canImport(HealthKit)
-        guard isAvailable else { return [] }
         let today = calendar.startOfDay(for: .now)
         guard let first = calendar.date(byAdding: .day, value: -(days - 1), to: today) else { return [] }
-        let predicate = HKQuery.predicateForSamples(withStart: first.addingTimeInterval(-6 * 3600), end: .now, options: [])
+        return try await healthNights(from: first, to: .now, calendar: calendar)
+    }
+
+    /// The nights whose mornings fall from `first` on, read until `end`. One definition of a night everywhere
+    /// (`HealthNights.build`: the longest sleep of each morning, naps never add hours) — the plan, the twin
+    /// and the Health card read the same hours.
+    public func healthNights(from first: Date, to end: Date, calendar: Calendar = .current) async throws -> [HealthNight] {
+        #if canImport(HealthKit)
+        guard isAvailable else { return [] }
+        let predicate = HKQuery.predicateForSamples(withStart: first.addingTimeInterval(-12 * 3600), end: end, options: [])
         let store = self.store
         let samples: [SleepStages.Sample] = try await withCheckedThrowingContinuation { continuation in
             let query = HKSampleQuery(sampleType: HKCategoryType(.sleepAnalysis), predicate: predicate,
@@ -323,6 +330,24 @@ extension HealthKitManager {
         case .skatingSports: "Skate"
         case .surfingSports: "Surf"
         case .paddleSports: "Paddle"
+        // Every sport AthleteOS knows gets its own name, so it never falls to "Workout" (Health's Other).
+        case .fencing: "Fencing"
+        case .squash: "Squash"
+        case .racquetball: "Racquetball"
+        case .pickleball: "Pickleball"
+        case .archery: "Archery"
+        case .sailing: "Sailing"
+        case .equestrianSports: "Equestrian"
+        case .bowling: "Bowling"
+        case .cricket: "Cricket"
+        case .discSports: "Disc sports"
+        case .waterPolo: "Water polo"
+        case .australianFootball: "Australian football"
+        case .curling: "Curling"
+        case .snowSports: "Snow sports"
+        case .waterSports: "Water sports"
+        case .stepTraining: "Step"
+        case .swimBikeRun: "Triathlon"
         default: "Workout"
         }
     }
@@ -384,19 +409,13 @@ extension HealthKitManager {
         let start = Calendar.current.date(byAdding: .day, value: -days, to: Calendar.current.startOfDay(for: .now)) ?? .now
         let predicate = HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
         let own = Self.ownBundlePrefix
-        let bpm = HKUnit.count().unitDivided(by: .minute())
         let store = self.store
         let result: (added: [ExternalWorkout], deleted: Set<String>, anchor: HKQueryAnchor?) = await withCheckedContinuation { continuation in
             let query = HKAnchoredObjectQuery(type: HKObjectType.workoutType(), predicate: predicate, anchor: anchor,
                                               limit: HKObjectQueryNoLimit) { _, samples, deleted, newAnchor, _ in
                 let added = (samples as? [HKWorkout] ?? [])
                     .filter { !$0.sourceRevision.source.bundleIdentifier.hasPrefix(own) }
-                    .map { workout in
-                        ExternalWorkout(start: workout.startDate, end: workout.endDate,
-                                        activity: HealthKitManager.activityName(workout.workoutActivityType),
-                                        averageHeartRate: workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: bpm),
-                                        source: workout.sourceRevision.source.name, id: workout.uuid.uuidString)
-                    }
+                    .map(HealthKitManager.external)
                 continuation.resume(returning: (added, Set((deleted ?? []).map(\.uuid.uuidString)), newAnchor))
             }
             store.execute(query)
@@ -404,7 +423,7 @@ extension HealthKitManager {
         if let newAnchor = result.anchor, let data = try? NSKeyedArchiver.archivedData(withRootObject: newAnchor, requiringSecureCoding: true) {
             UserDefaults.standard.set(data, forKey: key)
         }
-        return (result.added, result.deleted)
+        return (await enrich(result.added), result.deleted)
         #else
         return ([], [])
         #endif

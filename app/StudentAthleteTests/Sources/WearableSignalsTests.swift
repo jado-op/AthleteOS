@@ -48,6 +48,8 @@ final class WearableSignalsTests: XCTestCase {
                        "Resting heart rate 51, your usual.")
         XCTAssertEqual(WearableRead.variabilityLine(SignalReading(today: 70, usual: 60)), "Variability 70 ms, above your usual 60.")
         XCTAssertEqual(WearableRead.variabilityLine(SignalReading(today: 61, usual: 60)), "Variability 61 ms, your usual.")
+        XCTAssertNil(WearableRead.ownSleepLine([]))
+        XCTAssertFalse(WearableRead.ownSleepLine(series([8.5, 9, 7.5]))!.contains("Teens"), "no population value on the sleep card")
         XCTAssertNil(WearableRead.sleepLine([]))
         XCTAssertEqual(WearableRead.sleepLine(series([8.5, 9, 7.5])), "2 of 3 nights at 8 hours or more. Right where your body builds.")
     }

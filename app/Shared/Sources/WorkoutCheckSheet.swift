@@ -23,7 +23,7 @@ struct WorkoutCheckSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
-    enum Step: Hashable { case practice, effort, trained, split, hurt, pain, done }
+    enum Step: Hashable { case practice, what, effort, distance, trained, split, hurt, pain, done }
 
     @State private var step: Step = .effort
     @State private var rating: Int?
@@ -48,6 +48,15 @@ struct WorkoutCheckSheet: View {
     @State private var practiceKind: String?
     /// Saved as practice when the sheet closes: the workout is deleted then, not while "Saved." still shows it.
     @State private var practicePending = false
+    /// Health said little about it ("Workout", "Cardio"): ask what it was (owner, 2026-12-02).
+    @State private var asksWhat = false
+    /// What the athlete said it was ("Run", "Strength training"…); nil: as Health named it.
+    @State private var chosenActivity: String?
+    /// Kilometres: from Health, else what the athlete typed (nil: not said).
+    @State private var healthDistance: Double?
+    @State private var distanceText = ""
+    /// The effort the athlete already gave on the watch (Apple's Workout app): their answer, not asked again.
+    @State private var ratedOnWatch = false
 
     private var words: SportLanguage { SportLanguage.of(sportSlug, format: formatSlug) }
 
@@ -62,7 +71,17 @@ struct WorkoutCheckSheet: View {
         return session.notes
     }
 
-    private var activity: String { (notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout" }
+    private var healthActivity: String { (notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout" }
+    private var activity: String { chosenActivity ?? healthActivity }
+
+    /// Activities where distance is the detail that matters (not which muscles).
+    private static let distanceActivities: Set<String> = ["Run", "Ride", "Swim", "Walk", "Hike", "Row"]
+    private var isDistanceActivity: Bool { Self.distanceActivities.contains(activity) }
+    /// Typed distance in km (swims typed in metres).
+    private var typedKm: Double? {
+        guard let value = Double(distanceText.replacingOccurrences(of: ",", with: ".")), value > 0 else { return nil }
+        return activity == "Swim" ? value / 1000 : value
+    }
 
     private var device: String {
         let parts = (notes ?? "").components(separatedBy: " · from your ")
@@ -76,8 +95,39 @@ struct WorkoutCheckSheet: View {
     }
 
     private var steps: [Step] {
-        (asksPractice ? [.practice] : []) + [.effort] + (wasPractice ? [] : [.trained] + (regions.count > 1 ? [.split] : []))
-            + [.hurt] + (hurt ? [.pain] : []) + [.done]
+        var list: [Step] = asksPractice ? [.practice] : []
+        if asksWhat, !wasPractice { list.append(.what) }
+        if !ratedOnWatch { list.append(.effort) }
+        if !wasPractice {
+            if isDistanceActivity {
+                if healthDistance == nil { list.append(.distance) }
+            } else {
+                list += [.trained] + (regions.count > 1 ? [.split] : [])
+            }
+        }
+        return list + [.hurt] + (hurt ? [.pain] : []) + [.done]
+    }
+
+    private var isFirst: Bool { steps.first == step }
+    private func goNext() {
+        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return }
+        go(steps[index + 1])
+    }
+    private var back: (() -> Void)? {
+        guard let index = steps.firstIndex(of: step), index > 0 else { return nil }
+        let previous = steps[index - 1]
+        return { go(previous) }
+    }
+
+    /// Ask me later · Not training, under the first question.
+    private var firstPageButtons: some View {
+        ButtonRow {
+            Button(action: later) { Label("Ask me later", systemImage: "clock") }
+                .buttonStyle(.secondary)
+            Button { confirmingRemove = true } label: { Label("Not training", systemImage: "xmark.circle") }
+                .buttonStyle(.secondary)
+        }
+        .padding(.top, 6)
     }
 
     private var progress: Double {
@@ -87,7 +137,10 @@ struct WorkoutCheckSheet: View {
     private var answer: WorkoutTagging.Answer {
         var picked: [GymRegion: WorkoutTagging.Band] = [:]
         for region in regions { picked[region] = bands[region] ?? defaultBand }
-        return WorkoutTagging.Answer(rating: rating, regions: picked, cardio: cardio, hurt: hurt, exercises: exercises.map(\.slug))
+        var answer = WorkoutTagging.Answer(rating: rating, regions: picked, cardio: cardio, hurt: hurt, exercises: exercises.map(\.slug))
+        answer.activity = chosenActivity
+        answer.distanceKm = healthDistance == nil ? typedKm : nil
+        return answer
     }
 
     var body: some View {
@@ -136,42 +189,55 @@ struct WorkoutCheckSheet: View {
                     Button {
                         wasPractice = false
                         practiceKind = nil
-                        go(.effort)
+                        goNext()
                     } label: {
                         OptionRow(title: "No, my own workout", subtitle: nil, systemImage: "figure.run", isSelected: false)
                     }
                     .buttonStyle(.pressable)
                 }
-                ButtonRow {
-                    Button(action: later) { Label("Ask me later", systemImage: "clock") }
-                        .buttonStyle(.secondary)
-                    Button { confirmingRemove = true } label: { Label("Not training", systemImage: "xmark.circle") }
-                        .buttonStyle(.secondary)
+                firstPageButtons
+            }
+        case .what:
+            QuestionPage(progress: progress, question: "What did you do?",
+                         hint: "Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail.",
+                         buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
+                if isFirst { workoutCard }
+                VStack(spacing: 8) {
+                    ForEach(Self.whatChoices, id: \.activity) { choice in
+                        Button { pick(choice.activity) } label: {
+                            OptionRow(title: choice.title, subtitle: choice.detail, systemImage: choice.symbol, isSelected: chosenActivity == choice.activity)
+                        }
+                        .buttonStyle(.pressable)
+                    }
                 }
-                .padding(.top, 6)
+                if isFirst { firstPageButtons }
             }
         case .effort:
             QuestionPage(progress: progress, question: wasPractice ? "How hard was \(practiceNoun)?" : "How hard was it overall?",
                          hint: "Think of the whole session, not just the end.",
                          buttonTitle: rating == nil ? nil : "Next", onClose: later,
-                         onBack: asksPractice ? { go(.practice) } : nil,
-                         onButton: { go(wasPractice ? .hurt : .trained) }, tone: .training) {
-                if !asksPractice { workoutCard }
+                         onBack: back, onButton: goNext, tone: .training) {
+                if isFirst { workoutCard }
                 effortScale
-                if !asksPractice {
-                    ButtonRow {
-                        Button(action: later) { Label("Ask me later", systemImage: "clock") }
-                            .buttonStyle(.secondary)
-                        Button { confirmingRemove = true } label: { Label("Not training", systemImage: "xmark.circle") }
-                            .buttonStyle(.secondary)
-                    }
-                    .padding(.top, 6)
+                if isFirst { firstPageButtons }
+            }
+        case .distance:
+            QuestionPage(progress: progress, question: "How far did you \(Self.distanceVerb(activity))?",
+                         hint: "Your watch didn't save a distance. Leave it empty if you're not sure.",
+                         buttonTitle: typedKm == nil ? "Skip" : "Next", onClose: later, onBack: back, onButton: goNext, tone: .training) {
+                if isFirst { workoutCard }
+                distanceField
+                if let pace = paceLine(km: typedKm) {
+                    Text(pace)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
             }
         case .trained:
             QuestionPage(progress: progress, question: "What did it train?", hint: "Tick everything that worked. Your gym plan rests what you trained.",
-                         buttonTitle: "Next", buttonEnabled: !regions.isEmpty || cardio, onClose: later, onBack: { go(.effort) },
-                         onButton: { go(regions.count > 1 ? .split : .hurt) }, tone: .training) {
+                         buttonTitle: "Next", buttonEnabled: !regions.isEmpty || cardio, onClose: later, onBack: back,
+                         onButton: goNext, tone: .training) {
+                if isFirst { workoutCard }
                 regionGrid
                 Button { cardio.toggle() } label: {
                     OptionRow(title: "Mostly running or cardio", subtitle: "Counts for your legs, a little easier", systemImage: "heart.fill",
@@ -182,14 +248,15 @@ struct WorkoutCheckSheet: View {
             }
         case .split:
             QuestionPage(progress: progress, question: "Which part worked hardest?", hint: "Each part rests as long as its effort needs.",
-                         buttonTitle: "Next", onClose: later, onBack: { go(.trained) }, onButton: { go(.hurt) }, tone: .training) {
+                         buttonTitle: "Next", onClose: later, onBack: back, onButton: goNext, tone: .training) {
                 ForEach([GymRegion.lower, .upper, .core].filter { regions.contains($0) }, id: \.self) { region in
                     bandPicker(region)
                 }
             }
         case .hurt:
             QuestionPage(progress: progress, question: "Did anything hurt?", hint: "Pain, not the usual muscle burn.",
-                         buttonTitle: nil, onClose: later, onBack: { go(wasPractice ? .effort : regions.count > 1 ? .split : .trained) }, tone: .training) {
+                         buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
+                if isFirst { workoutCard }
                 HStack(spacing: 10) {
                     Button { hurt = false; save() } label: {
                         IconTile(symbol: "checkmark.circle.fill", title: "All good", detail: "Nothing hurt", tint: AuraTone.game.mark, isSelected: false)
@@ -200,6 +267,7 @@ struct WorkoutCheckSheet: View {
                     }
                     .buttonStyle(.pressable)
                 }
+                if isFirst { firstPageButtons }
             }
         case .pain:
             QuestionPage(progress: progress, question: "Where does it hurt?", hint: "Tap every spot. This goes into today's pain check.",
@@ -256,6 +324,7 @@ struct WorkoutCheckSheet: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 22) {
                     stat("\(minutes)", unit: "min")
+                    if let healthDistance { stat(healthDistance < 10 ? String(format: "%.1f", healthDistance) : "\(Int(healthDistance.rounded()))", unit: "km") }
                     if let heartRate { stat("\(heartRate)", unit: "bpm avg") }
                 }
             }
@@ -437,7 +506,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.85))
                     }
-                    Text("\(minutes) min of \(activity.lowercased()), counted as today's training.")
+                    Text("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { String(format: ", %.1f km", $0) } ?? ""), counted as today's training.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
@@ -491,15 +560,22 @@ struct WorkoutCheckSheet: View {
         seen = Seen(minutes: session.minutes, start: session.startedAt, notes: session.notes)
         asksPractice = startStep == .effort && HealthWorkoutInbox.answer(for: session) == nil
             && HealthWorkoutInbox.mightBePractice(session, sportSlug: sportSlug)
-        step = asksPractice ? .practice : startStep
+        // Health saved it without saying what it was: ask (owner, 2026-12-02).
+        asksWhat = startStep == .effort && ["Workout", "Cardio", "Cross training"].contains(healthActivity)
+        let external = session.healthKitWorkoutId.flatMap { id in ExternalWorkoutStore.recent.first { $0.id == id } }
+        healthDistance = external?.distanceKm
+        if HealthWorkoutInbox.answer(for: session) == nil, let rated = external?.ratedEffort {
+            // Rated on the watch already: that is the athlete's answer, not asked again.
+            rating = rated
+            ratedOnWatch = startStep == .effort
+        }
+        step = steps.first ?? startStep
+        if startStep != .effort { step = startStep }
         if regions.isEmpty { regions = WorkoutTagging.guessedRegions(activity: activity) }
         if WorkoutTagging.kind(ofActivity: activity) == .cardio { cardio = true }
         // The import's heart-rate estimate, shown as a hint, never pre-picked.
         if HealthWorkoutInbox.answer(for: session) == nil { estimate = session.sessionRPE }
-        if let id = session.healthKitWorkoutId,
-           let average = ExternalWorkoutStore.recent.first(where: { $0.id == id })?.averageHeartRate {
-            heartRate = Int(average.rounded())
-        }
+        if let average = external?.averageHeartRate { heartRate = Int(average.rounded()) }
         if DemoData.isEnabled, startStep != .effort {
             rating = 7
             regions = [.lower, .core]
@@ -518,7 +594,74 @@ struct WorkoutCheckSheet: View {
     private func answerPractice(_ kind: String?) {
         wasPractice = true
         practiceKind = kind
-        go(.effort)
+        goNext()
+    }
+
+    // MARK: What it was, how far
+
+    private struct WhatChoice { let activity: String; let title: String; let detail: String?; let symbol: String }
+
+    /// For a workout Health saved without detail: the athlete says what it was.
+    private static let whatChoices: [WhatChoice] = [
+        WhatChoice(activity: "Strength training", title: "Gym or strength", detail: "Then: which muscles or exercises", symbol: "dumbbell.fill"),
+        WhatChoice(activity: "Run", title: "Run", detail: "Then: how far", symbol: "figure.run"),
+        WhatChoice(activity: "Ride", title: "Bike ride", detail: "Then: how far", symbol: "figure.outdoor.cycle"),
+        WhatChoice(activity: "Swim", title: "Swim", detail: "Then: how far", symbol: "figure.pool.swim"),
+        WhatChoice(activity: "Cardio", title: "Other cardio", detail: "Rower, bike machine, circuits…", symbol: "heart.fill"),
+        WhatChoice(activity: "Mobility", title: "Stretching or mobility", detail: nil, symbol: "figure.flexibility"),
+    ]
+
+    private func pick(_ choice: String) {
+        chosenActivity = choice
+        // What it usually trains, ticked again for the new activity (the athlete can change it).
+        regions = WorkoutTagging.guessedRegions(activity: choice)
+        cardio = WorkoutTagging.kind(ofActivity: choice) == .cardio
+        exercises = []
+        bands = [:]
+        goNext()
+    }
+
+    static func distanceVerb(_ activity: String) -> String {
+        switch activity {
+        case "Ride": "ride"
+        case "Swim": "swim"
+        case "Row": "row"
+        case "Walk", "Hike": "go"
+        default: "run"
+        }
+    }
+
+    private var distanceField: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            TextField(activity == "Swim" ? "1500" : "5.0", text: $distanceText)
+                .font(.system(size: 44, weight: .light).monospacedDigit())
+                .foregroundStyle(AppTheme.ink)
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+                .frame(maxWidth: 180)
+            Text(activity == "Swim" ? "m" : "km")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    /// "5:30 min per km" for runs and walks, "24 km/h" for rides, "2:05 per 100 m" for swims.
+    private func paceLine(km: Double?) -> String? {
+        guard let km, km > 0, minutes > 0 else { return nil }
+        switch activity {
+        case "Ride": return "About \(Int((km / (Double(minutes) / 60)).rounded())) km/h"
+        case "Swim":
+            let per100 = Double(minutes) * 60 / (km * 10)
+            return "About \(Int(per100) / 60):\(String(format: "%02d", Int(per100) % 60)) per 100 m"
+        default:
+            let perKm = Double(minutes) * 60 / km
+            guard perKm < 60 * 60 else { return nil }
+            return "About \(Int(perKm) / 60):\(String(format: "%02d", Int(perKm) % 60)) min per km"
+        }
     }
 
     private func save() {

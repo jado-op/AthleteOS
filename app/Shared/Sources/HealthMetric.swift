@@ -98,7 +98,7 @@ public enum HealthMetric: String, CaseIterable, Sendable, Codable {
     public var meaning: String {
         switch self {
         case .exerciseMinutes:
-            "Minutes of movement at least as hard as a brisk walk. Teens are advised about 60 a day, sport included."
+            "Minutes of movement at least as hard as a brisk walk, sport included."
         case .steps: "Every step your phone, watch or band counted, each counted once even when several devices record."
         case .distance: "How far you walked and ran, outside of any bike or swim."
         case .flightsClimbed: "Floors you climbed on foot, about three metres each."

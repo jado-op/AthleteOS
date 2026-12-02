@@ -7,8 +7,12 @@ import Foundation
 @MainActor
 enum TwinInputBuilder {
     static func input(athlete: Athlete, state: AcademyState, now: Date = .now, calendar: Calendar = .current) -> TwinInput {
+        // Sleep: the hours Health measured that night when it has them (exact, the same nights the plan reads),
+        // else what the check-in said.
+        let measured = MeasuredSleepStore.all()
         let mornings = athlete.checkIns.map {
-            TwinInput.Morning(date: $0.date, sleepHours: $0.sleepHours.flatMap { $0 > 0 ? $0 : nil }, energy: $0.energy, soreness: $0.soreness,
+            TwinInput.Morning(date: $0.date, sleepHours: measured[DayKey.of($0.date, calendar: calendar)] ?? $0.sleepHours.flatMap { $0 > 0 ? $0 : nil },
+                              energy: $0.energy, soreness: $0.soreness,
                               stress: $0.stress, assumed: OneTapCheckIns.isWholeDay($0.date, calendar: calendar),
                               assumedItems: OneTapCheckIns.items(on: $0.date, calendar: calendar))
         }
@@ -41,9 +45,17 @@ enum TwinInputBuilder {
         }
         let loads = athlete.sessions.map { TwinInput.Load(date: $0.startedAt, minutes: $0.minutes, rpe: $0.sessionRPE) }
         let evenings = CompetitionStore.evenings()
+        // A game the watch recorded gives its real minutes and measured effort; the athlete's own effort wins,
+        // and "didn't play" stays 0.
+        let watched = HealthWorkoutInbox.gameWorkouts
         let gameLoads = athlete.competitions.compactMap { game -> TwinInput.Load? in
-            guard let evening = evenings[game.id], evening.rpe != nil || evening.played == GameEvening.Played.benched else { return nil }
-            return TwinInput.Load(date: game.date, minutes: evening.minutes, rpe: evening.rpe)
+            let watch = watched[game.id].flatMap { $0.count == 2 ? (minutes: $0[0], effort: $0[1]) : nil }
+            if let evening = evenings[game.id], evening.rpe != nil || evening.played == GameEvening.Played.benched {
+                let minutes = evening.played == GameEvening.Played.benched ? 0 : (watch?.minutes ?? evening.minutes)
+                return TwinInput.Load(date: game.date, minutes: minutes, rpe: evening.rpe ?? watch?.effort)
+            }
+            guard let watch else { return nil }
+            return TwinInput.Load(date: game.date, minutes: watch.minutes, rpe: watch.effort)
         }
         var built = TwinInput(mornings: mornings, games: athlete.competitions.map(\.date), sessions: athlete.sessions.map(\.startedAt),
                          lifts: lifts, tests: results, reflections: reflections, practices: practices, loads: loads, intake: state.intake,

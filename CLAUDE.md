@@ -551,6 +551,20 @@ Reading files, CI logs or the GitHub API needs no lock.
   Answers feed the twin too: body map (`HealthWorkoutInbox.bodyMapSets`), "Ready for hard work again", weekly minutes × effort.
   Health's "Other" ("Workout") counts from 15 min only with a working heart rate (average ≥ 60% of max), else 45 min like a
   walk (owner, 2026-12-01: "counting a 15 minute walk as a workout is not really good"); the import covers today + 2 days (`importDays`). Me → Apple Health lists the
+  **Health data, step 1** (owner, 2026-12-02: "do all of it", `docs/HEALTH-DATA-RESEARCH.md` A–C): every sport has its Health
+  name (fencing, squash, cricket… never "Workout"); board/water sports are no leg load, ski/snowboard/skate smooth
+  (`WeekBalance.legImpact`). Effort without a rating: the athlete's own Workout-app rating (`workoutEffortScore`, iOS 18,
+  their answer — the check skips the effort question), else time in heart-rate zones from the workout's HR series
+  (`WorkoutTagging.byMinute` / `zoneEffort`, Edwards, needs a series with no gap > 2 min), never below the average-HR
+  effort (`measuredEffort`; `ExternalWorkout.effort(age:)`). One copy per session across sources (> 50 % overlap, richest
+  copy first). A Health workout that was a game (timed overlap, or a sport workout that day) goes to the game, never a
+  workout (`HealthWorkoutInbox.gameWorkouts`: its minutes and effort feed the twin's weekly load; the athlete's own effort
+  wins). One night definition everywhere (`healthNights(from:to:)`, longest sleep, naps never add); `TwinAnalysis` reads
+  Health nights; Health screens show no population values (no "Teens need 8–10", no WHO goal line). New Health workouts
+  import as they arrive (`ExternalWorkoutStore.changed`). **What did you do?** (owner: "apple shares you did a 30 min
+  exercise… the app will ask you what did you do"): "Workout"/"Cardio"/"Cross training" ask Gym · Run · Bike ride · Swim ·
+  Other cardio · Mobility; gym → muscles or exercises; run/ride/swim/walk/hike/row → "How far?" when the watch saved no
+  distance (km, swims in m, with pace; skippable) instead of the muscle question. The session takes the named activity.
   **Was it practice?** (owner, 2026-12-02: "it could be that the workout was the team practice on that day so you should ask
   that"): a Health workout outside the practice window is asked "Was this your practice?" first (sport's words; one row per
   kind, "Yes · Dry land") when that day could have had practice — a schedule practice day, no schedule yet, or a sport

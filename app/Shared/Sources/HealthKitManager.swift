@@ -54,6 +54,9 @@ public final class HealthKitManager: @unchecked Sendable {
         types.insert(HKSeriesType.workoutRoute())
         #endif
         for metric in HealthMetric.allCases { types.insert(metric.quantityType) }
+        types.insert(HKQuantityType(.heartRate))
+        // The athlete's own effort rating from Apple's Workout app (their answer, never asked twice).
+        if #available(iOS 18.0, watchOS 11.0, *) { types.insert(HKQuantityType(.workoutEffortScore)) }
         return types
     }
     #endif
@@ -91,55 +94,16 @@ public final class HealthKitManager: @unchecked Sendable {
         #endif
     }
 
-    /// One value per day (the day's average) over the last `days` days,
-    /// oldest first: the twin's resting heart rate and variability lines.
-    public func dailyRestingHeartRate(days: Int = 28) async -> [TwinPoint] {
-        #if canImport(HealthKit)
-        await dailyAverages(HKQuantityType(.restingHeartRate), unit: HKUnit.count().unitDivided(by: .minute()), days: days)
-        #else
-        return []
-        #endif
-    }
-
-    public func dailyVariability(days: Int = 28) async -> [TwinPoint] {
-        #if canImport(HealthKit)
-        await dailyAverages(HKQuantityType(.heartRateVariabilitySDNN), unit: .secondUnit(with: .milli), days: days)
-        #else
-        return []
-        #endif
-    }
-
     /// Hours asleep for each of the last `days` nights that has data, dated by
-    /// the morning; oldest first.
+    /// the morning; oldest first. One read, the same nights as the Health card.
     public func sleepNights(days: Int = 14, now: Date = .now, calendar: Calendar = .current) async -> [TwinPoint] {
-        var nights: [TwinPoint] = []
         let today = calendar.startOfDay(for: now)
-        for back in (0..<days).reversed() {
-            guard let morning = calendar.date(byAdding: .day, value: -back, to: today) else { continue }
-            if let hours = await sleepHours(forNightEnding: morning, calendar: calendar) {
-                nights.append(TwinPoint(date: morning, value: hours))
-            }
-        }
-        return nights
+        guard let first = calendar.date(byAdding: .day, value: -(days - 1), to: today),
+              let nights = try? await healthNights(from: first, to: now, calendar: calendar) else { return [] }
+        return nights.filter { $0.morning >= first && $0.morning <= today }.map { TwinPoint(date: $0.morning, value: $0.asleepHours) }
     }
 
     #if canImport(HealthKit)
-    private func dailyAverages(_ type: HKQuantityType, unit: HKUnit, days: Int, calendar: Calendar = .current) async -> [TwinPoint] {
-        guard isAvailable else { return [] }
-        let today = calendar.startOfDay(for: .now)
-        guard let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) else { return [] }
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: [])
-        let samples: [(Date, Double)] = await withCheckedContinuation { continuation in
-            let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
-                continuation.resume(returning: (samples as? [HKQuantitySample] ?? []).map { ($0.startDate, $0.quantity.doubleValue(for: unit)) })
-            }
-            store.execute(query)
-        }
-        var perDay: [Date: [Double]] = [:]
-        for (date, value) in samples { perDay[calendar.startOfDay(for: date), default: []].append(value) }
-        return perDay.sorted { $0.key < $1.key }.map { TwinPoint(date: $0.key, value: $0.value.reduce(0, +) / Double($0.value.count)) }
-    }
-
     /// One value per day **per device** (the day's average from that source),
     /// so a new watch or a second band never looks like a change in the body
     /// (`HeartSignals` compares one device with itself).
@@ -196,73 +160,12 @@ public final class HealthKitManager: @unchecked Sendable {
     /// merging overlapping iPhone/Watch samples. nil when there is no data
     /// or no permission.
     public func sleepHours(forNightEnding morning: Date = .now, calendar: Calendar = .current) async -> Double? {
-        #if canImport(HealthKit)
-        guard isAvailable else { return nil }
         let day = calendar.startOfDay(for: morning)
-        guard
-            let start = calendar.date(byAdding: .hour, value: -6, to: day),
-            let end = calendar.date(byAdding: .hour, value: 12, to: day)
-        else { return nil }
-
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
-        let asleepValues = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
-        let intervals: [SleepInterval] = await withCheckedContinuation { continuation in
-            let query = HKSampleQuery(
-                sampleType: HKCategoryType(.sleepAnalysis), predicate: predicate,
-                limit: HKObjectQueryNoLimit, sortDescriptors: nil
-            ) { _, samples, _ in
-                let asleep = (samples as? [HKCategorySample] ?? [])
-                    .filter { asleepValues.contains($0.value) }
-                    .map { SleepInterval(start: $0.startDate, end: $0.endDate) }
-                continuation.resume(returning: asleep)
-            }
-            store.execute(query)
-        }
-        guard !intervals.isEmpty else { return nil }
-        let hours = SleepMath.asleepHours(intervals.map { ($0.start, $0.end) })
-        return hours > 0 ? hours : nil
-        #else
-        return nil
-        #endif
-    }
-
-    /// Last night's sleep by stage (deep, REM, core), from the device that
-    /// recorded the most of it. nil without staged data or permission.
-    public func sleepStages(forNightEnding morning: Date = .now, calendar: Calendar = .current) async -> SleepStages? {
-        #if canImport(HealthKit)
-        guard isAvailable else { return nil }
-        let day = calendar.startOfDay(for: morning)
-        guard
-            let start = calendar.date(byAdding: .hour, value: -6, to: day),
-            let end = calendar.date(byAdding: .hour, value: 12, to: day)
-        else { return nil }
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
-        let samples: [SleepStages.Sample] = await withCheckedContinuation { continuation in
-            let query = HKSampleQuery(
-                sampleType: HKCategoryType(.sleepAnalysis), predicate: predicate,
-                limit: HKObjectQueryNoLimit, sortDescriptors: nil
-            ) { _, samples, _ in
-                let staged = (samples as? [HKCategorySample] ?? []).compactMap { sample -> SleepStages.Sample? in
-                    guard let value = HKCategoryValueSleepAnalysis(rawValue: sample.value) else { return nil }
-                    let stage: SleepStages.Stage
-                    switch value {
-                    case .asleepDeep: stage = .deep
-                    case .asleepREM: stage = .rem
-                    case .asleepCore: stage = .core
-                    case .awake: stage = .awake
-                    default: return nil
-                    }
-                    return SleepStages.Sample(start: sample.startDate, end: sample.endDate, stage: stage,
-                                              source: sample.sourceRevision.source.bundleIdentifier)
-                }
-                continuation.resume(returning: staged)
-            }
-            store.execute(query)
-        }
-        return SleepStages.from(samples)
-        #else
-        return nil
-        #endif
+        // The night belongs to its morning; a sleep that ends by 14:00 is in (a lie-in stays one night).
+        let end = min(day.addingTimeInterval(14 * 3600), max(morning, .now))
+        guard let nights = try? await healthNights(from: day, to: end, calendar: calendar),
+              let night = nights.first(where: { calendar.isDate($0.morning, inSameDayAs: day) }) else { return nil }
+        return night.asleepHours > 0 ? night.asleepHours : nil
     }
 
     /// Workouts other apps and devices wrote (a run on the watch, a WHOOP
@@ -273,26 +176,101 @@ public final class HealthKitManager: @unchecked Sendable {
         guard isAvailable else { return [] }
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: [])
         let own = Bundle.main.bundleIdentifier.map { String($0.split(separator: ".").prefix(3).joined(separator: ".")) } ?? "com.studentathlete.app"
-        let bpm = HKUnit.count().unitDivided(by: .minute())
-        return await withCheckedContinuation { continuation in
+        let workouts: [ExternalWorkout] = await withCheckedContinuation { continuation in
             let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)
             let query = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: predicate, limit: 50, sortDescriptors: [sort]) { _, samples, _ in
                 let workouts = (samples as? [HKWorkout] ?? [])
                     .filter { !$0.sourceRevision.source.bundleIdentifier.hasPrefix(own) }
-                    .map { workout in
-                        ExternalWorkout(
-                            start: workout.startDate, end: workout.endDate,
-                            activity: HealthKitManager.activityName(workout.workoutActivityType),
-                            averageHeartRate: workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: bpm),
-                            source: workout.sourceRevision.source.name, id: workout.uuid.uuidString
-                        )
-                    }
+                    .map(HealthKitManager.external)
                 continuation.resume(returning: workouts)
+            }
+            store.execute(query)
+        }
+        return await enrich(workouts)
+        #else
+        return []
+        #endif
+    }
+
+    #if canImport(HealthKit)
+    /// A Health workout as the plan keeps it: times, activity, average heart rate, distance, source.
+    static func external(_ workout: HKWorkout) -> ExternalWorkout {
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        let distanceTypes: [HKQuantityTypeIdentifier] = [.distanceWalkingRunning, .distanceCycling, .distanceSwimming,
+                                                         .distanceDownhillSnowSports]
+        let meters = distanceTypes.lazy
+            .compactMap { workout.statistics(for: HKQuantityType($0))?.sumQuantity()?.doubleValue(for: .meter()) }
+            .first { $0 > 0 }
+        var external = ExternalWorkout(
+            start: workout.startDate, end: workout.endDate,
+            activity: activityName(workout.workoutActivityType),
+            averageHeartRate: workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?.doubleValue(for: bpm),
+            source: workout.sourceRevision.source.name, id: workout.uuid.uuidString
+        )
+        external.distanceKm = meters.map { $0 / 1000 }
+        return external
+    }
+    #endif
+
+    /// Adds what a workout's own samples say (owner, 2026-12-02, docs/HEALTH-DATA-RESEARCH.md B): the heart-rate
+    /// series as time in zones (`WorkoutTagging.zoneEffort`), and the effort the athlete rated on the watch itself
+    /// (Workout app, iOS 18+), which is their own answer.
+    func enrich(_ workouts: [ExternalWorkout]) async -> [ExternalWorkout] {
+        var out: [ExternalWorkout] = []
+        for var workout in workouts {
+            if workout.minutes >= 10 {
+                let samples = await heartRateSeries(from: workout.start, to: workout.end)
+                workout.heartRateByMinute = WorkoutTagging.byMinute(samples, start: workout.start, end: workout.end)
+            }
+            workout.ratedEffort = await ratedEffort(from: workout.start, to: workout.end)
+            out.append(workout)
+        }
+        return out
+    }
+
+    /// Every heart-rate reading between two moments, oldest first.
+    func heartRateSeries(from start: Date, to end: Date) async -> [WorkoutTagging.HeartSample] {
+        #if canImport(HealthKit)
+        guard isAvailable, end > start else { return [] }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: [])
+        let bpm = HKUnit.count().unitDivided(by: .minute())
+        return await withCheckedContinuation { continuation in
+            let sort = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+            let query = HKSampleQuery(sampleType: HKQuantityType(.heartRate), predicate: predicate, limit: HKObjectQueryNoLimit,
+                                      sortDescriptors: [sort]) { _, samples, _ in
+                continuation.resume(returning: (samples as? [HKQuantitySample] ?? []).map {
+                    WorkoutTagging.HeartSample(date: $0.startDate, bpm: $0.quantity.doubleValue(for: bpm))
+                })
             }
             store.execute(query)
         }
         #else
         return []
+        #endif
+    }
+
+    /// The effort (1–10) the athlete gave this workout in Apple's Workout app; nil when none (or before iOS 18).
+    func ratedEffort(from start: Date, to end: Date) async -> Int? {
+        #if canImport(HealthKit)
+        guard isAvailable else { return nil }
+        if #available(iOS 18.0, watchOS 11.0, *) {
+            // The rating is saved for the workout's own time span; a little slack either side.
+            let predicate = HKQuery.predicateForSamples(withStart: start.addingTimeInterval(-60), end: end.addingTimeInterval(3600), options: [])
+            let values: [Double] = await withCheckedContinuation { continuation in
+                let query = HKSampleQuery(sampleType: HKQuantityType(.workoutEffortScore), predicate: predicate, limit: 5,
+                                          sortDescriptors: nil) { _, samples, _ in
+                    continuation.resume(returning: (samples as? [HKQuantitySample] ?? [])
+                        .filter { abs($0.startDate.timeIntervalSince(start)) < 300 }
+                        .map { $0.quantity.doubleValue(for: .appleEffortScore()) })
+                }
+                store.execute(query)
+            }
+            guard let value = values.first, value >= 1 else { return nil }
+            return min(10, Int(value.rounded()))
+        }
+        return nil
+        #else
+        return nil
         #endif
     }
 
@@ -397,6 +375,13 @@ public struct ExternalWorkout: Codable, Sendable, Equatable {
     public var source: String?
     /// The HealthKit sample's UUID (nil in workouts saved before 2026-11-19).
     public var id: String?
+    /// Kilometres, when the device measured distance.
+    public var distanceKm: Double? = nil
+    /// The heart rate minute by minute (`WorkoutTagging.byMinute`); nil when the series doesn't cover the
+    /// workout (many non-Apple devices save only an average).
+    public var heartRateByMinute: [Double]? = nil
+    /// The effort the athlete rated in Apple's Workout app (1–10): their own answer.
+    public var ratedEffort: Int? = nil
 
     public init(start: Date, end: Date, activity: String, averageHeartRate: Double?, source: String? = nil, id: String? = nil) {
         self.start = start
@@ -413,6 +398,14 @@ public struct ExternalWorkout: Codable, Sendable, Equatable {
     }
 
     public var minutes: Int { max(0, Int(end.timeIntervalSince(start) / 60)) }
+
+    /// How hard it was without asking: the athlete's own watch rating, else the heart rate — time in zones
+    /// when the series covers the workout, never below what the average alone says (only ever adds load).
+    public func effort(age: Int) -> Int {
+        if let ratedEffort { return ratedEffort }
+        let average = WearableLoad.effort(averageHeartRate: averageHeartRate, minutes: minutes, age: age)
+        return WorkoutTagging.measuredEffort(zones: heartRateByMinute.flatMap { WorkoutTagging.zoneEffort($0, age: age) }, average: average)
+    }
 }
 
 /// Heart rate over a stretch of time.
@@ -432,9 +425,3 @@ public struct HeartRateSummary: Sendable, Equatable {
     }
 }
 
-/// A Sendable pair of dates, so samples can leave HealthKit's callback
-/// queue without carrying HealthKit objects across isolation boundaries.
-struct SleepInterval: Sendable {
-    let start: Date
-    let end: Date
-}

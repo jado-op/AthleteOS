@@ -23,7 +23,7 @@ public enum WorkoutTagging {
         switch activity {
         case "Strength training", "Core", "HIIT", "Cross training": .strength
         case "Run", "Ride", "Swim", "Row", "Elliptical", "Stairs", "Jump rope", "Hike", "Cross-country ski", "Climb",
-             "Cardio", "Track", "Water fitness": .cardio
+             "Cardio", "Track", "Water fitness", "Step", "Triathlon": .cardio
         case "Walk", "Yoga", "Pilates", "Mobility", "Golf", "Workout": .light
         default: .sport
         }
@@ -149,6 +149,10 @@ public enum WorkoutTagging {
         public var hurt: Bool?
         /// Exercises picked instead of (or as well as) regions.
         public var exercises: [String]
+        /// What it was, when Health didn't say ("Run", "Strength training"); nil: as Health named it.
+        public var activity: String? = nil
+        /// Kilometres the athlete gave when the watch saved none.
+        public var distanceKm: Double? = nil
 
         public init(rating: Int? = nil, regions: [GymRegion: Band] = [:], cardio: Bool = false, hurt: Bool? = nil,
                     exercises: [String] = []) {
@@ -230,6 +234,72 @@ public enum WorkoutTagging {
         case (.core, .veryHard): 2
         }
     }
+
+    // MARK: Effort from the heart-rate series (owner, 2026-12-02; docs/HEALTH-DATA-RESEARCH.md B)
+
+    /// One heart-rate reading.
+    public struct HeartSample: Sendable, Equatable {
+        public var date: Date
+        public var bpm: Double
+        public init(date: Date, bpm: Double) {
+            self.date = date
+            self.bpm = bpm
+        }
+    }
+
+    /// The heart rate minute by minute (each reading holds until the next one), or nil when the readings don't
+    /// cover the workout: a gap of more than 2 minutes, or none near its start or end. A watch that saves only
+    /// an average gives nil, and the average is used instead.
+    public static func byMinute(_ samples: [HeartSample], start: Date, end: Date) -> [Double]? {
+        let inside = samples.filter { $0.date >= start.addingTimeInterval(-60) && $0.date <= end && $0.bpm > 30 && $0.bpm < 240 }
+            .sorted { $0.date < $1.date }
+        let minutes = Int(end.timeIntervalSince(start) / 60)
+        guard minutes >= 10, let first = inside.first, let last = inside.last,
+              first.date.timeIntervalSince(start) <= 120, end.timeIntervalSince(last.date) <= 120 else { return nil }
+        for (a, b) in zip(inside, inside.dropFirst()) where b.date.timeIntervalSince(a.date) > 120 { return nil }
+        var sums = [Double](repeating: 0, count: minutes)
+        var weights = [Double](repeating: 0, count: minutes)
+        for (index, sample) in inside.enumerated() {
+            let from = max(sample.date, start)
+            let to = min(index + 1 < inside.count ? inside[index + 1].date : end, end)
+            var t = from
+            while t < to {
+                let minute = Int(t.timeIntervalSince(start) / 60)
+                guard minute < minutes else { break }
+                let minuteEnd = start.addingTimeInterval(Double(minute + 1) * 60)
+                let piece = min(to, minuteEnd).timeIntervalSince(t)
+                sums[minute] += sample.bpm * piece
+                weights[minute] += piece
+                t = min(to, minuteEnd)
+            }
+        }
+        guard !weights.contains(where: { $0 <= 0 }) else { return nil }
+        return zip(sums, weights).map { $0 / $1 }
+    }
+
+    /// Effort 1–10 from time in heart-rate zones (Edwards' summated zones: 50–60 % of max = 1 … 90–100 % = 5,
+    /// below 50 % = 0; the time-weighted mean zone × 2). Max = 208 − 0.7 × age, as everywhere in the app.
+    /// Catches the sprints an average hides in a team session (Buchheit 2014). Nil under 10 minutes.
+    public static func zoneEffort(_ byMinute: [Double], age: Int) -> Int? {
+        guard byMinute.count >= 10 else { return nil }
+        let maximum = 208 - 0.7 * Double(age)
+        let zones = byMinute.map { bpm -> Double in
+            switch bpm / maximum {
+            case ..<0.5: 0
+            case ..<0.6: 1
+            case ..<0.7: 2
+            case ..<0.8: 3
+            case ..<0.9: 4
+            default: 5
+            }
+        }
+        let mean = zones.reduce(0, +) / Double(zones.count)
+        return min(10, max(1, Int((mean * 2).rounded())))
+    }
+
+    /// The measured effort: time in zones when known, never below what the average heart rate says
+    /// (personal data only ever adds load, never takes a caution away).
+    public static func measuredEffort(zones: Int?, average: Int) -> Int { max(zones ?? 0, average) }
 
     /// Ask only on the day of the workout or the day after: a recall after
     /// 24 h is no longer trustworthy.

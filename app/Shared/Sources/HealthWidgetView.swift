@@ -118,7 +118,7 @@ struct HealthMetricCard: View {
                     }
                     Spacer(minLength: 0)
                 }
-                HealthChart(series: series, usual: summary.usual, goal: metric.dailyGoal, tint: metric.tint, selected: $selected)
+                HealthChart(series: series, usual: summary.usual, goal: nil, tint: metric.tint, selected: $selected)
                     .frame(height: 96)
                 Text(summary.line())
                     .font(.subheadline)
@@ -408,7 +408,7 @@ struct HealthSleepWidget: View {
                 .frame(height: 110)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Sleep each night, the last two weeks")
-                if let line = WearableRead.sleepLine(nights.suffix(14).map { TwinPoint(date: $0.morning, value: $0.asleepHours) }) {
+                if let line = WearableRead.ownSleepLine(nights.suffix(14).map { TwinPoint(date: $0.morning, value: $0.asleepHours) }) {
                     Text(line)
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -693,7 +693,7 @@ struct HealthMetricDetail: View {
                         BigFigure((metric.showsDeviation && value > 0 ? "+" : "") + metric.format(value), unit: metric.unit(), size: 64)
                     }
                     HealthPlate(tint: metric.tint) {
-                        HealthChart(series: series, usual: summary.usual, goal: metric.dailyGoal, tint: metric.tint, selected: $selected)
+                        HealthChart(series: series, usual: summary.usual, goal: nil, tint: metric.tint, selected: $selected)
                             .frame(height: 180)
                     }
                     Text(summary.line())

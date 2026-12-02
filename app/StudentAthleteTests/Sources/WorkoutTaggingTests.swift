@@ -131,4 +131,59 @@ final class WorkoutTaggingTests: XCTestCase {
         XCTAssertEqual(WorkoutTagging.feel(5), "Talking only in short phrases.")
         XCTAssertEqual(WorkoutTagging.symbol(forActivity: "Run"), "figure.run")
     }
+
+    // MARK: Effort from the heart-rate series (owner, 2026-12-02)
+
+    private func series(_ bpms: [Double], every seconds: Double = 5, from start: Date) -> [WorkoutTagging.HeartSample] {
+        bpms.enumerated().map { WorkoutTagging.HeartSample(date: start.addingTimeInterval(Double($0.offset) * seconds), bpm: $0.element) }
+    }
+
+    func testHeartRateByMinuteNeedsAFullSeries() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let end = start.addingTimeInterval(20 * 60)
+        let full = series(Array(repeating: 150, count: 240), from: start)
+        XCTAssertEqual(WorkoutTagging.byMinute(full, start: start, end: end)?.count, 20)
+        XCTAssertEqual(WorkoutTagging.byMinute(full, start: start, end: end)?.first ?? 0, 150, accuracy: 0.01)
+        // A 5-minute hole: not a series to trust; the average is used instead.
+        let holed = full.filter { $0.date < start.addingTimeInterval(300) || $0.date > start.addingTimeInterval(600) }
+        XCTAssertNil(WorkoutTagging.byMinute(holed, start: start, end: end))
+        // Only an average saved (no readings): nil.
+        XCTAssertNil(WorkoutTagging.byMinute([], start: start, end: end))
+        // Under 10 minutes: nil.
+        XCTAssertNil(WorkoutTagging.byMinute(full, start: start, end: start.addingTimeInterval(8 * 60)))
+    }
+
+    func testZoneEffortSeesTheSprintsAnAverageHides() {
+        // Age 16: max ≈ 196.8. Steady at 70–80 % → zone 3 → effort 6.
+        XCTAssertEqual(WorkoutTagging.zoneEffort(Array(repeating: 145, count: 30), age: 16), 6)
+        // Intermittent team session: half the minutes at 95 %, half jogging at 61 % — the average (78 %) says 6.
+        let intermittent = (0..<30).map { $0 % 2 == 0 ? 187.0 : 120.0 }
+        XCTAssertEqual(WorkoutTagging.zoneEffort(intermittent, age: 16), 7)
+        XCTAssertNil(WorkoutTagging.zoneEffort(Array(repeating: 150, count: 5), age: 16))
+    }
+
+    func testMeasuredEffortNeverBelowTheAverage() {
+        XCTAssertEqual(WorkoutTagging.measuredEffort(zones: 8, average: 6), 8)
+        XCTAssertEqual(WorkoutTagging.measuredEffort(zones: 4, average: 6), 6)
+        XCTAssertEqual(WorkoutTagging.measuredEffort(zones: nil, average: 5), 5)
+    }
+
+    // MARK: Every sport by its name (owner, 2026-12-02 audit)
+
+    func testSportsHealthUsedToCallWorkout() {
+        for name in ["Fencing", "Squash", "Racquetball", "Pickleball", "Cricket"] {
+            XCTAssertEqual(WorkoutTagging.kind(ofActivity: name), .sport, name)
+            XCTAssertEqual(WorkoutTagging.minimumMinutes(activity: name), 15, name)
+        }
+        XCTAssertEqual(WorkoutTagging.kind(ofActivity: "Triathlon"), .cardio)
+    }
+
+    func testLegImpactOfBoardAndWaterSports() {
+        XCTAssertEqual(WeekBalance.legImpact(activity: "Paddle"), .none)
+        XCTAssertEqual(WeekBalance.legImpact(activity: "Surf"), .none)
+        XCTAssertEqual(WeekBalance.legImpact(activity: "Sailing"), .none)
+        XCTAssertEqual(WeekBalance.legImpact(activity: "Snowboard"), .smooth)
+        XCTAssertEqual(WeekBalance.legImpact(activity: "Downhill ski"), .smooth)
+        XCTAssertEqual(WeekBalance.legImpact(activity: "Squash"), .impact)
+    }
 }

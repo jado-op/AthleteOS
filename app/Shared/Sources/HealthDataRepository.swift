@@ -144,6 +144,8 @@ public enum HealthSync {
                 recent.append(workout)
             }
             ExternalWorkoutStore.recent = recent.filter { $0.start >= cutoff }.sorted { $0.start > $1.start }
+            // The app imports them now (MainTabView), not only on the next open.
+            if !changes.added.isEmpty { NotificationCenter.default.post(name: ExternalWorkoutStore.changed, object: nil) }
         }
     }
 }

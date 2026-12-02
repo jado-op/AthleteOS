@@ -38,7 +38,8 @@ enum MeasuredSleepStore {
         // Nothing back (no permission yet, no watch): try again next open.
         guard !nights.isEmpty else { return }
         UserDefaults.standard.set(today, forKey: "sleep.backfilledDay")
-        for night in nights where known[DayKey.of(night.date, calendar: calendar)] == nil {
+        // Health's own nights win (one definition of a night since 2026-12-02: naps never add hours).
+        for night in nights where known[DayKey.of(night.date, calendar: calendar)] != night.value {
             save(night.value, on: night.date, calendar: calendar)
         }
     }

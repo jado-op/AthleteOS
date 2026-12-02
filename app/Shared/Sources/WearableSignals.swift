@@ -73,7 +73,17 @@ public enum WearableRead {
         return "Variability \(value) ms, \(change > 0 ? "above" : "below") your usual \(Int(usual.rounded()))."
     }
 
-    /// One sentence about the last two weeks of nights.
+    /// One sentence about the last two weeks of nights, against the athlete's own nights only (no population
+    /// value is shown — owner, 2026-11-27). Shown on the Health sleep card.
+    public static func ownSleepLine(_ nights: [TwinPoint]) -> String? {
+        guard !nights.isEmpty else { return nil }
+        let average = nights.map(\.value).reduce(0, +) / Double(nights.count)
+        let longest = nights.map(\.value).max() ?? average
+        let night = nights.count == 1 ? "night" : "nights"
+        return "\(nights.count) \(night), \(SleepMath.label(average)) on average, longest \(SleepMath.label(longest))."
+    }
+
+    /// One sentence about the last two weeks of nights (older wording with a population value; not shown).
     public static func sleepLine(_ nights: [TwinPoint]) -> String? {
         guard !nights.isEmpty else { return nil }
         let average = nights.map(\.value).reduce(0, +) / Double(nights.count)
