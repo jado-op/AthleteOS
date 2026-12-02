@@ -422,6 +422,11 @@ Reading files, CI logs or the GitHub API needs no lock.
   dry land → that day's session is easy movement (`DRY_LAND_TODAY`, also over Home's routine "after practice" request) and the
   week plan puts no gym day on it; erg / indoor trainer → no hard conditioning. Tell: dry-land words start the pre-season only
   in a sentence about the season starting.
+  **Results form** (owner, 2026-12-02: "results form please"; `ResultEntry`, harness): the hub's form follows
+  `SportLanguage.result` — team games Won/Draw/Lost + your score and theirs (typed, the score decides the outcome), racket /
+  combat Won/Lost + sets, races a place and a time, judged sports a score and a place, golf strokes, lifting/shooting/bowling
+  a total, a regatta the place (all optional, nothing preset; place-based results save as `.placed`). "How it went", not "How
+  you played". A tournament adds "Placed" to the chips.
 - Small motion, Home + Workout (owner, 2026-11-30; the twin side waits for its rework): `riseIn(order)` (one fade + 10 pt
   rise on first show, staggered: glance tiles, week tiles), `.notice` transition for Home's notices, glance values and
   "N of M done" roll (`numericText`), a done step's check pops in, the day-complete check bounces once per run, Start

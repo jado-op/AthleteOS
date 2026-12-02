@@ -635,6 +635,24 @@ struct AddGameForm: View {
         onSaved()
     }
 
+    /// Both scores typed: the score decides the outcome (a tap on a chip can still change it).
+    private func scoreDecides() {
+        guard let a = Int(us), let b = Int(them) else { return }
+        outcome = ResultEntry.outcome(us: a, them: b)
+    }
+
+    private func numberField(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text)
+            #if os(iOS)
+            .keyboardType(.numberPad)
+            #endif
+            .multilineTextAlignment(.center)
+            .monospacedDigit()
+            .padding(14)
+            .frame(maxWidth: .infinity)
+            .glassSurface(cornerRadius: 14)
+    }
+
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
@@ -670,8 +688,22 @@ struct CompetitionResultForm: View {
     @Environment(\.dismiss) private var dismiss
     /// Nothing is preset: the twin learns only from what the athlete picks.
     @State private var outcome: CompetitionResult.Outcome?
-    @State private var placement = 1
+    /// Typed, never preset: empty means not said.
+    @State private var placeText = ""
     @State private var score = ""
+    @State private var us = ""
+    @State private var them = ""
+
+    /// How this sport writes a result down (`ResultEntry`, `SportLanguage.Result`).
+    private var shape: ResultEntry.Shape {
+        ResultEntry.shape(SportLanguage.of(competition.sportSlug).result, tournament: competition.kind == .tournament)
+    }
+    private var placeAllowed: Bool { shape.asksPlace && (shape.outcomes.isEmpty || outcome == .placed) }
+    private var canSave: Bool {
+        shape.outcomes.isEmpty
+            ? !placeText.trimmingCharacters(in: .whitespaces).isEmpty || !score.trimmingCharacters(in: .whitespaces).isEmpty
+            : outcome != nil
+    }
     @State private var rating = 0
     @State private var wentWell: Set<String> = []
     @State private var toImprove: Set<String> = []
@@ -682,20 +714,33 @@ struct CompetitionResultForm: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     group("Result") {
-                        HStack(spacing: 8) {
-                            ForEach(CompetitionResult.Outcome.allCases, id: \.self) { option in
-                                chip(option.title, on: outcome == option) { outcome = option }
+                        if !shape.outcomes.isEmpty {
+                            HStack(spacing: 8) {
+                                ForEach(shape.outcomes, id: \.self) { option in
+                                    chip(option.title, on: outcome == option) { outcome = option }
+                                }
                             }
                         }
-                        if outcome == .placed {
-                            Stepper("Place: \(CompetitionCoach.ordinal(placement))", value: $placement, in: 1...200)
-                                .foregroundStyle(AppTheme.ink)
+                        // A team game: your score and theirs, and the score decides won, drawn or lost.
+                        if shape.usThem {
+                            HStack(spacing: 8) {
+                                numberField("You", text: $us)
+                                Text("–").font(.title3).foregroundStyle(AppTheme.secondaryText)
+                                numberField("Them", text: $them)
+                            }
+                            .onChange(of: us) { _, _ in scoreDecides() }
+                            .onChange(of: them) { _, _ in scoreDecides() }
                         }
-                        TextField(outcome == .placed ? "Time or score (optional)" : "Score (optional)", text: $score)
-                            .padding(14)
-                            .glassSurface(cornerRadius: 14)
+                        if let label = shape.valueLabel {
+                            TextField("\(label)\(shape.placeholder.map { ", e.g. \($0)" } ?? "")\(shape.outcomes.isEmpty ? "" : " (optional)")", text: $score)
+                                .padding(14)
+                                .glassSurface(cornerRadius: 14)
+                        }
+                        if placeAllowed {
+                            numberField("Place (optional)", text: $placeText)
+                        }
                     }
-                    group("How you played") {
+                    group("How it went") {
                         HStack(spacing: 10) {
                             ForEach(1...5, id: \.self) { n in
                                 Button { rating = n } label: {
@@ -721,8 +766,8 @@ struct CompetitionResultForm: View {
                     }
                     Button(action: save) { HeroCTALabel("Save") }
                         .buttonStyle(.primary)
-                        .disabled(outcome == nil)
-                        .opacity(outcome == nil ? 0.5 : 1)
+                        .disabled(!canSave)
+                        .opacity(canSave ? 1 : 0.5)
                 }
                 .padding(24)
             }
@@ -745,8 +790,13 @@ struct CompetitionResultForm: View {
                 outcome = existing.outcome
                 // A result Tell made ("we won 3-1") without a rating: the evening's answers fill it.
                 let evening = CompetitionStore.evenings()[competition.id]
-                placement = existing.placement ?? 1
-                score = existing.score ?? ""
+                placeText = existing.placement.map(String.init) ?? ""
+                if shape.usThem, let pair = ResultEntry.usThem(existing.score) {
+                    us = String(pair.us)
+                    them = String(pair.them)
+                } else {
+                    score = existing.score ?? ""
+                }
                 rating = (1...5).contains(existing.rating) ? existing.rating : (evening?.rating ?? 0)
                 wentWell = Set(existing.wentWell.isEmpty ? evening?.wentWell ?? [] : existing.wentWell)
                 toImprove = Set(existing.toImprove.isEmpty ? evening?.toImprove ?? [] : existing.toImprove)
@@ -758,10 +808,17 @@ struct CompetitionResultForm: View {
     private func save() {
         var twinBefore: TwinKnowledge?
         if let athlete { twinBefore = TwinPulse.before(athlete) }
-        guard let outcome else { return }
+        // Place-based sports (a race, a judged routine, a round) are saved as placed; the others need their pick.
+        let picked: CompetitionResult.Outcome? = shape.outcomes.isEmpty ? .placed : outcome
+        guard let outcome = picked else { return }
+        let value: String? = {
+            if shape.usThem, let a = Int(us), let b = Int(them) { return ResultEntry.score(us: a, them: b) }
+            let typed = score.trimmingCharacters(in: .whitespaces)
+            return typed.isEmpty ? nil : typed
+        }()
         CompetitionStore.save(CompetitionResult(
-            id: competition.id, outcome: outcome, placement: outcome == .placed ? placement : nil,
-            score: score.trimmingCharacters(in: .whitespaces).isEmpty ? nil : score.trimmingCharacters(in: .whitespaces),
+            id: competition.id, outcome: outcome, placement: placeAllowed ? Int(placeText.trimmingCharacters(in: .whitespaces)).flatMap { $0 > 0 ? $0 : nil } : nil,
+            score: value,
             rating: rating, wentWell: EveningOptions.areas.filter(wentWell.contains), toImprove: EveningOptions.areas.filter(toImprove.contains),
             note: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : note))
         AcademyEvent.log(.reflectionSubmitted)

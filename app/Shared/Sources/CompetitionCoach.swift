@@ -43,11 +43,66 @@ public struct CompetitionResult: Codable, Equatable, Sendable, Identifiable {
         self.savedAt = savedAt
     }
 
-    /// "Won 2–1", "Placed 3rd · 11.84 s".
+    /// "Won 2–1", "Placed 3rd · 11.84 s", "1:02.45" (a time without a place).
     public var summary: String {
-        var text = outcome == .placed ? "Placed \(placement.map(CompetitionCoach.ordinal) ?? "")" : outcome.title
-        if let score, !score.isEmpty { text += outcome == .placed ? " · \(score)" : " \(score)" }
-        return text.trimmingCharacters(in: .whitespaces)
+        let value = score.flatMap { $0.isEmpty ? nil : $0 }
+        guard outcome == .placed else { return [outcome.title, value].compactMap { $0 }.joined(separator: " ") }
+        let place = placement.map { "Placed \(CompetitionCoach.ordinal($0))" }
+        return [place, value].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
+/// How a result is written down, per sport (owner, 2026-12-01: "results form please", after `SportLanguage.Result`):
+/// a team game is won, drawn or lost with a score against theirs; a match is won or lost with its sets; a race has a
+/// place and a time; judged sports a score and a place; golf its strokes; lifting, shooting and bowling a total.
+public enum ResultEntry {
+    public struct Shape: Equatable, Sendable {
+        /// Chips to pick from; empty: the result is a place and a value (saved as `.placed`).
+        public let outcomes: [CompetitionResult.Outcome]
+        /// Two numbers, yours and theirs ("3–1").
+        public let usThem: Bool
+        /// The one value field ("Time", "Score", "Strokes", "Total", "Sets"); nil: none.
+        public let valueLabel: String?
+        public let placeholder: String?
+        /// A place can be added (always for place-based results; for chips only with "Placed").
+        public let asksPlace: Bool
+    }
+
+    public static func shape(_ result: SportLanguage.Result, tournament: Bool = false) -> Shape {
+        switch result {
+        case .score:
+            return Shape(outcomes: [.win, .draw, .loss] + (tournament ? [.placed] : []), usThem: true,
+                         valueLabel: nil, placeholder: nil, asksPlace: tournament)
+        case .bouts:
+            return Shape(outcomes: [.win, .loss] + (tournament ? [.placed] : []), usThem: false,
+                         valueLabel: "Sets or score", placeholder: "6–4 3–6 7–5", asksPlace: tournament)
+        case .time:
+            return Shape(outcomes: [], usThem: false, valueLabel: "Time", placeholder: "1:02.45", asksPlace: true)
+        case .placing:
+            return Shape(outcomes: [], usThem: false, valueLabel: nil, placeholder: nil, asksPlace: true)
+        case .judged:
+            return Shape(outcomes: [], usThem: false, valueLabel: "Score", placeholder: "38.45", asksPlace: true)
+        case .strokes:
+            return Shape(outcomes: [], usThem: false, valueLabel: "Strokes", placeholder: "74", asksPlace: true)
+        case .total:
+            return Shape(outcomes: [], usThem: false, valueLabel: "Total", placeholder: "185 kg", asksPlace: true)
+        }
+    }
+
+    /// "3–1".
+    public static func score(us: Int, them: Int) -> String { "\(us)–\(them)" }
+
+    /// "3–1", "3-1", "3:1" → (3, 1); nil for anything else (a time, sets).
+    public static func usThem(_ text: String?) -> (us: Int, them: Int)? {
+        guard let text else { return nil }
+        let parts = text.split(whereSeparator: { "–-:".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }
+        guard parts.count == 2, let us = Int(parts[0]), let them = Int(parts[1]) else { return nil }
+        return (us, them)
+    }
+
+    /// A score that decides the outcome: more is a win, the same a draw, less a loss.
+    public static func outcome(us: Int, them: Int) -> CompetitionResult.Outcome {
+        us > them ? .win : us == them ? .draw : .loss
     }
 }
 

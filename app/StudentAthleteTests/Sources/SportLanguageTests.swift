@@ -134,3 +134,42 @@ final class SportWordsTellTests: XCTestCase {
         XCTAssertFalse(german.contains { if case .season = $0 { true } else { false } }, "\(german)")
     }
 }
+
+/// The result form follows the sport (owner, 2026-12-01: "results form please").
+final class ResultEntryTests: XCTestCase {
+    func testEachSportWritesItsResultItsOwnWay() {
+        let soccer = ResultEntry.shape(SportLanguage.of("soccer").result)
+        XCTAssertEqual(soccer.outcomes, [.win, .draw, .loss])
+        XCTAssertTrue(soccer.usThem)
+        XCTAssertFalse(soccer.asksPlace)
+        XCTAssertEqual(ResultEntry.shape(SportLanguage.of("soccer").result, tournament: true).outcomes.last, .placed)
+
+        let ski = ResultEntry.shape(SportLanguage.of("skiing").result)
+        XCTAssertEqual(ski.outcomes, [], "a race is a place and a time")
+        XCTAssertEqual(ski.valueLabel, "Time")
+        XCTAssertTrue(ski.asksPlace)
+
+        XCTAssertEqual(ResultEntry.shape(SportLanguage.of("tennis").result).outcomes, [.win, .loss], "no draws in tennis")
+        XCTAssertEqual(ResultEntry.shape(SportLanguage.of("golf").result).valueLabel, "Strokes")
+        XCTAssertEqual(ResultEntry.shape(SportLanguage.of("gymnastics").result).valueLabel, "Score")
+        XCTAssertEqual(ResultEntry.shape(SportLanguage.of("powerlifting").result).valueLabel, "Total")
+        XCTAssertNil(ResultEntry.shape(SportLanguage.of("sailing").result).valueLabel, "a regatta: the place")
+    }
+
+    func testTheScoreDecidesAndReadsBack() {
+        XCTAssertEqual(ResultEntry.score(us: 3, them: 1), "3–1")
+        XCTAssertEqual(ResultEntry.outcome(us: 3, them: 1), .win)
+        XCTAssertEqual(ResultEntry.outcome(us: 2, them: 2), .draw)
+        XCTAssertEqual(ResultEntry.outcome(us: 0, them: 1), .loss)
+        XCTAssertEqual(ResultEntry.usThem("3-1")?.us, 3)
+        XCTAssertEqual(ResultEntry.usThem("2–4")?.them, 4)
+        XCTAssertNil(ResultEntry.usThem("6–4 3–6 7–5"), "sets aren't one score")
+        XCTAssertNil(ResultEntry.usThem("11.84 s"))
+    }
+
+    func testASummaryWithoutAPlaceIsJustTheValue() {
+        XCTAssertEqual(CompetitionResult(id: "x", outcome: .placed, score: "1:02.45", rating: 0).summary, "1:02.45")
+        XCTAssertEqual(CompetitionResult(id: "x", outcome: .placed, placement: 3, score: "1:02.45", rating: 0).summary, "Placed 3rd · 1:02.45")
+        XCTAssertEqual(CompetitionResult(id: "x", outcome: .loss, rating: 0).summary, "Lost")
+    }
+}
