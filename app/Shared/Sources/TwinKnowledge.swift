@@ -53,6 +53,28 @@ public struct KnowledgeInput: Sendable {
     /// Two or more body signs this morning and the athlete's own energy under their usual on 3 of the last 5
     /// check-ins (`HeartSignals.flat`).
     public var bodyFlat = false
+    /// When the athlete fell asleep, by the morning: minutes from that morning's midnight (negative = the evening
+    /// before), from Apple Health's nights.
+    public var bedtimes: [Date: Double] = [:]
+    /// Steps per finished day from Apple Health.
+    public var steps: [Date: Double] = [:]
+    /// Runs, rides, swims… from Health, with what the device (or the athlete) said about them.
+    public var cardio: [Cardio] = []
+
+    public struct Cardio: Sendable, Equatable {
+        public var date: Date
+        public var activity: String
+        public var minutes: Int
+        public var km: Double?
+        public var averageHeartRate: Double?
+        public init(date: Date, activity: String, minutes: Int, km: Double? = nil, averageHeartRate: Double? = nil) {
+            self.date = date
+            self.activity = activity
+            self.minutes = minutes
+            self.km = km
+            self.averageHeartRate = averageHeartRate
+        }
+    }
 
     public init(base: TwinInput, ratedGames: [RatedGame] = [], pains: [Pain] = [], efforts: [RegionEffort] = [], excludedDays: Set<Date> = [],
                 restingHeart: [HeartNight] = []) {
@@ -153,6 +175,10 @@ public enum TwinKnowledgeEngine {
         add(restingHeart(input, calendar: calendar))
         add(variability(input, calendar: calendar))
         add(sleepAndPractice(input, calendar: calendar))
+        add(bedtime(input, calendar: calendar))
+        add(activeDaysAndSleep(input, calendar: calendar))
+        add(distances(input, calendar: calendar))
+        add(easyRuns(input, calendar: calendar))
         return TwinKnowledge(lines: lines, learning: learning,
                              legRecoveryDays: recovery.days.flatMap { $0 > defaultLegRecoveryDays ? $0 : nil })
     }
@@ -510,6 +536,125 @@ public enum TwinKnowledgeEngine {
         }
         return .line(KnowledgeLine(id: "body.hrv", area: .body, text: text,
                                    basis: "Middle value of your last \(hrv.days) days from Apple Health, one watch. Compared only with you."))
+    }
+
+    // MARK: Step 3 (owner, 2026-12-02, docs/HEALTH-DATA-RESEARCH.md G–I)
+
+    /// "22:50", from minutes around midnight.
+    static func clock(_ minutes: Double) -> String {
+        let total = ((Int(minutes.rounded()) % 1440) + 1440) % 1440
+        return String(format: "%02ld:%02ld", total / 60, total % 60)
+    }
+
+    /// When the athlete usually falls asleep and how steady it is (G): 10 of the last 14 nights. A plain time
+    /// and minutes, never an index or a score; the Campus lesson on consistency goes deeper.
+    static func bedtime(_ input: KnowledgeInput, calendar: Calendar) -> Result {
+        guard !input.bedtimes.isEmpty else { return .none }  // No watch at night: nothing to learn here.
+        let since = dayKey(calendar.date(byAdding: .day, value: -13, to: input.base.now) ?? input.base.now, calendar)
+        let recent = input.bedtimes.filter { $0.key >= since && $0.key <= input.base.now }.map(\.value)
+        let need = 10
+        guard recent.count >= need, let usual = median(recent) else {
+            return .learning(LearningItem(id: "habits.bedtime", area: .habits, question: "When you usually fall asleep",
+                                          have: recent.count, need: need, unit: "nights from your watch"))
+        }
+        let spread = median(recent.map { abs($0 - usual) }) ?? 0
+        let minutes = Int((spread / 5).rounded()) * 5
+        let text = minutes <= 30
+            ? "You usually fall asleep around \(clock(usual)), most nights within half an hour of that — a steady rhythm."
+            : "You usually fall asleep around \(clock(usual)), but it moves about \(minutes) minutes night to night. Steadier times make the same hours count for more."
+        return .line(KnowledgeLine(id: "habits.bedtime", area: .habits, text: text,
+                                   basis: "Your last \(recent.count) nights from Apple Health"))
+    }
+
+    /// Active days and that night's sleep (I): days above vs below the athlete's own median steps, and when they
+    /// fell asleep the night after. Needs 20 pairs in 8 weeks, 20+ minutes apart, the same way in the older and the
+    /// newer half (T6). "Goes with", never a cause; steps are never training load.
+    static func activeDaysAndSleep(_ input: KnowledgeInput, calendar: Calendar) -> Result {
+        guard !input.steps.isEmpty, !input.bedtimes.isEmpty,
+              let since = calendar.date(byAdding: .day, value: -56, to: input.base.now) else { return .none }
+        let pairs: [(day: Date, steps: Double, bed: Double)] = input.steps.compactMap { day, steps in
+            guard day >= dayKey(since, calendar), let morning = calendar.date(byAdding: .day, value: 1, to: day),
+                  let bed = input.bedtimes[dayKey(morning, calendar)] else { return nil }
+            return (day, steps, bed)
+        }.sorted { $0.day < $1.day }
+        guard pairs.count >= 20, let middle = median(pairs.map(\.steps)) else { return .none }
+        func difference(_ part: ArraySlice<(day: Date, steps: Double, bed: Double)>) -> Double? {
+            let active = part.filter { $0.steps > middle }.map(\.bed)
+            let quiet = part.filter { $0.steps <= middle }.map(\.bed)
+            guard active.count >= 3, quiet.count >= 3, let a = median(active), let q = median(quiet) else { return nil }
+            return q - a  // positive: earlier to sleep after active days
+        }
+        let half = pairs.count / 2
+        guard let all = difference(pairs[...]), abs(all) >= 20,
+              let older = difference(pairs[..<half]), let newer = difference(pairs[half...]),
+              older.sign == all.sign, newer.sign == all.sign, abs(older) >= 10, abs(newer) >= 10 else { return .none }
+        let minutes = Int((abs(all) / 5).rounded()) * 5
+        let text = all > 0
+            ? "On your more active days you usually fall asleep about \(minutes) minutes earlier."
+            : "On your more active days you usually fall asleep about \(minutes) minutes later."
+        return .line(KnowledgeLine(id: "habits.activeSleep", area: .habits, text: text,
+                                   basis: "\(pairs.count) days of steps and the night after, from Apple Health. Goes with, not caused by."))
+    }
+
+    static func cardioWord(_ activity: String, _ count: Int) -> (doing: String, noun: String) {
+        switch activity {
+        case "Run", "Track": ("running", count == 1 ? "run" : "runs")
+        case "Ride": ("riding", count == 1 ? "ride" : "rides")
+        case "Swim": ("swimming", count == 1 ? "swim" : "swims")
+        case "Row": ("rowing", count == 1 ? "row" : "rows")
+        case "Hike": ("hiking", count == 1 ? "hike" : "hikes")
+        default: (activity.lowercased(), count == 1 ? "session" : "sessions")
+        }
+    }
+
+    /// The last four weeks in distance (H): per activity with 3+ sessions that have a distance. Information only.
+    static func distances(_ input: KnowledgeInput, calendar: Calendar) -> Result {
+        guard let since = calendar.date(byAdding: .day, value: -28, to: input.base.now) else { return .none }
+        let recent = input.cardio.filter { $0.date >= since && $0.date <= input.base.now && ($0.km ?? 0) > 0 }
+        let parts: [String] = ["Run", "Ride", "Swim", "Row", "Hike"].compactMap { activity in
+            let these = recent.filter { $0.activity == activity || (activity == "Run" && $0.activity == "Track") }
+            guard these.count >= 3 else { return nil }
+            let km = these.compactMap(\.km).reduce(0, +)
+            let words = cardioWord(activity, these.count)
+            let amount = km < 10 ? String(format: "%.1f km", km) : "\(Int(km.rounded())) km"
+            return "\(amount) \(words.doing) in \(these.count) \(words.noun)"
+        }
+        guard !parts.isEmpty else { return .none }
+        let joined = parts.count == 1 ? parts[0] : parts.dropLast().joined(separator: ", ") + " and " + parts[parts.count - 1]
+        return .line(KnowledgeLine(id: "training.distance", area: .training, text: "In the last four weeks: \(joined).",
+                                   basis: "Workouts from Apple Health with a distance"))
+    }
+
+    /// Easy runs at the athlete's usual pace (H, Buchheit 2014: heart rate at a fixed pace is the steadiest marker):
+    /// runs of 15+ min within 5 % of their usual pace (median of 12 weeks), median heart rate of the last 4 weeks vs
+    /// 6–12 weeks ago (3+ runs each). Said only at a change of 3 % or more. Information only — it never moves the plan.
+    static func easyRuns(_ input: KnowledgeInput, calendar: Calendar) -> Result {
+        let now = input.base.now
+        guard let twelve = calendar.date(byAdding: .day, value: -84, to: now),
+              let four = calendar.date(byAdding: .day, value: -28, to: now),
+              let six = calendar.date(byAdding: .day, value: -42, to: now) else { return .none }
+        let runs = input.cardio.filter { ($0.activity == "Run") && $0.date >= twelve && $0.date <= now && $0.minutes >= 15 }
+            .compactMap { run -> (date: Date, pace: Double, heart: Double)? in
+                guard let km = run.km, km > 0.5, let heart = run.averageHeartRate, heart > 0 else { return nil }
+                return (run.date, Double(run.minutes) / km, heart)
+            }
+        guard !runs.isEmpty else { return .none }  // Not a runner (or no heart rate): nothing to learn here.
+        guard let pace = median(runs.map(\.pace)) else { return .none }
+        let comparable = runs.filter { abs($0.pace - pace) <= 0.05 * pace }
+        let recent = comparable.filter { $0.date >= four }.map(\.heart)
+        let before = comparable.filter { $0.date < six }.map(\.heart)
+        guard recent.count >= 3, before.count >= 3, let nowHeart = median(recent), let thenHeart = median(before) else {
+            return .learning(LearningItem(id: "body.easyRuns", area: .body, question: "How your runs at your usual pace change",
+                                          have: min(comparable.count, 6), need: 6, unit: "runs at your usual pace"))
+        }
+        let change = (nowHeart - thenHeart) / thenHeart
+        guard abs(change) >= 0.03 else { return .none }
+        let beats = Int(abs(nowHeart - thenHeart).rounded())
+        let text = change < 0
+            ? "Your runs at your usual pace take about \(beats) fewer beats a minute than two months ago — that often goes with getting fitter."
+            : "Your runs at your usual pace take about \(beats) more beats a minute than two months ago. That can go with hard training, heat, short sleep or being run down."
+        return .line(KnowledgeLine(id: "body.easyRuns", area: .body, text: text,
+                                   basis: "\(recent.count + before.count) runs within 5 % of your usual pace, from Apple Health"))
     }
 
     /// Pain in the same area on two separate occasions within 8 weeks (T9).

@@ -111,6 +111,37 @@ enum HealthWorkoutInbox {
         #endif
     }
 
+    // MARK: Runs and rides kept for the twin (research H)
+
+    struct CardioEntry: Codable, Equatable {
+        var session: String
+        var date: Date
+        var activity: String
+        var minutes: Int
+        var km: Double?
+        var averageHeartRate: Double?
+    }
+
+    private static let cardioKey = "health.cardioLog.v1"
+
+    /// Imported cardio workouts (runs, rides, swims, rows, hikes) of the last six months: date, minutes, distance,
+    /// average heart rate. Phone only, never backed up. Read by the twin's distance and easy-run lines.
+    static var cardioLog: [CardioEntry] {
+        get { UserDefaults.standard.data(forKey: cardioKey).flatMap { try? JSONDecoder().decode([CardioEntry].self, from: $0) } ?? [] }
+        set {
+            let cutoff = Date.now.addingTimeInterval(-183 * 86_400)
+            UserDefaults.standard.set(try? JSONEncoder().encode(newValue.filter { $0.date >= cutoff }), forKey: cardioKey)
+        }
+    }
+
+    private static func logCardio(session: String, workout: ExternalWorkout, activity: String) {
+        guard WorkoutTagging.kind(ofActivity: activity) == .cardio else { return }
+        var log = cardioLog.filter { $0.session != session }
+        log.append(CardioEntry(session: session, date: workout.start, activity: activity, minutes: workout.minutes,
+                               km: workout.distanceKm, averageHeartRate: workout.averageHeartRate))
+        cardioLog = log
+    }
+
     /// Workouts the athlete said were their practice: a practice log, never a workout too.
     private static var asPractice: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: practiceKey) ?? []) }
@@ -384,6 +415,7 @@ enum HealthWorkoutInbox {
                                   notes: "\(workout.activity) · from your \(workout.device)", syncedAt: now, athlete: athlete)
             context.insert(session)
             if WorkoutTagging.kind(ofActivity: workout.activity) == .strength { SessionKinds.record(session.clientId, .gym) }
+            logCardio(session: session.clientId, workout: workout, activity: workout.activity)
             map[session.clientId] = id
             added += 1
         }
@@ -427,6 +459,20 @@ enum HealthWorkoutInbox {
         if let rating = answer.rating { session.sessionRPE = max(1, rating) }
         // "What did you do?": the session takes the activity the athlete named, so the leg-load, body-map and
         // gym rules read it like any workout of that kind.
+        // The twin's runs and rides take what the athlete said: the activity they named, the distance they typed.
+        if answer.activity != nil || answer.distanceKm != nil {
+            var log = cardioLog
+            let named = answer.activity ?? activity(of: session)
+            if let index = log.firstIndex(where: { $0.session == session.clientId }) {
+                log[index].activity = named
+                if let km = answer.distanceKm { log[index].km = km }
+                if WorkoutTagging.kind(ofActivity: named) != .cardio { log.remove(at: index) }
+            } else if WorkoutTagging.kind(ofActivity: named) == .cardio {
+                log.append(CardioEntry(session: session.clientId, date: session.startedAt, activity: named, minutes: session.minutes,
+                                       km: answer.distanceKm, averageHeartRate: nil))
+            }
+            cardioLog = log
+        }
         if let named = answer.activity {
             let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
             session.notes = "\(named) · from your \(device)"

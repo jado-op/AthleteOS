@@ -190,4 +190,50 @@ final class TwinKnowledgeTests: XCTestCase {
         XCTAssertEqual(line?.text, "You usually sleep about 7 h 30 min.")
         XCTAssertEqual(line?.basis, "Middle value of your last 8 nights")
     }
+
+    // MARK: Step 3 (owner, 2026-12-02): bedtimes, active days, runs and rides
+
+    private func morningKey(_ back: Int) -> Date { calendar.startOfDay(for: calendar.date(byAdding: .day, value: -back, to: now)!) }
+
+    func testBedtimeIsAPlainTimeNeverAScore() {
+        var input = KnowledgeInput(base: TwinInput(now: now))
+        for back in 0..<12 { input.bedtimes[morningKey(back)] = -70 + Double(back % 3) * 10 }  // 22:50 … 23:10
+        let line = build(input).lines.first { $0.id == "habits.bedtime" }
+        XCTAssertEqual(line?.text, "You usually fall asleep around 23:00, most nights within half an hour of that — a steady rhythm.")
+        var few = KnowledgeInput(base: TwinInput(now: now))
+        for back in 0..<5 { few.bedtimes[morningKey(back)] = -60 }
+        XCTAssertEqual(build(few).learning.first { $0.id == "habits.bedtime" }?.have, 5)
+    }
+
+    func testActiveDaysAndSleepNeedTheSamePatternOldAndNew() {
+        var input = KnowledgeInput(base: TwinInput(now: now))
+        for back in 1...40 {
+            let active = back % 2 == 0
+            input.steps[morningKey(back)] = active ? 14000 : 6000
+            input.bedtimes[morningKey(back - 1)] = active ? -90 : -50   // 22:30 after active days, 23:10 after quiet ones
+        }
+        XCTAssertEqual(build(input).lines.first { $0.id == "habits.activeSleep" }?.text,
+                       "On your more active days you usually fall asleep about 40 minutes earlier.")
+        // The newer half goes the other way: still checking, nothing said.
+        for back in 1...20 { input.bedtimes[morningKey(back - 1)] = back % 2 == 0 ? -40 : -80 }
+        XCTAssertNil(build(input).lines.first { $0.id == "habits.activeSleep" })
+    }
+
+    func testDistancesAndEasyRuns() {
+        var input = KnowledgeInput(base: TwinInput(now: now))
+        // 4 runs in the last 4 weeks at 6:00/km, heart 150; 4 runs 7–11 weeks ago at the same pace, heart 160.
+        for back in [3, 10, 17, 24] {
+            input.cardio.append(.init(date: day(-back), activity: "Run", minutes: 36, km: 6, averageHeartRate: 150))
+        }
+        for back in [50, 57, 64, 71] {
+            input.cardio.append(.init(date: day(-back), activity: "Run", minutes: 36, km: 6, averageHeartRate: 160))
+        }
+        let lines = build(input).lines
+        XCTAssertEqual(lines.first { $0.id == "training.distance" }?.text, "In the last four weeks: 24 km running in 4 runs.")
+        XCTAssertEqual(lines.first { $0.id == "body.easyRuns" }?.text,
+                       "Your runs at your usual pace take about 10 fewer beats a minute than two months ago — that often goes with getting fitter.")
+        // A small change is noise: nothing said.
+        input.cardio = input.cardio.map { var run = $0; if run.averageHeartRate == 160 { run.averageHeartRate = 152 }; return run }
+        XCTAssertNil(build(input).lines.first { $0.id == "body.easyRuns" })
+    }
 }

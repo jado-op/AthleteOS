@@ -28,7 +28,8 @@ enum TwinKnowledgeStore {
                    "\(practices.hashValue)", "\(HealthWorkoutInbox.revision)", "\(AthleteContextStore.revision)",
                    "\(HeartStore.resting.count)\(HeartStore.resting.last?.value ?? 0)", "\(MeasuredSleepStore.all().count)",
                    "\(HeartStore.variability.count)\(HeartStore.variability.last?.value ?? 0)",
-                   "\(HeartStore.morning(now: now, calendar: calendar).signs)"].joined(separator: "|")
+                   "\(HeartStore.morning(now: now, calendar: calendar).signs)",
+                   "\(MeasuredSleepStore.bedtimes().count)\(MeasuredSleepStore.steps().count)\(HealthWorkoutInbox.cardioLog.count)"].joined(separator: "|")
         if let cache, cache.key == key { return cache.knowledge }
         let knowledge = TwinKnowledgeEngine.build(input(athlete, state: state, now: now, calendar: calendar), calendar: calendar)
         cache = (key, knowledge)
@@ -55,6 +56,16 @@ enum TwinKnowledgeStore {
             .filter { !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) && !OneTapCheckIns.items(on: $0.date, calendar: calendar).contains("energy") }
             .map { (date: $0.date, value: $0.energy) }
         knowledge.bodyFlat = HeartSignals.flat(HeartStore.morning(now: now, calendar: calendar), energies: energies, now: now, calendar: calendar)
+        // Step 3 (research G–I): bedtimes, steps per day, runs and rides — all from Health, phone only.
+        func byDay(_ values: [String: Double]) -> [Date: Double] {
+            Dictionary(values.compactMap { key, value in TwinInputBuilder.day(key, calendar: calendar).map { ($0, value) } },
+                       uniquingKeysWith: { first, _ in first })
+        }
+        knowledge.bedtimes = byDay(MeasuredSleepStore.bedtimes())
+        knowledge.steps = byDay(MeasuredSleepStore.steps())
+        knowledge.cardio = HealthWorkoutInbox.cardioLog.map {
+            KnowledgeInput.Cardio(date: $0.date, activity: $0.activity, minutes: $0.minutes, km: $0.km, averageHeartRate: $0.averageHeartRate)
+        }
         knowledge.measuredSleep = Dictionary(MeasuredSleepStore.all().compactMap { key, hours in
             TwinInputBuilder.day(key, calendar: calendar).map { ($0, hours) }
         }, uniquingKeysWith: { first, _ in first })

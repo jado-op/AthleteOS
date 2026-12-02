@@ -225,6 +225,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   change of 10 %+ (`body.hrv`, never good/bad, never leads the page). **Flat days**: two+ signs and the athlete's own answered
   energy ≤ usual − 1 on 3 of their last 5 check-ins → twin line `body.flat` "…felt flatter than usual, and your body signs agree.
   An easier few days may help. If it keeps going, talk to your athletic trainer or a doctor." (`HeartSignals.flat`).
+  **The twin knows more from Health** (owner, 2026-12-02, research G–I; information only, nothing here moves the plan):
+  `habits.bedtime` — when they usually fall asleep and how steady (10 of 14 nights; a clock time and minutes, never an index);
+  `habits.activeSleep` — days above their own median steps vs that night's bedtime, 20+ pairs in 8 weeks, ≥ 20 min apart and the
+  same way in the older and newer half (goes with; steps are never load); `training.distance` — km per activity in 4 weeks (3+
+  sessions with a distance); `body.easyRuns` — median heart rate on runs within 5 % of their usual pace, last 4 weeks vs 6–12 weeks
+  ago (3+ each), said at a 3 %+ change. Data: `MeasuredSleepStore.bedtimes/steps` (`sleep.bedtime`, `health.steps.daily`),
+  `HealthWorkoutInbox.cardioLog` (`health.cardioLog.v1`, 6 months; takes the athlete's named activity and typed distance) — phone
+  only. Not built: VO2 max in the twin (Apple's estimate stays a Health tile), cadence (no steps per run kept), a bedtime-vs-wake-ups
+  pattern (watch wake detection too rough).
 - Practice data (P14–P17): Home asks about yesterday's unlogged scheduled practice once ("Went · normal / Went · hard
   / Didn't go"; `PracticeRoutine`, `PracticeCards.swift`) and offers a weekday logged in 3 of the last 4 weeks as a
   practice day (Yes / Not quite / No = 6 weeks quiet; never with a team calendar). A Health workout during practice

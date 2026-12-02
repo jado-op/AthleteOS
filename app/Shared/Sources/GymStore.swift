@@ -33,15 +33,41 @@ enum MeasuredSleepStore {
         let known = all()
         // Finished nights only: tonight's (this morning's) may still be going or
         // not synced yet — the check-in reads it.
-        let nights = await HealthKitManager.shared.sleepNights(days: 28, now: now, calendar: calendar)
-            .filter { $0.date < calendar.startOfDay(for: now) }
+        let first = calendar.date(byAdding: .day, value: -27, to: calendar.startOfDay(for: now)) ?? now
+        let health = ((try? await HealthKitManager.shared.healthNights(from: first, to: now, calendar: calendar)) ?? [])
+            .filter { $0.morning < calendar.startOfDay(for: now) && $0.morning >= first }
+        let nights = health.map { TwinPoint(date: $0.morning, value: $0.asleepHours) }
         // Nothing back (no permission yet, no watch): try again next open.
         guard !nights.isEmpty else { return }
         UserDefaults.standard.set(today, forKey: "sleep.backfilledDay")
+        // When each night started (the twin's bedtime line, research G), and steps per finished day (I).
+        var beds = bedtimes()
+        for night in health {
+            beds[DayKey.of(night.morning, calendar: calendar)] = night.fellAsleep.timeIntervalSince(calendar.startOfDay(for: night.morning)) / 60
+        }
+        UserDefaults.standard.set(trimmed(beds), forKey: bedtimeKey)
+        if let series = try? await HealthKitManager.shared.dailySeries(.steps, days: 56, calendar: calendar) {
+            var steps = UserDefaults.standard.dictionary(forKey: stepsKey) as? [String: Double] ?? [:]
+            for day in series.days where day.date < calendar.startOfDay(for: now) { steps[DayKey.of(day.date, calendar: calendar)] = day.value.rounded() }
+            UserDefaults.standard.set(trimmed(steps), forKey: stepsKey)
+        }
         // Health's own nights win (one definition of a night since 2026-12-02: naps never add hours).
         for night in nights where known[DayKey.of(night.date, calendar: calendar)] != night.value {
             save(night.value, on: night.date, calendar: calendar)
         }
+    }
+
+    private static let bedtimeKey = "sleep.bedtime"
+    private static let stepsKey = "health.steps.daily"
+
+    /// When the athlete fell asleep, by morning: minutes from that morning's midnight (negative = the evening before).
+    static func bedtimes() -> [String: Double] { UserDefaults.standard.dictionary(forKey: bedtimeKey) as? [String: Double] ?? [:] }
+    /// Steps per finished day from Health (never training load; the twin's active-days line only).
+    static func steps() -> [String: Double] { UserDefaults.standard.dictionary(forKey: stepsKey) as? [String: Double] ?? [:] }
+
+    private static func trimmed(_ values: [String: Double]) -> [String: Double] {
+        guard values.count > 120 else { return values }
+        return Dictionary(uniqueKeysWithValues: values.sorted { $0.key < $1.key }.suffix(120).map { ($0.key, $0.value) })
     }
 
     /// Last night and the average of the last three measured nights.
