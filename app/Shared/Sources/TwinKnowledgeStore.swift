@@ -76,14 +76,13 @@ enum TwinKnowledgeStore {
     }
 
     /// Every change in the athlete's own data for the three boxes under the twin's body (owner, 2026-12-02).
-    static func changes(_ athlete: Athlete, state: AcademyState, records: [PerformanceRecord], now: Date = .now,
+    static func changes(_ knowledge: KnowledgeInput, records: [PerformanceRecord], now: Date = .now,
                         calendar: Calendar = .current) -> [TwinChange] {
-        let knowledge = input(athlete, state: state, now: now, calendar: calendar)
         let base = knowledge.base
         var changes = ChangesInput(now: now)
         changes.performances = records
-        changes.restingHeart = HeartStore.resting
-        changes.variability = HeartStore.variability
+        changes.restingHeart = knowledge.restingHeart
+        changes.variability = knowledge.variability
         // Whole weeks only: this week's half-done total isn't a change.
         let loads = base.loads + base.practices.compactMap { practice in
             practice.minutes.map { TwinInput.Load(date: practice.date, minutes: $0, rpe: practice.rpe ?? practice.hard * 2) }

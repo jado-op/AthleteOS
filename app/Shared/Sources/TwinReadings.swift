@@ -91,8 +91,15 @@ public enum TwinReadings {
         let series = input.sleep.filter { $0.key >= since && $0.key <= input.now }.sorted { $0.key < $1.key }
             .map { TwinPoint(date: calendar.startOfDay(for: $0.key), value: $0.value) }
         let band = TwinBand.sleep(series.map(\.value))
-        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
-        let last = series.last.flatMap { $0.date >= yesterday ? $0.value : nil }
+        // "Last night" only for this morning's night; an older one is named by its day.
+        let lastPoint = series.last.flatMap { $0.date >= (calendar.date(byAdding: .day, value: -1, to: today) ?? today) ? $0 : nil }
+        let last = lastPoint?.value
+        let lastName: String = {
+            guard let lastPoint, lastPoint.date < today else { return "Last night" }
+            let names = DateFormatter()
+            names.locale = Locale(identifier: "en_US_POSIX")
+            return "Your night to \(names.weekdaySymbols[calendar.component(.weekday, from: lastPoint.date) - 1])"
+        }()
         let lit = last.map { band?.isLit($0) ?? false } ?? false
         let hours = TwinKnowledgeEngine.hours
         let recent28 = series.filter { $0.date > (calendar.date(byAdding: .day, value: -28, to: today) ?? today) }
@@ -101,10 +108,10 @@ public enum TwinReadings {
         if let band, let last {
             note = "usual \(hours(band.usual))"
             let gap = band.usual - last
-            if band.isLit(last) { title = "Last night was \(hours(gap)) shorter than your usual." }
-            else if last < band.low { title = "Last night was a little under your usual." }
-            else if last > band.high { title = "Last night was longer than your usual." }
-            else { title = "Last night was close to your usual." }
+            if band.isLit(last) { title = "\(lastName) was \(hours(gap)) shorter than your usual." }
+            else if last < band.low { title = "\(lastName) was a little under your usual." }
+            else if last > band.high { title = "\(lastName) was longer than your usual." }
+            else { title = "\(lastName) was close to your usual." }
         } else if let band {
             title = "No night measured since yesterday. Your usual is \(hours(band.usual))."
         } else {
@@ -123,14 +130,24 @@ public enum TwinReadings {
     static func recovery(_ input: ReadingsInput, _ calendar: Calendar) -> TwinReading {
         let today = calendar.startOfDay(for: input.now)
         let since = calendar.date(byAdding: .day, value: -91, to: today) ?? today
-        let series = input.restingHeart.filter { $0.date >= since && $0.date <= input.now }.sorted { $0.date < $1.date }
-        // The band is the 28 days before the last two mornings (as the morning rule reads it).
-        let band = TwinBand.restingHeart(series.dropLast(2).map(\.value))
+        var series = input.restingHeart.filter { $0.date >= since && $0.date <= input.now }.sorted { $0.date < $1.date }
         let morning = input.morning
         let word = morning.flatMap(WearableRead.recovery)
-        let signs = morning?.signs ?? 0
+        let measured = word != nil && word != .learning
+        let signs = measured ? (morning?.signs ?? 0) : 0
+        // The usual of the 28 days before the last two mornings, without the "raised" line: the rule needs two
+        // mornings in a row against the usual of that time, so the chart marks only the two that made it fire.
+        var band = TwinBand.restingHeart(series.dropLast(2).map(\.value))
+        band?.limit = nil
+        band?.side = nil
+        band?.limitLabel = nil
+        if morning?.raised == true, series.count >= 2 {
+            series[series.count - 1].marked = true
+            series[series.count - 2].marked = true
+        }
         var factors: [TwinReading.Factor] = []
-        if let morning {
+        // Only signs the watch measured: breathing and temperature are named only when they were raised.
+        if measured, let morning {
             if let usual = morning.usual, let latest = morning.lastTwo.last {
                 factors.append(.init(name: "Resting heart", value: "\(Int(latest.rounded())) · usual \(Int(usual.rounded()))", outside: morning.raised))
             }
@@ -140,10 +157,12 @@ public enum TwinReadings {
             } else if morning.variabilityLow {
                 factors.append(.init(name: "Heart rate variability", value: "lower than your usual", outside: true))
             }
-            factors.append(.init(name: "Breathing in your sleep", value: morning.breathingRaised ? "above your usual" : "your usual",
-                                 outside: morning.breathingRaised))
-            factors.append(.init(name: "Wrist temperature", value: morning.temperatureRaised ? "above your usual" : "your usual",
-                                 outside: morning.temperatureRaised && signs > 0))
+            if morning.breathingRaised {
+                factors.append(.init(name: "Breathing in your sleep", value: "above your usual", outside: true))
+            }
+            if morning.temperatureRaised, signs > 0 {
+                factors.append(.init(name: "Wrist temperature", value: "above your usual", outside: true))
+            }
         }
         let slot: String
         let title: String
@@ -163,7 +182,8 @@ public enum TwinReadings {
                            lit: signs >= 2, series: series, band: band, bars: false, unit: "bpm", daily: true, latest: latest,
                            stats: [band.map { TwinReading.Stat(value: "\(Int($0.usual.rounded())) bpm", label: "usual resting heart") },
                                    morning?.variabilityUsual.map { TwinReading.Stat(value: "\(Int($0.rounded())) ms", label: "usual HRV") },
-                                   TwinReading.Stat(value: "\(signs) of 4", label: "signs outside your usual")].compactMap { $0 },
+                                   measured ? TwinReading.Stat(value: "\(signs)", label: signs == 1 ? "sign outside your usual" : "signs outside your usual") : nil]
+                               .compactMap { $0 },
                            factors: factors, lineIDs: ["body.flat", "body.heart", "body.hrv", "body.easyRuns"],
                            learning: word == .learning ? "\(min(series.count, 14)) of 14 nights" : nil)
     }

@@ -20,10 +20,13 @@ final class TwinEvidenceTests: XCTestCase {
     private func build(_ input: KnowledgeInput) -> TwinKnowledge { TwinKnowledgeEngine.build(input, calendar: calendar) }
 
     func testUsualSleepCarriesEveryNightMarkedOnlyWhenShortForTheAthlete() {
-        let mornings = (1...10).map { TwinInput.Morning(date: day(-$0), sleepHours: $0 == 1 ? 4 : 7.67, energy: 3, soreness: 2) }
+        let mornings = (1...16).map { TwinInput.Morning(date: day(-$0), sleepHours: $0 == 1 ? 4 : 7.67, energy: 3, soreness: 2) }
         let line = build(KnowledgeInput(base: TwinInput(mornings: mornings, now: now))).lines.first { $0.id == "habits.sleep" }
-        XCTAssertEqual(line?.evidence?.points.count, 10)
+        XCTAssertEqual(line?.evidence?.points.count, 16)
         XCTAssertEqual(line?.evidence?.points.filter(\.marked).count, 1, "only the 4 h night is an hour under her usual")
+        // Before 14 nights there is no real usual: the line is said, nothing is marked short.
+        let early = build(KnowledgeInput(base: TwinInput(mornings: Array(mornings.prefix(10)), now: now))).lines.first { $0.id == "habits.sleep" }
+        XCTAssertEqual(early?.evidence?.points.filter(\.marked).count, 0)
         XCTAssertEqual(line?.evidence?.points.map(\.date), line?.evidence?.points.map(\.date).sorted(), "oldest first")
     }
 

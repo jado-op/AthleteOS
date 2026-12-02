@@ -255,7 +255,9 @@ public enum TwinKnowledgeEngine {
             return .learning(LearningItem(id: "habits.sleep", area: .habits, question: "How much you usually sleep",
                                           have: nights.count, need: need, unit: "nights"))
         }
-        let points = recent.sorted { $0.key < $1.key }.map { TwinPoint(date: $0.key, value: $0.value, marked: $0.value <= usual - 1) }
+        // "Short for you" needs the twin's real usual: 14 of the last 28 nights (as everywhere else).
+        let marks = nights.count >= 14
+        let points = recent.sorted { $0.key < $1.key }.map { TwinPoint(date: $0.key, value: $0.value, marked: marks && $0.value <= usual - 1) }
         return .line(KnowledgeLine(id: "habits.sleep", area: .habits, text: "You usually sleep about \(hours(usual)).",
                                    basis: "Middle value of your last \(nights.count) nights",
                                    evidence: TwinEvidence(style: .bars, points: points, unit: "h",
@@ -473,7 +475,7 @@ public enum TwinKnowledgeEngine {
                                  text: factor.say(pattern.best, pattern.others, pattern.count),
                                  basis: "Your \(games.count) rated games; it held again in your newest ones. It goes with playing well — it doesn't decide it.",
                                  evidence: TwinEvidence(style: .bars, points: [], unit: gameFactorUnit(factor.id),
-                                                        caption: gameFactorCaption(factor.id), groups: groups, halvesAgree: true))
+                                                        caption: gameFactorCaption(factor.id), groups: groups))
         })
     }
 

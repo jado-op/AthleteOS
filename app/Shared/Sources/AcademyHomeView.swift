@@ -368,10 +368,12 @@ struct AcademyHomeView: View {
         readingInput.checkInWord = athlete.checkIns.first { calendar.isDateInToday($0.date) }?.readinessBand.map(TwinTrends.readinessWord)
         readingInput.weeklyMinutes = weekLoads.map { TwinPoint(date: $0.start, value: Double($0.minutes)) }
         readingInput.legsReadyIn = recovering.first { $0.region == .lower }?.days ?? 0
-        readingInput.legRecoveryDays = knowledge.legRecoveryDays
-        readingInput.legEpisodes = knowledge.lines.first { $0.id == "body.legs" }?.evidence?.points ?? []
+        // A hidden "Not right?" legs line isn't used here either (as in the plan).
+        let legsLine = visibleLines.first { $0.id == "body.legs" }
+        readingInput.legRecoveryDays = legsLine == nil ? nil : knowledge.legRecoveryDays
+        readingInput.legEpisodes = legsLine?.evidence?.points ?? []
         readings = TwinReadings.build(readingInput, calendar: calendar)
-        changes = TwinKnowledgeStore.changes(athlete, state: state, records: records, now: now, calendar: calendar)
+        changes = TwinKnowledgeStore.changes(knowledgeInput, records: records, now: now, calendar: calendar)
         let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let checkIns = athlete.checkIns.filter { $0.date >= weekStart }.count
         let watch = HeartStore.resting.contains { $0.date >= calendar.date(byAdding: .day, value: -2, to: now) ?? now }
@@ -461,7 +463,7 @@ struct AcademyHomeView: View {
             // One aura per screen, and it is the body's: the hero is the lit sentence, not a card (rework D3).
             if line.kind == .safety { Color(rgb: 0x0C0C0F) }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: line.kind == .safety ? 32 : 0, style: .continuous))
         .overlay {
             if line.kind == .safety {
                 RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(AppTheme.danger.opacity(0.35), lineWidth: 1)
@@ -675,6 +677,8 @@ struct AcademyHomeView: View {
             if let reading = readings.first(where: { $0.kind == kind }) {
                 TwinReadingView(reading: reading, heat: TwinHeat.map(weekGroups),
                                 lines: reading.lineIDs.compactMap { id in visibleLines.first { $0.id == id } }) { path.append(.evidence($0)) }
+            } else {
+                Text("Your twin is still reading your data.").font(.body).foregroundStyle(AppTheme.secondaryText).padding(24)
             }
         case .changes(let area):
             TwinChangesView(area: area, changes: TwinChanges.area(changes, area),

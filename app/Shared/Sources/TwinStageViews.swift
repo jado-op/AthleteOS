@@ -86,7 +86,15 @@ struct TwinStage: View {
 
     var body: some View {
         Group {
-            if typeSize.isAccessibilitySize { stackedLayout } else { pinnedLayout }
+            if typeSize.isAccessibilitySize {
+                stackedLayout
+            } else {
+                // Narrow phones: the readings would cover the arms, so they stack under the body instead.
+                ViewThatFits(in: .horizontal) {
+                    pinnedLayout.frame(minWidth: 350)
+                    stackedLayout
+                }
+            }
         }
         .background { stageBackground }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -132,10 +140,11 @@ struct TwinStage: View {
                         line.addLine(to: CGPoint(x: end.x, y: y))
                         line.addLine(to: end)
                         let color: Color = reading.lit ? AuraTone.body.mark : .white.opacity(0.35)
-                        context.stroke(line.trimmedPath(from: 0, to: drawn ? 1 : 0), with: .color(color), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                        if drawn { context.fill(Path(ellipseIn: CGRect(x: end.x - 2.5, y: end.y - 2.5, width: 5, height: 5)), with: .color(reading.lit ? AuraTone.body.mark : .white)) }
+                        context.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                        context.fill(Path(ellipseIn: CGRect(x: end.x - 2.5, y: end.y - 2.5, width: 5, height: 5)), with: .color(reading.lit ? AuraTone.body.mark : .white))
                     }
                 }
+                .opacity(drawn ? 1 : 0)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 ForEach(pins, id: \.kind) { pin in
@@ -203,6 +212,7 @@ struct TwinDoors: View {
     let onOpen: (TwinChange.Area) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var tick = 0
 
     var body: some View {
@@ -210,8 +220,9 @@ struct TwinDoors: View {
             ForEach(TwinChange.Area.allCases, id: \.self) { area in door(area) }
         }
         // The owner's one exception to "nothing loops" (2026-12-02); Reduce Motion stops it.
-        .task(id: reduceMotion) {
-            guard !reduceMotion else { return }
+        .task(id: reduceMotion || voiceOver) {
+            // Reduce Motion and VoiceOver: the boxes hold still (a label that changes by itself is lost).
+            guard !reduceMotion, !voiceOver else { return }
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 3_800_000_000)
                 guard !Task.isCancelled else { return }
@@ -462,6 +473,8 @@ struct SeriesChart: View {
     let unit: String
     let tone: Color
     let daily: Bool
+    /// One bar per day or per week; nil = one bar per event (two sessions on one day stay two bars).
+    var bins: Calendar.Component? = nil
 
     @State private var selected: Date?
 
@@ -508,9 +521,16 @@ struct SeriesChart: View {
             }
             if bars {
                 ForEach(Array(points.enumerated()), id: \.offset) { index, point in
-                    BarMark(x: .value("Day", point.date, unit: daily ? .day : .weekOfYear), y: .value("Value", point.value), width: .ratio(0.6))
-                        .foregroundStyle(isLit(point) ? AnyShapeStyle(tone) : AnyShapeStyle(Color.white.opacity(index == points.count - 1 ? 0.85 : 0.32)))
-                        .cornerRadius(3)
+                    let style = isLit(point) ? AnyShapeStyle(tone) : AnyShapeStyle(Color.white.opacity(index == points.count - 1 ? 0.85 : 0.32))
+                    if let bins {
+                        BarMark(x: .value("Day", point.date, unit: bins), y: .value("Value", point.value), width: .ratio(0.6))
+                            .foregroundStyle(style)
+                            .cornerRadius(3)
+                    } else {
+                        BarMark(x: .value("Day", point.date), y: .value("Value", point.value), width: .fixed(6))
+                            .foregroundStyle(style)
+                            .cornerRadius(3)
+                    }
                 }
             } else {
                 ForEach(Array(runs.enumerated()), id: \.offset) { _, entry in
@@ -640,7 +660,8 @@ struct TwinReadingView: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 } else {
-                    SeriesChart(points: shown, band: reading.band, bars: reading.bars, unit: reading.unit, tone: tone, daily: reading.daily)
+                    SeriesChart(points: shown, band: reading.band, bars: reading.bars, unit: reading.unit, tone: tone, daily: reading.daily,
+                                bins: reading.kind == .sleep ? .day : reading.kind == .week ? .weekOfYear : nil)
                         .frame(height: 200)
                 }
                 if !reading.stats.isEmpty {
@@ -767,7 +788,8 @@ struct TwinEvidenceView: View {
                         if let groups = evidence.groups, groups.count == 2 {
                             PairedDots(groups: groups, unit: evidence.unit, tone: tone).frame(height: 220)
                         } else if !evidence.points.isEmpty {
-                            SeriesChart(points: evidence.points, band: TwinBand.of(evidence.points.map(\.value), need: 4),
+                            // No band here: the line's own sentence says the usual, by its own rule.
+                            SeriesChart(points: evidence.points, band: nil,
                                         bars: evidence.style == .bars, unit: evidence.unit, tone: tone, daily: true)
                                 .frame(height: 200)
                         }

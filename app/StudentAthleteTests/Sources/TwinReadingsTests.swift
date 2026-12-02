@@ -58,6 +58,26 @@ final class TwinReadingsTests: XCTestCase {
         XCTAssertFalse(recovery.lit)
     }
 
+    func testNoWatchMorningNamesNoBodySigns() {
+        var input = ReadingsInput(now: now)
+        input.morning = HeartMorning(usual: nil, lastTwo: [], raised: false, variabilityLow: false)
+        input.checkInWord = "Ready"
+        let recovery = reading(.recovery, input)
+        XCTAssertTrue(recovery.factors.isEmpty, "nothing measured, nothing said")
+        XCTAssertFalse(recovery.stats.contains { $0.label.contains("sign") })
+        XCTAssertEqual(recovery.slotValue, "Ready")
+    }
+
+    func testRaisedHeartMarksOnlyTheTwoMorningsThatMadeIt() {
+        var input = ReadingsInput(now: now)
+        input.restingHeart = (0..<30).map { TwinPoint(date: day(-$0), value: $0 == 10 ? 70 : ($0 < 2 ? 58 : 52)) }.reversed()
+        input.morning = HeartMorning(usual: 52, lastTwo: [58, 58], raised: true, variabilityLow: false)
+        let recovery = reading(.recovery, input)
+        XCTAssertEqual(recovery.series.filter(\.marked).count, 2, "the single 70 night ten days ago isn't the rule")
+        XCTAssertNil(recovery.band?.limit)
+        XCTAssertFalse(recovery.lit, "one sign alone stays quiet")
+    }
+
     func testRecoveryLightsOnlyWithTwoSigns() {
         var input = ReadingsInput(now: now)
         input.morning = HeartMorning(usual: 52, lastTwo: [56, 57], raised: true, variabilityLow: false)
