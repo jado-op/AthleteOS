@@ -494,7 +494,7 @@ struct AcademyHomeView: View {
             }
         } else if line.kind == .read, state.intakeDoneAt == nil {
             heroButton(interviewAnswered > 0 ? "Continue the interview" : "Create my twin") { openInterview() }
-        } else if line.kind == .learned, let known = visibleLines.first(where: { $0.id == line.lineID }) {
+        } else if line.kind == .learned, let known = visibleLines.first(where: { $0.id == line.lineID }), !known.safety {
             // The line lives up here this week: so does its correction (T13).
             LineMenu(fix: fix(for: known),
                      openEvidence: known.evidence != nil && !known.safety ? { path.append(.evidence(known.id)) } : nil) { hide(known) }

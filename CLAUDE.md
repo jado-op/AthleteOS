@@ -514,8 +514,8 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Edit a logged workout (owner, 2026-12-03: "a pencil at the side of a logged workout where you can change stuff"):
   `EditPencil` beside each finished workout in the history and on its detail page → `SessionEditSheet`: effort (a Health
   workout's answer follows, `HealthWorkoutInbox.changeRating`), minutes, each set's reps/weight/time, remove a set (undo
-  before saving). Saving re-sends the session; the server drops sets the app no longer has (never on an empty set list);
-  the push-up counter follows changed push-up sets; the plan and twin re-read.
+  before saving; a Health or told workout: effort and minutes only, and it never syncs). Saving re-sends the session; the server drops sets the app no longer has (never on an empty set list);
+  the push-up counter follows changed push-up sets on the day they were counted (`PushUpStore.changeWorkoutSet`, never a set it didn't count); the plan and twin re-read.
 - Told = saved (owner, 2026-11-24: "I put in a workout, but it didn't save anywhere"): a told workout is also a
   Session (`HealthWorkoutInbox.logTold`, already answered, merged per day, joins a same-day Health workout); "we won 3-1"
   saves a `CompetitionResult`; Tell after the check-in updates that day's `DayChoiceStore` answer; Tell lists what it

@@ -14,17 +14,26 @@ struct SessionEditSheet: View {
     @State private var effort: Int?
     @State private var minutes: Int
     @State private var rows: [Row]
+    @FocusState private var focused: Bool
     private let unit = WeightUnit.current
 
+    /// Numbers are kept as the typed text and read on Save: a number pad has no Return key, so a value-bound field
+    /// could still hold the last digits uncommitted when Save is tapped.
     struct Row: Identifiable, Equatable {
         let id: String
         let slug: String
-        var reps: Int?
-        /// In the athlete's own unit (kg or lb), as typed.
-        var weight: Double?
-        var seconds: Int?
+        var reps: String
+        /// In the athlete's own unit (kg or lb).
+        var weight: String
+        var seconds: String
+        let timed: Bool
+        let weighted: Bool
         var removed = false
     }
+
+    /// A workout from Apple Health or told: its sets are the picked exercises, read through its answer; only the
+    /// effort and the minutes are its own to change here.
+    private var imported: Bool { HealthWorkoutInbox.isImported(session) }
 
     init(session: Session, catalogue: Catalogue) {
         self.session = session
@@ -33,8 +42,9 @@ struct SessionEditSheet: View {
         _effort = State(initialValue: session.sessionRPE)
         _minutes = State(initialValue: session.minutes)
         _rows = State(initialValue: session.sets.sorted { $0.setIndex < $1.setIndex }.map { set in
-            Row(id: set.id, slug: set.itemSlug, reps: set.reps, weight: set.weightKg.map { (unit.value(kg: $0) * 10).rounded() / 10 },
-                seconds: set.seconds)
+            Row(id: set.id, slug: set.itemSlug, reps: set.reps.map(String.init) ?? "",
+                weight: set.weightKg.map { SessionEditSheet.text(unit.value(kg: $0)) } ?? "",
+                seconds: set.seconds.map(String.init) ?? "", timed: set.seconds != nil, weighted: set.weightKg != nil)
         })
     }
 
@@ -59,7 +69,9 @@ struct SessionEditSheet: View {
                         EffortScale(rating: $effort)
                     }
                     minutesRow
-                    ForEach(groups, id: \.slug) { group in exercise(group.slug, group.indices) }
+                    if !imported {
+                        ForEach(groups, id: \.slug) { group in exercise(group.slug, group.indices) }
+                    }
                     if rows.contains(where: \.removed) {
                         Button("Bring back removed sets") {
                             withAnimation { for index in rows.indices { rows[index].removed = false } }
@@ -76,6 +88,12 @@ struct SessionEditSheet: View {
             .navigationTitle("Edit workout")
             .navigationBarTitleDisplayModeInline()
             .toolbar {
+                #if os(iOS)
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focused = false }
+                }
+                #endif
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).fontWeight(.semibold) }
             }
@@ -90,7 +108,7 @@ struct SessionEditSheet: View {
                     .contentTransition(.numericText())
             }
             Spacer()
-            Stepper("Minutes", value: $minutes, in: 0...300, step: 5).labelsHidden()
+            Stepper("Minutes", value: $minutes, in: 0...max(300, session.minutes), step: 5).labelsHidden()
         }
         .padding(16)
         .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -118,14 +136,13 @@ struct SessionEditSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 48, alignment: .leading)
-            if rows[index].seconds != nil {
-                field(intBinding(\.seconds, index), unit: "s")
+            if rows[index].timed {
+                field($rows[index].seconds, unit: "s")
             } else {
-                field(intBinding(\.reps, index), unit: "reps")
+                field($rows[index].reps, unit: "reps")
             }
-            if rows[index].weight != nil || rows[index].seconds == nil {
-                field(Binding(get: { rows[index].weight }, set: { rows[index].weight = $0.map { max(0, $0) } }),
-                      unit: unit == .kg ? "kg" : "lb", decimal: true)
+            if rows[index].weighted || !rows[index].timed {
+                field($rows[index].weight, unit: unit == .kg ? "kg" : "lb", decimal: true)
             }
             Spacer(minLength: 0)
             Button {
@@ -141,19 +158,26 @@ struct SessionEditSheet: View {
         }
     }
 
-    private func intBinding(_ key: WritableKeyPath<Row, Int?>, _ index: Int) -> Binding<Double?> {
-        Binding(get: { rows[index][keyPath: key].map(Double.init) },
-                set: { rows[index][keyPath: key] = $0.map { max(0, Int($0.rounded())) } })
+    static func text(_ value: Double) -> String {
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
     }
 
-    private func field(_ value: Binding<Double?>, unit: String, decimal: Bool = false) -> some View {
+    /// "62,5" and "62.5" both read; empty = not logged.
+    static func number(_ text: String) -> Double? {
+        let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        return Double(cleaned).map { max(0, $0) }
+    }
+
+    private func field(_ text: Binding<String>, unit: String, decimal: Bool = false) -> some View {
         HStack(spacing: 4) {
-            TextField("–", value: value, format: .number.precision(.fractionLength(0...(decimal ? 1 : 0))))
+            TextField("–", text: text)
                 #if os(iOS)
                 .keyboardType(decimal ? .decimalPad : .numberPad)
                 #endif
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
+                .focused($focused)
                 .frame(width: decimal ? 56 : 44)
             Text(unit).font(.footnote).foregroundStyle(AppTheme.secondaryText)
         }
@@ -170,16 +194,17 @@ struct SessionEditSheet: View {
                 modelContext.delete(set)
                 continue
             }
-            let kg = row.weight.map { unit.kg(from: $0) }
+            let reps = Self.number(row.reps).map { Int($0.rounded()) }
+            let seconds = Self.number(row.seconds).map { Int($0.rounded()) }
+            let kg = Self.number(row.weight).map { unit.kg(from: $0) }
             let weightChanged = abs((kg ?? -1) - (set.weightKg ?? -1)) > 0.05
-            if set.reps != row.reps {
-                set.reps = row.reps
-                // The push-up counter follows the set's new count (taken back, counted again).
-                PushUpStore.removeWorkoutSet(id: set.clientId)
-                PushUpStore.addWorkoutSet(id: set.clientId, slug: set.itemSlug, reps: row.reps, setIndex: set.setIndex, date: session.startedAt)
+            if set.reps != reps {
+                set.reps = reps
+                // The push-up counter follows the set's new count, on the day it was counted.
+                PushUpStore.changeWorkoutSet(id: set.clientId, slug: set.itemSlug, reps: reps, setIndex: set.setIndex)
             }
             if weightChanged { set.weightKg = kg }
-            if set.seconds != row.seconds { set.seconds = row.seconds }
+            if row.timed, set.seconds != seconds { set.seconds = seconds }
         }
         if session.sessionRPE != effort {
             session.sessionRPE = effort
@@ -189,8 +214,8 @@ struct SessionEditSheet: View {
             session.minutes = minutes
             if session.endedAt != nil { session.endedAt = session.startedAt.addingTimeInterval(Double(minutes) * 60) }
         }
-        // Changed since its last upload: send it again.
-        session.syncedAt = nil
+        // Changed since its last upload: send it again. A Health or told workout stays on this phone (never synced).
+        if !imported { session.syncedAt = nil }
         try? modelContext.save()
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         dismiss()

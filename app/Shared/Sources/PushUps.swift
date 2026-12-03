@@ -106,6 +106,26 @@ public enum PushUpStore {
         defaults.dictionary(forKey: workoutKey) as? [String: String] ?? [:]
     }
 
+    /// An edited workout set (the edit pencil): the counter follows its new count, on the day it was first counted. A
+    /// set the counter never counted, or no longer tracks, is left alone, so nothing is counted twice.
+    public static func changeWorkoutSet(id: String, slug: String, reps: Int?, setIndex: Int, _ defaults: UserDefaults = .standard) {
+        var sets = workoutSets(defaults)
+        guard let entry = sets[id] else { return }
+        let parts = entry.split(separator: "|")
+        guard parts.count == 2, let old = Int(parts[1]) else { return }
+        let day = String(parts[0])
+        var log = load(defaults)
+        log.remove(old, on: day)
+        if let count = PushUpLog.workoutReps(slug: slug, reps: reps, setIndex: setIndex) {
+            log.add(count, on: day)
+            sets[id] = "\(day)|\(count)"
+        } else {
+            sets[id] = nil
+        }
+        save(log, defaults)
+        defaults.set(sets, forKey: workoutKey)
+    }
+
     /// A push-up set logged in a workout: into the counter, on the workout's day.
     public static func addWorkoutSet(id: String, slug: String, reps: Int?, setIndex: Int, date: Date,
                                      _ defaults: UserDefaults = .standard, calendar: Calendar = .current) {
