@@ -45,10 +45,11 @@ function fakePrisma() {
         setsByClientId.set(clientId, row);
         return row;
       },
-      async deleteMany({ where: { sessionId } }) {
+      async deleteMany({ where: { sessionId, clientId } }) {
         let count = 0;
+        const keep = clientId?.notIn ? new Set(clientId.notIn) : null;
         for (const [key, row] of setsByClientId) {
-          if (row.sessionId === sessionId) { setsByClientId.delete(key); setsById.delete(row.id); count++; }
+          if (row.sessionId === sessionId && !(keep && keep.has(key))) { setsByClientId.delete(key); setsById.delete(row.id); count++; }
         }
         return { count };
       },
@@ -252,6 +253,27 @@ test('DELETE /sync/sessions/:clientId removes only the caller\'s own workout and
     assert.equal(prisma._setsByClientId.size, 0);
     const again = await fetch(`${url}/sync/sessions/${validSession.clientId}`, { method: 'DELETE', headers: authHeader('athlete-1') });
     assert.equal(again.status, 204);
+  } finally {
+    await close();
+  }
+});
+
+test('an edited workout that no longer has a set drops it from the backup; an empty set list never wipes sets', async () => {
+  const prisma = fakePrisma();
+  const { url, close } = await serve(buildApp(prisma));
+  try {
+    await post(url, '/sync/sessions', { session: validSession, sets: validSets }, authHeader('athlete-1'));
+    assert.equal(prisma._setsByClientId.size, 2);
+
+    await post(url, '/sync/sessions', { session: validSession, sets: [] }, authHeader('athlete-1'));
+    assert.equal(prisma._setsByClientId.size, 2, 'no sets sent = nothing removed');
+
+    const edited = [{ ...validSets[0], reps: 8 }];
+    const res = await post(url, '/sync/sessions', { session: validSession, sets: edited }, authHeader('athlete-1'));
+    assert.equal(res.status, 200);
+    assert.equal(prisma._setsByClientId.size, 1);
+    assert.equal(prisma._setsByClientId.get('set-client-1').reps, 8);
+    assert.equal(prisma._setsByClientId.has('set-client-2'), false);
   } finally {
     await close();
   }

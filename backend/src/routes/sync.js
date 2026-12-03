@@ -96,6 +96,13 @@ export function syncRouter({ prisma, sessionSecret }) {
       });
       savedSets.push(savedSet);
     }
+    // The app always sends the whole session: a set it no longer has was removed (the edit pencil, owner
+    // 2026-12-03), so the backup drops it too and a restore can't bring it back. An empty list never wipes sets.
+    if (setList.length > 0) {
+      await prisma.setLog.deleteMany({
+        where: { sessionId: savedSession.id, clientId: { notIn: setList.map((set) => set.clientId) } },
+      });
+    }
 
     res.json({
       session: { id: savedSession.id, clientId: savedSession.clientId },

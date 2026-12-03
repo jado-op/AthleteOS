@@ -7,6 +7,7 @@ public struct SessionHistoryView: View {
     @Query(sort: \Session.startedAt, order: .reverse) private var sessions: [Session]
     @Environment(\.dismiss) private var dismiss
     @State private var catalogue = Catalogue()
+    @State private var editing: Session?
 
     public init() {}
 
@@ -52,12 +53,18 @@ public struct SessionHistoryView: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .padding(.top, 8)
                         ForEach(week.sessions) { session in
-                            NavigationLink {
-                                SessionDetailView(session: session, catalogue: catalogue)
-                            } label: {
-                                SessionRow(session: session)
+                            HStack(spacing: 6) {
+                                NavigationLink {
+                                    SessionDetailView(session: session, catalogue: catalogue)
+                                } label: {
+                                    SessionRow(session: session)
+                                }
+                                .buttonStyle(.pressable)
+                                // The pencil at its side: change what was logged (owner, 2026-12-03).
+                                if session.endedAt != nil {
+                                    EditPencil { editing = session }
+                                }
                             }
-                            .buttonStyle(.pressable)
                         }
                     }
                     if visibleSessions.count < sessions.count {
@@ -73,6 +80,7 @@ public struct SessionHistoryView: View {
             }
             .appScreen()
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+            .sheet(item: $editing) { session in SessionEditSheet(session: session, catalogue: catalogue) }
             .toolbar {
                 CloseToolbarItem { dismiss() }
             }
@@ -87,6 +95,7 @@ struct SessionDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var confirmingDelete = false
+    @State private var editing = false
 
     /// Deletes the workout here, keeps a restore from bringing it back, and
     /// removes the server copy when online (best effort; a restore still skips it).
@@ -159,8 +168,12 @@ struct SessionDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Headline([.strong(session.startedAt.formatted(.dateTime.weekday(.wide).month().day())),
-                          .soft(" · " + session.startedAt.formatted(date: .omitted, time: .shortened))], size: 32)
+                HStack(alignment: .top) {
+                    Headline([.strong(session.startedAt.formatted(.dateTime.weekday(.wide).month().day())),
+                              .soft(" · " + session.startedAt.formatted(date: .omitted, time: .shortened))], size: 32)
+                    Spacer(minLength: 8)
+                    if session.endedAt != nil { EditPencil { editing = true } }
+                }
                 summaryCard
                 if HealthWorkoutInbox.isImported(session) {
                     // From Apple Health or told in Tell AthleteOS: what it was, and that it stays on this phone.
@@ -229,5 +242,23 @@ struct SessionDetailView: View {
             .padding(20)
         }
         .appScreen()
+        .sheet(isPresented: $editing) { SessionEditSheet(session: session, catalogue: catalogue) }
+    }
+}
+
+/// A quiet pencil beside a logged workout: opens its edit sheet.
+struct EditPencil: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "pencil")
+                .font(.body)
+                .foregroundStyle(AppTheme.ink.opacity(0.8))
+                .frame(width: 44, height: 44)
+                .background(Color.white.opacity(0.07), in: Circle())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel("Edit this workout")
     }
 }

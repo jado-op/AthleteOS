@@ -202,6 +202,16 @@ enum HealthWorkoutInbox {
 
     static func answer(for session: Session) -> WorkoutTagging.Answer? { answers[session.clientId] }
 
+    /// The athlete changed a workout's effort afterwards (edit pencil): its answer follows, so recovery reads the new one.
+    static func changeRating(_ rating: Int?, for session: Session) {
+        guard var answer = answers[session.clientId], answer.rating != rating else { return }
+        answer.rating = rating
+        var all = answers
+        all[session.clientId] = answer
+        answers = all
+        bump()
+    }
+
     /// "Strength training · from your Apple Watch" → "Strength training".
     static func activity(of session: Session) -> String {
         (session.notes ?? "Workout").components(separatedBy: " · ").first ?? "Workout"

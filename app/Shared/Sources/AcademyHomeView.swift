@@ -88,7 +88,6 @@ struct AcademyHomeView: View {
     @State private var effects: [TwinPlanEffect] = []
     @State private var letter: TwinLetter?
     /// A line the athlete is about to say isn't right.
-    @State private var correcting: KnowledgeLine?
     /// "Got it": shown after a correction so the athlete sees it was used.
     @State private var correctedNote: String?
     /// "More insights into your health": everything Apple Health holds.
@@ -106,6 +105,8 @@ struct AcademyHomeView: View {
     @State private var showingExerciseProgress = false
     @State private var showingExerciseProgressPaywall = false
     @State private var showingCompetitions = false
+    /// "It read a workout wrong — fix it": every logged workout, each with its pencil.
+    @State private var showingHistory = false
     @State private var catalogue = Catalogue()
     @ObservedObject private var navigation = AcademyNavigation.shared
     @State private var addingPerformance = false
@@ -275,18 +276,21 @@ struct AcademyHomeView: View {
         } message: {
             Text("Your interview answers, briefings read and added performances are deleted on this phone and from your backup. Your training data stays.")
         }
-        .confirmationDialog("Not right?", isPresented: correctingShown, titleVisibility: .visible, presenting: correcting) { line in
-            Button("Hide this — it's not right") { hide(line) }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("Your twin only sees your data, so it can miss what you know. Hidden lines stay hidden; you can bring them back below.")
-        }
         .sheet(isPresented: $addingPerformance, onDismiss: reload) { AddPerformanceSheet() }
+        .sheet(isPresented: $showingHistory, onDismiss: reload) { SessionHistoryView() }
         .sheet(item: $openRecord, onDismiss: reload) { record in PerformanceDetailSheet(record: record) }
     }
 
-    private var correctingShown: Binding<Bool> {
-        Binding(get: { correcting != nil }, set: { if !$0 { correcting = nil } })
+    /// Where a line's data can be changed: training lines read logged workouts (each with its edit pencil), game
+    /// lines the games and their ratings. Body, sleep and mind lines come from Health and check-ins: delete only.
+    private func fix(for line: KnowledgeLine) -> LineFix? {
+        if line.area == .training || line.id == "body.legs" {
+            return LineFix(title: "It read a workout wrong — fix it") { showingHistory = true }
+        }
+        if line.area == .games {
+            return LineFix(title: "It read a \(family.event) wrong — fix it") { showingCompetitions = true }
+        }
+        return nil
     }
 
     /// "Not right?": the line goes, and the plan stops using it now — the
@@ -492,11 +496,8 @@ struct AcademyHomeView: View {
             heroButton(interviewAnswered > 0 ? "Continue the interview" : "Create my twin") { openInterview() }
         } else if line.kind == .learned, let known = visibleLines.first(where: { $0.id == line.lineID }) {
             // The line lives up here this week: so does its correction (T13).
-            Button("Not right?") { correcting = known }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.8))
-                .frame(minHeight: 44)
-                .buttonStyle(.pressable)
+            LineMenu(fix: fix(for: known),
+                     openEvidence: known.evidence != nil && !known.safety ? { path.append(.evidence(known.id)) } : nil) { hide(known) }
         }
     }
 
@@ -595,7 +596,8 @@ struct AcademyHomeView: View {
             let thisWeek = effects.first { $0.id == line.id }?.now ?? false
             // Every line with data behind it opens its evidence (never a pain line: its own safety path).
             KnowledgeRow(line: line, effect: thisWeek ? effect : nil,
-                         openEvidence: line.evidence != nil && !line.safety ? { path.append(.evidence(line.id)) } : nil) { correcting = line }
+                         openEvidence: line.evidence != nil && !line.safety ? { path.append(.evidence(line.id)) } : nil,
+                         fix: fix(for: line)) { hide(line) }
         case .insight(let insight), .strength(let insight):
             TwinInsightRow(insight: insight, effect: effect,
                            read: insight.briefing.map { state.read[$0.id] != nil } ?? false) { briefing in

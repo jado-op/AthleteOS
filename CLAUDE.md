@@ -134,7 +134,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   Best games use the athlete's own rating (≥10 rated), never win/loss. Pain in one area on 2 separate occasions in 8
   weeks → "show it to an athletic trainer, physio or doctor" (can't be hidden). Legs: ≥4 hard leg sessions with
   check-ins after; a longer personal recovery lengthens the gym planner's leg rest (`GymHistoryBuilder`, T10: only
-  ever longer). "Not right?" hides a line (`AcademyState.knowledgeHidden`); a monthly letter (first 10 days) lists
+  ever longer). "Not right?" hides a line (`AcademyState.knowledgeHidden`) — since 2026-12-03 (owner) one "⋯" per line (`LineMenu`):
+  "What's wrong?" → fix what it read (training lines and legs → the logged workouts with their pencils, game lines → the
+  games hub; `LineFix`), "It's not true for me — delete it", "See the evidence"; never on a pain line; a monthly letter (first 10 days) lists
   what was learned; days 7–13 after joining, "Your first week" letter (counts, up to 3 known lines, the closest still
   learning; `TwinKnowledgeStore.weekOneLetter`). "What I know about you" shows 3 entries until "See all" (pain never cut). Not built on purpose: "you progress better on 3 vs 4 days" (T11), illness alerts from heart data.
 - Twin page order (owner, 2026-11-27: "shape the twin page around the ecosystem"; rules in `TwinPage.swift`, harness):
@@ -509,6 +511,11 @@ Reading files, CI logs or the GitHub API needs no lock.
   `PRACTICE_COVERED_CONDITIONING`, `LIMITED_EQUIPMENT`, `AVAILABLE_TIME_TODAY`…) → `PlanExplanation.contextLines`.
   Told time picks the gym length that fits (recomposed, not cut); told equipment replaces the kit for those days;
   reported workouts count in RecentLoad and the advisor's region recency. No chatbot, no score, no cloud.
+- Edit a logged workout (owner, 2026-12-03: "a pencil at the side of a logged workout where you can change stuff"):
+  `EditPencil` beside each finished workout in the history and on its detail page → `SessionEditSheet`: effort (a Health
+  workout's answer follows, `HealthWorkoutInbox.changeRating`), minutes, each set's reps/weight/time, remove a set (undo
+  before saving). Saving re-sends the session; the server drops sets the app no longer has (never on an empty set list);
+  the push-up counter follows changed push-up sets; the plan and twin re-read.
 - Told = saved (owner, 2026-11-24: "I put in a workout, but it didn't save anywhere"): a told workout is also a
   Session (`HealthWorkoutInbox.logTold`, already answered, merged per day, joins a same-day Health workout); "we won 3-1"
   saves a `CompetitionResult`; Tell after the check-in updates that day's `DayChoiceStore` answer; Tell lists what it

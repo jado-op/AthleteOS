@@ -28,6 +28,8 @@ struct KnowledgeRow: View {
     let line: KnowledgeLine
     let effect: String?
     var openEvidence: (() -> Void)? = nil
+    /// "It read something wrong — fix it": where the data behind the line can be changed.
+    var fix: LineFix? = nil
     let notRight: () -> Void
 
     var body: some View {
@@ -121,13 +123,48 @@ struct KnowledgeRow: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if !line.safety {
-                Button("Not right?", action: notRight)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(minHeight: 44)
-                    .buttonStyle(.pressable)
+                LineMenu(fix: fix, openEvidence: openEvidence, delete: notRight)
             }
         }
+    }
+}
+
+/// Where a wrong line's data can be fixed: the logged workouts (each with its pencil) or the games.
+struct LineFix {
+    let title: String
+    let action: () -> Void
+}
+
+/// One quiet "⋯" on a twin line (owner, 2026-12-03: "put it to the button and then get a menu of what's wrong and then
+/// you can change it, delete it"): fix what it read, see the evidence, or delete the line. Never on a pain line (T9).
+struct LineMenu: View {
+    let fix: LineFix?
+    let openEvidence: (() -> Void)?
+    let delete: () -> Void
+
+    var body: some View {
+        #if os(iOS)
+        Menu {
+            Section("What's wrong?") {
+                if let fix {
+                    Button(action: fix.action) { Label(fix.title, systemImage: "pencil") }
+                }
+                Button(role: .destructive, action: delete) { Label("It's not true for me — delete it", systemImage: "trash") }
+            }
+            if let openEvidence {
+                Button(action: openEvidence) { Label("See the evidence", systemImage: "chart.dots.scatter") }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Not right? Fix or delete this line")
+        #else
+        Button("Not right?", action: delete).font(.footnote)
+        #endif
     }
 }
 
