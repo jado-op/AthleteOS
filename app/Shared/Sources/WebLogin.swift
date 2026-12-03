@@ -3,8 +3,8 @@ import SwiftUI
 /// The coach dashboard signs in without a password: the computer shows a QR
 /// code, the coach scans it with the iPhone camera, and approves it here.
 enum CoachDashboard {
-    static let url = URL(string: "https://api.lejacob.dev/fitness/dashboard/")!
-    static let shortURL = "api.lejacob.dev/fitness/dashboard"
+    static let url = URL(string: "https://api.lejacob.dev/athleteos/dashboard/")!
+    static let shortURL = "api.lejacob.dev/athleteos/dashboard"
 }
 
 /// "Sign in on a computer?" — opened by the dashboard's QR code.

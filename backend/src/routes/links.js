@@ -68,7 +68,9 @@ export function linksRouter({
     applinks: {
       details: [{
         appIDs,
-        components: ['team', 'workout', 'c', 'login'].map((kind) => ({ '/': `/fitness/${kind}/*`, comment: kind === 'login' ? 'coach dashboard sign-in' : `${kind} codes` })),
+        // /athleteos since 2026-12-03; /fitness stays for links and QR codes made before.
+        components: ['athleteos', 'fitness'].flatMap((base) => ['team', 'workout', 'c', 'login']
+          .map((kind) => ({ '/': `/${base}/${kind}/*`, comment: kind === 'login' ? 'coach dashboard sign-in' : `${kind} codes` }))),
       }],
     },
   };
@@ -127,7 +129,7 @@ export function linksRouter({
       res.type('html').send(page({
         title: heading,
         appStoreId,
-        appArgument: `https://api.lejacob.dev/fitness/${found.kind}/${code}`,
+        appArgument: `https://api.lejacob.dev/athleteos/${found.kind}/${code}`,
         body: `<section class="code"><div class="big">${code}</div>
 <a class="button" href="${appLink}">Open in AthleteOS</a>
 <p>${how}</p></section>

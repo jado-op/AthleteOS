@@ -1,5 +1,5 @@
 #!/bin/sh
-# Uptime check for api.lejacob.dev/fitness, every 5 minutes. Emails the
+# Uptime check for api.lejacob.dev/athleteos, every 5 minutes. Emails the
 # owner (address in /root/.config/fitness-ops/alert-email, not in the repo)
 # when the API is down twice in a row, when it's back, and when the nightly
 # backup is missing. One email per change, never a stream.
@@ -8,7 +8,7 @@ set -u
 OPS=/root/.config/fitness-ops
 TO=$(cat "$OPS/alert-email")
 STATE="$OPS/uptime-state"
-URL=https://api.lejacob.dev/fitness/health
+URL=https://api.lejacob.dev/athleteos/health
 mail() {
   printf 'From: AthleteOS monitor <noreply@lejacob.dev>\nTo: %s\nSubject: %s\n\n%s\n' "$TO" "$1" "$2" | /usr/sbin/sendmail -t -f noreply@lejacob.dev
 }

@@ -35,7 +35,7 @@ function escape(value) {
  *   GET    /parent-email/confirm/:token   (public) the parent confirms
  *   GET    /parent-email/stop/:token      (public) the parent stops the emails
  */
-export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/fitness', now = () => new Date() }) {
+export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos', now = () => new Date() }) {
   const router = express.Router();
   const auth = requireAuth({ sessionSecret });
   const urlFor = (token) => `${publicBaseURL.replace(/\/$/, '')}/parent/${token}`;

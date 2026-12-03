@@ -42,11 +42,11 @@ export function deviceName(userAgent = '') {
  *   POST /web-login/:id/approve       app (signed in): sign the browser in as me
  *   POST /web-login/:id/deny          app: "That's not me"
  *
- * The QR code holds only the id (as https://api.lejacob.dev/fitness/login/<id>,
+ * The QR code holds only the id (as https://api.lejacob.dev/athleteos/login/<id>,
  * which opens the app); the secret never leaves the browser, so a photo of
  * the screen can't collect the session.
  */
-export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/fitness' }) {
+export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athleteos' }) {
   const router = express.Router();
   const auth = requireAuth({ sessionSecret });
   const created = new Map();

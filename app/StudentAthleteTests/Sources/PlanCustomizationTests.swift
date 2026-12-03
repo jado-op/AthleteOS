@@ -165,6 +165,7 @@ final class PlanCustomizationTests: XCTestCase {
 final class DeepLinkTests: XCTestCase {
     func testWebLinks() {
         XCTAssertEqual(DeepLink(url: URL(string: "https://api.lejacob.dev/fitness/team/ABC234")!), .team("ABC234"))
+        XCTAssertEqual(DeepLink(url: URL(string: "https://api.lejacob.dev/athleteos/team/ABC234")!), .team("ABC234"))
         XCTAssertEqual(DeepLink(url: URL(string: "https://api.lejacob.dev/fitness/workout/abc234")!), .workout("ABC234"))
         XCTAssertEqual(DeepLink(url: URL(string: "https://api.lejacob.dev/fitness/c/ABC234")!), .code("ABC234"))
         XCTAssertNil(DeepLink(url: URL(string: "https://example.com/fitness/team/ABC234")!), "only our domain")

@@ -31,7 +31,7 @@ const version = crypto.createHash('sha256')
   .digest('hex').slice(0, 10);
 
 // The backend's legal text links relatively ("support", "support/messages");
-// on the site those live at /support/ and /fitness/support/messages.
+// on the site those live at /support/ and /athleteos/support/messages.
 const legalPage = (pathName, title, description, body) => ({
   path: pathName,
   title,
@@ -43,7 +43,7 @@ const legalPage = (pathName, title, description, body) => ({
   <p class="faint" style="margin-top:16px">Last updated ${UPDATED}</p>
 </div></section>
 <div class="narrow prose">${body
-    .replace('action="support/messages"', 'action="/fitness/support/messages"')
+    .replace('action="support/messages"', 'action="/athleteos/support/messages"')
     .replace('href="support"', 'href="/support/"')}</div>`,
 });
 
@@ -97,7 +97,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
 ${all.filter((p) => !p.path.endsWith('.html') && !p.noindex).map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /fitness/\nDisallow: /coach/\nDisallow: /open/\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /athleteos/\nDisallow: /fitness/\nDisallow: /coach/\nDisallow: /open/\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'site.webmanifest'), JSON.stringify({
   name: 'AthleteOS',
   short_name: 'AthleteOS',

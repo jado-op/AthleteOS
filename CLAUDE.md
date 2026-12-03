@@ -580,9 +580,14 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Sport guides: `content/src/guides/*.js`; cite only from `sources.js` (each verified).
 
 ## Backend
-- Live at `https://api.lejacob.dev/fitness` (`AppConfig.backendBaseURL`), Docker Compose
-  on the owner's server, own Postgres. Redeploy = `docker compose up -d --build` in
-  `backend/` **on that server** — cloud sessions can't do it; say so instead.
+- Live at `https://api.lejacob.dev/athleteos` (owner, 2026-12-03; `AppConfig.backendBaseURL`, `DeepLink.webBase`,
+  `PUBLIC_BASE_URL`); `/fitness` stays an alias forever (older builds, links, QR codes, the App Store notification URL;
+  the AASA lists both). Docker Compose on the owner's one server, shared with the Hunting Game backend (it owns "/" of
+  api.lejacob.dev — never touch it); AthleteOS's paths come in through one Include line
+  (`backend/deploy/apache/athleteos-locations.conf`). Redeploy = `docker compose up -d --build` in `backend/` **on that
+  server** — cloud sessions can't reach it (port 22 closed); say so instead. Rebuild after a lost folder:
+  `sudo sh backend/deploy/restore-on-server.sh` (looks only) then `… run` (keeps the DB volume, takes passwords/keys
+  from the old container, dumps the DB first).
 - Apache on that server: `systemctl restart apache2`, never reload/graceful. DB passwords
   in connection URLs: hex only. `ProxyPass` target must not end in `/` when the
   `<Location>` has none (see `backend/deploy/apache/`).

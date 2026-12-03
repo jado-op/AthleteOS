@@ -1,6 +1,6 @@
 import { renderSummary, weeklySummary } from '../routes/parent.js';
 
-const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/fitness').replace(/\/$/, '');
+const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos').replace(/\/$/, '');
 const DAY_MS = 86_400_000;
 
 /**

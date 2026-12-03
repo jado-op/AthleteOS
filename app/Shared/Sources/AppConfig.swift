@@ -1,13 +1,14 @@
 import Foundation
 
 /// §3's backend, deployed at api.lejacob.dev (shared vhost with the owner's
-/// other backend, path-routed under /fitness rather than a new subdomain —
+/// other backend, path-routed under /athleteos rather than a new subdomain
+/// (owner, 2026-12-03; the old /fitness path stays as an alias for older builds) —
 /// see backend/deploy/apache/fitness-location.conf for the Apache side and
 /// backend/docker-compose.yml for how it runs). Every network call routes
 /// through this one constant so redeployment or a domain change is a
 /// one-line edit here, not a hunt through every call site.
 public enum AppConfig {
-    public static let backendBaseURL = URL(string: "https://api.lejacob.dev/fitness")!
+    public static let backendBaseURL = URL(string: "https://api.lejacob.dev/athleteos")!
 
     /// Where downloaded content packs live on disk — Application Support,
     /// not Caches, since §4's "a free user always has at least one sport

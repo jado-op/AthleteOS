@@ -4,7 +4,7 @@ import Observation
 /// Every code in the app — a coach's team, a shared
 /// workout — also works as a link that opens the app on the right screen:
 ///
-///   https://api.lejacob.dev/fitness/team/ABC234   (web link: opens the app
+///   https://api.lejacob.dev/athleteos/team/ABC234 (web link: opens the app; /fitness/… still works
 ///                                                  when installed, else a
 ///                                                  page with the code)
 ///   aos://ABC234, aos://team/ABC234               (direct app links)
@@ -20,7 +20,7 @@ public enum DeepLink: Hashable, Sendable {
     /// Sign in on a computer: the QR code on the coach dashboard.
     case webLogin(String)
 
-    public static let webBase = URL(string: "https://api.lejacob.dev/fitness")!
+    public static let webBase = URL(string: "https://api.lejacob.dev/athleteos")!
     public static let webHost = "api.lejacob.dev"
     public static let schemes: Set<String> = ["aos", "athleteos"]
 
@@ -85,7 +85,8 @@ public enum DeepLink: Hashable, Sendable {
             parts = ([url.host(percentEncoded: false) ?? ""] + url.pathComponents).filter { !$0.isEmpty && $0 != "/" }
         } else if scheme == "https" || scheme == "http", url.host(percentEncoded: false)?.lowercased() == Self.webHost {
             parts = url.pathComponents.filter { $0 != "/" }
-            guard parts.first == "fitness" else { return nil }
+            // /athleteos since 2026-12-03; /fitness on links and QR codes made before.
+            guard let first = parts.first, first == "athleteos" || first == "fitness" else { return nil }
             parts.removeFirst()
         } else {
             return nil
