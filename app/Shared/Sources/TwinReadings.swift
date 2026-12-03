@@ -244,7 +244,7 @@ public enum TwinReadings {
                                    TwinReading.Stat(value: "\(input.legEpisodes.count)", label: "hard leg sessions read")],
                            factors: [], lineIDs: ["body.legs"], learning: nil,
                            // Recovery days gone of the days the legs get: all filled = ready.
-                           progress: .init(have: max(0, usual - min(input.legsReadyIn, usual)), need: max(usual, 1)))
+                           progress: .init(have: max(0, usual - min(max(input.legsReadyIn, 0), usual)), need: max(usual, 1)))
     }
 
     /// "5 h 40 min", "45 min".

@@ -457,7 +457,8 @@ struct AcademyHomeView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(eyebrowColor)
             }
-            Text(TwinHeroText.styled(line.text))
+            // A pain line is read in full, never half dimmed (T9).
+            Text(line.kind == .safety ? TwinHeroText.whole(line.text) : TwinHeroText.styled(line.text))
                 .font(.system(size: 22, weight: .regular))
                 .tracking(-0.2)
                 .lineSpacing(4)
@@ -954,6 +955,12 @@ struct SupportSheet: View {
 
 /// The hero sentence in two tones: its key words (numbers, days) white, the words between them dimmed.
 enum TwinHeroText {
+    static func whole(_ text: String) -> AttributedString {
+        var out = AttributedString(text)
+        out.foregroundColor = AppTheme.ink
+        return out
+    }
+
     static func styled(_ text: String) -> AttributedString {
         var out = AttributedString(text)
         out.foregroundColor = AppTheme.ink.opacity(0.5)

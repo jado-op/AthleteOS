@@ -138,6 +138,8 @@ struct TwinStage: View {
     @State private var drawn = false
     /// The reveal plays once per new reading, not on every visit (research §8: at most once per new data).
     @AppStorage("ui.twinStageRevealed") private var revealed = ""
+    /// Follows the body's size, so a narrower phone has no empty band under the provenance line.
+    @State private var stageHeight: CGFloat = 426
 
     /// Where each reading sits and where its line meets the body (in the 100 × 200 anatomy space).
     private struct Pin {
@@ -223,7 +225,6 @@ struct TwinStage: View {
             .frame(width: size.width, height: size.height)
         }
         .buttonStyle(.plain)
-        .zoomSource(.week, in: zoom)
         .accessibilityLabel("Your body this week")
         .accessibilityHint("Opens this week's training")
     }
@@ -257,7 +258,11 @@ struct TwinStage: View {
                     .offset(y: bodyTop + size.height + 14)
             }
         }
-        .frame(height: bodyTop + bodySize(350).height + 56)
+        .frame(height: stageHeight)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            let height = bodyTop + bodySize(width).height + 56
+            if abs(height - stageHeight) > 0.5 { stageHeight = height }
+        }
     }
 
     /// A dashed hairline from the slot to the body: a tick where it leaves the reading, a dot where it meets the body
@@ -425,7 +430,7 @@ struct TwinDoors: View {
                             Text("Learning")
                                 .font(.system(size: 18, weight: .light))
                                 .foregroundStyle(AppTheme.ink.opacity(0.6))
-                            Text("about 4 weeks")
+                            Text("needs a few weeks")
                                 .font(.caption)
                                 .foregroundStyle(AppTheme.quietText)
                         }

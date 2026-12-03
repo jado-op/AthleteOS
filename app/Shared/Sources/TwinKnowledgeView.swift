@@ -37,31 +37,35 @@ struct KnowledgeRow: View {
     /// A line as text (mockup: the portrait reads like a page, not a stack of cards); a tap opens its evidence.
     private var plain: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Button { openEvidence?() } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(line.text)
-                        .font(.system(size: 17))
-                        .lineSpacing(5)
-                        .foregroundStyle(AppTheme.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if openEvidence != nil {
-                        Image(systemName: "chevron.right")
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.quietText)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .contentShape(Rectangle())
+            if let openEvidence {
+                Button(action: openEvidence) { lineText(chevron: true).contentShape(Rectangle()) }
+                    .buttonStyle(.pressable)
+                    .accessibilityHint("Shows the evidence")
+            } else {
+                lineText(chevron: false)
             }
-            .buttonStyle(.pressable)
-            .disabled(openEvidence == nil)
-            .accessibilityHint(openEvidence == nil ? "" : "Shows the evidence")
             footerRow
         }
         .padding(.leading, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func lineText(chevron: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(line.text)
+                .font(.system(size: 17))
+                .lineSpacing(5)
+                .foregroundStyle(AppTheme.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.quietText)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     /// A line that steers the plan, or a pain line (always in full, T9): a quiet card.
