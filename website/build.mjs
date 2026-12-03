@@ -37,10 +37,10 @@ const legalPage = (pathName, title, description, body) => ({
   title,
   description,
   body: `
-<section class="page-hero"><div class="atmos"></div><div class="narrow">
-  <p class="eyebrow">${title === 'Support' ? 'Help' : 'Legal'}</p>
-  <h1 class="display" style="font-size:clamp(44px,6vw,80px)">${title}</h1>
-  <p class="faint">Last updated ${UPDATED}</p>
+<section class="page-hero"><div class="narrow">
+  <p class="kicker">${title === 'Support' ? 'Help' : 'Legal'}</p>
+  <h1 class="say l">${title}</h1>
+  <p class="faint" style="margin-top:16px">Last updated ${UPDATED}</p>
 </div></section>
 <div class="narrow prose">${body
     .replace('action="support/messages"', 'action="/fitness/support/messages"')
@@ -48,7 +48,7 @@ const legalPage = (pathName, title, description, body) => ({
 });
 
 const all = [
-  pages.home, pages.features, pages.coaches, pages.parents, pages.safety, pages.pricing, pages.sports, pages.notFound,
+  pages.home, pages.features, pages.coaches, pages.parents, pages.safety, pages.pricing, pages.sports, pages.notFound, pages.open,
   legalPage('/privacy/', 'Privacy Policy', 'How AthleteOS handles data: the minimum needed, no ads, no tracking, nothing sold, and deletion at any time.', PRIVACY_BODY),
   legalPage('/terms/', 'Terms of Use', 'The terms for using AthleteOS, its subscriptions and its community rules.', TERMS_BODY),
   legalPage('/support/', 'Support', 'Get help with AthleteOS: common questions and a form to contact us.', SUPPORT_BODY),
@@ -64,8 +64,27 @@ for (const page of all) {
   }
 }
 
+// A strict Content-Security-Policy per page: scripts only from this site plus
+// the page's own inline scripts by hash, no third parties at all.
+function withCSP(html) {
+  const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(([, code]) => `'sha256-${crypto.createHash('sha256').update(code).digest('base64')}'`);
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' ${hashes.join(' ')}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "form-action 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+  ].join('; ');
+  return html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
+}
+
 for (const page of all) {
-  const html = layout(page).replaceAll('__V__', version);
+  const html = withCSP(layout(page).replaceAll('__V__', version));
   const file = page.path.endsWith('.html') ? page.path : `${page.path}index.html`;
   const target = path.join(dist, file);
   fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -75,21 +94,40 @@ for (const page of all) {
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${all.filter((p) => !p.path.endsWith('.html')).map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${all.filter((p) => !p.path.endsWith('.html') && !p.noindex).map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /fitness/\nDisallow: /coach/\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /fitness/\nDisallow: /coach/\nDisallow: /open/\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'site.webmanifest'), JSON.stringify({
   name: 'AthleteOS',
   short_name: 'AthleteOS',
   start_url: '/',
   display: 'standalone',
-  background_color: '#050608',
-  theme_color: '#050608',
+  background_color: '#030304',
+  theme_color: '#030304',
   icons: [
     { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' },
   ],
 }, null, 2));
+
+// Universal Links: the NFC card's https://athleteos.lejacob.dev/open opens the
+// app when it is installed. The Team ID is not kept in this public repo; the
+// server passes it in (deploy.sh). Without it no AASA file is written.
+const teamId = (process.env.APPLE_TEAM_ID || '').trim();
+if (/^[A-Z0-9]{10}$/.test(teamId)) {
+  fs.mkdirSync(path.join(dist, '.well-known'), { recursive: true });
+  fs.writeFileSync(path.join(dist, '.well-known/apple-app-site-association'), JSON.stringify({
+    applinks: {
+      details: [{
+        appIDs: [`${teamId}.com.studentathlete.app`],
+        components: [{ '/': '/open', comment: 'NFC card' }, { '/': '/open/*' }],
+      }],
+    },
+  }, null, 2));
+  console.log('wrote .well-known/apple-app-site-association');
+} else {
+  console.warn('APPLE_TEAM_ID not set (10 characters): no apple-app-site-association written');
+}
 
 console.log(`built ${all.length} pages into ${path.relative(process.cwd(), dist)} (assets v${version})`);

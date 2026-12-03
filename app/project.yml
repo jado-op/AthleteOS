@@ -100,8 +100,11 @@ targets:
         aps-environment: production
         # Links like https://api.lejacob.dev/fitness/team/ABC234 open the app
         # (the server's /.well-known/apple-app-site-association lists them).
+        # https://athleteos.lejacob.dev/open (the NFC card) opens it on Home;
+        # without the app that page sends people to the TestFlight beta.
         com.apple.developer.associated-domains:
           - applinks:api.lejacob.dev
+          - applinks:athleteos.lejacob.dev
     dependencies:
       - target: StudentAthleteWatch
         embed: true

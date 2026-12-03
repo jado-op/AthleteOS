@@ -21,10 +21,31 @@ from PIL import Image, ImageDraw
 SIZE = 1024
 SUPERSAMPLE = 4  # draw large, downsample once — cheap antialiasing without a lib
 
-BACKDROP_TOP = (16, 19, 26)
-BACKDROP_BOTTOM = (29, 35, 48)
-CHEVRON_UPPER = (245, 247, 250)
-CHEVRON_LOWER = (139, 92, 246)  # the signature violet
+# V8 (DesignV8.swift): the icon is the app's training aura card — the ember
+# gradient (AuraTone.training base, top-leading to bottom-trailing) with its
+# aura glowing behind the mark. The mark speaks like a Headline: the upper
+# chevron white, the lower one dimmed white.
+CARD = [(110, 20, 4), (217, 72, 15), (249, 115, 22)]  # 0x6E1404, 0xD9480F, 0xF97316
+AURA = [  # (radius fraction, rgb, opacity) — AuraTone.training's aura stops
+    (0.00, (255, 180, 92), 0.85),
+    (0.50, (255, 122, 26), 0.35),
+    (1.00, (255, 122, 26), 0.0),
+]
+CHEVRON_UPPER = (255, 255, 255)
+CHEVRON_LOWER_OPACITY = 0.55
+
+
+def _card_gradient(size: int) -> Image.Image:
+    """CARD's three stops along the top-left → bottom-right diagonal."""
+    n = 64
+    small = Image.new("RGB", (n, n))
+    px = small.load()
+    for y in range(n):
+        for x in range(n):
+            t = (x + y) / (2 * n - 2)
+            (a, b, k) = (CARD[0], CARD[1], t / 0.55) if t < 0.55 else (CARD[1], CARD[2], (t - 0.55) / 0.45)
+            px[x, y] = tuple(round(p + (q - p) * k) for p, q in zip(a, b))
+    return small.resize((size, size), Image.BICUBIC)
 
 
 def _vertical_gradient(size: int, top: tuple[int, int, int],
@@ -35,6 +56,28 @@ def _vertical_gradient(size: int, top: tuple[int, int, int],
         t = y / (size - 1)
         pixels[0, y] = tuple(round(a + (b - a) * t) for a, b in zip(top, bottom))
     return base.resize((size, size), Image.NEAREST)
+
+
+def _aura(img: Image.Image, cx: float, cy: float, radius: float) -> Image.Image:
+    """A soft radial glow (AuraBackground) composited onto the backdrop."""
+    s = img.size[0]
+    small = 256
+    glow = Image.new("RGB", (small, small))
+    alpha = Image.new("L", (small, small))
+    gp, ap = glow.load(), alpha.load()
+    sx, sy, sr = cx / s * small, cy / s * small, radius / s * small
+    for y in range(small):
+        for x in range(small):
+            t = min(1.0, ((x - sx) ** 2 + (y - sy) ** 2) ** 0.5 / sr)
+            for (t0, c0, a0), (t1, c1, a1) in zip(AURA, AURA[1:]):
+                if t <= t1:
+                    k = (t - t0) / (t1 - t0) if t1 > t0 else 0
+                    gp[x, y] = tuple(round(a + (b - a) * k) for a, b in zip(c0, c1))
+                    ap[x, y] = round(255 * (a0 + (a1 - a0) * k))
+                    break
+    glow = glow.resize((s, s), Image.BICUBIC)
+    alpha = alpha.resize((s, s), Image.BICUBIC)
+    return Image.composite(glow, img, alpha)
 
 
 def _chevron(draw: ImageDraw.ImageDraw, cx: float, cy: float,
@@ -53,7 +96,8 @@ def _chevron(draw: ImageDraw.ImageDraw, cx: float, cy: float,
 
 def build() -> Image.Image:
     s = SIZE * SUPERSAMPLE
-    img = _vertical_gradient(s, BACKDROP_TOP, BACKDROP_BOTTOM)
+    img = _card_gradient(s)
+    img = _aura(img, s / 2, s * 0.66, s * 0.5)
     draw = ImageDraw.Draw(img)
 
     half_width = s * 0.215
@@ -63,7 +107,9 @@ def build() -> Image.Image:
     # Offsets place the mark's ink centre on the canvas centre, not its apex:
     # the drawn extent runs from (upper - stroke/2) to (lower + rise + stroke/2).
     _chevron(draw, s / 2, s * 0.323, half_width, rise, stroke, CHEVRON_UPPER)
-    _chevron(draw, s / 2, s * 0.528, half_width, rise, stroke, CHEVRON_LOWER)
+    lower = img.copy()
+    _chevron(ImageDraw.Draw(lower), s / 2, s * 0.528, half_width, rise, stroke, CHEVRON_UPPER)
+    img = Image.blend(img, lower, CHEVRON_LOWER_OPACITY)
 
     return img.resize((SIZE, SIZE), Image.LANCZOS).convert("RGB")
 

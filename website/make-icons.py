@@ -16,22 +16,31 @@ for s in (192, 512):
 rounded(icon, 32).save(out / "favicon-32.png", optimize=True)
 rounded(icon, 256).save(root / "src/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
 
-# Social preview 1200x630
+# Social preview 1200x630 — V8: a black canvas, one ember aura, the big
+# sentence with its key words white and the rest dimmed.
 W, H = 1200, 630
-og = Image.new("RGB", (W, H), (5, 6, 8))
-glow = Image.new("RGB", (W, H), (5, 6, 8))
+glow = Image.new("RGB", (W, H), (3, 3, 4))
 d = ImageDraw.Draw(glow)
-d.ellipse([-260, -380, 560, 300], fill=(46, 22, 92))
-d.ellipse([900, 380, 1500, 900], fill=(24, 12, 48))
-og = glow.filter(ImageFilter.GaussianBlur(120))
-og.paste(rounded(icon, 150), (90, 96), rounded(icon, 150))
-bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-reg = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+d.ellipse([760, 260, 1400, 900], fill=(150, 52, 10))
+d.ellipse([880, 380, 1260, 760], fill=(230, 110, 30))
+og = glow.filter(ImageFilter.GaussianBlur(140))
+og.paste(rounded(icon, 120), (90, 90), rounded(icon, 120))
+
+
+def font(names, size):
+    for name in names:
+        for path in (f"/usr/share/fonts/opentype/inter/{name}.otf", f"/usr/share/fonts/truetype/dejavu/{name}.ttf"):
+            if pathlib.Path(path).exists():
+                return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+
+semi = ["Inter-SemiBold", "DejaVuSans-Bold"]
+reg = ["Inter-Regular", "DejaVuSans"]
 d = ImageDraw.Draw(og)
-d.text((90, 300), "Train around your", font=ImageFont.truetype(bold, 78), fill=(255, 255, 255))
-d.text((90, 392), "real life.", font=ImageFont.truetype(bold, 78), fill=(167, 139, 250))
-d.text((90, 516), "AthleteOS · for student athletes 13+ · athleteos.lejacob.dev", font=ImageFont.truetype(reg, 26), fill=(170, 170, 176))
-d.text((270, 140), "AthleteOS", font=ImageFont.truetype(bold, 54), fill=(255, 255, 255))
-d.text((272, 205), "TRAINING · CAMPUS · MINDSET", font=ImageFont.truetype(bold, 20), fill=(139, 92, 246))
+d.text((236, 118), "AthleteOS", font=font(semi, 50), fill=(255, 255, 255))
+d.text((90, 290), "Train around", font=font(semi, 92), fill=(255, 255, 255))
+d.text((90, 394), "your real life.", font=font(semi, 92), fill=(122, 122, 126))
+d.text((90, 540), "For student athletes 13+  ·  athleteos.lejacob.dev", font=font(reg, 26), fill=(160, 160, 166))
 og.save(out / "og.png", optimize=True)
 print("ok")

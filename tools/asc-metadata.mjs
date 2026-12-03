@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * NOTE (2026-09-26): the live listing texts and review notes were last set from
- * tools/metadata/review-hardening.json (asc-metadata-edit workflow), which is
+ * NOTE (2026-12-03): the live listing texts, subtitle, URLs and review notes are set from
+ * tools/metadata/v8.json (asc-metadata-edit workflow), which is
  * the current source of truth for description, promotional text and notes.
  *
  * §20/M14: App Store listing metadata, age rating, content rights and App

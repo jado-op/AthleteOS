@@ -704,7 +704,8 @@ const commands = {
     const age = await api(`/v1/appInfos/${infos.data[0].id}/ageRatingDeclaration`).catch(() => ({ data: null }));
     const out = {
       description: vLoc.attributes.description, promotionalText: vLoc.attributes.promotionalText,
-      keywords: vLoc.attributes.keywords, notes: review.data?.attributes?.notes ?? null,
+      keywords: vLoc.attributes.keywords, marketingUrl: vLoc.attributes.marketingUrl, supportUrl: vLoc.attributes.supportUrl,
+      notes: review.data?.attributes?.notes ?? null,
       ageRating: age.data?.attributes ?? null,
     };
     console.log('<<<METADATA');
@@ -714,7 +715,8 @@ const commands = {
 
   /**
    * Writes listing texts / review notes / age-rating answers from a JSON
-   * file with any of: description, promotionalText, keywords, notes, ageRating.
+   * file with any of: description, promotionalText, keywords, marketingUrl,
+   * supportUrl, subtitle, privacyPolicyUrl, notes, ageRating.
    */
   async 'metadata-set'(identifier, file) {
     const fs = await import('node:fs');
@@ -724,10 +726,22 @@ const commands = {
     const version = versions.data.find((v) => v.attributes.appStoreState === 'PREPARE_FOR_SUBMISSION') ?? versions.data[0];
     const vLocs = await api(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`);
     const vLoc = vLocs.data.find((l) => l.attributes.locale === 'en-US') ?? vLocs.data[0];
-    const text = Object.fromEntries(['description', 'promotionalText', 'keywords'].filter((k) => typeof wanted[k] === 'string').map((k) => [k, wanted[k]]));
+    const text = Object.fromEntries(['description', 'promotionalText', 'keywords', 'marketingUrl', 'supportUrl'].filter((k) => typeof wanted[k] === 'string').map((k) => [k, wanted[k]]));
     if (Object.keys(text).length) {
       await api(`/v1/appStoreVersionLocalizations/${vLoc.id}`, { method: 'PATCH', body: { data: { type: 'appStoreVersionLocalizations', id: vLoc.id, attributes: text } } });
       console.log(`listing: ${Object.keys(text).join(', ')} updated`);
+    }
+    // Subtitle and privacy policy URL live on the app info's localization; only
+    // the app info that is still editable takes changes.
+    const infoText = Object.fromEntries(['subtitle', 'privacyPolicyUrl'].filter((k) => typeof wanted[k] === 'string').map((k) => [k, wanted[k]]));
+    if (Object.keys(infoText).length) {
+      const infos = await api(`/v1/apps/${app.id}/appInfos`);
+      const live = new Set(['READY_FOR_DISTRIBUTION', 'READY_FOR_SALE', 'REPLACED_WITH_NEW_INFO']);
+      const info = infos.data.find((i) => !live.has(i.attributes.appStoreState ?? i.attributes.state)) ?? infos.data[0];
+      const iLocs = await api(`/v1/appInfos/${info.id}/appInfoLocalizations`);
+      const iLoc = iLocs.data.find((l) => l.attributes.locale === 'en-US') ?? iLocs.data[0];
+      await api(`/v1/appInfoLocalizations/${iLoc.id}`, { method: 'PATCH', body: { data: { type: 'appInfoLocalizations', id: iLoc.id, attributes: infoText } } });
+      console.log(`app info: ${Object.keys(infoText).join(', ')} updated`);
     }
     if (typeof wanted.notes === 'string') {
       const review = await api(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`);
