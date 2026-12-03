@@ -93,6 +93,18 @@ public struct TwinHero: Equatable, Sendable {
 }
 
 public enum TwinPage {
+    /// The words a hero sentence lights (V8 `Headline`: key words white, the rest dimmed): numbers with their unit
+    /// ("7 h 40 min", "52 bpm", "3 of 10"), weekdays and today / tonight / tomorrow. A sentence with none of them is lit
+    /// whole, so a line is never all grey.
+    public static func keyRanges(_ text: String) -> [Range<String.Index>] {
+        let units = "h|min|s|kg|lb|bpm|ms|km|m|cm|%|°C|days?|nights?|weeks?|times?|sessions?|games?|steps|hours?|minutes?"
+        let number = "\\d+(?:[.,:]\\d+)*(?:\\s?(?:\(units))(?![\\p{L}]))?(?:\\s\\d+\\s?(?:min|s)(?![\\p{L}]))?(?:\\s(?:of|in)\\s\\d+)?"
+        let days = "\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|today|tonight|tomorrow)\\b"
+        guard let pattern = try? NSRegularExpression(pattern: "\(number)|\(days)") else { return [] }
+        let ranges = pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text) }
+        return ranges.isEmpty ? [text.startIndex..<text.endIndex] : ranges
+    }
+
     /// Which part of the athlete an insight is about.
     public static func area(of kind: TwinInsightKind) -> KnowledgeLine.Area {
         switch kind {

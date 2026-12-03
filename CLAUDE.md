@@ -161,7 +161,17 @@ Reading files, CI logs or the GitHub API needs no lock.
   `TwinReadingView` (the body zooms to the part, a chart against the athlete's own band `TwinBand`: median + middle half, plus
   the engine's line where one exists; 7 d / 4 wk / 3 mo; scrub with a selection haptic; recovery lists its four signs; "What the
   twin reads here"). Tap the body → the This week reading (owner, 2026-12-02: not the old `TwinWeekView`). The readings always sit
-  beside the body (a narrow phone shrinks the body, never stacks them); every chart is a line with dots, never bars (owner). **Three boxes** (`TwinDoors`) under the stage: Performing / Changing / Mind,
+  beside the body (a narrow phone shrinks the body, never stacks them); every chart is a line with dots, never bars (owner). **Look pass** (owner, 2026-12-03: "still doesn't
+  look super great"; review against the mockup + WHOOP/Oura/HIG research): the body is the one hero — the hero sentence is 22
+  regular in two tones (`TwinPage.keyRanges`: numbers and days white, the rest dimmed; no eyebrow except safety and plan), its
+  action an 8 % pill. Leader lines are straight, from the reading's value to its anchor, a tick at the slot and a dot at the
+  body (a still ring when lit); the stage builds once per new reading (`ui.twinStageRevealed`: heat fades onto the outline,
+  lines draw, slots rise; Reduce Motion: none). Each slot says its state in words ("Sleep · short", `TwinReading.slotState`);
+  glyphs have a fixed span (sleep ± 2.5 h, resting heart ± 10) with ticks at low/usual/high, the week's dot is a ring (so
+  far); learning readings and the legs show a day ruler (`TwinReading.progress`). Charts: straight segments, a ring on lit
+  points, scale labels only top/bottom in short form, from/to dates under the plot, the unit's own step. A reading zooms out
+  of its slot (iOS 18) and picks its range on a pill track. "What I know about you" is plain text (a tap opens the evidence);
+  only plan-steering and pain lines are cards. **Three boxes** (`TwinDoors`) under the stage: Performing / Changing / Mind,
   each rotating through its top four changes every ~4 s — the owner's one exception to "nothing loops"; Reduce Motion stops it —
   a tap lists every change biggest first (`TwinChanges`, harness; `TwinChangesView`), each row opens every step and "What goes
   with it" → its evidence; the list ends in the old performing / changing incl. Health / mind pages. **Evidence**

@@ -27,10 +27,51 @@ struct PlanEffectNote: View {
 struct KnowledgeRow: View {
     let line: KnowledgeLine
     let effect: String?
+    var openEvidence: (() -> Void)? = nil
     let notRight: () -> Void
 
     var body: some View {
+        if line.safety || effect != nil { card } else { plain }
+    }
+
+    /// A line as text (mockup: the portrait reads like a page, not a stack of cards); a tap opens its evidence.
+    private var plain: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button { openEvidence?() } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(line.text)
+                        .font(.system(size: 17))
+                        .lineSpacing(5)
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if openEvidence != nil {
+                        Image(systemName: "chevron.right")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.quietText)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.pressable)
+            .disabled(openEvidence == nil)
+            .accessibilityHint(openEvidence == nil ? "" : "Shows the evidence")
+            footerRow
+        }
+        .padding(.leading, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A line that steers the plan, or a pain line (always in full, T9): a quiet card.
+    private var card: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let effect {
+                Text("In your plan")
+                    .font(.footnote)
+                    .foregroundStyle(AuraTone.training.mark)
+            }
             HStack(alignment: .top, spacing: 12) {
                 if line.safety {
                     Image(systemName: "cross.case.fill")
@@ -40,32 +81,49 @@ struct KnowledgeRow: View {
                         .accessibilityHidden(true)
                 }
                 Text(line.text)
-                    .font(.body)
+                    .font(.system(size: 17))
+                    .lineSpacing(4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            if let effect { PlanEffectNote(text: effect) }
-            HStack(alignment: .firstTextBaseline) {
-                Text(line.basis)
+            if let effect {
+                Text(effect)
+                    .font(.subheadline)
+                    .foregroundStyle(AuraTone.training.mark)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let openEvidence, !line.safety {
+                Button("See the evidence", action: openEvidence)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .frame(minHeight: 44)
+                    .buttonStyle(.pressable)
+            }
+            footerRow
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, line.safety ? 14 : 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private var footerRow: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(line.basis)
+                .font(.footnote)
+                .foregroundStyle(AppTheme.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if !line.safety {
+                Button("Not right?", action: notRight)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if !line.safety {
-                    Button("Not right?", action: notRight)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(minHeight: 44)
-                        .buttonStyle(.pressable)
-                }
+                    .frame(minHeight: 44)
+                    .buttonStyle(.pressable)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 16)
-        .padding(.bottom, line.safety ? 16 : 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassSurface()
     }
 }
 

@@ -57,6 +57,26 @@ public struct TwinReading: Identifiable, Equatable, Sendable {
     public var lineIDs: [String]
     /// Too little data for a usual: "9 of 14 nights".
     public var learning: String?
+    /// The slot's day ruler: nights so far of those a usual needs, or the legs' recovery days gone of all of them.
+    public var progress: Progress?
+
+    public struct Progress: Equatable, Sendable, Hashable {
+        public var have: Int
+        public var need: Int
+    }
+
+    /// The word beside the slot's label, so a reading reads without colour (rework D7, D24): "Sleep · short".
+    public var slotState: String? {
+        if learning != nil { return "learning" }
+        switch kind {
+        case .sleep:
+            guard let band, let latest else { return nil }
+            if lit { return "short" }
+            return latest < band.low ? "under usual" : latest > band.high ? "longer" : "usual"
+        case .week: return "so far"
+        case .recovery, .legs: return nil
+        }
+    }
 }
 
 public struct ReadingsInput: Sendable {
@@ -124,7 +144,8 @@ public enum TwinReadings {
                                    band.map { TwinReading.Stat(value: "\(hours($0.low)) – \(hours($0.high))", label: "your middle half") },
                                    shortNights.map { TwinReading.Stat(value: "\($0)", label: "short nights, 4 weeks") }].compactMap { $0 },
                            factors: [], lineIDs: ["habits.sleep", "habits.bedtime", "habits.activeSleep", "training.sleep", "games.best.sleep"],
-                           learning: band == nil ? "\(min(series.suffix(28).count, 14)) of 14 nights" : nil)
+                           learning: band == nil ? "\(min(series.suffix(28).count, 14)) of 14 nights" : nil,
+                           progress: band == nil ? .init(have: min(series.suffix(28).count, 14), need: 14) : nil)
     }
 
     static func recovery(_ input: ReadingsInput, _ calendar: Calendar) -> TwinReading {
@@ -185,7 +206,8 @@ public enum TwinReadings {
                                    measured ? TwinReading.Stat(value: "\(signs)", label: signs == 1 ? "sign outside your usual" : "signs outside your usual") : nil]
                                .compactMap { $0 },
                            factors: factors, lineIDs: ["body.flat", "body.heart", "body.hrv", "body.easyRuns"],
-                           learning: word == .learning ? "\(min(series.count, 14)) of 14 nights" : nil)
+                           learning: word == .learning ? "\(min(series.count, 14)) of 14 nights" : nil,
+                           progress: word == .learning ? .init(have: min(series.count, 14), need: 14) : nil)
     }
 
     static func week(_ input: ReadingsInput, _ calendar: Calendar) -> TwinReading {
@@ -201,7 +223,8 @@ public enum TwinReadings {
                            stats: [band.map { TwinReading.Stat(value: minutes($0.usual), label: "your usual week") },
                                    band.map { TwinReading.Stat(value: "\(minutes($0.low)) – \(minutes($0.high))", label: "your middle half") }]
                                .compactMap { $0 },
-                           factors: [], lineIDs: ["training.rhythm", "training.practice", "training.distance"], learning: nil)
+                           factors: [], lineIDs: ["training.rhythm", "training.practice", "training.distance"], learning: nil,
+                           progress: band == nil ? .init(have: min(weeks.dropLast().filter { $0.value > 0 }.count, 3), need: 3) : nil)
     }
 
     static func legs(_ input: ReadingsInput, _ calendar: Calendar) -> TwinReading {
@@ -219,7 +242,9 @@ public enum TwinReadings {
                            unit: "days", daily: false, latest: input.legEpisodes.last?.value,
                            stats: [TwinReading.Stat(value: "\(usual) days", label: input.legRecoveryDays == nil ? "what your plan gives them" : "your legs usually need"),
                                    TwinReading.Stat(value: "\(input.legEpisodes.count)", label: "hard leg sessions read")],
-                           factors: [], lineIDs: ["body.legs"], learning: nil)
+                           factors: [], lineIDs: ["body.legs"], learning: nil,
+                           // Recovery days gone of the days the legs get: all filled = ready.
+                           progress: .init(have: max(0, usual - min(input.legsReadyIn, usual)), need: max(usual, 1)))
     }
 
     /// "5 h 40 min", "45 min".

@@ -25,6 +25,8 @@ public enum AppTheme {
     public static let onAccent = Color(rgb: 0x050608)
     public static let secondaryText = Color.white.opacity(0.58)
     public static let mutedText = Color.white.opacity(0.34)
+    /// Meta text that should step back further than secondary text: where a reading comes from, footers.
+    public static let quietText = Color.white.opacity(0.42)
     /// Glass borders and dividers.
     public static let hairline = Color.white.opacity(0.08)
 

@@ -95,6 +95,8 @@ struct AcademyHomeView: View {
     @StateObject private var health = HealthInsightsViewModel()
     @Environment(\.scenePhase) private var scenePhase
     @State private var path: [TwinRoute] = []
+    /// A reading zooms out of its slot on the stage (iOS 18).
+    @Namespace private var twinZoom
     /// A part of the page to bring into view ("know").
     @State private var scrollTarget: String?
     @State private var openLift: LiftTrend?
@@ -153,15 +155,17 @@ struct AcademyHomeView: View {
                     topBar.id("top")
                     // 1. Whose twin, the one line that matters now, the body.
                     identity.padding(.top, 26)
-                    hero.padding(.top, 22)
+                    hero.padding(.top, 18)
                     // The twin itself (owner, 2026-12-02): the body with four readings pinned to it. Tap a reading
                     // for its chart, the body for the week muscle by muscle.
-                    TwinStage(readings: readings, heat: TwinHeat.map(weekGroups), provenance: provenance,
+                    TwinStage(readings: readings, heat: TwinHeat.map(weekGroups), provenance: provenance, zoom: twinZoom,
                               onReading: { path.append(.reading($0)) }, onBody: { path.append(.reading(.week)) })
                         .padding(.top, 22)
+                        // The stage runs a little wider than the text (mockup: 350 on a 390 phone).
+                        .padding(.horizontal, -4)
                     // Three boxes rotating through the biggest changes; a tap lists every change.
                     TwinDoors(changes: changes) { path.append(.changes($0)) }
-                        .padding(.top, 10)
+                        .padding(.top, 16)
                         .id("evidence")
                     if let letter {
                         TwinLetterCard(letter: letter) {
@@ -172,9 +176,9 @@ struct AcademyHomeView: View {
                     }
                     // 2. What it knows and, right under it, what it's learning next
                     // (one section — redesign 2026-11-28: the page was busy).
-                    knowSection.padding(.top, 44).id("know")
+                    knowSection.padding(.top, 32).id("know")
                     // 4. One quiet footer: help, whose this is, the way out.
-                    footer.padding(.top, 44)
+                    footer.padding(.top, 36)
                     Color.clear.frame(height: 24)
                 }
                 .padding(.horizontal, 24)
@@ -444,18 +448,21 @@ struct AcademyHomeView: View {
     /// read), what it's read from, and the one thing to do about it.
     private var hero: some View {
         let line = heroLine
-        let eyebrowColor: Color = line.kind == .safety ? AppTheme.danger : line.kind == .plan ? AuraTone.training.mark : AppTheme.ink.opacity(0.8)
+        // Only a safety line or a plan change keeps its small label: its colour has a job. Everything else is the
+        // sentence alone, its numbers and days lit, the rest dimmed (V8 `Headline`); the body stays the hero.
+        let eyebrowColor: Color? = line.kind == .safety ? AppTheme.danger : line.kind == .plan ? AuraTone.training.mark : nil
         return VStack(alignment: .leading, spacing: 10) {
-            Text(line.eyebrow)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(eyebrowColor)
-            Text(line.text)
-                .font(.system(size: 22, weight: .semibold))
-                .tracking(-0.3)
-                .lineSpacing(3)
-                .foregroundStyle(AppTheme.ink)
+            if let eyebrowColor {
+                Text(line.eyebrow)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(eyebrowColor)
+            }
+            Text(TwinHeroText.styled(line.text))
+                .font(.system(size: 22, weight: .regular))
+                .tracking(-0.2)
+                .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
-            heroAction(line).padding(.top, 4)
+            heroAction(line).padding(.top, 2)
         }
         .padding(line.kind == .safety ? 22 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -494,15 +501,15 @@ struct AcademyHomeView: View {
 
     private func heroButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Text(title).lineLimit(2).multilineTextAlignment(.leading)
-                Image(systemName: "arrow.right")
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Color.black)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 36)
-            .background(Color.white, in: Capsule())
+            Text(title)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .frame(minHeight: 44)
+                .background(Color.white.opacity(0.08), in: Capsule())
         }
         .buttonStyle(.pressable)
     }
@@ -511,7 +518,19 @@ struct AcademyHomeView: View {
 
     private var knowSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionLabel("What I know about you")
+            HStack(alignment: .firstTextBaseline) {
+                Text("What I know about you")
+                    .font(.system(size: 22, weight: .semibold))
+                    .tracking(-0.3)
+                    .foregroundStyle(AppTheme.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if TwinPage.entryCount(portrait) > 0 {
+                    Text(countedNoun(TwinPage.entryCount(portrait), "thing"))
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+            }
             if let correctedNote {
                 Label(correctedNote, systemImage: "checkmark")
                     .font(.subheadline.weight(.medium))
@@ -525,12 +544,15 @@ struct AcademyHomeView: View {
             }
             let shown = showingAllKnown ? portrait : TwinPage.trimmed(portrait, limit: 3)
             ForEach(shown, id: \.area) { area in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(area.area.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .padding(.top, 10)
-                        .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 14) {
+                    // The first few read as one page; the areas name themselves only in the full list.
+                    if showingAllKnown {
+                        Text(area.area.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .padding(.top, 10)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     ForEach(area.entries) { entry in portraitRow(entry) }
                 }
             }
@@ -570,21 +592,9 @@ struct AcademyHomeView: View {
             // A line already says what the plan does (legs: "Your plan gives
             // them that extra day"); the note adds only this week's day.
             let thisWeek = effects.first { $0.id == line.id }?.now ?? false
-            KnowledgeRow(line: line, effect: thisWeek ? effect : nil) { correcting = line }
             // Every line with data behind it opens its evidence (never a pain line: its own safety path).
-            if line.evidence != nil, !line.safety {
-                Button { path.append(.evidence(line.id)) } label: {
-                    HStack(spacing: 4) {
-                        Text("See the evidence")
-                        Image(systemName: "chevron.right")
-                    }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 18)
-                }
-                .buttonStyle(.pressable)
-            }
+            KnowledgeRow(line: line, effect: thisWeek ? effect : nil,
+                         openEvidence: line.evidence != nil && !line.safety ? { path.append(.evidence(line.id)) } : nil) { correcting = line }
         case .insight(let insight), .strength(let insight):
             TwinInsightRow(insight: insight, effect: effect,
                            read: insight.briefing.map { state.read[$0.id] != nil } ?? false) { briefing in
@@ -677,6 +687,7 @@ struct AcademyHomeView: View {
             if let reading = readings.first(where: { $0.kind == kind }) {
                 TwinReadingView(reading: reading, heat: TwinHeat.map(weekGroups),
                                 lines: reading.lineIDs.compactMap { id in visibleLines.first { $0.id == id } }) { path.append(.evidence($0)) }
+                    .zoomDestination(kind, in: twinZoom)
             } else {
                 Text("Your twin is still reading your data.").font(.body).foregroundStyle(AppTheme.secondaryText).padding(24)
             }
@@ -831,7 +842,7 @@ struct AcademyHomeView: View {
             .buttonStyle(.pressable)
             Text("Worked out on your phone, from your own data, compared only with you. It says what goes together, never what causes what. Your twin is yours alone — never shown to coaches, parents or teammates, and backed up encrypted to your own account.")
                 .font(.footnote)
-                .foregroundStyle(AppTheme.mutedText)
+                .foregroundStyle(AppTheme.quietText)
                 .fixedSize(horizontal: false, vertical: true)
             if state.intakeDoneAt != nil || !state.read.isEmpty || !state.performances.isEmpty {
                 Button(role: .destructive) { confirmingDelete = true } label: {
@@ -938,5 +949,19 @@ struct SupportSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+    }
+}
+
+/// The hero sentence in two tones: its key words (numbers, days) white, the words between them dimmed.
+enum TwinHeroText {
+    static func styled(_ text: String) -> AttributedString {
+        var out = AttributedString(text)
+        out.foregroundColor = AppTheme.ink.opacity(0.5)
+        for range in TwinPage.keyRanges(text) {
+            guard let lower = AttributedString.Index(range.lowerBound, within: out),
+                  let upper = AttributedString.Index(range.upperBound, within: out) else { continue }
+            out[lower..<upper].foregroundColor = AppTheme.ink
+        }
+        return out
     }
 }

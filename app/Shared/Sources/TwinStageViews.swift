@@ -18,41 +18,110 @@ enum TwinFormat {
     }
 
     static func day(_ date: Date) -> String { date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) }
+
+    /// A chart's scale label, short: "8 h", "48", "5 h" (minutes), "3 d".
+    static func short(_ v: Double, _ unit: String) -> String {
+        switch unit {
+        case "h": "\(Int(v.rounded())) h"
+        case "min": v >= 60 ? "\(Int((v / 60).rounded())) h" : "\(Int(v.rounded())) min"
+        case "bpm": "\(Int(v.rounded()))"
+        case "days": "\(Int(v.rounded())) d"
+        default: value(v, unit)
+        }
+    }
 }
 
 // MARK: - The band glyph (a small bullet graph)
 
-/// The athlete's middle half as a soft bar, today as a dot. Drawn with Canvas: cheap on a scrolling page.
+/// The athlete's middle half as a soft bar with three ticks (low, usual, high), today as a dot. A fixed span around the
+/// usual keeps the same gap the same size from day to day. Drawn with Canvas: cheap on a scrolling page.
 struct BandGlyph: View {
     let band: TwinBand?
     let value: Double?
     var lit = false
     var tone: Color = AuraTone.body.mark
+    /// Half the glyph's width in the reading's unit, around the usual (nil: fitted to the band and the value).
+    var span: Double? = nil
+    /// A value still growing (this week so far): a ring, not a dot.
+    var hollow = false
 
     var body: some View {
         Canvas { context, size in
             let mid = size.height / 2
-            context.fill(Path(roundedRect: CGRect(x: 0, y: mid - 1, width: size.width, height: 2), cornerRadius: 1),
-                         with: .color(.white.opacity(0.12)))
+            context.fill(Path(roundedRect: CGRect(x: 0, y: mid - 0.5, width: size.width, height: 1), cornerRadius: 0.5),
+                         with: .color(.white.opacity(0.14)))
             guard let band else { return }
-            let values = [band.low, band.high, value].compactMap { $0 }
-            let low = values.min() ?? band.low, high = values.max() ?? band.high
-            let pad = max((high - low) * 0.35, abs(band.usual) * 0.02, 0.01)
-            let domain = (low - pad)...(high + pad)
-            func x(_ v: Double) -> CGFloat { CGFloat((v - domain.lowerBound) / (domain.upperBound - domain.lowerBound)) * size.width }
+            let domain: ClosedRange<Double> = {
+                if let span, span > 0 { return (band.usual - span)...(band.usual + span) }
+                let values = [band.low, band.high, value].compactMap { $0 }
+                let low = values.min() ?? band.low, high = values.max() ?? band.high
+                let pad = max((high - low) * 0.35, abs(band.usual) * 0.02, 0.01)
+                return (low - pad)...(high + pad)
+            }()
+            func x(_ v: Double) -> CGFloat {
+                let raw = CGFloat((v - domain.lowerBound) / (domain.upperBound - domain.lowerBound)) * size.width
+                return min(max(raw, 3), size.width - 3)
+            }
             let bandRect = CGRect(x: x(band.low), y: mid - 2.5, width: max(x(band.high) - x(band.low), 4), height: 5)
-            context.fill(Path(roundedRect: bandRect, cornerRadius: 2.5), with: .color(.white.opacity(0.24)))
+            context.fill(Path(roundedRect: bandRect, cornerRadius: 2.5), with: .color(.white.opacity(0.2)))
+            // Ticks at real values: the edges of the middle half and the usual (a ruler, not decoration).
+            for (tick, tall) in [(band.low, false), (band.usual, true), (band.high, false)] {
+                let h: CGFloat = tall ? size.height : 5
+                context.fill(Path(CGRect(x: x(tick) - 0.5, y: mid - h / 2, width: 1, height: h)), with: .color(.white.opacity(0.4)))
+            }
             if let value {
                 let dot = CGRect(x: x(value) - 3, y: mid - 3, width: 6, height: 6)
-                context.fill(Path(ellipseIn: dot), with: .color(lit ? tone : .white))
+                if hollow {
+                    context.fill(Path(ellipseIn: dot), with: .color(Color(rgb: 0x050608)))
+                    context.stroke(Path(ellipseIn: dot.insetBy(dx: 0.6, dy: 0.6)), with: .color(.white), lineWidth: 1.25)
+                } else {
+                    if lit {
+                        context.stroke(Path(ellipseIn: dot.insetBy(dx: -2.5, dy: -2.5)), with: .color(tone.opacity(0.35)), lineWidth: 1)
+                    }
+                    context.fill(Path(ellipseIn: dot), with: .color(lit ? tone : .white))
+                }
             }
         }
-        .frame(width: 56, height: 8)
+        .frame(width: 56, height: 10)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Days or nights as a row of cells: filled = so far, faint = still to come. A twin still learning its usual shows
+/// how many nights it has; the legs show how many of their recovery days are gone (all filled = ready).
+struct DayRuler: View {
+    let progress: TwinReading.Progress
+    var leading = true
+
+    var body: some View {
+        Canvas { context, size in
+            let count = max(progress.need, 1)
+            let gap: CGFloat = count > 8 ? 2 : 3
+            let cell = min(10, (size.width - CGFloat(count - 1) * gap) / CGFloat(count))
+            let total = CGFloat(count) * cell + CGFloat(count - 1) * gap
+            let start = leading ? 0 : size.width - total
+            for index in 0..<count {
+                let rect = CGRect(x: start + CGFloat(index) * (cell + gap), y: size.height / 2 - 2, width: cell, height: 4)
+                context.fill(Path(roundedRect: rect, cornerRadius: 1),
+                             with: .color(.white.opacity(index < progress.have ? 0.75 : 0.15)))
+            }
+        }
+        .frame(width: 56, height: 10)
         .accessibilityHidden(true)
     }
 }
 
 // MARK: - Depth 0: the stage
+
+/// A straight leader line from a reading to its body part, drawn on by trimming.
+private struct LeaderLine: Shape {
+    let from: CGPoint
+    let to: CGPoint
+
+    func path(in rect: CGRect) -> Path {
+        Path { $0.move(to: from); $0.addLine(to: to) }
+    }
+}
 
 /// The body, lit by this week's training, with the four readings pinned to it by thin lines. Tap a reading for its
 /// chart; tap the body for this week's training (the This week reading, never the old week page).
@@ -60,33 +129,42 @@ struct TwinStage: View {
     let readings: [TwinReading]
     let heat: [String: WorkoutTagging.Band]
     let provenance: String
+    var zoom: Namespace.ID? = nil
     let onReading: (TwinReading.Kind) -> Void
     let onBody: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drawn = false
+    /// The reveal plays once per new reading, not on every visit (research §8: at most once per new data).
+    @AppStorage("ui.twinStageRevealed") private var revealed = ""
 
     /// Where each reading sits and where its line meets the body (in the 100 × 200 anatomy space).
     private struct Pin {
         let kind: TwinReading.Kind
         let leading: Bool
-        let top: CGFloat
         let anchor: CGPoint
     }
 
     private let pins = [
-        Pin(kind: .sleep, leading: true, top: 14, anchor: CGPoint(x: 42.4, y: 12.2)),
-        Pin(kind: .recovery, leading: false, top: 70, anchor: CGPoint(x: 60, y: 44)),
-        Pin(kind: .week, leading: true, top: 122, anchor: CGPoint(x: 44, y: 75)),
-        Pin(kind: .legs, leading: false, top: 194, anchor: CGPoint(x: 61, y: 118)),
+        Pin(kind: .sleep, leading: true, anchor: CGPoint(x: 42.4, y: 12.2)),
+        Pin(kind: .recovery, leading: false, anchor: CGPoint(x: 60, y: 44)),
+        Pin(kind: .week, leading: true, anchor: CGPoint(x: 44, y: 75)),
+        Pin(kind: .legs, leading: false, anchor: CGPoint(x: 61, y: 118)),
     ]
+    private let slotWidth: CGFloat = 112
+    private let slotInset: CGFloat = 8
+    private let bodyTop: CGFloat = 30
+    /// From a slot's top to the middle of its value: the leader line meets the value, not the label.
+    private let valueMid: CGFloat = 38
+
     /// The body is 170 × 340 at full size; on a narrower phone it shrinks a little so the readings stay beside it.
     private func bodySize(_ width: CGFloat) -> CGSize {
         let w = min(170, max(128, width - 2 * 90))
         return CGSize(width: w, height: w * 2)
     }
-    private func height(_ body: CGSize) -> CGFloat { body.height + 46 }
+
+    private var revealKey: String { provenance + "|" + readings.map { "\($0.kind.rawValue)=\($0.slotValue)" }.joined(separator: ",") }
 
     var body: some View {
         Group {
@@ -100,26 +178,52 @@ struct TwinStage: View {
         .background { stageBackground }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .onAppear {
-            if reduceMotion { drawn = true } else { withAnimation(.easeOut(duration: 0.8).delay(0.2)) { drawn = true } }
+            guard !drawn else { return }
+            if reduceMotion || revealed == revealKey {
+                var quiet = Transaction()
+                quiet.disablesAnimations = true
+                withTransaction(quiet) { drawn = true }
+            } else {
+                revealed = revealKey
+                drawn = true
+            }
         }
     }
 
     private var stageBackground: some View {
         ZStack {
             Color(rgb: 0x050608)
-            RadialGradient(colors: [Color(rgb: 0x4F7DFF).opacity(0.26), Color(rgb: 0x1E40AF).opacity(0.08), .clear],
-                           center: UnitPoint(x: 0.5, y: 0.46), startRadius: 0, endRadius: 210)
+            // One aura, behind the body: an upright ellipse like the figure.
+            GeometryReader { proxy in
+                RadialGradient(stops: [.init(color: Color(rgb: 0x4F7DFF).opacity(0.26), location: 0),
+                                       .init(color: Color(rgb: 0x1E40AF).opacity(0.08), location: 0.5),
+                                       .init(color: .clear, location: 1)],
+                               center: .center, startRadius: 0, endRadius: proxy.size.width * 0.5)
+                    .frame(width: proxy.size.width, height: proxy.size.width)
+                    .scaleEffect(x: 1.1, y: 1.15)
+                    .position(x: proxy.size.width / 2, y: proxy.size.height * 0.46)
+            }
         }
         .accessibilityHidden(true)
     }
 
+    private func motion(_ delay: Double, _ duration: Double = 0.5) -> Animation? {
+        reduceMotion ? nil : .easeOut(duration: duration).delay(delay)
+    }
+
     private func bodyFigure(_ size: CGSize) -> some View {
         Button(action: onBody) {
-            TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
-                .frame(width: size.width, height: size.height)
-                .opacity(drawn ? 1 : 0.35)
+            ZStack {
+                // The outline is there first; the week's heat arrives on it.
+                TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: [:])
+                TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
+                    .opacity(drawn ? 1 : 0)
+                    .animation(motion(0.2, 0.9), value: drawn)
+            }
+            .frame(width: size.width, height: size.height)
         }
         .buttonStyle(.plain)
+        .zoomSource(.week, in: zoom)
         .accessibilityLabel("Your body this week")
         .accessibilityHint("Opens this week's training")
     }
@@ -127,47 +231,63 @@ struct TwinStage: View {
     private var pinnedLayout: some View {
         GeometryReader { proxy in
             let size = bodySize(proxy.size.width)
-            let scale = size.height / 340
-            let origin = CGPoint(x: (proxy.size.width - size.width) / 2, y: 20)
+            let origin = CGPoint(x: (proxy.size.width - size.width) / 2, y: bodyTop)
             ZStack(alignment: .topLeading) {
                 bodyFigure(size).offset(x: origin.x, y: origin.y)
-                // The lines: from each reading's inner edge to its body part.
-                Canvas { context, _ in
-                    for pin in pins {
-                        guard let reading = readings.first(where: { $0.kind == pin.kind }) else { continue }
-                        let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
-                        let startX: CGFloat = pin.leading ? 116 : proxy.size.width - 116
-                        let y = pin.top * scale + 30
-                        var line = Path()
-                        line.move(to: CGPoint(x: startX, y: y))
-                        line.addLine(to: CGPoint(x: end.x, y: y))
-                        line.addLine(to: end)
-                        let color: Color = reading.lit ? AuraTone.body.mark : .white.opacity(0.35)
-                        context.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                        context.fill(Path(ellipseIn: CGRect(x: end.x - 2.5, y: end.y - 2.5, width: 5, height: 5)), with: .color(reading.lit ? AuraTone.body.mark : .white))
-                    }
-                }
-                .opacity(drawn ? 1 : 0)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                ForEach(pins, id: \.kind) { pin in
+                ForEach(Array(pins.enumerated()), id: \.element.kind) { index, pin in
                     if let reading = readings.first(where: { $0.kind == pin.kind }) {
+                        let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
+                        let start = CGPoint(x: pin.leading ? slotInset + slotWidth : proxy.size.width - slotInset - slotWidth, y: end.y)
+                        leader(reading, from: start, to: end, order: index)
                         slot(reading, leading: pin.leading)
-                            .frame(width: 112, alignment: pin.leading ? .leading : .trailing)
-                            .offset(x: pin.leading ? 8 : proxy.size.width - 120, y: pin.top * scale)
+                            .frame(width: slotWidth, alignment: pin.leading ? .leading : .trailing)
+                            .offset(x: pin.leading ? slotInset : proxy.size.width - slotInset - slotWidth, y: end.y - valueMid)
+                            .opacity(drawn ? 1 : 0)
+                            .offset(y: drawn ? 0 : 6)
+                            .animation(motion(0.45 + 0.08 * Double(index), 0.4), value: drawn)
                     }
                 }
                 Text(provenance)
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.secondaryText)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.quietText)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .padding(.horizontal, 16)
                     .frame(width: proxy.size.width)
-                    .offset(y: height(size) - 34)
+                    .offset(y: bodyTop + size.height + 14)
             }
         }
-        .frame(height: 386)
+        .frame(height: bodyTop + bodySize(350).height + 56)
+    }
+
+    /// A dashed hairline from the slot to the body: a tick where it leaves the reading, a dot where it meets the body
+    /// (and a still ring when the reading is lit). It draws itself once, slot to body.
+    private func leader(_ reading: TwinReading, from: CGPoint, to: CGPoint, order: Int) -> some View {
+        let color: Color = reading.lit ? AuraTone.body.mark.opacity(0.9) : .white.opacity(0.32)
+        return ZStack(alignment: .topLeading) {
+            LeaderLine(from: from, to: to)
+                .trim(from: 0, to: drawn ? 1 : 0)
+                .stroke(color, style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                .animation(motion(0.3 + 0.08 * Double(order)), value: drawn)
+            Rectangle().fill(Color.white.opacity(0.4))
+                .frame(width: 1, height: 5)
+                .position(x: from.x, y: from.y)
+                .opacity(drawn ? 1 : 0)
+                .animation(motion(0.3 + 0.08 * Double(order), 0.2), value: drawn)
+            ZStack {
+                if reading.lit {
+                    Circle().strokeBorder(AuraTone.body.mark.opacity(0.35), lineWidth: 0.75)
+                        .frame(width: 9, height: 9)
+                        .scaleEffect(drawn ? 1 : 1.4)
+                }
+                Circle().fill(reading.lit ? AuraTone.body.mark : .white).frame(width: 4, height: 4)
+            }
+            .position(x: to.x, y: to.y)
+            .opacity(drawn ? 1 : 0)
+            .animation(motion(0.75 + 0.08 * Double(order), 0.35), value: drawn)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// Very large text: the body, then the readings as a plain list.
@@ -181,22 +301,27 @@ struct TwinStage: View {
     }
 
     private func slot(_ reading: TwinReading, leading: Bool) -> some View {
-        Button { onReading(reading.kind) } label: {
+        let waiting = reading.slotValue == "–" && reading.learning != nil
+        return Button { onReading(reading.kind) } label: {
             VStack(alignment: leading ? .leading : .trailing, spacing: 3) {
-                Text(reading.kind.label)
+                (Text(reading.kind.label).foregroundColor(AppTheme.secondaryText)
+                 + Text(reading.slotState.map { " · \($0)" } ?? "").foregroundColor(reading.lit ? AuraTone.body.mark : AppTheme.ink.opacity(0.85)))
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                Text(reading.slotValue)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Text(waiting ? "Learning" : reading.slotValue)
                     .font(.system(size: 22, weight: .light))
                     .monospacedDigit()
                     .tracking(-0.4)
-                    .foregroundStyle(reading.lit ? AuraTone.body.mark : AppTheme.ink)
+                    .foregroundStyle(reading.lit ? AuraTone.body.mark : waiting ? AppTheme.ink.opacity(0.6) : AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                if let learning = reading.learning {
-                    Text(learning).font(.caption2).foregroundStyle(AppTheme.mutedText)
+                    .contentTransition(.numericText())
+                if let progress = reading.progress {
+                    DayRuler(progress: progress, leading: leading)
                 } else if reading.band != nil {
-                    BandGlyph(band: reading.band, value: reading.latest, lit: reading.lit)
+                    BandGlyph(band: reading.band, value: reading.latest, lit: reading.lit, span: glyphSpan(reading),
+                              hollow: reading.kind == .week)
                 }
             }
             .padding(.vertical, 6)
@@ -204,9 +329,49 @@ struct TwinStage: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
+        .zoomSource(reading.kind, in: zoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(reading.kind.label): \(reading.slotValue). \(reading.title)")
+        .accessibilityLabel("\(reading.kind.label)\(reading.slotState.map { ", \($0)" } ?? ""): \(waiting ? "learning, \(reading.learning ?? "")" : reading.slotValue). \(reading.title)")
         .accessibilityHint("Opens the chart")
+    }
+
+    /// A fixed span per reading, so the same gap from the usual always looks the same size.
+    private func glyphSpan(_ reading: TwinReading) -> Double? {
+        switch reading.kind {
+        case .sleep: 2.5
+        case .recovery: 10
+        case .week, .legs: nil
+        }
+    }
+}
+
+// MARK: - The zoom from a slot into its reading (iOS 18; a plain push before)
+
+extension View {
+    @ViewBuilder
+    func zoomSource(_ kind: TwinReading.Kind, in namespace: Namespace.ID?) -> some View {
+        #if os(iOS)
+        if #available(iOS 18.0, *), let namespace {
+            matchedTransitionSource(id: kind, in: namespace)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func zoomDestination(_ kind: TwinReading.Kind, in namespace: Namespace.ID?) -> some View {
+        #if os(iOS)
+        if #available(iOS 18.0, *), let namespace {
+            navigationTransition(.zoom(sourceID: kind, in: namespace))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
 
@@ -236,19 +401,34 @@ struct TwinDoors: View {
         }
     }
 
+    private func tone(_ area: TwinChange.Area) -> Color {
+        switch area {
+        case .performing: AuraTone.training.mark
+        case .changing: AuraTone.body.mark
+        case .mind: AuraTone.mind.mark
+        }
+    }
+
     private func door(_ area: TwinChange.Area) -> some View {
         let items = Array(TwinChanges.area(changes, area).prefix(4))
         let current = items.isEmpty ? nil : items[tick % items.count]
         return Button { onOpen(area) } label: {
             VStack(alignment: .leading, spacing: 6) {
+                // The box's one colour: a short mark in its area's tone, the same as its list.
+                Capsule().fill(tone(area).opacity(0.8)).frame(width: 24, height: 2).accessibilityHidden(true)
                 Text(area.title)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                 ZStack(alignment: .topLeading) {
                     if items.isEmpty {
-                        Text("Learning")
-                            .font(.system(size: 18, weight: .light))
-                            .foregroundStyle(AppTheme.secondaryText)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Learning")
+                                .font(.system(size: 18, weight: .light))
+                                .foregroundStyle(AppTheme.ink.opacity(0.6))
+                            Text("about 4 weeks")
+                                .font(.caption)
+                                .foregroundStyle(AppTheme.quietText)
+                        }
                     }
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, change in
                         let on = index == tick % items.count
@@ -269,18 +449,21 @@ struct TwinDoors: View {
                         .offset(y: on ? 0 : 6)
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 58, alignment: .topLeading)
-                if items.count > 1 {
-                    HStack(spacing: 4) {
-                        ForEach(items.indices, id: \.self) { index in
-                            Circle().fill(index == tick % items.count ? Color.white : Color.white.opacity(0.25)).frame(width: 4, height: 4)
+                .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
+                // Four places, always: filled ones hold a change, rings are still empty.
+                HStack(spacing: 4) {
+                    ForEach(0..<4, id: \.self) { index in
+                        if index < items.count {
+                            Circle().fill(index == tick % items.count ? Color.white : Color.white.opacity(0.3)).frame(width: 4, height: 4)
+                        } else {
+                            Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1).frame(width: 4, height: 4)
                         }
                     }
-                    .accessibilityHidden(true)
                 }
+                .accessibilityHidden(true)
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
             .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.pressable)
@@ -480,6 +663,8 @@ struct SeriesChart: View {
     let daily: Bool
     /// One point per day or per week; nil = one point per event. (`bars` is kept for callers; every chart is a line.)
     var bins: Calendar.Component? = nil
+    /// The reading's fixed half-span around the usual (sleep 2.5 h, resting heart 10 bpm).
+    var span: Double? = nil
 
     @State private var selected: Date?
 
@@ -517,77 +702,135 @@ struct SeriesChart: View {
     private func isLit(_ point: TwinPoint) -> Bool { band?.isLit(point.value) ?? false || point.marked }
 
     var body: some View {
-        Chart {
-            if let band, let first = points.first, let last = points.last, first.date < last.date {
-                AreaMark(x: .value("Day", first.date), yStart: .value("Low", band.low), yEnd: .value("High", band.high))
-                    .foregroundStyle(Color.white.opacity(0.07))
-                AreaMark(x: .value("Day", last.date), yStart: .value("Low", band.low), yEnd: .value("High", band.high))
-                    .foregroundStyle(Color.white.opacity(0.07))
-                RuleMark(y: .value("Usual", band.usual))
-                    .foregroundStyle(Color.white.opacity(0.45))
-                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .annotation(position: .top, alignment: .trailing) {
-                        Text("usual").font(.caption2).foregroundStyle(AppTheme.secondaryText)
-                    }
-                if let limit = band.limit, let label = band.limitLabel {
-                    RuleMark(y: .value("Line", limit))
-                        .foregroundStyle(tone.opacity(0.6))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [1, 3]))
-                        .annotation(position: .bottom, alignment: .trailing) {
-                            Text(label).font(.caption2).foregroundStyle(tone)
-                        }
+        VStack(spacing: 6) {
+            chart
+            // Only where the span starts and ends (WWDC22: label the span, not every tick).
+            if let first = plotted.first?.date, let last = plotted.last?.date, first < last {
+                HStack {
+                    Text(TwinFormat.day(first))
+                    Spacer()
+                    Text(TwinFormat.day(last))
                 }
-            }
-            // Always a plain line with its dots (owner, 2026-12-02: line charts like the mockup, not bars).
-            ForEach(Array(runs.enumerated()), id: \.offset) { index, entry in
-                LineMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value), series: .value("Run", entry.id))
-                    .foregroundStyle(Color.white.opacity(0.55))
-                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
-                PointMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value))
-                    .foregroundStyle(isLit(entry.point) ? tone : Color.white.opacity(index == runs.count - 1 ? 1 : 0.85))
-                    .symbolSize(isLit(entry.point) || index == runs.count - 1 ? 40 : (plotted.count > 40 ? 10 : 20))
-            }
-            if let point = selectedPoint {
-                RuleMark(x: .value("Day", point.date))
-                    .foregroundStyle(Color.white.opacity(0.5))
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        Text("\(TwinFormat.day(point.date)) · \(TwinFormat.value(point.value, unit))")
-                            .font(.footnote)
-                            .monospacedDigit()
-                            .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Color(rgb: 0x1A1B20), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    }
-            }
-        }
-        .chartXSelection(value: $selected)
-        .sensoryFeedback(.selection, trigger: selectedPoint?.date)
-        .chartYScale(domain: yDomain)
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
-                AxisValueLabel {
-                    if let v = value.as(Double.self) { Text(TwinFormat.value(v, unit)).font(.caption2).foregroundStyle(AppTheme.mutedText) }
-                }
-            }
-        }
-        .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(AppTheme.mutedText)
+                .font(.caption2)
+                .monospacedDigit()
+                .foregroundStyle(AppTheme.mutedText)
+                .padding(.trailing, 44)
+                .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilitySummary)
     }
 
+    private var chart: some View {
+        Chart {
+            if let band, let first = plotted.first?.date, let last = plotted.last?.date, first < last {
+                RectangleMark(xStart: .value("From", first), xEnd: .value("To", last),
+                              yStart: .value("Low", band.low), yEnd: .value("High", band.high))
+                    .foregroundStyle(Color.white.opacity(0.07))
+                RuleMark(y: .value("Usual", band.usual))
+                    .foregroundStyle(Color.white.opacity(0.45))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    .annotation(position: .top, alignment: .leading, spacing: 3) {
+                        Text("usual").font(.caption2).foregroundStyle(AppTheme.secondaryText.opacity(selectedPoint == nil ? 1 : 0.3))
+                    }
+                if let limit = band.limit, let label = band.limitLabel {
+                    RuleMark(y: .value("Line", limit))
+                        .foregroundStyle(tone.opacity(0.55))
+                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [1, 3]))
+                        .annotation(position: .bottom, alignment: .leading, spacing: 3) {
+                            Text(label).font(.caption2).foregroundStyle(tone.opacity(selectedPoint == nil ? 1 : 0.3))
+                        }
+                }
+            }
+            // Always a plain line with its dots (owner, 2026-12-02: line charts like the mockup, not bars). Straight
+            // segments: a smoothed curve makes real data look tidier than it is.
+            ForEach(Array(runs.enumerated()), id: \.offset) { _, entry in
+                LineMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value), series: .value("Run", entry.id))
+                    .foregroundStyle(Color.white.opacity(0.55))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.linear)
+            }
+            ForEach(Array(plotted.enumerated()), id: \.offset) { _, point in
+                if isLit(point) {
+                    // A ring around a lit point: it reads without colour too.
+                    PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                        .symbol { Circle().strokeBorder(tone.opacity(0.4), lineWidth: 1).frame(width: 11, height: 11) }
+                    PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                        .foregroundStyle(tone)
+                        .symbolSize(32)
+                } else {
+                    PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                        .foregroundStyle(Color.white.opacity(0.85))
+                        .symbolSize(plotted.count > 40 ? 8 : 18)
+                }
+            }
+            if let point = selectedPoint {
+                RuleMark(x: .value("Day", point.date))
+                    .foregroundStyle(Color.white.opacity(0.6))
+                    .annotation(position: .top, spacing: 8, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                        Text("\(TwinFormat.day(point.date)) · \(TwinFormat.value(point.value, unit))")
+                            .font(.footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(AppTheme.ink)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Color(rgb: 0x1A1B20), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                    .foregroundStyle(Color.white)
+                    .symbolSize(60)
+            }
+        }
+        .chartXSelection(value: $selected)
+        .sensoryFeedback(.selection, trigger: selectedPoint?.date)
+        .chartYScale(domain: yDomain)
+        // The top and bottom of the scale in a right gutter, short ("8 h", "48"); three quiet grid lines.
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: axisValues) { value in
+                AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                AxisValueLabel {
+                    if let v = value.as(Double.self), v == yDomain.lowerBound || v == yDomain.upperBound {
+                        Text(TwinFormat.short(v, unit)).font(.caption2).monospacedDigit().foregroundStyle(AppTheme.mutedText)
+                    }
+                }
+            }
+        }
+        .chartXAxis(.hidden)
+        .chartPlotStyle { $0.padding(.trailing, 4) }
+        .animation(.easeInOut(duration: 0.35), value: plotted.count)
+    }
+
+    private var axisValues: [Double] {
+        let d = yDomain
+        return [d.lowerBound, (d.lowerBound + d.upperBound) / 2, d.upperBound]
+    }
+
+    /// The data and the band, padded, then rounded out to the unit's own step (whole hours, 5 bpm, whole days), with
+    /// the reading's fixed span around the usual when it has one, so 7 d, 4 wk and 3 mo stay comparable (HIG).
     private var yDomain: ClosedRange<Double> {
         var values = plotted.map(\.value)
-        if let band { values += [band.low, band.high, band.usual] + [band.limit].compactMap { $0 } }
-        guard let low = values.min(), let high = values.max() else { return 0...1 }
-        let pad = max((high - low) * 0.15, abs(high) * 0.02, 0.1)
-        return (low - pad)...(high + pad)
+        if let band {
+            values += [band.low, band.high, band.usual] + [band.limit].compactMap { $0 }
+            if let span { values += [band.usual - span, band.usual + span] }
+        }
+        guard var low = values.min(), var high = values.max() else { return 0...1 }
+        let pad = max((high - low) * 0.1, abs(high) * 0.02, 0.1)
+        low -= pad
+        high += pad
+        let step: Double? = switch unit {
+        case "h": 1
+        case "bpm": 5
+        case "min": 60
+        case "days": 1
+        default: nil
+        }
+        if let step {
+            low = (low / step).rounded(.down) * step
+            high = (high / step).rounded(.up) * step
+            if unit != "bpm" { low = max(low, 0) }
+        }
+        return low...max(high, low + (step ?? 1))
     }
 
     private var accessibilitySummary: String {
@@ -609,6 +852,7 @@ struct TwinReadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var zoomed = false
     @State private var range = 28
+    @Namespace private var rangeSpace
 
     private var tone: Color { reading.kind == .week || reading.kind == .legs ? AuraTone.training.mark : AuraTone.body.mark }
 
@@ -639,9 +883,9 @@ struct TwinReadingView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(reading.figure)
-                        .font(.system(size: 56, weight: .thin))
+                        .font(.system(size: 60, weight: .ultraLight))
                         .monospacedDigit()
-                        .tracking(-1.5)
+                        .tracking(-2)
                         .foregroundStyle(reading.lit ? tone : AppTheme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -649,32 +893,23 @@ struct TwinReadingView: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                if reading.daily, reading.series.count > 7 {
-                    Picker("Range", selection: $range) {
-                        Text("7 d").tag(7)
-                        Text("4 wk").tag(28)
-                        Text("3 mo").tag(91)
-                    }
-                    #if os(iOS)
-                    .pickerStyle(.segmented)
-                    #endif
-                    .frame(maxWidth: 240)
-                }
+                if reading.daily, reading.series.count > 7 { rangeTrack }
                 if shown.isEmpty {
                     Text(reading.learning.map { "Still learning: \($0)." } ?? "No readings yet.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 } else {
                     SeriesChart(points: shown, band: reading.band, bars: reading.bars, unit: reading.unit, tone: tone, daily: reading.daily,
-                                bins: reading.kind == .sleep ? .day : reading.kind == .week ? .weekOfYear : nil)
-                        .frame(height: 200)
+                                bins: reading.kind == .sleep ? .day : reading.kind == .week ? .weekOfYear : nil,
+                                span: reading.kind == .sleep ? 2.5 : reading.kind == .recovery ? 10 : nil)
+                        .frame(height: 216)
                 }
                 if !reading.stats.isEmpty {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: min(reading.stats.count, 3)), spacing: 8) {
                         ForEach(reading.stats, id: \.label) { stat in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(stat.value)
-                                    .font(.system(size: 20, weight: .light))
+                                    .font(.system(size: 22, weight: .light))
                                     .monospacedDigit()
                                     .foregroundStyle(AppTheme.ink)
                                     .lineLimit(1)
@@ -705,15 +940,45 @@ struct TwinReadingView: View {
         }
     }
 
+    /// 7 d / 4 wk / 3 mo as one quiet pill track (the system's grey segmented control looked like a settings page).
+    private var rangeTrack: some View {
+        HStack(spacing: 0) {
+            ForEach([7, 28, 91], id: \.self) { days in
+                let title = days == 7 ? "7 d" : days == 28 ? "4 wk" : "3 mo"
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { range = days }
+                } label: {
+                    Text(title)
+                        .font(.subheadline)
+                        .foregroundStyle(range == days ? AppTheme.ink : AppTheme.secondaryText)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 36)
+                        .background {
+                            if range == days {
+                                Capsule().fill(Color.white.opacity(0.16)).matchedGeometryEffect(id: "range", in: rangeSpace)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(range == days ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Color.white.opacity(0.06), in: Capsule())
+        .sensoryFeedback(.selection, trigger: range)
+    }
+
     private var bodyZoom: some View {
         ZStack {
-            RadialGradient(colors: [Color(rgb: 0x4F7DFF).opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: 170)
+            RadialGradient(colors: [Color(rgb: 0x4F7DFF).opacity(0.24), Color(rgb: 0x1E40AF).opacity(0.07), .clear],
+                           center: .center, startRadius: 0, endRadius: 180)
             TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
                 .frame(width: 170, height: 340)
                 .scaleEffect(zoomed ? zoom.scale : 1)
                 .offset(y: zoomed ? zoom.y : 0)
         }
-        .frame(height: 220)
+        .frame(height: 230)
         .frame(maxWidth: .infinity)
         .background(Color(rgb: 0x050608))
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -728,7 +993,11 @@ struct TwinReadingView: View {
                 .padding(.bottom, 6)
             ForEach(reading.factors, id: \.name) { factor in
                 HStack(spacing: 12) {
-                    Circle().fill(factor.outside ? tone : Color.white.opacity(0.25)).frame(width: 6, height: 6)
+                    ZStack {
+                        if factor.outside { Circle().strokeBorder(tone.opacity(0.4), lineWidth: 1).frame(width: 12, height: 12) }
+                        Circle().fill(factor.outside ? tone : Color.white.opacity(0.25)).frame(width: 6, height: 6)
+                    }
+                    .frame(width: 12)
                     Text(factor.name).font(.body).foregroundStyle(AppTheme.ink)
                     Spacer()
                     Text(factor.value).font(.subheadline).monospacedDigit().foregroundStyle(AppTheme.secondaryText)
