@@ -20,7 +20,8 @@ public enum DeepLink: Hashable, Sendable {
     /// Sign in on a computer: the QR code on the coach dashboard.
     case webLogin(String)
 
-    public static let webBase = URL(string: "https://api.lejacob.dev/athleteos")!
+    // Stays /fitness until the server has /athleteos (backend/deploy/restore-on-server.sh run); then switch to /athleteos.
+    public static let webBase = URL(string: "https://api.lejacob.dev/fitness")!
     public static let webHost = "api.lejacob.dev"
     public static let schemes: Set<String> = ["aos", "athleteos"]
 
