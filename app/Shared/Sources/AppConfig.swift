@@ -8,8 +8,7 @@ import Foundation
 /// through this one constant so redeployment or a domain change is a
 /// one-line edit here, not a hunt through every call site.
 public enum AppConfig {
-    // Stays /fitness until the server has /athleteos (backend/deploy/restore-on-server.sh run); then switch to /athleteos.
-    public static let backendBaseURL = URL(string: "https://api.lejacob.dev/fitness")!
+    public static let backendBaseURL = URL(string: "https://api.lejacob.dev/athleteos")!
 
     /// Where downloaded content packs live on disk — Application Support,
     /// not Caches, since §4's "a free user always has at least one sport

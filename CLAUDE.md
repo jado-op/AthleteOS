@@ -587,9 +587,8 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Sport guides: `content/src/guides/*.js`; cite only from `sources.js` (each verified).
 
 ## Backend
-- Live at `https://api.lejacob.dev/athleteos` (owner, 2026-12-03; backend `PUBLIC_BASE_URL`; the app's
-  `AppConfig.backendBaseURL`, `DeepLink.webBase` and `CoachDashboard.url` stay on /fitness until the server answers
-  /athleteos/health, then switch); `/fitness` stays an alias forever (older builds, links, QR codes, the App Store notification URL;
+- Live at `https://api.lejacob.dev/athleteos` (owner, 2026-12-03; `AppConfig.backendBaseURL`, `DeepLink.webBase`,
+  `CoachDashboard.url`, backend `PUBLIC_BASE_URL`); `/fitness` stays an alias forever (older builds, links, QR codes, the App Store notification URL;
   the AASA lists both). Docker Compose on the owner's one server, shared with the Hunting Game backend (it owns "/" of
   api.lejacob.dev — never touch it); AthleteOS's paths come in through one Include line
   (`backend/deploy/apache/athleteos-locations.conf`). Redeploy = `docker compose up -d --build` in `backend/` **on that
