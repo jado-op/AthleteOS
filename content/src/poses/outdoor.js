@@ -8,7 +8,7 @@
 import { add, apply } from '../rig3d.js';
 import { STRENGTH, downToPlank, rowAt, upFromPlank } from './strength.js';
 import { MISC_SPORTS } from './miscSports.js';
-import { P, air, both, flatHands, ground, handsToFloor, kf, library, mirror, reach, reachBoth, side } from './kit.js';
+import { P, air, both, flatHands, ground, handsToFloor, kf, library, mirror, reach, reachBoth, side, solve } from './kit.js';
 
 const lib = library();
 const def = lib.def;
@@ -22,7 +22,7 @@ const SKIS = { kind: 'skis', poles: true };
 /** Athletic ski stance: ankles and knees flexed, hands forward, poles back. */
 const skiStance = (extra = {}) => P(both({ hip: 36, knee: 44, ankle: 24, hipAbd: 6, shoulder: 40, shoulderAbd: 14, elbow: 50 }), { spine: 24, neck: -14 }, extra);
 /** Angulated into a turn: hips in, shoulders level, outside leg long. */
-const turn = (dir) => P(skiStance(), { bend: -10 * dir, turn: 10 * dir, [`hipAbd${dir > 0 ? 'R' : 'L'}`]: 14, [`knee${dir > 0 ? 'L' : 'R'}`]: 54 });
+const turn = (dir) => P(skiStance(), { bend: -10 * dir, turn: 10 * dir, [`hipAbd${dir > 0 ? 'R' : 'L'}`]: 14, [`knee${dir > 0 ? 'L' : 'R'}`]: 54, [`ankle${dir > 0 ? 'L' : 'R'}`]: 34 });
 def('ski-short-turns', 'Short-radius turns with pole plants', {
   view: 'three-quarter', implement: SKIS, loop: true, thumb: 0,
   path: { kind: 'line', length: 520, speed: 220, grade: -0.1, swerve: { amp: 40, length: 180 } },
@@ -42,13 +42,15 @@ def('ski-javelin-turns', 'Javelin turns (on the outside ski)', {
   ],
 });
 /** Hop turns: plant the pole, hop both skis off the snow, pivot, land on the new edges. */
+const levelSkis = (p) => ['L', 'R'].reduce((q, s) => solve(q, `ankle${s}`, (sk) => sk[s].toe[1] - sk[s].heel[1] + 1.5, -40, 60), p);
+const hopAir = levelSkis(P(both({ hip: 40, knee: 60, ankle: 10, shoulder: 40, elbow: 50 }), { spine: 20, turn: 0, lift: 18 }));
 def('ski-hop-turns', 'Hop turns', {
   view: 'three-quarter', implement: SKIS, loop: true, thumb: 1,
   keyframes: [
     kf(P(skiStance(both({ hip: 50, knee: 60 })), { turn: 20, shoulderL: 70, elbowL: 30 }), 'feet', { hold: 0.1, move: 0.16 }),
-    kf(P(both({ hip: 40, knee: 60, ankle: 10, shoulder: 40, elbow: 50 }), { spine: 20, turn: 0, lift: 18 }), 'air', { move: 0.16 }),
+    kf(hopAir, 'air', { move: 0.16 }),
     kf(P(skiStance(both({ hip: 50, knee: 60 })), { turn: -20, shoulderR: 70, elbowR: 30 }), 'feet', { hold: 0.1, move: 0.16 }),
-    kf(P(both({ hip: 40, knee: 60, ankle: 10, shoulder: 40, elbow: 50 }), { spine: 20, turn: 0, lift: 18 }), 'air', { move: 0.16 }),
+    kf(hopAir, 'air', { move: 0.16 }),
   ],
 });
 /** Tuck: compact, back flat, hands forward, poles tucked under the arms. */
@@ -64,19 +66,19 @@ def('wall-sit-tuck', 'Wall sit in a tuck', {
   ...spec('wall-sit'),
   keyframes: spec('wall-sit').keyframes.map((k) => ({ ...k, pose: P(k.pose, both({ shoulder: 80, elbow: 90, shoulderAbd: 10 })) })),
 });
-/** Start-gate pull: bands from a high anchor ahead, pulled down past the hips as the chest drives forward. */
+/** Start-gate pull: bands anchored low-to-hip height ahead, handles held like poles, pulled past the hips as the chest drives forward. */
 def('start-gate-pull', 'Start-gate band pulls', {
-  view: 'side', implement: { kind: 'band', at: 'hands', to: [90, 110, 0] }, thumb: 1,
+  view: 'side', implement: { kind: 'band', at: 'hands', to: [120, 55, 0] }, thumb: 1,
   keyframes: [
-    kf(skiStance({ ...both({ shoulder: 100, elbow: 10 }), spine: 10 }), 'feet', { hold: 0.3, move: 0.2 }),
+    kf(skiStance({ ...both({ shoulder: 60, elbow: 20 }), spine: 10 }), 'feet', { hold: 0.3, move: 0.2 }),
     kf(P(skiStance({ spine: 44 }), both({ shoulder: -40, elbow: 10 })), 'Ltoe+Rtoe', { hold: 0.3, move: 0.8 }),
   ],
 });
 def('double-pole-pull', 'Double-pole band pulls', {
-  view: 'side', implement: { kind: 'band', at: 'hands', to: [90, 110, 0] }, thumb: 1,
+  view: 'side', implement: { kind: 'band', at: 'hands', to: [110, 200, 0] }, thumb: 1,
   keyframes: [
-    kf(P(both({ hip: 10, knee: 10, shoulder: 120, elbow: 10 }), { spine: 6 }), 'feet', { hold: 0.2, move: 0.3 }),
-    kf(P(both({ hip: 60, knee: 20, ankle: 10, shoulder: -10, elbow: 10 }), { spine: 50, neck: -20 }), 'feet', { hold: 0.3, move: 0.9 }),
+    kf(P(both({ hip: 10, knee: 10, shoulder: 130, elbow: 10 }), { spine: 6 }), 'feet', { hold: 0.2, move: 0.3 }),
+    kf(P(both({ hip: 34, knee: 20, ankle: 10, shoulder: 0, elbow: 10 }), { spine: 26, neck: -14 }), 'feet', { hold: 0.3, move: 0.9 }),
   ],
 });
 
@@ -90,11 +92,14 @@ def('surf-paddle', 'Prone paddling', {
   view: 'side', fixture: BOARD_WATER, loop: true, thumb: 0,
   keyframes: [0, 1, 2, 3].map((i) => kf(paddle(STROKE[i], STROKE[(i + 2) % 4]), 'air', { move: 0.24, surface: 12 })),
 });
+/** Kneeling, hinged forward, chest up: the band (anchored low in front) pulled from overhead to the hip, one arm at a time. */
+const kneelHinge = { ...both({ hip: 70, knee: 90, ankle: -60 }), spine: 30, neck: -24 };
 def('band-paddle-pull', 'Band paddle pulls', {
-  view: 'side', implement: { kind: 'band', at: 'hands', to: [80, 120, 0] }, loop: true, thumb: 0,
+  view: 'side', implement: { kind: 'band', at: 'R', to: [120, 40, 0] }, thumb: 0,
   keyframes: [
-    kf(P(both({ hip: 60, knee: 20, ankle: 10 }), { spine: 60, neck: -20, shoulderL: 170, elbowL: 10, shoulderR: 20, elbowR: 20 }), 'feet', { move: 0.6 }),
-    kf(P(both({ hip: 60, knee: 20, ankle: 10 }), { spine: 60, neck: -20, shoulderR: 170, elbowR: 10, shoulderL: 20, elbowL: 20 }), 'feet', { move: 0.6 }),
+    kf(P(kneelHinge, { shoulderR: 160, elbowR: 6, shoulderL: 40, elbowL: 60 }), 'knees', { hold: 0.2, move: 0.6 }),
+    kf(P(kneelHinge, { shoulderR: -20, elbowR: 20, shoulderL: 40, elbowL: 60 }), 'knees', { hold: 0.2, move: 1 }),
+    kf(P(kneelHinge, { shoulderR: 160, elbowR: 6, shoulderL: 40, elbowL: 60 }), 'knees', { hold: 0.1 }),
   ],
 });
 /** Surf stance: side-on, feet across the board, knees bent, arms out for balance. */
@@ -104,11 +109,29 @@ const popUp = (hold) => [
   kf(flatHands(P({ spine: 60, neck: -20, ...both({ hip: -10, knee: 4, ankle: -40, shoulder: 80, elbow: 0 }) })), 'hands+Ltoe+Rtoe', { move: 0.2 }),
   kf(surfStance(), 'feet', { hold, move: 0.5, travel: [30, 0] }),
 ];
-def('surf-pop-up', 'Pop-ups', { view: 'side', fixture: BOARD_MAT, thumb: 2, keyframes: popUp(0.6) });
-def('surf-pop-up-hold', 'Pop-up and hold the stance', { view: 'side', fixture: BOARD_MAT, thumb: 2, keyframes: popUp(3) });
+def('surf-pop-up', 'Pop-ups', { view: 'side', fixture: BOARD_MAT, thumb: 2, stills: [0, 1, 2], keyframes: popUp(0.6) });
+def('surf-pop-up-hold', 'Pop-up and hold the stance', { view: 'side', fixture: BOARD_MAT, thumb: 2, stills: [0, 1, 2], keyframes: popUp(3) });
 def('surf-stance-balance', 'Surf stance balance with shoulder turns', {
   view: 'three-quarter', loop: true, thumb: 0,
   keyframes: [kf(surfStance({ twist: 20 }), 'feet', { hold: 0.6, move: 0.8 }), kf(surfStance({ twist: -20 }), 'feet', { hold: 0.6, move: 0.8 })],
+});
+/**
+ * Board edge holds (snowboard): side-on riding stance, then rock onto the
+ * heels (toes up, heel-side edge) and hold, then onto the balls of the feet
+ * (heels up, toe-side edge) and hold; chest and hips stay over the feet.
+ */
+const boardStance = (extra = {}) => P({ turn: 80, spine: 14, neck: -6, neckTurn: -60, ...both({ hip: 36, knee: 50, ankle: 24, hipAbd: 22 }), shoulderL: 30, shoulderAbdL: 40, elbowL: 30, shoulderR: 30, shoulderAbdR: 40, elbowR: 30 }, extra);
+/** Tilts each foot onto its heel (dir 1: toes up) or the ball of the foot (dir -1: heel up). */
+const edge = (p, dir) => ['L', 'R'].reduce((q, sd) => solve(q, `ankle${sd}`, (sk) => (sk[sd].toe[1] - sk[sd].heel[1]) * dir - 5, -60, 60), p);
+def('board-heel-toe-holds', 'Heel-side and toe-side edge holds', {
+  view: 'front', thumb: 1,
+  keyframes: [
+    kf(boardStance(), 'feet', { hold: 0.4, move: 0.6 }),
+    kf(edge(boardStance({ ...both({ hip: 46, knee: 54, ankle: 2 }), spine: 20 }), 1), 'Lheel+Rheel', { hold: 2.5, move: 0.6 }),
+    kf(boardStance(), 'feet', { hold: 0.3, move: 0.6 }),
+    kf(edge(boardStance({ ...both({ hip: 30, knee: 58, ankle: 2 }), spine: 12 }), -1), 'Ltoe+Rtoe', { hold: 2.5, move: 0.6 }),
+    kf(boardStance(), 'feet', { hold: 0.2 }),
+  ],
 });
 
 // ── Sailing ────────────────────────────────────────────────────────────────
@@ -176,12 +199,12 @@ const SK8 = { kind: 'skateboard' };
 /** Skate stance: side-on, front foot over the front bolts, back foot on the tail. */
 const skate = (extra = {}) => P({ turn: 80, neckTurn: -70, spine: 10, hipL: 20, kneeL: 30, ankleL: 16, hipAbdL: 20, hipR: 20, kneeR: 30, ankleR: 16, hipAbdR: 20, shoulderAbdL: 40, shoulderAbdR: 40, elbowL: 20, elbowR: 20 }, extra);
 def('skate-ollie', 'Ollie over a line', {
-  view: 'side', implement: SK8, fixture: { kind: 'cone', at: 60 }, thumb: 3,
+  view: 'side', implement: SK8, fixture: { kind: 'cone', at: 60 }, thumb: 3, stills: [0, 2, 3],
   keyframes: [
     kf(skate(), 'feet', { hold: 0.3, move: 0.3, surface: 9 }),
     kf(skate({ ...both({ hip: 60, knee: 80, ankle: 30, hipAbd: 20 }), spine: 20 }), 'feet', { move: 0.14, surface: 9 }),
-    kf(skate({ hipR: 30, kneeR: 20, ankleR: -30, hipL: 60, kneeL: 90, ankleL: 10 }), 'Rtoe', { move: 0.14, surface: 9, travel: [20, 0] }),
-    kf(skate({ ...both({ hip: 70, knee: 100, ankle: 20, hipAbd: 20 }), spine: 16, lift: 26 }), 'air', { move: 0.2, travel: [40, 0] }),
+    kf(skate({ hipL: 30, kneeL: 20, ankleL: -30, hipR: 60, kneeR: 90, ankleR: 10 }), 'Ltoe', { move: 0.14, surface: 9, travel: [20, 0] }),
+    kf(skate({ ...both({ hip: 70, knee: 100, ankle: 36, hipAbd: 20 }), spine: 16, lift: 26 }), 'air', { move: 0.2, travel: [40, 0] }),
     kf(skate({ ...both({ hip: 50, knee: 70, ankle: 26, hipAbd: 20 }), spine: 20 }), 'feet', { hold: 0.4, surface: 9, travel: [40, 0] }),
   ],
 });
@@ -194,9 +217,9 @@ def('skate-manual', 'Manual', {
   ],
 });
 def('jump-180', '180 jump landings', {
-  view: 'three-quarter', thumb: 2,
+  view: 'three-quarter', thumb: 2, stills: [0, 1, 2],
   keyframes: [
-    kf(P(both({ hip: 40, knee: 50, ankle: 22, shoulder: -20 }), { spine: 16 }), 'feet', { hold: 0.3, move: 0.2 }),
+    kf(P(both({ hip: 40, knee: 50, ankle: 22, shoulder: -20 }), { spine: 16, twist: -30, shoulderL: 30, shoulderR: -40 }), 'feet', { hold: 0.3, move: 0.2 }),
     kf(P(both({ ankle: -30, shoulder: 60, shoulderAbd: 30 }), { turn: 90, lift: 24 }), 'air', { move: 0.2 }),
     kf(P(both({ hip: 50, knee: 60, ankle: 26, shoulder: 40, shoulderAbd: 30 }), { spine: 20, turn: 180 }), 'feet', { hold: 0.6 }),
   ],
@@ -216,7 +239,7 @@ def('hang-repeaters', 'Hang repeaters (7 on, 3 off)', {
   ],
 });
 def('lock-off-holds', 'Lock-off holds', {
-  view: 'three-quarter', fixture: BAR, thumb: 2,
+  view: 'three-quarter', fixture: BAR, thumb: 2, stills: [1, 2, 3],
   keyframes: [
     kf(hang, 'grip', { hold: 0.4, move: 1, surface: 14 }),
     kf(spec('pull-up').keyframes[1].pose, 'grip', { hold: 5, move: 0.6 }),
@@ -286,21 +309,22 @@ def('ride-no-stirrups', 'Riding without stirrups', {
 def('drop-partner', 'Partner dropping a ball', {
   view: 'three-quarter', loop: true, thumb: 0,
   keyframes: [
-    kf(P({ shoulderR: 90, elbowR: 0, wristR: -10 }), 'feet', { hold: 1.2, move: 0.1 }),
-    kf(P({ shoulderR: 90, elbowR: 0, wristR: 20 }), 'feet', { hold: 1.2, move: 0.4 }),
+    kf(P(both({ shoulder: 90, elbow: 0, wrist: -10, shoulderAbd: 20 })), 'feet', { hold: 1.2, move: 0.1 }),
+    kf(P(both({ shoulder: 90, elbow: 0, shoulderAbd: 20 }), { wristR: 20, wristL: -10 }), 'feet', { hold: 1.2, move: 0.4 }),
   ],
 });
 def('reaction-ball-drop', 'Reaction ball drops', {
   view: 'three-quarter', ball: { r: 5, color: 'yellow' }, loop: true, thumb: 2,
-  cast: [{ pattern: 'drop-partner', at: [80, -30], facing: 180 }],
+  cast: [{ pattern: 'drop-partner', at: [125, -10], facing: 180 }],
   keyframes: [
     kf(P(both({ hip: 40, knee: 50, ankle: 22, shoulder: 40, elbow: 60 }), { spine: 24 }), 'feet', { hold: 1.1, move: 0.2, ball: 'c0:R' }),
-    kf(P(both({ hip: 40, knee: 50, ankle: 22, shoulder: 40, elbow: 60 }), { spine: 24 }), 'feet', { move: 0.3, ball: { floor: 'R', dx: 34, dl: 6 } }),
-    kf(reach(P(both({ hip: 70, knee: 80, ankle: 30 }), { spine: 50, neck: -30 }), 'R', ground(40, -6, 16)), 'L+Rtoe', { hold: 0.5, move: 0.5, ball: 'R', travel: [10, 0] }),
+    kf(P(both({ hip: 40, knee: 50, ankle: 22, shoulder: 40, elbow: 60 }), { spine: 24 }), 'feet', { move: 0.3, ball: { floor: 'R', dx: 52, dl: 8 } }),
+    kf(reach(P(both({ hip: 70, knee: 80, ankle: 30 }), { spine: 50, neck: -30 }), 'R', ground(52, -4, 16)), 'L+Rtoe', { hold: 0.5, move: 0.5, ball: 'R', travel: [10, 0] }),
   ],
 });
 def('bodyweight-circuit', 'Squats, push-ups, reverse lunges, plank', {
-  view: 'three-quarter', thumb: 1,
+  // Stills index the keyframes after poses.js inserts the steps: squat bottom, push-up bottom, lunge bottom.
+  view: 'three-quarter', thumb: 1, stills: [1, 10, 19],
   keyframes: [...spec('squat-bodyweight').keyframes, ...downToPlank, ...spec('push-up').keyframes, ...upFromPlank, ...spec('reverse-lunge').keyframes, ...downToPlank, ...spec('plank').keyframes],
 });
 /** Half-kneeling hip-flexor stretch: squeeze the back glute and shift forward. */
@@ -316,7 +340,7 @@ def('hip-flexor-stretch', 'Kneeling hip-flexor stretch', {
 const DISC = { r: 10, color: 'white', shape: 'disc' };
 def('ultimate-pivot-break-marked', 'Pivot and break the mark', {
   ...spec('ultimate-pivot-break'),
-  cast: [{ pattern: 'ultimate-mark', at: [60, -10], facing: 180 }],
+  cast: [{ pattern: 'ultimate-mark', at: [95, -10], facing: 180 }],
 });
 /** Cut deep, plant, come back under for the disc, catch and pivot. */
 def('ultimate-come-back-cut', 'Go-to cut: deep, plant, come back under', {
@@ -331,13 +355,14 @@ def('ultimate-come-back-cut', 'Go-to cut: deep, plant, come back under', {
   ],
 });
 def('ultimate-skying-contest', 'Skying for the disc', {
-  ...spec('ultimate-skying'),
+  ...spec('ultimate-skying'), ball: DISC,
+  keyframes: spec('ultimate-skying').keyframes.map((k, i) => ({ ...k, ball: [{ at: [260, 230, 10] }, { at: [120, 200, 6] }, 'hands', 'hands'][i] })),
   cast: [{ pattern: 'ultimate-skying', at: [10, 50], facing: 0, phase: 0.04 }],
 });
 /** A marker holding the force while the thrower pivots to break it. */
 def('ultimate-mark-thrower', 'Marking a thrower', {
   ...spec('ultimate-mark'), view: 'three-quarter',
-  cast: [{ pattern: 'ultimate-pivot-break', at: [115, 20], facing: 180 }],
+  cast: [{ pattern: 'ultimate-pivot-break', at: [140, 10], facing: 180 }],
 });
 
 // ── Crew rowing ────────────────────────────────────────────────────────────

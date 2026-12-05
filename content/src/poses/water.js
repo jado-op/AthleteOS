@@ -55,7 +55,8 @@ def('swim-supported-float', 'Supported float', {
 const WP_BALL = { r: 11, color: 'yellow' };
 const WATER = { kind: 'water', level: 50 };
 def('wp-eggbeater-hands-up', 'Eggbeater, hands out of the water', {
-  view: 'three-quarter', loop: true, thumb: 0, fixture: WATER,
+  // Sitting high: the water line under the shoulders.
+  view: 'three-quarter', loop: true, thumb: 0, fixture: { kind: 'water', level: 36 },
   keyframes: [
     kf(P(EGG_A, both({ shoulder: 120, shoulderAbd: 40, elbow: 40 }), { spine: 8 }), 'water', { move: 0.45 }),
     kf(P(EGG_B, both({ shoulder: 124, shoulderAbd: 40, elbow: 40 }), { spine: 8 }), 'water', { move: 0.45 }),
@@ -118,7 +119,7 @@ def('wp-centre-hold', 'Centre holding position (partner)', {
 });
 def('wp-defend-centre', 'Defending the centre', {
   view: 'three-quarter', loop: true, thumb: 0, fixture: WATER,
-  cast: [{ pattern: 'wp-centre-hold', at: [70, -44], facing: 0 }],
+  cast: [{ pattern: 'wp-centre-hold', at: [72, 12, 16], facing: 0 }],
   keyframes: [
     kf(P(EGG_A, side('L', { shoulder: 90, elbow: 20, shoulderAbd: 10 }), side('R', { shoulder: 50, shoulderAbd: 60, elbow: 30 }), { spine: 14 }), 'water', { move: 0.45 }),
     kf(P(EGG_B, side('L', { shoulder: 92, elbow: 18, shoulderAbd: 10 }), side('R', { shoulder: 54, shoulderAbd: 60, elbow: 30 }), { spine: 16 }), 'water', { move: 0.45 }),
@@ -128,7 +129,7 @@ def('wp-defend-centre', 'Defending the centre', {
 // ── Out of the pool ────────────────────────────────────────────────────────
 /** Swim in, hands on the deck, press up, knee up, stand and jog off peeling the cap. */
 def('pool-exit', 'Climbing out and jogging off', {
-  view: 'side', thumb: 3, fixture: { kind: 'water', level: 12, deck: 44, deckTop: 36 },
+  view: 'side', thumb: 3, stills: [3, 5, 7], fixture: { kind: 'water', level: 12, deck: 44, deckTop: 36 },
   keyframes: [
     ...freestyle().slice(0, 3).map((k) => ({ ...k, travel: [20, 0] })),
     kf(reachBoth(P(both({ hip: 10, knee: 20, ankle: -30 }), { spine: 20, neck: -10 }), air(40, 40, 16), air(40, 40, -16)), 'water', { hold: 0.2, move: 0.4, surface: -36, travel: [30, 0] }),
@@ -146,7 +147,7 @@ const stroke = (k, move, hold = 0) => kf(k, 'seat+feet', { move, hold, surface: 
 const FINISH = () => rowAt(4, -18, true), BODY_OVER = () => rowAt(4, 20, false), BACK = () => rowAt(4, -14, false);
 /** Pick drill: arms only, then arms and body, then half slide, then full slide. */
 def('rowing-pick-drill', 'Pick drill', {
-  ...ERG, loop: true, thumb: 0,
+  ...ERG, loop: true, thumb: 0, stills: [0, 4, 12],
   keyframes: [
     stroke(rowAt(4, -18, false), 0.3), stroke(FINISH(), 0.3),
     stroke(rowAt(4, -18, false), 0.3), stroke(FINISH(), 0.3),
@@ -156,7 +157,7 @@ def('rowing-pick-drill', 'Pick drill', {
   ],
 });
 def('rowing-pause-body-over', 'Pause at body-over', {
-  ...ERG, loop: true, thumb: 3,
+  ...ERG, loop: true, thumb: 3, stills: [0, 3, 4],
   keyframes: [
     stroke(rowAt(104, 22, false), 0.3, 0.05), stroke(rowAt(50, 20, false), 0.22), stroke(BACK(), 0.2), stroke(FINISH(), 0.25, 0.1),
     stroke(BODY_OVER(), 0.8, 0.7),
@@ -181,7 +182,7 @@ def('renegade-row', 'Plank row', {
 // ── Shoulder care with a band (swimmers, throwers, pushers) ───────────────
 /** Band between the hands: external rotations (elbows at the sides), pull-aparts, then Y raises. */
 def('band-shoulder-series', 'Band shoulder routine', {
-  view: 'front', implement: { kind: 'band', at: 'hands' }, thumb: 1,
+  view: 'front', implement: { kind: 'band', at: 'hands' }, thumb: 1, stills: [1, 4, 6],
   keyframes: [
     kf(P(both({ shoulder: 10, elbow: 90, shoulderRot: 0 })), 'feet', { hold: 0.2, move: 0.8 }),
     kf(P(both({ shoulder: 10, elbow: 90, shoulderRot: -60 })), 'feet', { hold: 0.3, move: 0.8 }),

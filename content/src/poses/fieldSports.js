@@ -3,6 +3,7 @@
  * American and flag football, rugby, and the rest of soccer. Right-handed
  * athletes; hitters and pitchers are shown side-on so the rotation reads.
  */
+import { add, apply, implementHead, keyframeAt, placeKeyframes, rotY } from '../rig3d.js';
 import { P, both, clear, kf, library, mirror, on, reach, reachBoth, solve, toeDown } from './kit.js';
 
 /** Both hands together in front of the chest (in the body's own facing, so turned bodies work). */
@@ -29,16 +30,39 @@ const swing = (ballColor = BASEBALL, pitchFrom = 180) => [
   kf(grip(P(stance, { spine: 16, twist: 20, turn: 30, hipRotR: 30, ankleR: -24, hipAbdL: 30 }), [18, 34, 10], [26, 36, 12]), 'L+Rtoe', { move: 0.1, ball: 'head' }),
   kf(grip(P(stance, { spine: 10, twist: 60, turn: 50, hipRotR: 40, ankleR: -30, hipAbdL: 30 }), [0, 70, 30], [-4, 74, 34]), 'L+Rtoe', { hold: 0.4, ball: at(60, 80, -260), ballArc: 0 }),
 ];
-def('baseball-swing', 'Baseball swing', { view: 'front', implement: bat, ball: BASEBALL, thumb: 3, keyframes: swing() });
-def('softball-swing', 'Softball swing', { view: 'front', implement: bat, ball: SOFTBALL, thumb: 3, keyframes: swing(SOFTBALL) });
-def('dry-swing', 'Dry swing (no ball)', { view: 'front', implement: bat, thumb: 3, keyframes: swing().map((k) => ({ ...k, ball: undefined })) });
+def('baseball-swing', 'Baseball swing', { view: 'front', implement: bat, ball: BASEBALL, thumb: 3, stills: [0, 4, 6], keyframes: swing() });
+/**
+ * Off a tee: the ball waits where the barrel meets it at contact (belt height,
+ * out in front of the plate) until the swing hits it.
+ */
+const onTee = (spec) => {
+  const contact = spec.keyframes.findIndex((k) => k.ball === 'head');
+  const placed = placeKeyframes(spec);
+  const r = spec.ball.r;
+  const spot = implementHead(spec.implement, keyframeAt(spec, contact, placed), r);
+  const fw = apply(rotY(placed.view), [1, 0, 0]), lt = apply(rotY(placed.view), [0, 0, 1]);
+  const keyframes = spec.keyframes.map((k, i) => {
+    if (i >= contact) return k;
+    const pel = keyframeAt(spec, i, placed).pelvis;
+    const d = [spot[0] - pel[0], spot[1] - pel[1], spot[2] - pel[2]];
+    return { ...k, ball: { at: [d[0] * fw[0] + d[2] * fw[2], d[1], d[0] * lt[0] + d[2] * lt[2]] } };
+  });
+  return { ...spec, keyframes };
+};
+def('baseball-tee-swing', 'Swing off a tee', onTee({ view: 'front', implement: bat, ball: BASEBALL, thumb: 3, keyframes: swing() }));
+def('softball-swing', 'Softball swing off a tee', onTee({ view: 'front', implement: bat, ball: SOFTBALL, thumb: 3, stills: [0, 4, 6], keyframes: swing(SOFTBALL) }));
+def('dry-swing', 'Dry swing (no ball)', { view: 'front', implement: bat, thumb: 3, stills: [0, 4, 6], keyframes: swing().map((k) => ({ ...k, ball: undefined })) });
+/** Arms folded across the chest: each hand on the front of the other shoulder. */
+const armsCrossed = (p) => reach(reach(p, 'L', (sk) => add(add(sk.R.shoulder, apply(sk.chest, [1, 0, 0]), 8), [0, -7, 0])),
+  'R', (sk) => add(add(sk.L.shoulder, apply(sk.chest, [1, 0, 0]), 11), [0, -3, 0]));
 def('hip-shoulder-separation', 'Hip-shoulder separation', {
-  view: 'front', thumb: 1,
+  // Stills index the keyframes after poses.js inserts the steps: set, hips turned, shoulders followed.
+  view: 'front', thumb: 1, stills: [0, 2, 4],
   keyframes: [
-    kf(reachBoth(P(stance, { spine: 18, twist: -20 }), () => [-6, 56, -18], () => [-8, 62, -22]), 'feet', { hold: 0.3, move: 0.4 }),
-    kf(reachBoth(P(stance, { spine: 18, twist: -40, turn: 30, hipRotR: 30, ankleR: -20 }), () => [-6, 56, -18], () => [-8, 62, -22]), 'L+Rtoe', { hold: 0.8, move: 0.3 }),
-    kf(reachBoth(P(stance, { spine: 14, twist: 30, turn: 40, hipRotR: 36, ankleR: -24 }), () => [16, 40, 10], () => [22, 42, 12]), 'L+Rtoe', { hold: 0.5, move: 0.4 }),
-    kf(reachBoth(P(stance, { spine: 18, twist: -20 }), () => [-6, 56, -18], () => [-8, 62, -22]), 'feet', { hold: 0.1 }),
+    kf(armsCrossed(P(stance, { spine: 14, twist: -20 })), 'feet', { hold: 0.3, move: 0.4 }),
+    kf(armsCrossed(P(stance, { spine: 14, twist: -40, turn: 30, hipRotR: 30, ankleR: -20 })), 'L+Rtoe', { hold: 1, move: 0.3 }),
+    kf(armsCrossed(P(stance, { spine: 12, twist: 10, turn: 40, hipRotR: 36, ankleR: -24 })), 'L+Rtoe', { hold: 0.5, move: 0.4 }),
+    kf(armsCrossed(P(stance, { spine: 14, twist: -20 })), 'feet', { hold: 0.1 }),
   ],
 });
 

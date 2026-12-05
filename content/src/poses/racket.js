@@ -55,7 +55,7 @@ const reachContact = P({ spine: 6, twist: 10, hipL: 0, kneeL: 4, ankleL: -34, hi
 const serveFinish = P({ spine: 30, twist: 40, hipL: 40, kneeL: 40, ankleL: 20, hipR: -30, kneeR: 50, ankleR: -30, shoulderL: 20, elbowL: 80,
   shoulderR: 60, shoulderAbdR: -30, elbowR: 30 });
 def('tennis-serve', 'Tennis serve', {
-  view: 'three-quarter', implement: racket, ball: TB, thumb: 1,
+  view: 'three-quarter', implement: racket, ball: TB, thumb: 1, stills: [1, 3, 4],
   keyframes: [
     kf(P({ hipL: 10, kneeL: 10, hipR: -8, kneeR: 14, ankleR: -10, shoulderL: 60, elbowL: 20, shoulderR: 50, elbowR: 30, turn: -30 }), 'feet', { hold: 0.35, move: 0.5, ball: 'L' }),
     kf(trophy, 'feet', { hold: 0.1, move: 0.26, ball: at(30, 150, 10), ballArc: 0 }),
@@ -84,7 +84,7 @@ def('badminton-smash', 'Badminton jump smash', {
   ],
 });
 def('badminton-clear', 'Badminton overhead clear or drop', {
-  view: 'three-quarter', implement: racket, thumb: 2,
+  view: 'three-quarter', implement: racket, thumb: 2, stills: [1, 2, 3],
   keyframes: [
     kf(P(ready, readyArms, { spine: 10 }), 'feet', { hold: 0.2, move: 0.3 }),
     kf(trophy, 'feet', { move: 0.3, travel: [-26, 0] }),
@@ -128,7 +128,7 @@ def('pickleball-dink', 'Dink', {
   ],
 });
 def('underhand-serve', 'Underhand serve', {
-  view: 'three-quarter', implement: paddle, ball: TB, thumb: 2,
+  view: 'three-quarter', implement: paddle, ball: TB, thumb: 2, stills: [0, 2, 3],
   keyframes: [
     kf(P({ hipL: 20, kneeL: 14, hipR: -10, kneeR: 14, ankleR: -10, spine: 12, shoulderL: 40, elbowL: 30, shoulderR: -40, elbowR: 10 }), 'feet', { hold: 0.35, move: 0.3, ball: 'L' }),
     kf(P({ hipL: 30, kneeL: 20, hipR: -10, kneeR: 20, ankleR: -20, spine: 16, shoulderL: 20, elbowL: 40, shoulderR: -50, elbowR: 10 }), 'L', { move: 0.3, ball: at(30, 10, -4) }),

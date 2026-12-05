@@ -4,7 +4,7 @@
  * prone rifle positions, and boccia throws and ramp shots from a chair.
  */
 import { add, apply } from '../rig3d.js';
-import { P, air, both, kf, library, reach, reachBoth, side } from './kit.js';
+import { P, air, both, kf, library, plantFeet, reach, reachBoth, side } from './kit.js';
 
 const lib = library();
 const def = lib.def;
@@ -21,8 +21,8 @@ const approach = (ball, { holdFinish = 0.8 } = {}) => [
   kf(P({ spine: 34, neck: -16, hipL: 76, kneeL: 84, ankleL: 30, hipAbdL: 6, hipR: -30, kneeR: 10, ankleR: -30, hipAbdR: -16, shoulderR: 10, elbowR: 0 }, balance), 'L+Rtoe', { move: 0.24, travel: [50, 0], ...(ball && { ball: { floor: 'R', dx: 8 } }) }),
   kf(P({ spine: 30, neck: -16, hipL: 76, kneeL: 84, ankleL: 30, hipAbdL: 6, hipR: -30, kneeR: 10, ankleR: -30, hipAbdR: -16, shoulderR: 150, elbowR: 10 }, balance), 'L+Rtoe', { hold: holdFinish, ...(ball && { ball: { floor: 'R', dx: 420 } }) }),
 ];
-def('bowling-approach', 'Four-step approach and release', { view: 'side', ball: BOWL, thumb: 4, keyframes: approach(true) });
-def('bowling-approach-no-ball', 'Approach without a ball', { view: 'side', thumb: 4, keyframes: approach(false) });
+def('bowling-approach', 'Four-step approach and release', { view: 'side', ball: BOWL, thumb: 4, stills: [0, 3, 5], keyframes: approach(true) });
+def('bowling-approach-no-ball', 'Approach without a ball', { view: 'side', thumb: 4, stills: [0, 3, 5], keyframes: approach(false) });
 def('bowling-follow-through', 'Release and freeze the follow-through', { view: 'side', ball: BOWL, thumb: 5, keyframes: approach(true, { holdFinish: 2.5 }) });
 def('bowling-one-step', 'One-step release', {
   view: 'side', ball: BOWL, thumb: 2,
@@ -60,9 +60,9 @@ def('bowling-ball-carry', 'Carrying bowling balls', {
 def('single-leg-reach', 'Single-leg reach (RDL)', {
   view: 'side', thumb: 1,
   keyframes: [
-    kf(P({ hipR: 10, kneeR: 20 }), 'L', { hold: 0.3, move: 1 }),
+    kf(P({ hipR: 14, kneeR: 40, kneeL: 8 }), 'L', { hold: 0.3, move: 1 }),
     kf(P({ spine: 80, neck: -20, hipL: 80, kneeL: 20, ankleL: 10, hipR: -6, kneeR: 4, ankleR: -30, ...both({ shoulder: 90, elbow: 0 }) }), 'L', { hold: 0.5, move: 1 }),
-    kf(P({ hipR: 10, kneeR: 20 }), 'L', { hold: 0.3 }),
+    kf(P({ hipR: 14, kneeR: 40, kneeL: 8 }), 'L', { hold: 0.3 }),
   ],
 });
 
@@ -101,7 +101,7 @@ def('archery-band-draw', 'Band draw and hold', {
   ],
 });
 def('archery-bow-arm-hold', 'Bow-arm and draw-elbow position holds', {
-  view: 'three-quarter', fixture: { kind: 'wall', at: -20 }, thumb: 1,
+  view: 'three-quarter', fixture: { kind: 'wall', at: 74 }, thumb: 1, stills: [1, 3],
   keyframes: [
     kf(P(archStance), 'feet', { hold: 0.3, move: 0.6 }),
     kf(P(archStance, bowArm), 'feet', { hold: 3, move: 0.6 }),
@@ -122,16 +122,18 @@ def('archery-aim-balance', 'Aiming stance, then on one foot', {
 const RIFLE = { kind: 'rifle2' };
 const DOWEL = { kind: 'rifle2', dowel: true };
 /** Standing: side-on, left elbow on the hip, left hand under the fore-end, head on the stock. */
-const rifleStand = reachBoth(P({ turn: -80, neckTurn: -70, neck: 10, bend: -8, ...both({ hipAbd: 10, knee: 4 }), shoulderL: 30, elbowL: 130, shoulderAbdL: 10 }),
+const rifleStandArms = reachBoth(P({ turn: -80, neckTurn: -70, neck: 10, bend: -4, ...both({ hipAbd: 10, knee: 4 }), shoulderL: 30, elbowL: 130, shoulderAbdL: 10 }),
   (sk) => add(add(add(sk.neckBase, apply(sk.root, [1, 0, 0]), 16), apply(sk.root, [0, 0, 1]), 16), [0, -10, 0]), (sk) => add(add(sk.R.shoulder, apply(sk.chest, [1, 0, 0]), 8), [0, -6, 0]), { rot: [-60, -30, 0, 30, 60] });
 const rifleDown = P({ turn: -80, ...both({ hipAbd: 10, knee: 4 }), shoulderL: 30, elbowL: 40, shoulderR: 10, elbowR: 30 });
+/** Same feet as rifleDown: mounting the rifle never moves the stance. */
+const rifleStand = plantFeet(rifleStandArms, rifleDown);
 def('rifle-standing-hold', 'Standing position hold', {
   view: 'three-quarter', implement: DOWEL, thumb: 1,
   keyframes: [kf(rifleDown, 'feet', { hold: 0.5, move: 0.8 }), kf(rifleStand, 'feet', { hold: 4, move: 0.8 }), kf(rifleDown, 'feet', { hold: 0.8 })],
 });
 def('rifle-wall-dot', 'Hold the tip on a wall dot', {
   view: 'three-quarter', implement: DOWEL, fixture: { kind: 'wall', at: 110 }, loop: true, thumb: 0,
-  keyframes: [kf(rifleStand, 'feet', { hold: 2, move: 0.5 }), kf(P(rifleStand, { bend: -9 }), 'feet', { hold: 2, move: 0.5 })],
+  keyframes: [kf(rifleStand, 'feet', { hold: 2, move: 0.5 }), kf(P(rifleStand, { bend: -5 }), 'feet', { hold: 2, move: 0.5 })],
 });
 def('rifle-dry-fire', 'Supervised dry fire', {
   view: 'three-quarter', implement: RIFLE, thumb: 1,
@@ -165,7 +167,7 @@ def('rifle-kneeling', 'Kneeling position hold', {
 def('rifle-jog-then-aim', 'Raise the heart rate, then settle a hold', {
   view: 'three-quarter', implement: DOWEL, thumb: 5,
   keyframes: [
-    ...[0, 1, 2, 3].map((i) => kf(P(i % 2 ? { hipR: 30, kneeR: 60, hipL: -10, kneeL: 20 } : { hipL: 30, kneeL: 60, hipR: -10, kneeR: 20 }, { shoulderL: 30, elbowL: 40, shoulderR: 10, elbowR: 30, lift: 3 }), 'air', { move: 0.2, travel: [20, 0] })),
+    ...[0, 1, 2, 3].map((i) => kf(P(i % 2 ? { hipR: 30, kneeR: 60, hipL: -10, kneeL: 20 } : { hipL: 30, kneeL: 60, hipR: -10, kneeR: 20 }, { shoulderL: 30, elbowL: 40, shoulderR: 10, elbowR: 30, lift: 3 }), 'air', { move: 0.2 })),
     kf(rifleDown, 'feet', { hold: 0.4, move: 0.6 }),
     kf(rifleStand, 'feet', { hold: 4, move: 0.8 }),
   ],
@@ -175,7 +177,7 @@ def('rifle-jog-then-aim', 'Raise the heart rate, then settle a hold', {
 const BOCCIA = { r: 4.2, color: 'red' };
 const seated = (spine) => ({ ...both({ hip: 88 + spine, knee: 96, ankle: 0, hipAbd: 6 }), spine });
 def('boccia-throw', 'Seated underarm throw', {
-  view: 'side', fixture: { kind: 'wheelchair' }, ball: BOCCIA, thumb: 2,
+  view: 'side', fixture: { kind: 'wheelchair' }, ball: BOCCIA, thumb: 2, stills: [0, 1, 3],
   keyframes: [
     kf(P(seated(10), { shoulderR: 30, elbowR: 60, shoulderL: 20, elbowL: 60 }), 'seat', { hold: 0.6, move: 0.5, ball: 'R' }),
     kf(P(seated(20), { shoulderR: -40, elbowR: 4, shoulderAbdR: 20, shoulderL: 20, elbowL: 60 }), 'seat', { hold: 0.2, move: 0.4, ball: 'R' }),
@@ -184,7 +186,7 @@ def('boccia-throw', 'Seated underarm throw', {
   ],
 });
 def('boccia-lob', 'Soft lob onto the jack', {
-  view: 'side', fixture: { kind: 'wheelchair' }, ball: BOCCIA, thumb: 2,
+  view: 'side', fixture: { kind: 'wheelchair' }, ball: BOCCIA, thumb: 2, stills: [0, 1, 3],
   keyframes: [
     kf(P(seated(10), { shoulderR: 30, elbowR: 60, shoulderL: 20, elbowL: 60 }), 'seat', { hold: 0.6, move: 0.5, ball: 'R' }),
     kf(P(seated(16), { shoulderR: -20, elbowR: 4, shoulderAbdR: 20, shoulderL: 20, elbowL: 60 }), 'seat', { hold: 0.2, move: 0.4, ball: 'R' }),
@@ -202,7 +204,7 @@ def('ramp-assistant', 'Assistant setting the ramp', {
 });
 def('boccia-ramp', 'Ramp shot with an assistant', {
   view: 'side', fixture: { kind: 'ramp', from: 16, to: 120, top: 62 }, ball: BOCCIA, thumb: 1,
-  cast: [{ pattern: 'ramp-assistant', at: [40, -70], facing: 30 }],
+  cast: [{ pattern: 'ramp-assistant', at: [50, -50], facing: 180 }],
   keyframes: [
     kf(reach(P(seated(20), { shoulderL: 20, elbowL: 60 }), 'R', air(18, 20, -10)), 'seat', { hold: 1, move: 0.4, surface: 44, ball: { at: [20, 18, 0] } }),
     kf(reach(P(seated(24), { shoulderL: 20, elbowL: 60 }), 'R', air(22, 18, -10)), 'seat', { move: 0.9, ball: { at: [120, -40, 0] } }),

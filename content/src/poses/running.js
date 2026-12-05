@@ -59,6 +59,7 @@ def('prosthetic-strides', 'Strides on a running blade', {
 
 // ── Drill series ───────────────────────────────────────────────────────────
 def('ab-skip-series', 'A-skip then B-skip', {
+  stills: [1, 14],
   path: { kind: 'line', length: 420, speed: 95 }, loop: true, thumb: 1,
   keyframes: [...spec('a-skip').keyframes, ...spec('a-skip').keyframes, ...spec('b-skip').keyframes, ...spec('b-skip').keyframes],
 });
@@ -75,6 +76,7 @@ const straightLeg = gait([
   { hipL: -10, kneeL: 2, ankleL: -26, hipR: 60, kneeR: 4, ankleR: 10, ...armsSwing(50, -40, 30), lift: 4 },
 ], { lean: -2, move: 0.12 });
 def('running-form-drills', 'Form drills: ankling, high knees, butt kicks, straight-leg bounds', {
+  stills: [9, 17, 25],
   path: { kind: 'line', length: 460, speed: 110 }, loop: true, thumb: 5,
   keyframes: [...ankling, ...ankling, ...spec('high-knees').keyframes, ...spec('high-knees').keyframes, ...buttKicks, ...buttKicks, ...straightLeg, ...straightLeg],
 });
@@ -83,7 +85,7 @@ def('running-form-drills', 'Form drills: ankling, high knees, butt kicks, straig
 /** Hands just behind the line, shoulder-width, fingers bridged. */
 const onLine = (p) => flatHands(reachBoth(p, ground(62, 18, 2.9), ground(62, -18, 2.9)));
 def('block-start', 'Start from blocks', {
-  thumb: 1, fixture: { kind: 'blocks' },
+  thumb: 1, stills: [0, 1, 2], fixture: { kind: 'blocks' },
   keyframes: [
     kf(onLine(toeDown(P({ spine: 70, neck: -30, hipL: 118, kneeL: 110, ankleL: 20, hipR: 70, kneeR: 116, ankleR: -30 }), 'L')), 'hands+Ltoe+Rknee', { hold: 0.6, move: 0.5 }),
     kf(onLine(toeDown(P({ spine: 84, neck: -30, hipL: 106, kneeL: 88, ankleL: 22, hipR: 64, kneeR: 124, ankleR: -10 }), 'L')), 'hands+Ltoe+Rtoe', { hold: 0.5, move: 0.16 }),
@@ -109,14 +111,14 @@ def('approach-run-check', 'Approach run with a partner watching the marks', {
   cast: [{ pattern: 'stand-watch', at: [0, -140], facing: 90 }],
 });
 def('broad-jump-marked', 'Standing long jump, partner marks it', {
-  ...spec('broad-jump'), view: 'three-quarter',
-  cast: [{ pattern: 'stand-watch', at: [150, -110], facing: 90 }],
+  ...spec('broad-jump'), view: 'three-quarter', stills: [1, 2, 4],
+  cast: [{ pattern: 'stand-watch', at: [150, -150], facing: 90 }],
 });
 
 // ── Hurdles and jumps ─────────────────────────────────────────────────────
 /** Lead leg up and over, then the trail leg out to the side, knee high, foot turned out. */
 def('hurdle-walkover-track', 'Hurdle walkover (lead and trail leg)', {
-  view: 'three-quarter', thumb: 1, fixture: { kind: 'hurdle', at: 40 },
+  view: 'three-quarter', thumb: 1, stills: [0, 1, 4], fixture: { kind: 'hurdle', at: 40 },
   keyframes: [
     kf(P(both({ shoulderAbd: 20 }), { shoulderL: 30, shoulderR: -20 }), 'feet', { hold: 0.2, move: 0.5 }),
     kf(P({ hipR: 104, kneeR: 90, ankleR: 10, hipL: 0, kneeL: 4, shoulderL: 50, shoulderR: -30, elbowL: 30, elbowR: 30 }), 'L', { move: 0.6 }),
@@ -141,7 +143,7 @@ def('hurdle-clearance', 'Hurdle clearance, three steps between', {
   ],
 });
 def('long-jump', 'Long jump (short approach)', {
-  view: 'side', thumb: 4,
+  view: 'side', thumb: 4, stills: [0, 3, 6],
   keyframes: [
     kf(P(sprintPhases[0], { spine: 12, neck: -6 }), 'air', { move: 0.1 }),
     kf(P(mirror(P(sprintPhases[2])), { spine: 10, neck: -6 }), 'air', { move: 0.1, travel: [60, 0] }),
@@ -165,9 +167,9 @@ const sprintGait = gait(sprintPhases, { lean: 12, neck: -6, move: 0.1 });
 /** The incoming runner, baton in the left hand, on the same stride count. */
 def('relay-incoming', 'Incoming relay runner', { view: 'three-quarter', loop: true, thumb: 0, keyframes: [...sprintGait, ...sprintGait, ...sprintGait] });
 def('relay-handoff', 'Relay hand-off in the zone', {
-  view: 'three-quarter', loop: true, thumb: 9, ball: BATON,
+  view: 'three-quarter', loop: true, thumb: 9, stills: [0, 10], ball: BATON,
   path: { kind: 'line', length: 600 },
-  cast: [{ pattern: 'relay-incoming', at: [-70, 36], follow: true }],
+  cast: [{ pattern: 'relay-incoming', at: [-70, -36], follow: true }],
   keyframes: withBaton([...sprintGait, ...sprintGait, ...sprintGait], 8, 11),
 });
 oneCyclePath('relay-handoff');
@@ -176,7 +178,7 @@ def('relay-incoming-jog', 'Incoming runner (walk-through)', { view: 'three-quart
 def('relay-handoff-walkthrough', 'Relay hand-off walk-through', {
   view: 'three-quarter', loop: true, thumb: 9, ball: BATON,
   path: { kind: 'line', length: 400 },
-  cast: [{ pattern: 'relay-incoming-jog', at: [-70, 36], follow: true }],
+  cast: [{ pattern: 'relay-incoming-jog', at: [-70, -36], follow: true }],
   keyframes: withBaton([...jogGait, ...jogGait, ...jogGait], 8, 11),
 });
 oneCyclePath('relay-handoff-walkthrough');
@@ -193,18 +195,22 @@ def('guide-run-tether', 'Guide running with a tether', {
 def('standing-arm-swing', 'Standing arm swing', {
   view: 'side', loop: true, thumb: 0,
   keyframes: [
-    kf(P({ spine: 4, ...armsSwing(-50, 60, 88), hipL: 20, kneeL: 20, hipR: -6, kneeR: 10, ankleR: -10 }), 'feet', { move: 0.28 }),
-    kf(P({ spine: 4, ...armsSwing(60, -50, 88), hipL: 20, kneeL: 20, hipR: -6, kneeR: 10, ankleR: -10 }), 'feet', { move: 0.28 }),
+    kf(P({ spine: 4, ...armsSwing(-60, 70, 88), hipL: 20, kneeL: 20, hipR: -6, kneeR: 10, ankleR: -10 }), 'feet', { move: 0.28 }),
+    kf(P({ spine: 4, ...armsSwing(70, -60, 88), hipL: 20, kneeL: 20, hipR: -6, kneeR: 10, ankleR: -10 }), 'feet', { move: 0.28 }),
   ],
 });
 const SOFTBALL = { r: 5, color: 'yellow' };
 def('overhand-throw-step', 'Overhand throw, stepping to the target', {
-  view: 'three-quarter', ball: SOFTBALL, thumb: 2,
+  view: 'three-quarter', ball: SOFTBALL, thumb: 2, stills: [0, 1, 3],
   keyframes: [
-    kf(P({ turn: -80, spine: 6, ...both({ hip: 10, knee: 14, hipAbd: 14 }), shoulderR: 40, elbowR: 90, shoulderL: 40, elbowL: 90 }), 'feet', { hold: 0.4, move: 0.4, ball: 'R' }),
-    kf(P({ turn: -80, spine: 0, twist: -30, hipL: 50, kneeL: 40, ankleL: 10, hipR: -4, kneeR: 20, shoulderR: 100, shoulderAbdR: 80, elbowR: 90, shoulderRotR: 60, shoulderL: 70, elbowL: 20 }), 'R', { move: 0.24, ball: 'R' }),
-    kf(P({ turn: -60, spine: 20, twist: 30, hipL: 40, kneeL: 30, ankleL: 14, hipR: -20, kneeR: 30, ankleR: -24, shoulderR: 170, elbowR: 30, shoulderL: 20, elbowL: 60 }), 'L+Rtoe', { move: 0.12, ball: 'R', travel: [20, 0] }),
-    kf(P({ turn: -40, spine: 34, twist: 40, hipL: 50, kneeL: 34, ankleL: 16, hipR: -20, kneeR: 40, ankleR: -26, shoulderR: 40, shoulderAbdR: -20, elbowR: 20, shoulderL: -20, elbowL: 60 }), 'L+Rtoe', { hold: 0.5, ball: { at: [420, 60, 0] } }),
+    // Side-on (left shoulder to the target), ball at the chest.
+    kf(P({ turn: -85, spine: 6, ...both({ hip: 10, knee: 14, hipAbd: 14 }), shoulderR: 40, elbowR: 90, shoulderL: 40, elbowL: 90 }), 'feet', { hold: 0.4, move: 0.4, ball: 'R' }),
+    // Glove arm points at the target, throwing arm back and up, lead knee lifts.
+    kf(P({ turn: -85, spine: 0, twist: -10, hipL: 40, kneeL: 40, ankleL: 10, hipAbdL: 20, hipR: -4, kneeR: 20, shoulderR: 0, shoulderAbdR: 95, elbowR: 90, shoulderRotR: -60, shoulderL: 10, shoulderAbdL: 85, elbowL: 10 }), 'R', { move: 0.24, ball: 'R' }),
+    // Lead foot planted toward the target, hips open, arm comes over the top.
+    kf(P({ turn: -35, spine: 18, twist: -10, hipL: 40, kneeL: 30, ankleL: 14, hipAbdL: 10, hipR: -20, kneeR: 30, ankleR: -24, shoulderR: 170, elbowR: 30, shoulderL: 20, elbowL: 60 }), 'L+Rtoe', { move: 0.12, ball: 'R', travel: [24, 0] }),
+    // Follow-through across the body: chest to the target, throwing hand by the lead hip.
+    kf(P({ turn: -10, spine: 36, twist: 20, hipL: 50, kneeL: 34, ankleL: 16, hipR: -20, kneeR: 40, ankleR: -26, shoulderR: 40, shoulderAbdR: -20, elbowR: 20, shoulderL: -20, elbowL: 60 }), 'L+Rtoe', { hold: 0.5, ball: { at: [420, 60, 0] } }),
   ],
 });
 

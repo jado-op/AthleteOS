@@ -124,7 +124,10 @@ def('goblet-lateral-squat', 'Goblet lateral squat', {
   ...base('lateral-lunge'), implement: { kind: 'goblet', at: 'chest' },
   keyframes: base('lateral-lunge').keyframes.map((k) => ({ ...k, pose: goblet(k.pose) })),
 });
-def('hamstring-floss-band', 'Hamstring floss with a band', { ...base('hamstring-floss'), implement: { kind: 'band', at: 'hands', toFootL: true } });
+// The banded leg (L) bends, then straightens up toward the ceiling while the foot flexes;
+// both hands hold the band in front of the chest (elbows down by the sides).
+def('hamstring-floss-band', 'Hamstring floss with a band', edit({ ...base('hamstring-floss'), implement: { kind: 'band', at: 'hands', toFootL: true } },
+  (q, i) => ({ hipL: i ? 84 : 76, kneeL: i ? 4 : 60, ankleL: i ? 20 : -20, ...both({ shoulder: 40, shoulderAbd: 14, elbow: 70 }) })));
 
 // 90-90 breathing: on the back, hips and knees at 90 degrees, feet flat on a wall.
 {
@@ -155,8 +158,19 @@ def('balance-catch-foam', 'Balance catches on a foam pad', onFoam('balance-catch
 // ── Stir the pot: forearms on a bench, small circles, body still ─────────
 {
   const TOP = 40;
-  const onBench = (sh, abd) => solve(P(both({ shoulder: 88 + sh, elbow: 90, shoulderAbd: 10 + abd, ankle: 30, wrist: 0 }), { neck: -8 }), 'spine',
-    (sk) => (sk.L.elbow[1] - 3.8) - sk.L.toe[1] - TOP, 20, 100);
+  // Upper arms vertical under the shoulders, forearms flat on the bench; the
+  // circle moves the elbows a little forward/back and out while the forearms stay flat.
+  const onBench = (sh, abd) => {
+    let q = P(both({ shoulder: 60, elbow: 90, shoulderAbd: 10 + abd, ankle: 30, wrist: 0 }), { neck: -8, spine: 60 });
+    for (let i = 0; i < 6; i++) {
+      q = solve(q, 'spine', (sk) => (sk.L.elbow[1] - 3.8) - sk.L.toe[1] - TOP, 20, 100);
+      const s = solve(q, 'shoulderL', (sk) => sk.L.elbow[0] - sk.L.shoulder[0], 0, 120).shoulderL + sh;
+      q = { ...q, shoulderL: s, shoulderR: s };
+      const e = solve(q, 'elbowL', (sk) => sk.L.wrist[1] - sk.L.elbow[1], 40, 150).elbowL;
+      q = { ...q, elbowL: e, elbowR: e };
+    }
+    return q;
+  };
   def('stir-the-pot', 'Stir the pot', {
     view: 'three-quarter', loop: true, thumb: 0, fixture: { kind: 'box', under: 'hands', width: 46, top: TOP },
     keyframes: [[8, 0], [0, 8], [-8, 0], [0, -8]].map(([sh, abd]) => kf(onBench(sh, abd), 'Ltoe+Rtoe', { move: 0.5 })),

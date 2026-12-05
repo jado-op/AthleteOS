@@ -3,14 +3,14 @@
  * hitters: the hitting arm is R (the far arm), so most attacks use the
  * three-quarter camera where the swing reads clearly.
  */
-import { P, both, clear, flatHands, handsToFloor, kf, library, mirror, reach, reachBoth, solve, toeDown } from './kit.js';
+import { P, both, clear, flatHands, ground, handsToFloor, kf, library, mirror, reach, reachBoth, solve, toeDown } from './kit.js';
 
 const lib = library();
 const def = lib.def;
 const VB = { r: 8.4, color: 'yellow' };
 const SB = { r: 4.5, color: 'yellow' };
 const at = (f, h, l = 0) => ({ at: [f, h, l] });
-const NET = { kind: 'net', at: 40, top: 196 };
+const NET = { kind: 'net', at: 32, top: 196 };
 
 // Attacking -------------------------------------------------------------------
 const armsBack = both({ shoulder: -60, elbow: 10, shoulderAbd: 10 });
@@ -37,7 +37,7 @@ def('vb-spike', 'Approach and spike', {
     kf(landing, 'feet', { hold: 0.35, ball: 'none' }),
   ],
 });
-def('vb-approach-swing', 'Approach and arm swing', {
+def('vb-approach-swing', 'Approach and arm swing', { stills: [0, 2, 5],
   view: 'three-quarter', thumb: 4,
   keyframes: [...approach, kf(draw, 'air', { move: 0.14 }), kf(contact, 'air', { move: 0.3 }), kf(landing, 'feet', { hold: 0.35 })],
 });
@@ -48,41 +48,41 @@ def('vb-block', 'Block jump and press', {
   keyframes: [
     kf(blockReady, 'feet', { hold: 0.35, move: 0.2 }),
     kf(P(both({ hip: 50, knee: 60, ankle: 26, hipAbd: 8, shoulder: 110, elbow: 80 }), { spine: 14 }), 'feet', { move: 0.18 }),
-    kf(P(both({ ankle: -30, knee: 4, shoulder: 150, shoulderAbd: 10, elbow: 2, wrist: 30 }), { lift: 30, spine: 6, neck: -10 }), 'air', { hold: 0.15, move: 0.35 }),
+    kf(P(both({ ankle: -30, knee: 4, hip: 8, shoulder: 140, shoulderAbd: 10, elbow: 2, wrist: 30 }), { lift: 30, spine: 10, neck: -10 }), 'air', { hold: 0.15, move: 0.35 }),
     kf(P(both({ hip: 40, knee: 50, ankle: 24, hipAbd: 8, shoulder: 120, shoulderAbd: 20, elbow: 60 }), { spine: 12 }), 'feet', { hold: 0.2 }),
   ],
 });
-def('vb-block-footwork', 'Step-crossover-plant block', {
+def('vb-block-footwork', 'Step-crossover-plant block', { stills: [0, 2, 4],
   view: 'front', thumb: 3,
   keyframes: [
     kf(blockReady, 'feet', { hold: 0.3, move: 0.2 }),
     kf(P(blockReady, { hipAbdL: 24, lift: 1 }), 'R', { move: 0.2, travel: [0, 20] }),
     kf(P(blockReady, { hipR: 30, kneeR: 40, hipAbdR: -24, hipRotR: -20, twist: 10 }), 'L', { move: 0.22, travel: [0, 26] }),
     kf(P(both({ hip: 50, knee: 60, ankle: 26, hipAbd: 10, shoulder: 110, elbow: 80 }), { spine: 14 }), 'feet', { move: 0.16, travel: [0, 18] }),
-    kf(P(both({ ankle: -30, knee: 4, shoulder: 168, shoulderAbd: 12, elbow: 2 }), { lift: 30, neck: -10 }), 'air', { hold: 0.15, move: 0.35 }),
+    kf(P(both({ ankle: -30, knee: 4, hip: 8, shoulder: 145, shoulderAbd: 12, elbow: 2, wrist: 30 }), { lift: 30, spine: 10, neck: -10 }), 'air', { hold: 0.15, move: 0.35 }),
     kf(P(both({ hip: 40, knee: 50, ankle: 24, hipAbd: 10, shoulder: 120, shoulderAbd: 20, elbow: 60 }), { spine: 12 }), 'feet', { hold: 0.2 }),
   ],
 });
 
 // Serving --------------------------------------------------------------------
 const serveStance = { hipL: 20, kneeL: 10, ankleL: 6, hipR: -10, kneeR: 14, ankleR: -10 };
-def('vb-float-serve', 'Float serve', {
+def('vb-float-serve', 'Float serve', { stills: [0, 1, 2],
   view: 'three-quarter', ball: VB, thumb: 2,
   keyframes: [
     kf(reachBoth(P(serveStance, { spine: 6 }), () => [26, 50, 10], () => [18, 60, -12]), 'L', { hold: 0.35, move: 0.25, ball: 'L' }),
-    kf(P(serveStance, { spine: -4, twist: -24, shoulderL: 150, elbowL: 4, shoulderR: 120, shoulderAbdR: 70, shoulderRotR: -80, elbowR: 100, neck: -20 }), 'L', { move: 0.3, ball: at(26, 140, -8), ballArc: 20 }),
-    kf(P({ hipL: 40, kneeL: 20, ankleL: 12, hipR: -4, kneeR: 16, ankleR: -30, spine: 10, twist: 16, shoulderL: 40, elbowL: 40, shoulderR: 150, shoulderAbdR: 20, elbowR: 4, wristR: 0 }), 'L', { hold: 0.3, move: 0.3, ball: at(30, 132, -10) }),
-    kf(P({ hipL: 40, kneeL: 20, ankleL: 12, hipR: -4, kneeR: 16, ankleR: -30, spine: 10, twist: 16, shoulderL: 40, elbowL: 40, shoulderR: 150, shoulderAbdR: 20, elbowR: 4 }), 'L', { hold: 0.2, ball: at(240, 150, -10) }),
+    kf(P(serveStance, { spine: -4, twist: -24, shoulderL: 150, elbowL: 4, shoulderR: 120, shoulderAbdR: 70, shoulderRotR: -80, elbowR: 100, neck: -20 }), 'L', { move: 0.3, ball: at(26, 112, -14), ballArc: 20 }),
+    kf(P({ hipL: 40, kneeL: 20, ankleL: 12, hipR: -4, kneeR: 16, ankleR: -30, spine: 6, twist: 16, shoulderL: 40, elbowL: 40, shoulderR: 162, shoulderAbdR: 14, elbowR: 4, wristR: 0 }), 'L', { hold: 0.3, move: 0.3, ball: 'R' }),
+    kf(P({ hipL: 40, kneeL: 20, ankleL: 12, hipR: -4, kneeR: 16, ankleR: -30, spine: 6, twist: 16, shoulderL: 40, elbowL: 40, shoulderR: 162, shoulderAbdR: 14, elbowR: 4 }), 'L', { hold: 0.2, ball: at(240, 150, -10) }),
   ],
 });
-def('vb-jump-serve', 'Jump serve', {
+def('vb-jump-serve', 'Jump serve', { stills: [1, 3, 6],
   view: 'three-quarter', ball: VB, thumb: 4,
   keyframes: [
     kf(reach(P(serveStance, { spine: 6 }), 'R', () => [24, 46, -10]), 'L+Rtoe', { hold: 0.3, move: 0.25, ball: 'R' }),
     kf(P(serveStance, { spine: 0, shoulderR: 170, elbowR: 10, shoulderL: 20 }), 'L+Rtoe', { move: 0.25, ball: at(70, 220, -10), ballArc: 20 }),
     ...approach.slice(1).map((k) => ({ ...k, ball: at(70, 200, -10) })),
-    kf(draw, 'air', { move: 0.14, ball: at(40, 160, -14) }),
-    kf(contact, 'air', { move: 0.12, ball: at(38, 152, -14) }),
+    kf(draw, 'air', { move: 0.14, ball: at(36, 118, -14) }),
+    kf(contact, 'air', { move: 0.12, ball: 'R' }),
     kf(landing, 'feet', { hold: 0.35, ball: at(260, 130, -14) }),
   ],
 });
@@ -148,19 +148,21 @@ def('sit-vb-spike', 'Seated attack', {
   ],
 });
 def('sit-vb-block', 'Seated block reach', {
-  view: 'front', thumb: 1, loop: true,
+  view: 'three-quarter', thumb: 1, loop: true,
   keyframes: [
     kf(floorSit(0, both({ shoulder: 120, elbow: 70, shoulderAbd: 20 })), 'air', { hold: 0.3, move: 0.35 }),
-    kf(floorSit(6, both({ shoulder: 170, elbow: 2, shoulderAbd: 10 })), 'air', { hold: 0.6, move: 0.35 }),
+    // Hands over the net, not just up: reach forward and high from a tall spine.
+    kf(floorSit(10, both({ shoulder: 145, elbow: 2, shoulderAbd: 10, wrist: 20 })), 'air', { hold: 0.6, move: 0.35 }),
     kf(floorSit(0, { ...both({ shoulder: 120, elbow: 70, shoulderAbd: 20 }), bend: 10 }), 'air', { hold: 0.3, move: 0.35, travel: [0, 16] }),
-    kf(floorSit(6, { ...both({ shoulder: 170, elbow: 2, shoulderAbd: 10 }), bend: 10 }), 'air', { hold: 0.6, move: 0.35 }),
+    kf(floorSit(10, { ...both({ shoulder: 145, elbow: 2, shoulderAbd: 10, wrist: 20 }), bend: 10 }), 'air', { hold: 0.6, move: 0.35 }),
   ],
 });
-def('sit-vb-serve', 'Seated overhand serve', {
+def('sit-vb-serve', 'Seated overhand serve', { stills: [0, 1, 2],
   ball: VB, thumb: 2,
   keyframes: [
     kf(floorSit(4, { shoulderL: 90, elbowL: 20, shoulderR: 60, elbowR: 60 }), 'air', { hold: 0.3, move: 0.3, ball: 'L' }),
     kf(floorSit(-4, { shoulderL: 160, elbowL: 4, shoulderR: 120, shoulderAbdR: 70, shoulderRotR: -80, elbowR: 100, twist: -20, neck: -24 }), 'air', { move: 0.3, ball: at(24, 120, -8), ballArc: 12 }),
+    kf(floorSit(10, { shoulderL: 40, elbowL: 40, shoulderR: 150, elbowR: 4, twist: 14 }), 'air', { hold: 0.1, move: 0.3, ball: 'R' }),
     kf(floorSit(10, { shoulderL: 40, elbowL: 40, shoulderR: 150, elbowR: 4, twist: 14 }), 'air', { hold: 0.35, ball: at(200, 130, -8) }),
   ],
 });
@@ -172,11 +174,12 @@ def('sit-vb-dig', 'Seated dig', {
     kf(platform(floorSit(10), 44, 14), 'air', { hold: 0.35, ball: at(60, 140) }),
   ],
 });
+/** Seat stays on the floor (the rule): the hands push beside the hips and the body slides sideways. */
 def('sit-vb-scoot', 'Seated scoot', {
   view: 'front', loop: true, thumb: 0,
   keyframes: [
-    kf(floorSit(10, both({ shoulder: -10, elbow: 10, shoulderAbd: 30 })), 'air', { hold: 0.1, move: 0.3 }),
-    kf(floorSit(4, { ...both({ shoulder: -20, elbow: 4, shoulderAbd: 30 }), lift: 4 }), 'air', { move: 0.3, travel: [0, 18] }),
+    kf(reachBoth(floorSit(10), ground(-4, 26, 2), ground(-4, -26, 2)), 'air', { hold: 0.1, move: 0.3 }),
+    kf(reachBoth(floorSit(6), ground(-4, 38, 2), ground(-6, -14, 2)), 'air', { move: 0.3, travel: [0, 18] }),
   ],
 });
 def('sit-vb-rotation-throw', 'Seated trunk rotation throw', {

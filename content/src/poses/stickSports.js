@@ -42,7 +42,7 @@ def('lax-cradle-run', 'Run cradling the ball', {
   path: { kind: 'line', length: 400, speed: 330 },
   keyframes: stickRun((p) => carry(p), { move: 0.1 }).map((k, i) => ({ ...k, ball: 'head', pose: i % 2 ? carry(k.pose, 4) : k.pose })),
 });
-def('lax-overhand-shot', 'Overhand shot', {
+def('lax-overhand-shot', 'Overhand shot', { stills: [0, 1, 3],
   view: 'three-quarter', ball: LAX_BALL, implement: LAX, thumb: 2,
   keyframes: [
     kf(holdLax(P(laxStance, splitL, { spine: 12, twist: -10 }), air(12, 30, 4), air(-40, 80, -28)), 'feet', { hold: 0.3, move: 0.3, ball: 'head' }),
@@ -53,8 +53,8 @@ def('lax-overhand-shot', 'Overhand shot', {
 });
 
 /** Stick head low and to the right, both hands at the hip: a sidearm load. */
-def('lax-sidearm-shot', 'Sidearm shot', {
-  view: 'three-quarter', ball: LAX_BALL, implement: LAX, thumb: 2,
+def('lax-sidearm-shot', 'Sidearm shot', { stills: [0, 1, 2],
+  view: 'front', ball: LAX_BALL, implement: LAX, thumb: 2,
   keyframes: [
     kf(holdLax(P(laxStance, splitL, { spine: 20, twist: -10 }), air(14, 20, 4), air(-40, 70, -30)), 'feet', { hold: 0.3, move: 0.3, ball: 'head' }),
     kf(holdLax(levelFeet(P(laxStance, splitL, { spine: 26, twist: -44, bend: 8 }), 'R', 'kneeR'), air(4, 10, -10), air(-50, 20, -80)), 'feet', { move: 0.14, ball: 'head' }),
@@ -72,7 +72,7 @@ def('lax-wall-ball', 'Wall ball: throw and catch', {
   ],
 });
 const runL = { hipL: 50, kneeL: 40, ankleL: 14, hipR: -16, kneeR: 70, ankleR: -24, lift: 3 };
-def('lax-split-dodge', 'Split dodge', {
+def('lax-split-dodge', 'Split dodge', { stills: [1, 2, 3],
   view: 'front', ball: LAX_BALL, implement: LAX, thumb: 2,
   keyframes: [
     kf(carry(P(runL, { spine: 16 })), 'air', { move: 0.18, ball: 'head', travel: [0, 0] }),
@@ -90,7 +90,7 @@ def('lax-defend-stance', 'Defensive stance with stick', {
     kf(defendStick(P(laxStance, { spine: 28, neck: -16 }), 14), 'feet', { hold: 0.1, move: 0.3 }),
   ],
 });
-def('lax-roll-dodge', 'Roll dodge off the defender', {
+def('lax-roll-dodge', 'Roll dodge off the defender', { stills: [1, 2, 4],
   view: 'three-quarter', ball: LAX_BALL, implement: LAX, thumb: 2,
   cast: [{ pattern: 'lax-defend-stance', at: [140, 44], facing: 180 }],
   keyframes: [
@@ -112,7 +112,7 @@ def('lax-ground-ball', 'Ground ball: scoop and go', {
 });
 /** Face-off: crouched over the ball, hands choked up by the head, the head on the ground at the ball. */
 const LAX_FO = { kind: 'lacrosse2', head: 30 };
-const faceoff = (p, head, bottom = air(24, -18, 0)) => holdLax(p, bottom, head, 22);
+const faceoff = (p, head, bottom = air(30, -18, 0)) => holdLax(p, bottom, head, 22);
 const foLegs = { ...both({ hip: 84, knee: 100, ankle: 32, hipAbd: 26 }), spine: 64, neck: -30 };
 def('lax-faceoff-opponent', 'Face-off opponent', {
   view: 'three-quarter', implement: LAX_FO, thumb: 0,
@@ -122,9 +122,9 @@ def('lax-faceoff-opponent', 'Face-off opponent', {
     kf(faceoff(P(foLegs), ground(54, -2, 4)), 'feet', { hold: 0.2 }),
   ],
 });
-def('lax-faceoff-clamp', 'Face-off clamp and pop', {
+def('lax-faceoff-clamp', 'Face-off clamp and pop', { stills: [0, 2, 3],
   view: 'three-quarter', ball: LAX_BALL, implement: LAX_FO, thumb: 1,
-  cast: [{ pattern: 'lax-faceoff-opponent', at: [110, 0], facing: 180 }],
+  cast: [{ pattern: 'lax-faceoff-opponent', at: [124, 0], facing: 180 }],
   keyframes: [
     kf(faceoff(P(foLegs), ground(54, -4, 4)), 'feet', { hold: 0.5, move: 0.12, ball: { floor: 'L', dx: 24, dl: -8 } }),
     kf(faceoff(P(foLegs, { spine: 66, hipL: 86, hipR: 86 }), ground(52, -6, 6)), 'feet', { hold: 0.25, move: 0.2, ball: { floor: 'L', dx: 24, dl: -8 } }),
@@ -170,7 +170,7 @@ def('lax-passing-triangle', 'Passing triangle', {
     kf(holdLax(P(laxStance, { spine: 10, turn: 10 }), air(16, 30, 4), air(10, 100, -20)), 'feet', { hold: 0.6, move: 0.5, ball: 'c0:head', ballArc: 20 }),
   ],
 });
-def('lax-run-pass', 'Pass on the run (fast break)', {
+def('lax-run-pass', 'Pass on the run (fast break)', { stills: [0, 2, 4],
   view: 'three-quarter', ball: LAX_BALL, implement: LAX, thumb: 2,
   cast: [
     { pattern: 'lax-catch-pass', at: [380, 220], facing: 220, phase: 0.1 },
@@ -269,10 +269,16 @@ const jogL = [
   { hipL: 10, kneeL: 40, ankleL: 20, hipR: 40, kneeR: 70, ankleR: 0, lift: 3 },
 ];
 const jogFrames = [...jogL.map((j) => P(j)), ...jogL.map((j) => mirror(P(j)))];
+/**
+ * A gait frame with the trunk leaned `spine` forward over the ball: hip angles
+ * are relative to the trunk, so the lean is added to both hips to keep the
+ * legs under the body (otherwise they trail out behind).
+ */
+const leaned = (legs, extra) => P(legs, extra, { hipL: legs.hipL + extra.spine, hipR: legs.hipR + extra.spine });
 def('fh-indian-dribble', 'Indian dribble on the move', {
   view: 'three-quarter', loop: true, thumb: 0, implement: FH, ball: FH_BALL,
   path: { kind: 'line', length: 360, speed: 150 },
-  keyframes: jogFrames.map((legs, i) => kf(fh(P(legs, { spine: 40, neck: -26 }), ground(64, i % 2 ? 22 : -34, 3)), 'air', { move: 0.16, ball: 'head' })),
+  keyframes: jogFrames.map((legs, i) => kf(fh(leaned(legs, { spine: 40, neck: -26 }), ground(64, i % 2 ? 22 : -34, 3)), 'air', { move: 0.16, ball: 'head' })),
 });
 /** Push pass: side-on, the stick stays on the ball and sweeps it forward. */
 const pushPass = (ball) => [
@@ -287,16 +293,16 @@ def('fh-push-pass', 'Push pass to a partner', {
   cast: [{ pattern: 'fh-push-pass-partner', at: [300, -30], facing: 180, phase: 0.5 }],
   keyframes: pushPass({ out: 'c0:head', back: 'head' }),
 });
-def('fh-hit', 'Hit', {
+def('fh-hit', 'Hit', { stills: [0, 2, 4], // address, top of the short backswing, contact (indexes after poses.js autoStep adds the steps)
   view: 'three-quarter', implement: FH, ball: FH_BALL, thumb: 2,
   keyframes: [
     kf(fh(P(fhStance, { twist: -10 }), ground(40, -28, 3), air(22, 16, 4), 0.1), 'feet', { hold: 0.4, move: 0.4, ball: { floor: 'L', dx: 40, dl: -34 } }),
-    kf(fh(P(fhStance, { twist: -50, spine: 30, hipR: 60, kneeR: 64 }), air(-60, 80, -60), air(-4, 34, -20), 0.1), 'feet', { hold: 0.1, move: 0.16, ball: { floor: 'L', dx: 40, dl: -34 } }),
+    kf(fh(P(fhStance, { twist: -50, spine: 30, hipR: 60, kneeR: 64 }), air(-50, 34, -50), air(-4, 26, -20), 0.1), 'feet', { hold: 0.1, move: 0.16, ball: { floor: 'L', dx: 40, dl: -34 } }),
     kf(fh(P({ spine: 42, neck: -30, twist: 0, hipL: 60, kneeL: 56, ankleL: 24, hipR: 30, kneeR: 50, ankleR: -4, hipAbdL: 14, hipAbdR: 14 }), ground(40, -30, 3), air(24, 10, -6), 0.1), 'feet', { move: 0.08, ball: 'head' }),
-    kf(fh(P({ spine: 30, neck: -16, twist: 40, hipL: 56, kneeL: 50, ankleL: 22, hipR: 10, kneeR: 40, ankleR: -14, hipAbdL: 14, hipAbdR: 14 }), air(80, 60, 50), air(34, 30, 20), 0.1), 'L+Rtoe', { hold: 0.4, ball: at(480, 10, 0) }),
+    kf(fh(P({ spine: 30, neck: -16, twist: 40, hipL: 56, kneeL: 50, ankleL: 22, hipR: 10, kneeR: 40, ankleR: -14, hipAbdL: 14, hipAbdR: 14 }), air(80, 26, 36), air(34, 22, 16), 0.1), 'L+Rtoe', { hold: 0.4, ball: at(480, 10, 0) }),
   ],
 });
-def('fh-drag-flick', 'Drag flick', {
+def('fh-drag-flick', 'Drag flick', { stills: [0, 1, 3],
   view: 'three-quarter', implement: FH, ball: FH_BALL, thumb: 3,
   keyframes: [
     kf(fh(P(fhLow, { hipL: 80, kneeL: 70, hipR: 20, kneeR: 90, ankleR: -10 }), ground(30, -30, 3)), 'L', { move: 0.2, ball: { floor: 'L', dx: 60, dl: -30 } }),
@@ -319,7 +325,7 @@ def('fh-reverse-receive', 'Reverse-stick receive and return', {
 /** A dribbling attacker (for defending drills): walking, ball on the stick. */
 def('fh-dribble-walk', 'Attacker dribbling', {
   view: 'three-quarter', loop: true, thumb: 0, implement: FH,
-  keyframes: jogFrames.map((legs, i) => kf(fh(P(legs, { spine: 40, neck: -26 }), ground(64, i % 2 ? 10 : -26, 3)), 'air', { move: 0.2 })),
+  keyframes: jogFrames.map((legs, i) => kf(fh(leaned(legs, { spine: 40, neck: -26 }), ground(64, i % 2 ? 10 : -26, 3)), 'air', { move: 0.2 })),
 });
 def('fh-shadow-defend', 'Low shadow defending', {
   view: 'three-quarter', loop: true, thumb: 0, implement: FH, ball: FH_BALL,
@@ -334,7 +340,7 @@ def('fh-block-tackle', 'Block tackle', {
   view: 'three-quarter', implement: FH, ball: FH_BALL, thumb: 2,
   cast: [{ pattern: 'fh-dribble-walk', at: [170, 20], facing: 180 }],
   keyframes: [
-    kf(fh(P(jogFrames[0], { spine: 36, neck: -20 }), ground(60, -20, 3)), 'air', { move: 0.24, ball: 'c0:head' }),
+    kf(fh(leaned(jogFrames[0], { spine: 36, neck: -20 }), ground(60, -20, 3)), 'air', { move: 0.24, ball: 'c0:head' }),
     kf(fh(P(fhStance, { hipL: 60, kneeL: 64, hipR: 30, kneeR: 50, ankleR: 0 }), ground(60, 0, 3)), 'L', { move: 0.2, ball: 'c0:head', travel: [30, 0] }),
     kf(fh(P(fhLow, { spine: 56 }), ground(70, -40, 2), air(40, -24, 40), 0.3), 'feet', { hold: 0.4, move: 0.3, ball: { floor: 'L', dx: 64, dl: -10 } }),
     kf(fh(P(fhStance, { twist: -20 }), ground(50, -30, 3)), 'feet', { hold: 0.3, ball: 'head' }),
@@ -347,10 +353,10 @@ def('fh-feed', 'Feeder push-pass', {
 });
 def('fh-circle-entry', 'Receive on the move and finish', {
   view: 'three-quarter', implement: FH, ball: FH_BALL, thumb: 2,
-  cast: [{ pattern: 'fh-feed', at: [210, 250], facing: 240 }],
+  cast: [{ pattern: 'fh-feed', at: [210, -250], facing: 120 }],
   keyframes: [
-    kf(fh(P(jogFrames[0], { spine: 36, neck: -20 }), ground(64, -20, 3)), 'air', { move: 0.3, ball: 'c0:head' }),
-    kf(fh(P(jogFrames[2], { spine: 36, neck: -20 }), ground(64, -10, 3)), 'air', { move: 0.3, ball: 'c0:head', travel: [50, 0] }),
+    kf(fh(leaned(jogFrames[0], { spine: 36, neck: -20 }), ground(64, -20, 3)), 'air', { move: 0.3, ball: 'c0:head' }),
+    kf(fh(leaned(jogFrames[2], { spine: 36, neck: -20 }), ground(64, -10, 3)), 'air', { move: 0.3, ball: 'c0:head', travel: [50, 0] }),
     kf(fh(P(fhStance, { twist: 10 }), ground(56, 10, 3)), 'feet', { move: 0.16, ball: 'head', travel: [40, 0], ballArc: 0 }),
     kf(fh(P({ spine: 36, neck: -20, twist: 20, hipL: 60, kneeL: 56, ankleL: 24, hipR: 10, kneeR: 40, ankleR: -14, hipAbdL: 14, hipAbdR: 14 }), ground(100, -4, 10), air(46, 20, 14)), 'L+Rtoe', { hold: 0.4, ball: at(420, 30, 0) }),
   ],
@@ -372,8 +378,9 @@ def('fh-scoop-trap', 'Aerial lift and trap', {
 def('fh-split-stance-hold', 'Low split stance hold', {
   view: 'three-quarter', implement: FH, thumb: 0,
   keyframes: [
-    kf(fh(P({ spine: 44, neck: -26, hipL: 80, kneeL: 90, ankleL: 30, hipAbdL: 24, hipR: -10, kneeR: 40, ankleR: -20, hipAbdR: 24 }), ground(70, -20, 2)), 'L+Rtoe', { hold: 1.5, move: 0.8 }),
-    kf(fh(P({ spine: 46, neck: -26, hipL: 84, kneeL: 96, ankleL: 32, hipAbdL: 24, hipR: -10, kneeR: 44, ankleR: -20, hipAbdR: 24 }), ground(72, -20, 2)), 'L+Rtoe', { hold: 1.5 }),
+    // Hip angles count from the leaning trunk: the front thigh is ~70° forward with the shin upright, the back leg long behind.
+    kf(fh(P({ spine: 44, neck: -26, hipL: 112, kneeL: 76, ankleL: 22, hipAbdL: 20, hipR: 14, kneeR: 34, ankleR: -20, hipAbdR: 16 }), ground(70, -20, 2)), 'L+Rtoe', { hold: 1.5, move: 0.8 }),
+    kf(fh(P({ spine: 46, neck: -26, hipL: 120, kneeL: 86, ankleL: 26, hipAbdL: 20, hipR: 16, kneeR: 40, ankleR: -20, hipAbdR: 16 }), ground(72, -20, 2)), 'L+Rtoe', { hold: 1.5 }),
   ],
 });
 /** T-drill with the stick: sprint up, shuffle left, across right, back to centre, backpedal. */
@@ -477,8 +484,10 @@ def('fh-gk-kick-clear', 'Kicker clearance', {
 });
 /** Deep lateral lunge, low squat (elbows push the knees out), other side, then down into 90/90 and back up. */
 const latLunge = solve(P({ hipL: 84, kneeL: 100, ankleL: 30, hipAbdL: 30, hipRotL: -12, hipR: 6, kneeR: 0, spine: 34, neck: -20, shoulderL: 84, shoulderR: 84, elbowL: 20, elbowR: 20 }), 'hipAbdR', (sk) => sk.R.ankle[1] - sk.L.ankle[1], 0, 85);
-const seat9090 = (sd) => P({ spine: 4, hipL: 80, kneeL: 90, hipRotL: -60 * sd, hipAbdL: 30, hipR: 60, kneeR: 90, hipRotR: 60 * sd, hipAbdR: 30, turn: 20 * sd, shoulderL: 20, shoulderR: 20 });
-def('gk-hip-opener-flow', 'Keeper hip-opener flow', {
+/** 90/90 seat on the floor: left (front) thigh forward and turned out, right (back) thigh out to the side and turned in; sd −1 = the same, mirrored. */
+const seat9090L = P({ spine: 4, hipL: 84, kneeL: 95, hipRotL: -55, hipAbdL: 30, hipR: 20, kneeR: 90, hipRotR: 60, hipAbdR: 50, turn: 20, shoulderL: 20, shoulderR: 20 });
+const seat9090 = (sd) => (sd > 0 ? seat9090L : { ...mirror(seat9090L), turn: -seat9090L.turn });
+def('gk-hip-opener-flow', 'Keeper hip-opener flow', { stills: [2, 4, 7], // lateral lunge, low squat, 90/90 (indexes after poses.js autoStep)
   view: 'front', thumb: 2,
   keyframes: [
     kf(P(both({ hipAbd: 20 })), 'feet', { hold: 0.3, move: 1 }),
@@ -507,7 +516,7 @@ def('hockey-backward-c-cuts', 'Backward C-cuts', {
     kf(hk(P(skateGlide, { spine: 20, ...both({ hip: 54, knee: 76, ankle: 30, hipAbd: 12 }) }), ground(70, 10)), 'air', { move: 0.35 }),
   ],
 });
-def('inline-powerslide', 'Powerslide stop', {
+def('inline-powerslide', 'Powerslide stop', { stills: [0, 2],
   view: 'three-quarter', thumb: 2,
   keyframes: [
     kf(P(skateGlide, { hipL: 62, kneeL: 76, ankleL: 30, hipR: 20, kneeR: 8, ankleR: -10, hipAbdR: 42, hipRotR: -34, shoulderL: 60, shoulderR: -30, elbowL: 30, elbowR: 30 }), 'air', { move: 0.24 }),
@@ -558,15 +567,15 @@ const walkFrames = [...walkL.map((w) => P(w)), ...walkL.map((w) => mirror(P(w)))
 def('hockey-stickhandling-walk', 'Walking stickhandling', {
   view: 'three-quarter', loop: true, thumb: 0, implement: { ...HK, puck: true },
   path: { kind: 'line', length: 300, speed: 80 },
-  keyframes: walkFrames.map((w, i) => kf(hk(P(w, { spine: 30, neck: -20 }), ground(70, i % 2 ? -14 : 30)), 'air', { move: 0.24 })),
+  keyframes: walkFrames.map((w, i) => kf(hk(leaned(w, { spine: 30, neck: -20 }), ground(70, i % 2 ? -14 : 30)), 'air', { move: 0.24 })),
 });
 def('hockey-stop-and-trap', 'Stop and trap the puck, go again', {
   view: 'three-quarter', thumb: 4, implement: HK, ball: PUCK,
   keyframes: [
-    ...walkFrames.map((w, i) => kf(hk(P(w, { spine: 30, neck: -20 }), ground(70, i % 2 ? -10 : 26)), 'air', { move: 0.22, ball: 'head', travel: [30, 0] })),
+    ...walkFrames.map((w, i) => kf(hk(leaned(w, { spine: 30, neck: -20 }), ground(70, i % 2 ? -10 : 26)), 'air', { move: 0.22, ball: 'head', travel: [30, 0] })),
     kf(hk(P(hkStance, { spine: 44 }), ground(56, 10)), 'feet', { hold: 0.6, move: 0.4, ball: 'head' }),
-    kf(hk(P(walkFrames[0], { spine: 30, neck: -20, turn: 70 }), ground(70, 20)), 'air', { move: 0.24, ball: 'head', travel: [10, 30] }),
-    kf(hk(P(walkFrames[2], { spine: 30, neck: -20, turn: 70 }), ground(70, 0)), 'air', { hold: 0.2, ball: 'head', travel: [10, 30] }),
+    kf(hk(leaned(walkFrames[0], { spine: 30, neck: -20, turn: 70 }), ground(70, 20)), 'air', { move: 0.24, ball: 'head', travel: [10, 30] }),
+    kf(hk(leaned(walkFrames[2], { spine: 30, neck: -20, turn: 70 }), ground(70, 0)), 'air', { hold: 0.2, ball: 'head', travel: [10, 30] }),
   ],
 });
 def('hockey-walk-to-position', 'Move to a zone and set', {

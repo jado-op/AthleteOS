@@ -98,7 +98,7 @@ def('seated-chest-pass', 'Seated medicine-ball chest pass', {
 });
 /** Band anchored ahead at chest height, pulled to the ribs. */
 def('band-row', 'Band row', {
-  view: 'side', implement: { kind: 'band', at: 'hands', to: [110, 40, 0] },
+  view: 'side', implement: { kind: 'band', at: 'hands', to: [110, 112, 0] },
   keyframes: [
     kf(P(both({ hip: 30, knee: 30, ankle: 14, hipAbd: 8, shoulder: 80, shoulderAbd: 8, elbow: 2 }), { spine: 10 }), 'feet', { hold: 0.3, move: 0.7 }),
     kf(P(both({ hip: 30, knee: 30, ankle: 14, hipAbd: 8, shoulder: -20, shoulderAbd: 14, elbow: 100 }), { spine: 8 }), 'feet', { hold: 0.5, move: 1.2 }),
@@ -121,7 +121,7 @@ def('map-run', 'Running while reading the map', {
   keyframes: [...runPhases.map((ph) => P(ph)), ...runPhases.map((ph) => mirror(P(ph)))].map((p) => kf(P(p, readMap({}), { spine: 10, neck: -24 }), 'air', { move: 0.13 })),
 });
 def('control-punch', 'Sprint, punch the control, go', {
-  view: 'three-quarter', thumb: 3, fixture: { kind: 'control', at: 190 },
+  view: 'three-quarter', thumb: 3, stills: [0, 3, 5], fixture: { kind: 'control', at: 190 },
   keyframes: [
     kf(P({ hipL: 36, kneeL: 18, ankleL: 2, hipR: -12, kneeR: 96, ankleR: -24, ...armsSwing(-40, 60, 92) }, { spine: 12 }), 'air', { move: 0.1 }),
     kf(P({ hipR: 36, kneeR: 18, ankleR: 2, hipL: -12, kneeL: 96, ankleL: -24, ...armsSwing(60, -40, 92) }, { spine: 12 }), 'air', { move: 0.1, travel: [60, 0] }),
@@ -170,7 +170,7 @@ def('run-to-bike', 'Run-to-bike transition', {
 });
 /** T1: in from the swim, cap and goggles off, helmet on and buckled, out to the bike. */
 def('transition-t1', 'Swim-to-bike transition (T1)', {
-  view: 'three-quarter', thumb: 4,
+  view: 'three-quarter', thumb: 4, stills: [0, 2, 3],
   keyframes: [
     kf(P(runPhases[0], { spine: 8 }), 'air', { move: 0.14 }),
     kf(mirror(P(runPhases[2], { spine: 8 })), 'air', { move: 0.14, travel: [40, 0] }),
@@ -180,14 +180,20 @@ def('transition-t1', 'Swim-to-bike transition (T1)', {
     kf(mirror(P(runPhases[2], { spine: 8 })), 'air', { hold: 0.2, travel: [40, 0] }),
   ],
 });
-/** Heels drop below the step, then rise onto the toes (straight knee). */
+/**
+ * Balls of the feet on the step edge: rise onto the toes, then lower slowly
+ * (3 s) until the heels are below the step — straight knees, then the same
+ * with the knees bent.
+ */
 def('calf-raise-step', 'Calf raise off a step', {
-  view: 'side', thumb: 1, fixture: { kind: 'box', under: 'feet', width: 16, shift: 8, top: 16 },
+  view: 'side', thumb: 1, loop: true, stills: [0, 1], fixture: { kind: 'box', under: 'feet', width: 16, shift: 8, top: 16 },
   keyframes: [
-    kf(P(both({ ankle: 20 })), 'Ltoe+Rtoe', { hold: 0.4, move: 0.8, surface: 16 }),
-    kf(P(both({ ankle: -34 })), 'Ltoe+Rtoe', { hold: 0.4, move: 3, surface: 16 }),
-    kf(P(both({ ankle: 20, knee: 20, hip: 10 })), 'Ltoe+Rtoe', { hold: 0.4, move: 0.8, surface: 16 }),
-    kf(P(both({ ankle: -34, knee: 20, hip: 10 })), 'Ltoe+Rtoe', { hold: 0.4, surface: 16 }),
+    kf(P(both({ ankle: -34 })), 'Ltoe+Rtoe', { hold: 0.6, move: 3, surface: 16 }),
+    kf(P(both({ ankle: 20 })), 'Ltoe+Rtoe', { hold: 0.3, move: 0.8, surface: 16 }),
+    kf(P(both({ ankle: -34 })), 'Ltoe+Rtoe', { hold: 0.2, move: 0.6, surface: 16 }),
+    kf(P(both({ ankle: -34, knee: 20, hip: 10 })), 'Ltoe+Rtoe', { hold: 0.6, move: 3, surface: 16 }),
+    kf(P(both({ ankle: 20, knee: 20, hip: 10 })), 'Ltoe+Rtoe', { hold: 0.3, move: 0.8, surface: 16 }),
+    kf(P(both({ ankle: -34, knee: 20, hip: 10 })), 'Ltoe+Rtoe', { hold: 0.2, move: 0.6, surface: 16 }),
   ],
 });
 

@@ -68,7 +68,7 @@ const dribbleRun = () => {
 def('bb-dribble-run', 'Dribbling on the run', {
   path: { kind: 'line', length: 380 }, loop: true, ball: BB, thumb: 0, keyframes: dribbleRun() });
 /** Crossover: low dribble from right to left hand in front of the body. */
-def('bb-crossover', 'Crossover dribble', {
+def('bb-crossover', 'Crossover dribble', { stills: [0, 2],
   view: 'front', loop: true, ball: BB, thumb: 1,
   keyframes: [
     kf(reach(P(dribbleStance, { shoulderL: 20, elbowL: 60 }), 'R', () => [30, 16, -24]), 'feet', { move: 0.18, ball: 'Rdown' }),
@@ -170,7 +170,7 @@ def('bb-defensive-slide', 'Defensive slide', {
     kf(P(defStance, { spine: 26, neck: -14, hipAbdL: 36, hipAbdR: 14, kneeR: 58, lift: 2 }), 'air', { move: 0.16, travel: [0, 22] }),
   ],
 });
-def('bb-closeout', 'Closeout', {
+def('bb-closeout', 'Closeout', { stills: [0, 1, 3],
   view: 'three-quarter', thumb: 3,
   keyframes: [
     kf(P(defStance, { spine: 26, neck: -14 }), 'feet', { hold: 0.2, move: 0.2 }),
@@ -192,9 +192,14 @@ def('bb-chest-pass', 'Chest pass', {
 });
 /** One-hand overarm pass or throw (handball, netball shoulder pass). */
 const overarm = (arc = 0, runIn = false) => [
-  ...(runIn ? [kf(P({ spine: 8, hipL: 30, kneeL: 20, ankleL: 8, hipR: -14, kneeR: 50, ankleR: -24, shoulderR: 120, shoulderAbdR: 60, elbowR: 90, shoulderL: 40, elbowL: 60 }), 'L', { move: 0.22, ball: 'R' })] : []),
+  // Run-in: three steps (left, right, left), the ball carried up into the throw; the third step is the plant.
+  ...(runIn ? [
+    kf(P({ spine: 6, hipL: 30, kneeL: 16, ankleL: 6, hipR: -14, kneeR: 50, ankleR: -24, shoulderR: 60, shoulderAbdR: 20, elbowR: 90, shoulderL: 30, elbowL: 70 }), 'L', { move: 0.2, ball: 'R' }),
+    kf(P({ spine: 6, hipR: 30, kneeR: 16, ankleR: 6, hipL: -14, kneeL: 50, ankleL: -24, shoulderR: 100, shoulderAbdR: 50, elbowR: 90, shoulderL: 40, elbowL: 60 }), 'R', { move: 0.2, ball: 'R', travel: [44, 0] }),
+    kf(P({ spine: 8, hipL: 30, kneeL: 20, ankleL: 8, hipR: -14, kneeR: 50, ankleR: -24, shoulderR: 120, shoulderAbdR: 60, elbowR: 90, shoulderL: 40, elbowL: 60 }), 'L', { move: 0.22, ball: 'R', travel: [44, 0] }),
+  ] : []),
   kf(P({ spine: -4, twist: -40, hipL: 34, kneeL: 20, ankleL: 10, hipR: -10, kneeR: 20, ankleR: -10,
-    shoulderR: 90, shoulderAbdR: 88, shoulderRotR: -80, elbowR: 90, shoulderL: 70, shoulderAbdL: 20, elbowL: 20 }), 'L+Rtoe', { hold: 0.12, move: 0.18, ball: 'R', ...(runIn ? { travel: [30, 0] } : {}) }),
+    shoulderR: 90, shoulderAbdR: 88, shoulderRotR: -80, elbowR: 90, shoulderL: 70, shoulderAbdL: 20, elbowL: 20 }), 'L+Rtoe', { hold: 0.12, move: 0.18, ball: 'R' }),
   kf(P({ spine: 20, twist: 30, hipL: 40, kneeL: 30, ankleL: 14, hipR: 0, kneeR: 20, ankleR: -34,
     shoulderR: 110, shoulderAbdR: 40, shoulderRotR: 20, elbowR: 10, wristR: 40, shoulderL: -10, shoulderAbdL: 30, elbowL: 40 }), 'L+Rtoe', { move: 0.2, ball: 'R' }),
   kf(P({ spine: 30, twist: 40, hipL: 50, kneeL: 36, ankleL: 18, hipR: 30, kneeR: 40, ankleR: -30, shoulderR: 40, shoulderAbdR: -20, elbowR: 20, shoulderL: -20, shoulderAbdL: 30, elbowL: 40 }), 'L+Rtoe', { hold: 0.35, ball: at(170, 90 + arc) }),
@@ -221,7 +226,7 @@ def('handball-feint', 'Shot fake and break', {
 });
 
 // Netball --------------------------------------------------------------------
-def('netball-shot', 'Netball goal shot', {
+def('netball-shot', 'Netball goal shot', { stills: [0, 1, 2],
   view: 'three-quarter', ball: NB, thumb: 2,
   keyframes: [
     kf(shootGrip(P(both({ hipAbd: 8, hip: 10, knee: 12, ankle: 6 }), { neck: -24 }), 10, 110, -2, 8.6), 'feet', { hold: 0.4, move: 0.35, ball: at(10, 110, -2) }),
@@ -260,17 +265,27 @@ const onRims = (p, degL, degR = degL) => reachBoth(p, rim(degL, 1), rim(degR, -1
 const chair = { kind: 'wheelchair' };
 def('wc-push', 'Wheelchair push', {
   view: 'three-quarter', loop: true, thumb: 0, fixture: chair,
+  path: { kind: 'line', length: 340, speed: 150 },
   keyframes: [
     kf(onRims(P(seatedAt(18), { neck: -10 }), 110), 'seat', { move: 0.35 }),
     kf(onRims(P(seatedAt(30), { neck: -14 }), 20), 'seat', { move: 0.22 }),
     kf(P(seatedAt(22), { neck: -12, ...both({ shoulder: -20, elbow: 60, shoulderAbd: 20 }) }), 'seat', { move: 0.3 }),
   ],
 });
+/** Hands lifted just off the rims, travelling back for the next stroke. */
+const offRims = (p, deg) => reachBoth(p, (sk) => add(rim(deg, 1)(sk), [0, 5, 4]), (sk) => add(rim(deg, -1)(sk), [0, 5, -4]));
+/**
+ * Pivot to the left on the spot: the left hand pulls its wheel back while the
+ * right pushes forward, hands off and back for the next stroke. The chair
+ * turns round a tight circle (the path), so it turns with the athlete.
+ */
 def('wc-pivot', 'Wheelchair pivot turn', {
-  view: 'three-quarter', loop: true, thumb: 0, fixture: chair,
+  view: 'three-quarter', loop: true, thumb: 1, fixture: chair,
+  path: { kind: 'circle', radius: 24, turn: 1, speed: 45 },
   keyframes: [
-    kf(onRims(P(seatedAt(16), { turn: 0 }), 100, 30), 'seat', { move: 0.45 }),
-    kf(onRims(P(seatedAt(18), { turn: 60 }), 30, 100), 'seat', { move: 0.45 }),
+    kf(onRims(P(seatedAt(16), { neck: -10 }), 40, 100), 'seat', { move: 0.4 }),
+    kf(onRims(P(seatedAt(18), { neck: -10, twist: 8 }), 110, 30), 'seat', { move: 0.3 }),
+    kf(offRims(P(seatedAt(16), { neck: -10 }), 75), 'seat', { move: 0.3 }),
   ],
 });
 def('wc-shot', 'Seated shot', {
@@ -281,18 +296,25 @@ def('wc-shot', 'Seated shot', {
     kf(shootGrip(P(seatedAt(6), {  }), 14, 60, -6), 'seat', { hold: 0.1, ball: 'none' }),
   ],
 });
-def('wc-dribble-push', 'Push and dribble', {
-  view: 'three-quarter', loop: true, ball: BB, thumb: 0, fixture: chair,
+/** Two pushes with the ball in the lap, then one bounce (the two-push rule), ball back in the lap. */
+const LAP = at(22, 12, 0);
+def('wc-dribble-push', 'Push and dribble', { stills: [0, 1, 6],
+  view: 'three-quarter', loop: true, ball: BB, thumb: 1, fixture: chair,
+  path: { kind: 'line', length: 340, speed: 120 },
   keyframes: [
-    kf(onRims(P(seatedAt(18), {  }), 110), 'seat', { move: 0.3, ball: { floor: 'R', dx: 30, dl: -14 } }),
-    kf(onRims(P(seatedAt(28), {  }), 20), 'seat', { move: 0.3, ball: { floor: 'R', dx: 30, dl: -14 } }),
+    kf(onRims(P(seatedAt(18), { neck: -10 }), 110), 'seat', { move: 0.3, ball: LAP }),
+    kf(onRims(P(seatedAt(28), { neck: -12 }), 20), 'seat', { move: 0.22, ball: LAP }),
+    kf(offRims(P(seatedAt(22), { neck: -10 }), 70), 'seat', { move: 0.18, ball: LAP }),
+    kf(onRims(P(seatedAt(18), { neck: -10 }), 110), 'seat', { move: 0.3, ball: LAP }),
+    kf(onRims(P(seatedAt(28), { neck: -12 }), 20), 'seat', { move: 0.25, ball: LAP }),
+    kf(reach(P(seatedAt(20), { shoulderL: 10, elbowL: 40 }), 'R', (sk) => [sk.pelvis[0] + 30, sk.pelvis[1] - 4, -24]), 'seat', { move: 0.2, ball: 'Rdown' }),
+    kf(reach(P(seatedAt(20), { shoulderL: 10, elbowL: 40 }), 'R', (sk) => [sk.pelvis[0] + 30, sk.pelvis[1] - 12, -24]), 'seat', { move: 0.2, ball: { floor: 'R', dx: 2 } }),
     kf(reach(P(seatedAt(20), { shoulderL: 10, elbowL: 40 }), 'R', (sk) => [sk.pelvis[0] + 30, sk.pelvis[1] - 4, -24]), 'seat', { move: 0.25, ball: 'Rdown' }),
-    kf(reach(P(seatedAt(20), { shoulderL: 10, elbowL: 40 }), 'R', (sk) => [sk.pelvis[0] + 30, sk.pelvis[1] - 12, -24]), 'seat', { move: 0.25, ball: { floor: 'R', dx: 2 } }),
   ],
 });
 
 def('netball-shadow-mark', 'Shadow marking (attacker and defender)', {
-  ...lib.get('bb-defensive-slide'), view: 'three-quarter', cast: [{ pattern: 'bb-defensive-slide', at: [60, 0], facing: 180, follow: true, phase: 0.5 }],
+  ...lib.get('bb-defensive-slide'), view: 'three-quarter', cast: [{ pattern: 'bb-defensive-slide', at: [90, 0], facing: 180, follow: true, phase: 0.5 }],
 });
 
 export const BASKETBALL = lib.patterns;

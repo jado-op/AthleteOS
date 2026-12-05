@@ -104,7 +104,7 @@ def('bmx-manual', 'Manual', {
 // ── BMX ────────────────────────────────────────────────────────────────────
 /** On the gate: balanced back, then the hips snap forward into the first strokes. */
 def('bmx-gate-start', 'Gate start', {
-  view: 'side', thumb: 2, fixture: STAND_BIKE,
+  view: 'side', thumb: 2, stills: [1, 2, 4], fixture: STAND_BIKE,
   keyframes: [
     kf({ ...pedal(-30, { lean: 26, stand: true }) }, 'seat', { hold: 0.5, move: 0.3, surface: 28 }),
     kf({ ...pedal(-30, { lean: 20, stand: true }), elbowL: 10, elbowR: 10 }, 'seat', { hold: 0.2, move: 0.14, fx: { shift: -4 } }),
@@ -120,7 +120,7 @@ def('bmx-sprint', 'Straight sprint', {
 /** Pump track: no pedalling — push the bike down each roller's back side, unweight it going up. */
 def('bmx-pump-track', 'Pump-track laps', {
   view: 'side', loop: true, thumb: 0, fixture: STAND_BIKE,
-  path: { kind: 'line', length: 600, speed: 240, wave: { amp: 14, length: 150 } },
+  path: { kind: 'line', length: 600, speed: 240, wave: { amp: 8, length: 180 } },
   keyframes: [kf(attack(-6), 'seat', { move: 0.31, surface: 28 }), kf(attack(18), 'seat', { move: 0.31 })],
 });
 def('bmx-jump', 'Jump and absorb the landing', {
