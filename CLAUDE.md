@@ -347,7 +347,7 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Website + icon (owner, 2026-12-03: "überarbeite die komplette seite zu der neuen ui wie in der app… production ready"; "redo the
   app icon to be more like the current app ui"): `website/` is V8 — black canvas, big two-tone sentences (`say()` in
   `pages.mjs`), aura cards only where colour has a job, quiet tiles, white primary button, a floating pill bar, real V8
-  screenshots only (`website/screens.py` from the `screenshots` artifact), nothing loops; a per-page CSP with script hashes
+  screenshots only (`website/screens.py` from the `screenshots` artifact), scroll scenes like lejacob.dev (owner, 2026-12-05: Lenis + GSAP in `src/site.js`; Reduce Motion = static); a per-page CSP with script hashes
   (`build.mjs`). Copy follows the product rules (no cut features). The app icon is the training aura card (ember gradient +
   aura, white chevron over a dimmed one; `tools/generate-app-icon.py`); the site's logo, favicons and og.png come from it
   (`website/make-icons.py`). **NFC card / Universal Link**: `https://athleteos.lejacob.dev/open` opens the app on Home

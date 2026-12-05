@@ -356,3 +356,4 @@ dl.rows { margin: 0; }
 .motion .phone { will-change: transform; }
 .motion .shot-row figure.reveal { opacity: 1; transform: none; transition: none; }
 .say span.w, .quote span.w { color: inherit; }
+main { overflow-x: clip; }
