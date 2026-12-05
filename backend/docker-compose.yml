@@ -8,6 +8,10 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging:
+      # Keep container logs from filling the disk.
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-athlete}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -35,6 +39,10 @@ services:
       context: ..
       dockerfile: backend/Dockerfile
     restart: unless-stopped
+    logging:
+      # Keep container logs from filling the disk.
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
     depends_on:
       db:
         condition: service_healthy

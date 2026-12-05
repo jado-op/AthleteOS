@@ -1,0 +1,28 @@
+# Outside check: the server's own watchdog can't report the server being gone.
+# Every 15 minutes GitHub checks the public API and website from outside; a
+# failed run sends GitHub's usual failed-workflow email to the repo owner.
+name: uptime
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: API and website answer
+        run: |
+          fail=0
+          for url in https://api.lejacob.dev/athleteos/health https://athleteos.lejacob.dev/; do
+            ok=0
+            # Three tries a minute apart, so a blip doesn't send an email.
+            for i in 1 2 3; do
+              code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$url" || echo 000)
+              [ "$code" = 200 ] && { ok=1; break; }
+              [ "$i" = 3 ] || sleep 60
+            done
+            if [ "$ok" = 1 ]; then echo "ok   $url"; else echo "::error::$url answered $code three times"; fail=1; fi
+          done
+          exit $fail

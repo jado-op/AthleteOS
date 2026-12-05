@@ -1,3 +1,4 @@
+import { clientIp } from '../lib/rateLimit.js';
 import express from 'express';
 
 import { verifySessionToken } from '../lib/sessionToken.js';
@@ -44,7 +45,7 @@ export function communityRouter({ prisma, sessionSecret }) {
       res.status(400).json({ error: 'invalid_report' });
       return;
     }
-    if (limited(`report:${req.athleteId ?? req.ip}`, 30)) {
+    if (limited(`report:${req.athleteId ?? clientIp(req)}`, 30)) {
       res.status(429).json({ error: 'too_many' });
       return;
     }
@@ -61,7 +62,7 @@ export function communityRouter({ prisma, sessionSecret }) {
     const message = typeof req.body?.message === 'string' ? req.body.message.trim().slice(0, 4000) : '';
     const email = typeof req.body?.email === 'string' && EMAIL.test(req.body.email.trim()) ? req.body.email.trim() : null;
     const wantsHtml = req.is('application/x-www-form-urlencoded');
-    if (message.length < 5 || limited(`support:${req.ip}`)) {
+    if (message.length < 5 || limited(`support:${clientIp(req)}`)) {
       if (wantsHtml) res.status(400).type('html').send(thanks(false));
       else res.status(400).json({ error: message.length < 5 ? 'empty' : 'too_many' });
       return;

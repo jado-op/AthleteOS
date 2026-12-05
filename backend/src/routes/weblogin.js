@@ -1,3 +1,4 @@
+import { clientIp } from '../lib/rateLimit.js';
 import crypto from 'node:crypto';
 
 import express from 'express';
@@ -70,7 +71,7 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
   }
 
   router.post('/web-login', async (req, res) => {
-    if (limited(req.ip ?? 'unknown')) {
+    if (limited(clientIp(req))) {
       res.status(429).json({ error: 'too_many' });
       return;
     }

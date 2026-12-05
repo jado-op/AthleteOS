@@ -23,6 +23,7 @@ import { createAppleRevoker } from './lib/appleRevoke.js';
 import { createApns } from './lib/apns.js';
 import { createNotifier } from './lib/notifier.js';
 import { pushRouter } from './routes/push.js';
+import { rateLimit } from './lib/rateLimit.js';
 
 // §19: this must run before any route is registered. Installing it here, at
 // module scope and above every import that registers routes, is deliberate.
@@ -45,6 +46,14 @@ export function createApp({
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
+
+  // Flood control per client (CF-Connecting-IP): a generous ceiling for
+  // everything, tighter ones where a request guesses a code or signs in.
+  app.use(rateLimit({ name: 'all', max: 600 }));
+  const guess = rateLimit({ name: 'codes', max: 30 });
+  app.get(['/codes/:code', '/team/:code', '/workout/:code', '/c/:code', '/workouts/shared/:code'], guess);
+  app.post(['/teams/join', '/teams/join-staff', '/partner/:code/join'], guess);
+  app.use('/auth', rateLimit({ name: 'auth', max: 20 }));
 
   // Liveness: no database. Answers "is the process up" for the container check.
   app.get('/health', (_req, res) => {

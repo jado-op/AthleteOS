@@ -656,7 +656,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   rising lightness, never a rainbow). Tap a muscle for its week. Look rules: `docs/TWIN-WEEK-DESIGN.md`.
 - Server jobs (root cron, scripts in `backend/deploy/`): parent emails every 10 min
   (`parent-emails.py`, host sendmail), nightly encrypted DB backup (`backup.sh`; Blomp via an
-  rclone remote once configured), uptime + backup check every 5 min (`uptime.sh`). Their
+  rclone remote once configured), uptime + backup check every 5 min (`uptime.sh`). A weekly restore test (`restore-test.sh`, Sunday 04:45) loads the newest backup into a
+  throwaway database; `.github/workflows/uptime.yml` checks the API and website from outside every 15 min. The API limits
+  requests per client (`src/lib/rateLimit.js`, client = CF-Connecting-IP — `req.ip` is a Cloudflare edge). Their
   secrets and the alert address live in `/root/.config`, never in the repo.
 
 ## Developer portal (owner, 2026-12-03)
