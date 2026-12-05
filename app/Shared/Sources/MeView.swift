@@ -256,7 +256,7 @@ struct MeView: View {
                 Button("Delete everything", role: .destructive) { deleteAccount() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This permanently deletes your account, everything backed up on our server and everything on this phone, and removes AthleteOS from your Apple ID's Sign in with Apple list. It can't be undone.")
+                Text("This permanently deletes your account, everything backed up on our server and everything on this phone, and removes AthleteOS from your Apple ID's Sign in with Apple list. If you coach a team, the team is deleted too, for everyone in it. It can't be undone.")
             }
             .confirmationDialog("Log out?", isPresented: $showingLogOutConfirmation, titleVisibility: .visible) {
                 Button("Log out") { logOut(force: false) }

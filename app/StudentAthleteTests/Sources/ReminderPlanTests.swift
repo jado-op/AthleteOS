@@ -56,4 +56,23 @@ final class RatingMomentTests: XCTestCase {
         XCTAssertFalse(RatingMoment.shouldAsk(now: day(60), firstUse: start, lastAsked: day(10), painToday: false))
         XCTAssertTrue(RatingMoment.shouldAsk(now: day(140), firstUse: start, lastAsked: day(10), painToday: false))
     }
+
+    func testAtMostOncePerAppVersionAndNeverOnARoughDay() {
+        let start = Date(timeIntervalSince1970: 1_790_000_000)
+        let day = { (n: Double) in start.addingTimeInterval(n * 86_400) }
+        XCTAssertFalse(RatingMoment.shouldAsk(now: day(140), firstUse: start, lastAsked: day(10), painToday: false,
+                                              version: "1.0 (240)", lastAskedVersion: "1.0 (240)"), "once per version")
+        XCTAssertTrue(RatingMoment.shouldAsk(now: day(140), firstUse: start, lastAsked: day(10), painToday: false,
+                                             version: "1.0 (241)", lastAskedVersion: "1.0 (240)"))
+        XCTAssertFalse(RatingMoment.shouldAsk(now: day(10), firstUse: start, lastAsked: nil, painToday: false, roughDay: true))
+
+        XCTAssertTrue(RatingMoment.roughDay(gameRatings: [2], bands: []), "a game rated \"Not my best\"")
+        XCTAssertTrue(RatingMoment.roughDay(gameRatings: [], bands: [.amber]), "a check-in that eased training")
+        XCTAssertTrue(RatingMoment.roughDay(gameRatings: [], bands: [.red]))
+        XCTAssertFalse(RatingMoment.roughDay(gameRatings: [3, 5], bands: [.green, nil]))
+        XCTAssertFalse(RatingMoment.roughDay(gameRatings: [0], bands: []), "0 = not said")
+
+        XCTAssertEqual(RatingMoment.appVersion(["CFBundleShortVersionString": "1.0", "CFBundleVersion": "241"]), "1.0 (241)")
+        XCTAssertNil(RatingMoment.appVersion([:]))
+    }
 }

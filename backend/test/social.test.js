@@ -344,6 +344,20 @@ test('training together: code, join, progress, nicknames only', async () => {
   }
 });
 
+test('training together: sessions older than a day are cleared from the database', async () => {
+  const prisma = fakePrisma();
+  const old = new Date(Date.now() - 2 * 86_400_000);
+  prisma._db.partnerSession.push({ code: 'OLDOLD', title: 'Old', items: [], createdBy: 'a9', createdAt: old, expiresAt: new Date(old.getTime() + 86_400_000) });
+  const { call, close } = await serve(prisma);
+  try {
+    const items = [{ itemSlug: 'goblet-squat', sets: 3, reps: 8 }];
+    const { code } = await (await call('a1', 'POST', '/partner', { title: 'Leg day', items, nickname: 'Sam' })).json();
+    assert.deepEqual(prisma._db.partnerSession.map((s) => s.code), [code], 'the expired session is gone');
+  } finally {
+    await close();
+  }
+});
+
 const TOKEN_A = 'a'.repeat(64);
 const TOKEN_B = 'b'.repeat(64);
 

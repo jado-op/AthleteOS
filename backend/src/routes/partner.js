@@ -38,6 +38,11 @@ export function partnerRouter({ prisma, sessionSecret, now = () => new Date() })
   const router = express.Router();
   router.use(requireAuth({ sessionSecret }));
 
+  // Sessions expire after a day; starting or joining one clears the expired
+  // ones (their progress cascades), so "gone after a day" holds in the
+  // database too, not only in what the routes show.
+  const sweep = () => prisma.partnerSession.deleteMany({ where: { expiresAt: { lt: now() } } });
+
   async function live(code) {
     if (!CODE.test(code)) return null;
     const session = await prisma.partnerSession.findUnique({ where: { code }, include: { people: true } });
@@ -59,6 +64,7 @@ export function partnerRouter({ prisma, sessionSecret, now = () => new Date() })
       res.status(400).json({ error: !title ? 'invalid_title' : !nickname ? 'invalid_nickname' : 'invalid_items' });
       return;
     }
+    await sweep();
     const code = await uniqueCode(prisma);
     await prisma.partnerSession.create({ data: { code, title, items, createdBy: req.athleteId, expiresAt: new Date(now().getTime() + DAY_MS) } });
     await prisma.partnerProgress.create({ data: { code, athleteId: req.athleteId, nickname, done: 0, total: items.length, finished: false } });
@@ -68,6 +74,7 @@ export function partnerRouter({ prisma, sessionSecret, now = () => new Date() })
   router.post('/:code/join', async (req, res) => {
     const code = String(req.params.code).toUpperCase();
     const nickname = cleanNickname(req.body?.nickname);
+    await sweep();
     const session = await live(code);
     if (!session) {
       res.status(404).json({ error: 'no_such_workout' });

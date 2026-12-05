@@ -1,4 +1,5 @@
 import Charts
+import SwiftData
 import SwiftUI
 #if os(iOS)
 import StoreKit
@@ -365,9 +366,23 @@ struct BenchmarkRunView: View {
     /// The test the saved result belongs to (the sprint saves 10 m and 30 m).
     @State private var savedTest: BenchmarkTest?
     @State private var newBest = false
+    @Environment(\.modelContext) private var modelContext
     #if os(iOS)
     @Environment(\.requestReview) private var requestReview
     #endif
+
+    /// A low check-in today or a game rated poorly today or yesterday: no
+    /// good moment to ask for a rating, even after a new best.
+    private func roughDay(now: Date = .now) -> Bool {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else { return true }
+        let checkIns = (try? modelContext.fetch(FetchDescriptor<CheckIn>(predicate: #Predicate { $0.date >= today }))) ?? []
+        let games = (try? modelContext.fetch(FetchDescriptor<Competition>(predicate: #Predicate { $0.date >= yesterday && $0.date <= now }))) ?? []
+        let ratedToday = CompetitionStore.results().values.filter { calendar.isDate($0.savedAt, inSameDayAs: now) }.map(\.rating)
+        let ratings = games.compactMap { CompetitionStore.rating(for: $0.id) } + ratedToday
+        return RatingMoment.roughDay(gameRatings: ratings, bands: checkIns.map(\.readinessBand))
+    }
 
     var body: some View {
         NavigationStack {
@@ -522,8 +537,8 @@ struct BenchmarkRunView: View {
                 }
                 ConfirmCircleButton {
                     #if os(iOS)
-                    // A good moment (a new best) is the only time we ask for a rating.
-                    if newBest, RatingMoment.consume(firstUse: RatingMoment.firstUse) {
+                    // A good moment (a new best, not on a rough day) is the only time we ask for a rating.
+                    if newBest, RatingMoment.consume(firstUse: RatingMoment.firstUse, roughDay: roughDay()) {
                         requestReview()
                     }
                     #endif

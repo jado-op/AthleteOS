@@ -6,23 +6,41 @@ import { signSessionToken } from '../src/lib/sessionToken.js';
 
 const SESSION_SECRET = 'test-session-secret';
 
-/** An in-memory stand-in with Prisma's real "delete a row that's already gone" shape. */
+/** An in-memory stand-in for the tables account deletion touches. */
 function fakePrisma() {
   const athletes = new Map();
   athletes.set('athlete-1', { id: 'athlete-1' });
+  const db = { rtpEntry: [], report: [], partnerProgress: [], partnerSession: [], webLogin: [] };
+  const matches = (row, where) => Object.entries(where).every(([k, v]) => row[k] === v);
+  const table = (name) => ({
+    deleteMany({ where }) {
+      return async () => {
+        const before = db[name].length;
+        db[name] = db[name].filter((r) => !matches(r, where));
+        // PartnerProgress → PartnerSession is onDelete: Cascade.
+        if (name === 'partnerSession') db.partnerProgress = db.partnerProgress.filter((p) => db.partnerSession.some((s) => s.code === p.code));
+        return { count: before - db[name].length };
+      };
+    },
+  });
   return {
     athlete: {
-      async delete({ where: { id } }) {
-        if (!athletes.has(id)) {
-          const err = new Error('not found');
-          err.code = 'P2025';
-          throw err;
-        }
-        athletes.delete(id);
-        return { id };
+      deleteMany({ where: { id } }) {
+        return async () => ({ count: athletes.delete(id) ? 1 : 0 });
       },
     },
+    rtpEntry: table('rtpEntry'),
+    report: table('report'),
+    partnerProgress: table('partnerProgress'),
+    partnerSession: table('partnerSession'),
+    webLogin: table('webLogin'),
+    async $transaction(ops) {
+      const out = [];
+      for (const op of ops) out.push(await op());
+      return out;
+    },
     _athletes: athletes,
+    _db: db,
   };
 }
 
@@ -80,6 +98,36 @@ test('deleting without a session token is rejected', async () => {
     const res = await fetch(`${url}/athlete/me`, { method: 'DELETE', signal: AbortSignal.timeout(2000) });
     assert.equal(res.status, 401);
     assert.equal(prisma._athletes.has('athlete-1'), true);
+  } finally {
+    await close();
+  }
+});
+
+test('deleting your account also removes rows that point at you without a cascade', async () => {
+  const prisma = fakePrisma();
+  const db = prisma._db;
+  db.rtpEntry.push({ id: 'r1', teamId: 't1', athleteId: 'athlete-1', step: 2 }, { id: 'r2', teamId: 't1', athleteId: 'athlete-2', step: 3 });
+  db.report.push({ id: 'p1', reporterId: 'athlete-1', kind: 'workout', target: 'ABCDEF' }, { id: 'p2', reporterId: 'athlete-2', kind: 'workout', target: 'ABCDEF' }, { id: 'p3', reporterId: null, kind: 'team', target: 'GHJKMN' });
+  db.partnerSession.push({ code: 'AAAAAA', createdBy: 'athlete-1' }, { code: 'BBBBBB', createdBy: 'athlete-2' });
+  db.partnerProgress.push(
+    { code: 'AAAAAA', athleteId: 'athlete-1', nickname: 'Sam' },
+    { code: 'AAAAAA', athleteId: 'athlete-2', nickname: 'Ali' },
+    { code: 'BBBBBB', athleteId: 'athlete-1', nickname: 'Sam' },
+    { code: 'BBBBBB', athleteId: 'athlete-2', nickname: 'Ali' },
+  );
+  db.webLogin.push({ id: 'w1', athleteId: 'athlete-1' }, { id: 'w2', athleteId: null });
+  const { url, close } = await serve(buildApp(prisma));
+  try {
+    const res = await fetch(`${url}/athlete/me`, {
+      method: 'DELETE', headers: authHeader('athlete-1'), signal: AbortSignal.timeout(2000),
+    });
+    assert.equal(res.status, 204);
+    assert.equal(prisma._athletes.has('athlete-1'), false);
+    assert.deepEqual(prisma._db.rtpEntry.map((r) => r.id), ['r2'], 'return-to-play steps (health data) go');
+    assert.deepEqual(prisma._db.report.map((r) => r.id), ['p2', 'p3'], 'their reports go, others stay');
+    assert.deepEqual(prisma._db.partnerSession.map((s) => s.code), ['BBBBBB'], 'sessions they started go');
+    assert.deepEqual(prisma._db.partnerProgress.map((p) => [p.code, p.athleteId]), [['BBBBBB', 'athlete-2']], 'their progress and their sessions\' progress go');
+    assert.deepEqual(prisma._db.webLogin.map((w) => w.id), ['w2'], 'their dashboard sign-ins go');
   } finally {
     await close();
   }

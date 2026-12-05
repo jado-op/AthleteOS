@@ -51,6 +51,17 @@ function fakePrisma() {
         athletes.delete(id);
         return { id };
       },
+      deleteMany({ where: { id } }) { return async () => ({ count: athletes.delete(id) ? 1 : 0 }); },
+    },
+    rtpEntry: { deleteMany() { return async () => ({ count: 0 }); } },
+    report: { deleteMany() { return async () => ({ count: 0 }); } },
+    partnerProgress: { deleteMany() { return async () => ({ count: 0 }); } },
+    partnerSession: { deleteMany() { return async () => ({ count: 0 }); } },
+    webLogin: { deleteMany() { return async () => ({ count: 0 }); } },
+    async $transaction(ops) {
+      const out = [];
+      for (const op of ops) out.push(await op());
+      return out;
     },
     _states: states,
     _athletes: athletes,

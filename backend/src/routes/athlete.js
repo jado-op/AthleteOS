@@ -5,9 +5,10 @@ import { requireAuth } from '../lib/requireAuth.js';
 /**
  * §20/§4: "Account deletion must never sit behind the paywall" and must be
  * real, not cosmetic. A single authenticated delete of the athlete's own
- * row — every child table (CheckIn, Session, SyncedState, …) is `onDelete: Cascade` in schema.prisma,
- * so this one query is a genuine, complete account deletion server-side,
- * not a partial one that leaves rows behind.
+ * row — every child table (CheckIn, Session, SyncedState, …) is `onDelete: Cascade` in schema.prisma;
+ * the few tables that hold the athlete's id without a relation (RtpEntry,
+ * Report, PartnerProgress, PartnerSession, WebLogin) are cleared in the same
+ * transaction, so nothing is left behind.
  */
 export function athleteRouter({ prisma, sessionSecret, appleRevoker = null }) {
   const router = express.Router();
@@ -44,13 +45,21 @@ export function athleteRouter({ prisma, sessionSecret, appleRevoker = null }) {
         }
       }
     }
-    await prisma.athlete.delete({ where: { id: req.athleteId } }).catch((err) => {
-      // Already gone (e.g. a retried request after the first succeeded) is
-      // not an error from the client's point of view -- the athlete is
-      // deleted either way, which is the only thing this endpoint promises.
-      if (err.code === 'P2025') return;
-      throw err;
-    });
+    // Rows that point at the athlete without a cascading relation go in the
+    // same transaction: return-to-play steps (health data, only tied to the
+    // team), their reports, training-together sessions/progress and web
+    // dashboard sign-ins. The athlete row last; deleteMany, so a retried
+    // request is not an error —
+    // the athlete is deleted either way, which is all this endpoint promises.
+    const id = req.athleteId;
+    await prisma.$transaction([
+      prisma.rtpEntry.deleteMany({ where: { athleteId: id } }),
+      prisma.report.deleteMany({ where: { reporterId: id } }),
+      prisma.partnerProgress.deleteMany({ where: { athleteId: id } }),
+      prisma.partnerSession.deleteMany({ where: { createdBy: id } }),
+      prisma.webLogin.deleteMany({ where: { athleteId: id } }),
+      prisma.athlete.deleteMany({ where: { id } }),
+    ]);
     res.status(204).end();
   });
 
