@@ -23,7 +23,7 @@ const routes = {
   '/fitness/teams/t1/readiness': { members },
   '/fitness/athlete/me': { displayName: 'Coach Rivera' },
 };
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2, colorScheme: 'dark' });
 await page.addInitScript(() => localStorage.setItem('aos.dashboard.session', JSON.stringify({ token: 'demo', expiresAt: Date.now() + 3600e3 })));
 await page.route('http://aos.test/**', async (route) => {

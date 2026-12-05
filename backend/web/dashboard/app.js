@@ -11,7 +11,7 @@ const RTP_STEPS = [
   [5, 'Full-contact practice — only after a doctor clears them'],
   [6, 'Back to games'],
 ];
-const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="aos-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10131A"/><stop offset="1" stop-color="#1D2330"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#aos-g)"/><g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28.5 47.3 50 32.3l21.5 15" stroke="#F5F7FA"/><path d="M28.5 67.8 50 52.8l21.5 15" stroke="#8B5CF6"/></g></svg>';
+const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="aos-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E1404"/><stop offset=".55" stop-color="#D9480F"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#aos-g)"/><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28.5 47.3 50 32.3l21.5 15"/><path d="M28.5 67.8 50 52.8l21.5 15" stroke-opacity=".55"/></g></svg>';
 
 // ---------- Session ----------
 const session = {
@@ -165,7 +165,7 @@ function shell(active, content) {
   const hoursLeft = s ? Math.max(0, Math.round((s.expiresAt - Date.now()) / 3_600_000)) : 0;
   return h('div.shell', {},
     h('aside.side', {},
-      h('a.brand', { href: '#/teams', html: `${LOGO}<span><b>AthleteOS</b><small>COACH</small></span>` }),
+      h('a.brand', { href: '#/teams', html: `${LOGO}<span><b>AthleteOS</b><small>Coach</small></span>` }),
       h('nav.nav', {},
         h(`a${active === 'teams' ? '.on' : ''}`, { href: '#/teams' }, 'All teams'),
         teamLinks.length ? h('div.nav-label', {}, 'Teams') : null,
@@ -176,7 +176,7 @@ function shell(active, content) {
       h('div.grow'),
       h('div.who', {}, h('b', {}, 'Signed in'), hoursLeft < 1 ? 'For less than an hour more on this computer.' : `For about ${hoursLeft} more hour${hoursLeft === 1 ? '' : 's'} on this computer.`)),
     h('header.topbar', {},
-      h('a.brand', { href: '#/teams', html: `${LOGO}<span><b>AthleteOS</b><small>COACH</small></span>` }),
+      h('a.brand', { href: '#/teams', html: `${LOGO}<span><b>AthleteOS</b><small>Coach</small></span>` }),
       h('nav', {},
         h(`a${active === 'teams' ? '.on' : ''}`, { href: '#/teams' }, 'Teams'),
         h(`a${active === 'account' ? '.on' : ''}`, { href: '#/account' }, 'Account'))),
@@ -197,7 +197,7 @@ function loginPage() {
   const expiry = h('p.small.faint', {});
   const page = h('div.login', {},
     h('section', {},
-      h('a.brand', { href: '#/login', html: `${LOGO}<span><b>AthleteOS</b><small>COACH</small></span>` }),
+      h('a.brand', { href: '#/login', html: `${LOGO}<span><b>AthleteOS</b><small>Coach</small></span>` }),
       h('p.eyebrow', {}, 'Coach & athletic trainer dashboard'),
       h('h1.hero', {}, 'Your team, on the big screen.'),
       h('p.lede', {}, 'Readiness from morning check-ins, training this week, return-to-play steps, announcements and workouts — everything from coach mode, on a computer.'),
