@@ -19,6 +19,9 @@ public struct OnboardingView: View {
     @State private var birthDate: Date?
     @State private var errorMessage: String?
     @State private var showingDemo = false
+    @State private var askingParent = false
+    /// Under 16 in the EU: no account until a parent agrees (ParentConsent).
+    private var consent = ParentConsentGate()
 
     private let apiClient: APIClient
     private let packDownloader: PackDownloader
@@ -48,6 +51,7 @@ public struct OnboardingView: View {
             case .ageGate:
                 AgeGateView { dob in
                     birthDate = dob
+                    ParentConsentRegion.refresh(birthDate: dob)
                     step = .signIn
                 }
             case .signIn:
@@ -98,34 +102,53 @@ public struct OnboardingView: View {
                         .foregroundStyle(AppTheme.ink)
                         .multilineTextAlignment(.center)
                 }
-                AppleSignInButton(
-                    onSuccess: { identityToken, rawNonce, authorizationCode in
-                        handleSignIn(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
-                    },
-                    onFailure: { _ in
-                        errorMessage = "Sign in didn't finish — try again."
-                    }
-                )
-                .frame(height: 56)
-                .clipShape(Capsule())
-                Text("By continuing you agree to the Terms and Privacy Policy.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.secondaryText)
-                // Guideline 5.1.1(v): the training itself needs no account.
-                Button("Continue without an account") { continueAsGuest() }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(minHeight: 44)
-                Text("Everything stays on this phone. Sign in later in Me to back it up.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .multilineTextAlignment(.center)
+                if consent.isNeeded {
+                    // GDPR Art. 8: the whole app on the phone, no account until a parent agrees.
+                    Text("You're under 16, so a parent agrees before anything leaves this phone. Your training works the same.")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Continue on this phone") { continueAsGuest() }
+                        .buttonStyle(.primary)
+                    Button("Ask a parent") { askingParent = true }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minHeight: 44)
+                    Text("You can also ask later in Me.")
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.secondaryText)
+                } else {
+                    AppleSignInButton(
+                        onSuccess: { identityToken, rawNonce, authorizationCode in
+                            handleSignIn(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
+                        },
+                        onFailure: { _ in
+                            errorMessage = "Sign in didn't finish — try again."
+                        }
+                    )
+                    .frame(height: 56)
+                    .clipShape(Capsule())
+                    Text("By continuing you agree to the Terms and Privacy Policy.")
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.secondaryText)
+                    // Guideline 5.1.1(v): the training itself needs no account.
+                    Button("Continue without an account") { continueAsGuest() }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minHeight: 44)
+                    Text("Everything stays on this phone. Sign in later in Me to back it up.")
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
         }
         .appScreen()
         .sheet(isPresented: $showingDemo) { FirstDayDemo() }
+        .sheet(isPresented: $askingParent) { AskParentSheet() }
     }
 
     private func feature(_ icon: String, _ tint: Color, _ title: String, _ detail: String) -> some View {

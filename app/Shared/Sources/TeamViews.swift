@@ -113,6 +113,8 @@ struct MyTeamView: View {
     @State private var trainerTeam: APIClient.Teams.Staffed?
     /// Joining shares daily data with an adult: the athlete agrees to exactly what, first.
     @State private var agreed = false
+    /// Under 16 in the EU: joining waits for a parent's OK.
+    var consent = ParentConsentGate()
 
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
@@ -121,6 +123,9 @@ struct MyTeamView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Headline([.strong("My team."), .soft(" Join with your coach's code. They see your readiness and training, never what you write.")], size: 30)
+                    if consent.isNeeded {
+                        ParentConsentCard()
+                    }
                     if let message {
                         Text(message).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.red)
                     }
@@ -179,7 +184,7 @@ struct MyTeamView: View {
                         }
                         Button(working ? "Joining…" : "Join") { Task { await join() } }
                             .buttonStyle(.primary)
-                            .disabled(working || !agreed || code.count < 6 || nickname.trimmingCharacters(in: .whitespaces).count < 2)
+                            .disabled(working || !agreed || consent.isNeeded || code.count < 6 || nickname.trimmingCharacters(in: .whitespaces).count < 2)
                     }
                     .cardStyle(padding: 16)
                     ForEach(teams?.trainer ?? []) { team in
@@ -198,7 +203,7 @@ struct MyTeamView: View {
                         CodeField(placeholder: "Trainer code", text: $trainerCode)
                         Button("Join as athletic trainer") { Task { await joinAsTrainer() } }
                             .buttonStyle(.secondary)
-                            .disabled(working || trainerCode.count < 6)
+                            .disabled(working || consent.isNeeded || trainerCode.count < 6)
                     }
                     .cardStyle(padding: 16)
                 }
@@ -830,6 +835,8 @@ struct ParentSummaryView: View {
     @State private var emailMessage: String?
     /// No account on this phone: the page lives on the server, so it needs one.
     @State private var signedOut = false
+    /// Under 16 in the EU: the parent page waits for a parent's OK.
+    var consent = ParentConsentGate()
 
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
@@ -838,7 +845,9 @@ struct ParentSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Headline([.strong("Parent summary."), .soft(" A private page for a parent: training, sleep, upcoming games and lessons learned. Never what you write.")], size: 30)
-                    if loading {
+                    if consent.isNeeded {
+                        ParentConsentCard()
+                    } else if loading {
                         ProgressView().frame(maxWidth: .infinity)
                     } else if signedOut {
                         Text("The parent page needs an account — sign in with Apple in Me → Account.")
@@ -874,8 +883,8 @@ struct ParentSummaryView: View {
                         Button { Task { await make() } } label: { Label("Create the link", systemImage: "link") }
                             .buttonStyle(.primary)
                     }
-                    if !loading && !signedOut { emailSection }
-                    if failed && !signedOut {
+                    if !loading && !signedOut && !consent.isNeeded { emailSection }
+                    if failed && !signedOut && !consent.isNeeded {
                         Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.red)
                     }
                 }

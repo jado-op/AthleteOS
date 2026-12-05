@@ -9,6 +9,7 @@ import { athleteRouter } from './routes/athlete.js';
 import { authRouter } from './routes/auth.js';
 import { billingRouter } from './routes/billing.js';
 import { communityRouter } from './routes/community.js';
+import { consentRouter } from './routes/consent.js';
 import { legalRouter } from './routes/legal.js';
 import { linksRouter } from './routes/links.js';
 import { parentRouter } from './routes/parent.js';
@@ -54,6 +55,9 @@ export function createApp({
   app.get(['/codes/:code', '/team/:code', '/workout/:code', '/c/:code', '/workouts/shared/:code'], guess);
   app.post(['/teams/join', '/teams/join-staff', '/partner/:code/join'], guess);
   app.use('/auth', rateLimit({ name: 'auth', max: 20 }));
+  // Asking a parent needs no account, so it is held to a few an hour.
+  app.post('/consent/requests', rateLimit({ name: 'consent', max: 5, windowMs: 3_600_000 }));
+  app.post(['/consent/:token/approve', '/consent/:token/decline'], guess);
 
   // Liveness: no database. Answers "is the process up" for the container check.
   app.get('/health', (_req, res) => {
@@ -113,6 +117,8 @@ export function createApp({
   // link opens when the app isn't installed. Public; no sign-in.
   if (prisma) {
     app.use(linksRouter({ prisma, packsDir }));
+    // Parent consent (GDPR Art. 8): public, no sign-in.
+    app.use(consentRouter({ prisma }));
   }
 
   // §3: "content packs, per-sport bundles, versioned and served over HTTPS

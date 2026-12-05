@@ -23,6 +23,8 @@ struct MeView: View {
     @State private var isDeleting = false
     @State private var isLoggingOut = false
     @State private var accountProblem: AccountProblem?
+    /// Under 16 in the EU: no account, backup or sharing until a parent agrees.
+    var consent = ParentConsentGate()
 
     /// Something went wrong logging out or deleting — said plainly, with
     /// the one thing to do about it.
@@ -178,6 +180,9 @@ struct MeView: View {
                         guestAccount
                     } else {
                     SectionHeader("Account", subtitle: "Logging out keeps your account, backed up online. Deleting removes it for good.")
+                    if consent.isNeeded {
+                        ParentConsentCard()
+                    }
                     Button {
                         showingLogOutConfirmation = true
                     } label: {
@@ -486,28 +491,32 @@ struct MeView: View {
     private var guestAccount: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader("Account", subtitle: "You're using AthleteOS without an account — everything is on this phone only.")
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Sign in to back up everything, use it on a new phone, join your coach's team, send a parent summary and share workouts.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let linkMessage {
-                    Text(linkMessage).font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.red)
+            if consent.isNeeded {
+                ParentConsentCard()
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Sign in to back up everything, use it on a new phone, join your coach's team, send a parent summary and share workouts.")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let linkMessage {
+                        Text(linkMessage).font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.red)
+                    }
+                    if linking {
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 56)
+                    } else {
+                        AppleSignInButton(
+                            onSuccess: { identityToken, rawNonce, authorizationCode in
+                                linkAccount(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
+                            },
+                            onFailure: { _ in linkMessage = "Sign in didn't finish — try again." }
+                        )
+                        .frame(height: 56)
+                        .clipShape(Capsule())
+                    }
                 }
-                if linking {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 56)
-                } else {
-                    AppleSignInButton(
-                        onSuccess: { identityToken, rawNonce, authorizationCode in
-                            linkAccount(identityToken: identityToken, rawNonce: rawNonce, authorizationCode: authorizationCode)
-                        },
-                        onFailure: { _ in linkMessage = "Sign in didn't finish — try again." }
-                    )
-                    .frame(height: 56)
-                    .clipShape(Capsule())
-                }
+                .cardStyle(padding: 16)
             }
-            .cardStyle(padding: 16)
             Button(role: .destructive) {
                 showingGuestDelete = true
             } label: {
@@ -577,7 +586,8 @@ struct MeView: View {
                     return
                 }
             }
-            await LocalWipe.wipe(context: context)
+            // Log out keeps a parent's OK, so the same athlete can sign back in.
+            await LocalWipe.wipe(context: context, keepParentConsent: true)
             isLoggingOut = false
         }
     }

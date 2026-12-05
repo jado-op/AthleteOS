@@ -19,12 +19,17 @@ public enum LocalWipe {
     /// Posted after a wipe so views holding onboarding state can reset.
     public static let didWipe = Notification.Name("LocalWipe.didWipe")
 
-    public static func wipe(context: ModelContext, tokenStore: any TokenStore = KeychainTokenStore()) async {
+    /// `keepParentConsent`: log out keeps a parent's OK (under 16 in the EU,
+    /// `ParentConsent`) so the same athlete can sign back in; deleting forgets it.
+    public static func wipe(context: ModelContext, tokenStore: any TokenStore = KeychainTokenStore(),
+                            keepParentConsent: Bool = false) async {
         NotificationCenter.default.post(name: willWipe, object: nil)
         try? await Task.sleep(nanoseconds: 300_000_000)
 
         PushSettings.forget(tokenStore: tokenStore)
+        let consent = keepParentConsent ? ParentConsentStore.snapshot() : [:]
         wipeData(context: context, tokenStore: tokenStore, defaults: .standard)
+        ParentConsentStore.restore(consent)
 
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()

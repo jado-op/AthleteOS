@@ -1,3 +1,4 @@
+import { consentEmail } from '../routes/consent.js';
 import { renderSummary, weeklySummary } from '../routes/parent.js';
 
 const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos').replace(/\/$/, '');
@@ -30,6 +31,15 @@ export async function dueParentEmails(prisma, now = new Date()) {
         "If you don't know what this is, ignore this email. Nothing else will be sent.",
       ].join('\n'),
     });
+  }
+  // Parent consent (GDPR Art. 8): one email per request, while it is open.
+  // `athleteId` carries the request id here (there is no account yet), so the
+  // host script marks it with the same `sent <kind> <id>` call.
+  const asks = await prisma.consentRequest.findMany({
+    where: { status: 'pending', mailedAt: null, expiresAt: { gt: now }, createdAt: { gte: new Date(now.getTime() - 3 * DAY_MS) } },
+  });
+  for (const row of asks) {
+    out.push({ kind: 'consent', athleteId: row.id, ref: row.id, to: row.parentEmail, ...consentEmail(row, `${BASE}/consent/${row.token}`) });
   }
   const isSunday = now.getUTCDay() === 0 && now.getUTCHours() >= 16;
   if (isSunday) {
@@ -65,6 +75,25 @@ ${renderSummary(summary).replace(/<p class="foot">[\s\S]*?<\/p>/, '')}
 
 /** Records that an email went out, so it isn't sent twice. */
 export async function markParentEmailSent(prisma, kind, athleteId, now = new Date()) {
+  if (kind === 'consent') {
+    await prisma.consentRequest.update({ where: { id: athleteId }, data: { mailedAt: now } });
+    return;
+  }
   const data = kind === 'confirm' ? { confirmMailed: now } : { lastSentAt: now };
   await prisma.parentEmail.update({ where: { athleteId }, data });
+}
+
+/**
+ * Keeps no parent address longer than needed: a request that never became
+ * part of an account is deleted a week after it expired (open or declined),
+ * or a year after a yes nobody signed in with.
+ */
+export async function sweepConsentRequests(prisma, now = new Date()) {
+  const { count: stale } = await prisma.consentRequest.deleteMany({
+    where: { athleteId: null, status: { not: 'approved' }, expiresAt: { lt: new Date(now.getTime() - 7 * DAY_MS) } },
+  });
+  const { count: unused } = await prisma.consentRequest.deleteMany({
+    where: { athleteId: null, status: 'approved', createdAt: { lt: new Date(now.getTime() - 365 * DAY_MS) } },
+  });
+  return stale + unused;
 }

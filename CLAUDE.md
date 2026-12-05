@@ -289,8 +289,12 @@ Reading files, CI logs or the GitHub API needs no lock.
   (`AcademyEvent`: twin_viewed, body_zone_tapped, lesson_completed, reflection_submitted,
   twin_born) are on-phone counts only — never answers or reflection text. "Need to talk to
   someone?" is configured per country in `SupportResources.swift` (Germany: Nummer gegen
-  Kummer 116 111). Parental consent: TODO for the beta; EU under-16 (GDPR Art. 8, Germany)
-  must be checked before a public launch.
+  Kummer 116 111). Parental consent (owner, 2026-12-05: "on the phone only until a parent confirms"):
+  under 16 with the phone's region in the EU/EEA or CH (`ParentConsent`, harness), every request that
+  sends data up is held back in `APIClient.perform` (reads, deletes, asking a parent and reports pass);
+  sign-in, team join and the parent page show `ParentConsentCard` ("Ask a parent"). The parent decides on
+  an emailed link (`backend/src/routes/consent.js`, mailed by the parent-email cron); the yes is linked
+  to the account at sign-in and deleted with it. Log out keeps it on the phone; delete forgets it.
 - Competitions (owner, 2026-11-18): Home's trophy button opens the hub (`CompetitionViews.swift`):
   next competition with countdown and the athlete's own chance (self-rated, never a prediction),
   "until the next one" focus points (`CompetitionCoach`: last result's "to improve" + twin insights),

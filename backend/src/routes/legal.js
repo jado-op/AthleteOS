@@ -72,6 +72,8 @@ export const PRIVACY_BODY = `
 <p>If you turn on talking during a workout ("that was heavy", "skip", "done"), the app uses the microphone and Apple's speech recognition on your phone only. No audio or transcript leaves your phone, nothing is recorded or kept, and it stops when the workout ends.</p></section>
 <section><h2>Using the app without an account</h2>
 <p>If you continue without an account, everything stays on your device and nothing is sent to our server. Signing in with Apple later backs it up.</p></section>
+<section><h2>Under 16 in the EU</h2>
+<p>If you are under 16 and live in the EU, the EEA or Switzerland, AthleteOS works on your phone only until a parent agrees: no account, backup, team or parent summary, and nothing about you is sent to our server. When you ask a parent, we store their email address and their answer, send them one email that explains what we store, and delete the request if it is not used. A parent's yes is kept with your account and deleted with it; a parent can withdraw it on the same page at any time.</p></section>
 <section><h2>Reports and messages</h2>
 <p>If you report content, we store what you reported and when, linked to your account, to review it; deleting your account deletes your reports. Messages sent through the Support page are stored with the email address you give, only to answer you.</p></section>
 <section><h2>Where your data lives</h2>

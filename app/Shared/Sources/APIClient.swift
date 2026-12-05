@@ -122,6 +122,10 @@ public struct APIClient: Sendable {
     public func signInWithApple(identityToken: String, rawNonce: String?, birthDate: Date?, authorizationCode: String? = nil,
                                 athleteId: String? = nil) async throws -> AuthResponse {
         var body: [String: Any] = ["identityToken": identityToken]
+        // A parent's yes from before the account (under 16 in the EU) is kept with it.
+        if ParentConsentStore.status() == .approved, let consent = ParentConsentStore.request() {
+            body["consent"] = ["id": consent.id, "secret": consent.secret]
+        }
         // A guest signing in keeps their id when the account is new.
         if let athleteId { body["athleteId"] = athleteId }
         if let rawNonce { body["rawNonce"] = rawNonce }
@@ -469,6 +473,12 @@ public struct APIClient: Sendable {
     }
 
     func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        // GDPR Art. 8: under 16 in the EU, nothing personal goes up until a
+        // parent agrees (ParentConsent). Every call to our server passes here.
+        guard ParentConsent.allows(method: request.httpMethod ?? "GET", path: request.url?.path ?? "",
+                                   serverAllowed: ParentConsentStore.serverAllowed()) else {
+            throw APIError.http(status: ParentConsent.blockedStatus, code: ParentConsent.blockedCode)
+        }
         do {
             return try await session.data(for: request)
         } catch {

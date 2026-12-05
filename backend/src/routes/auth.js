@@ -2,6 +2,7 @@ import express from 'express';
 
 import { AppleIdentityError, verifyAppleIdentityToken } from '../lib/appleIdentity.js';
 import { signSessionToken } from '../lib/sessionToken.js';
+import { hashSecret } from './consent.js';
 
 /**
  * Sign in with Apple, end to end (§3, §14, M4). The only account creation
@@ -15,7 +16,7 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
   const router = express.Router();
 
   router.post('/apple', async (req, res) => {
-    const { identityToken, rawNonce, birthDate, authorizationCode, athleteId: proposedId } = req.body ?? {};
+    const { identityToken, rawNonce, birthDate, authorizationCode, athleteId: proposedId, consent } = req.body ?? {};
     if (typeof identityToken !== 'string' || identityToken.length === 0) {
       res.status(400).json({ error: 'missing_identity_token' });
       return;
@@ -79,6 +80,8 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
       }
     }
 
+    await linkConsent(prisma, consent, athlete.id);
+
     const token = signSessionToken(athlete.id, { secret: sessionSecret });
     res.json({
       sessionToken: token,
@@ -97,6 +100,26 @@ export function authRouter({ prisma, keyStore, appleBundleId, sessionSecret, app
   });
 
   return router;
+}
+
+/**
+ * A parent's yes from before the account existed (GDPR Art. 8,
+ * routes/consent.js) is kept with the account, so it is deleted with it.
+ * Only an approved request the app holds the secret for, and only once.
+ * Best effort: sign-in never fails over it.
+ */
+export async function linkConsent(prisma, consent, athleteId) {
+  if (!consent || typeof consent.id !== 'string' || typeof consent.secret !== 'string' || !UUID.test(consent.id)) return false;
+  try {
+    const { count } = await prisma.consentRequest.updateMany({
+      where: { id: consent.id, pollSecretHash: hashSecret(consent.secret), status: 'approved', athleteId: null },
+      data: { athleteId },
+    });
+    return count > 0;
+  } catch (err) {
+    console.error('[consent] link failed', err?.code ?? err?.name ?? '');
+    return false;
+  }
 }
 
 function ageInYears(birthDate) {

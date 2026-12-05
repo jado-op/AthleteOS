@@ -67,6 +67,7 @@ model Athlete {
   parentEmail       ParentEmail?
   sharedWorkouts    SharedWorkout[]
   pushDevices       PushDevice[]
+  consentRequests   ConsentRequest[]
 }
 
 /// Everything else the app keeps per athlete — sports, games, profile, skill
@@ -414,6 +415,32 @@ model PushDevice {
   updatedAt DateTime @updatedAt
 
   athlete Athlete @relation(fields: [athleteId], references: [id], onDelete: Cascade)
+
+  @@index([athleteId])
+}
+
+/// GDPR Art. 8: an athlete under 16 in the EU/EEA asks a parent before
+/// anything is sent to this server. Made without an account (the app works
+/// on the phone only until then); the parent decides on the emailed link.
+/// Linked to the account at sign-in and deleted with it; a request never
+/// linked is deleted once it has expired (src/lib/parentMail.js).
+model ConsentRequest {
+  id               String    @id @default(uuid())
+  parentEmail      String
+  athleteFirstName String?
+  /// The parent's link (random, unguessable).
+  token            String    @unique
+  /// sha256 of the secret only the app holds, for polling the status.
+  pollSecretHash   String
+  /// pending | approved | declined
+  status           String    @default("pending")
+  mailedAt         DateTime?
+  createdAt        DateTime  @default(now())
+  decidedAt        DateTime?
+  expiresAt        DateTime
+  athleteId        String?
+
+  athlete Athlete? @relation(fields: [athleteId], references: [id], onDelete: Cascade)
 
   @@index([athleteId])
 }

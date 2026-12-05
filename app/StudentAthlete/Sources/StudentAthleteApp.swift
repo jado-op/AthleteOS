@@ -51,6 +51,7 @@ struct StudentAthleteApp: App {
 @MainActor
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Query private var athletes: [Athlete]
     @State private var onboardingComplete = false
     /// Log out / delete account in progress: nothing signed-in stays on
@@ -72,6 +73,13 @@ struct RootView: View {
             .task {
                 DemoData.seedIfNeeded(context: modelContext)
                 SportAliasMigration.migrate(modelContext)
+            }
+            // Under 16 in the EU: is a parent's OK needed, and has it come?
+            .task(id: athletes.first?.birthDate) {
+                if let birthDate = athletes.first?.birthDate { ParentConsentRegion.refresh(birthDate: birthDate) }
+            }
+            .task(id: scenePhase) {
+                if scenePhase == .active { await ParentConsentCheck.checkIfDue(apiClient: apiClient) }
             }
             .onReceive(NotificationCenter.default.publisher(for: LocalWipe.willWipe)) { _ in wiping = true }
             .onReceive(NotificationCenter.default.publisher(for: LocalWipe.didWipe)) { _ in

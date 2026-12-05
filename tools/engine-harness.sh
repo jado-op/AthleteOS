@@ -18,7 +18,7 @@ mkdir -p "$H/Sources/Engine" "$H/Tests/EngineTests"
 # The engine sources: one list, shared with the developer portal (devportal/).
 "$REPO/tools/engine-sources.sh" "$H/Sources/Engine" link
 
-for t in WorkoutEngineTests TrainingRulesTests ReflectionInsightTests CampusLessonTests TodayPlanTests TwinAnalysisTests TellParserTests IntakeDraftTests MuscleTrainingTests SleepMathTests GymFocusTests ProgressionEngineTests WearableSignalsTests HealthInsightsTests WorkoutTaggingTests TwinWeekTests AthleteContextTests WorkoutVoiceTests PlanBecauseTests TrainingCalendarTests PlanRecordTests PlanChangesTests TwinKnowledgeTests PracticeRoutineTests HeartSignalsTests TwinPageTests LiveSetTests PushUpTests PushUpLoadTests WeekBalanceTests SportLanguageTests TwinEvidenceTests TwinChangesTests TwinReadingsTests HealthDuplicateTests TwinLookTests PushUpEditTests; do
+for t in WorkoutEngineTests TrainingRulesTests ReflectionInsightTests CampusLessonTests TodayPlanTests TwinAnalysisTests TellParserTests IntakeDraftTests MuscleTrainingTests SleepMathTests GymFocusTests ProgressionEngineTests WearableSignalsTests HealthInsightsTests WorkoutTaggingTests TwinWeekTests AthleteContextTests WorkoutVoiceTests PlanBecauseTests TrainingCalendarTests PlanRecordTests PlanChangesTests TwinKnowledgeTests PracticeRoutineTests HeartSignalsTests TwinPageTests LiveSetTests PushUpTests PushUpLoadTests WeekBalanceTests SportLanguageTests TwinEvidenceTests TwinChangesTests TwinReadingsTests HealthDuplicateTests TwinLookTests PushUpEditTests ParentConsentTests; do
   ln -s "$TESTS/$t.swift" "$H/Tests/EngineTests/$t.swift"
 done
 

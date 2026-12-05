@@ -144,7 +144,8 @@ public struct WatchTodayPayload: Codable, Sendable, Equatable {
         return WatchTodayPayload(
             athleteId: athlete.id, appleUserId: athlete.appleUserId, birthDate: athlete.birthDate,
             sportSlug: athlete.activeSport?.sportSlug ?? "", sportName: AthleteStats.sportName(athlete),
-            sessionToken: try? KeychainTokenStore().read(), day: .now,
+            // No parent's OK yet (under 16 in the EU): the watch gets no token, so it can't sync either.
+            sessionToken: ParentConsentStore.serverAllowed() ? (try? KeychainTokenStore().read()) : nil, day: .now,
             sessionTitle: session?.title, sessionMinutes: session?.estimatedMinutes, items: items,
             nextGameDate: AthleteStats.upcomingCompetitions(athlete).first?.date,
             isGameDay: athlete.competitions.contains { calendar.isDateInToday($0.date) },
