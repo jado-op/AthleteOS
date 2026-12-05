@@ -302,6 +302,11 @@ Reading files, CI logs or the GitHub API needs no lock.
   proposed changes (competition, pain, exam week, day status, goals), applied only when confirmed.
 - Under-18 safety: no calorie counting as primary UI, readiness never a score, pain =
   "stop and get checked", never a diagnosis.
+- Back after pain (roadmap #21, `PainReturn.swift`, harness): only from the athlete's own "no pain" in the check-in
+  (`PainFollowUp.resolvedDays`; never from time alone) does a pain area come back, over 10 days (that day = day 1):
+  1–3 light (nothing heavy, all-out, jumping or sprinting loading it, ≤ 2 sets, 4+ reps left; the gym advisor won't
+  focus that half), 4–7 one set fewer and nothing all-out, 8–10 no max sprints, no new bests. `TrainingDay.painReturn`
+  → reason `PAIN_RETURN` (private: never on the Lock Screen). New pain there = the pain path again. Never the head.
 - App audit (owner, 2026-11-18, "do all of that") — don't bring these back: no Athlete Score
   or any 0–100 figure from wellness data; no leagues, XP, levels, Campus streak or Campus
   badges (Campus = a calm library sheet with the learned count and spaced review); no Home

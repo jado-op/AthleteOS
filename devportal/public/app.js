@@ -33,7 +33,7 @@ const REASON = {
   LOW_READINESS: ['body', 'Bereitschaft niedrig'], BELOW_NORMAL_READINESS: ['body', 'Bereitschaft unter normal'], SORE_LEGS: ['body', 'Muskelkater Beine'],
   PAIN_REPORTED: ['body', 'Schmerz gemeldet'], RETURN_AFTER_ILLNESS: ['body', 'Zurück nach Krankheit'], REFLECTION_VERY_HARD: ['body', 'Gestern sehr hart'],
   REFLECTION_SOMETHING_HURT: ['body', 'Gestern tat etwas weh'], HIGH_LOWER_BODY_FATIGUE: ['body', 'Beine sehr müde'], LOWER_BODY_FATIGUE: ['body', 'Beine müde'],
-  HIGH_UPPER_BODY_FATIGUE: ['body', 'Oberkörper sehr müde'],
+  HIGH_UPPER_BODY_FATIGUE: ['body', 'Oberkörper sehr müde'], PAIN_RETURN: ['body', 'Nach Schmerz: Bereich kommt langsam zurück'],
   IN_SEASON: ['season', 'In der Saison'], PRE_SEASON: ['season', 'Pre-Season'], OFF_SEASON: ['season', 'Off-Season'], POST_SEASON: ['season', 'Nach der Saison'],
   IN_SEASON_KEEP_INTENSITY: ['season', 'Saison: Intensität halten, Volumen runter'],
   EXAM_OR_LONG_SCHOOL_DAY: ['context', 'Prüfung / langer Schultag'], LIMITED_TIME: ['context', 'Wenig Zeit'], AVAILABLE_TIME_TODAY: ['context', 'Zeit heute begrenzt'],
@@ -71,7 +71,7 @@ const DEFAULTS = {
   phase: 'IN_SEASON', daysToKeyEvent: '',
   practice: '',
   gameToday: false, daysToNextGame: '', daysSinceLastGame: '',
-  readiness: 'normal', soreLegs: false, painAreas: [], illnessReturnDay: '', reflectionDayFelt: '', reflectionBodyFelt: '',
+  readiness: 'normal', soreLegs: false, painAreas: [], illnessReturnDay: '', painReturnArea: '', painReturnDay: '', reflectionDayFelt: '', reflectionBodyFelt: '',
   recent: [], daysTrainedInARow: 0, lowerDaysAgo: '', upperDaysAgo: '', coreDaysAgo: '', jumpedYesterday: false, contactsLeft: 100,
   availableMinutes: '', plannedGymDay: true, travelling: false, examOrLongDay: false, beforeSession: false, evening: false, said: [], twin: [],
   gymFocus: 'auto', gymLength: '', requested: '', seed: '1',
@@ -79,7 +79,7 @@ const DEFAULTS = {
 const FIELD_GROUP = {
   sport: 'athlete', position: 'athlete', format: 'athlete', age: 'athlete', experience: 'athlete', equipment: 'athlete', trainsUnderCoach: 'athlete', goals: 'athlete',
   phase: 'season', daysToKeyEvent: 'season', practice: 'practice', gameToday: 'games', daysToNextGame: 'games', daysSinceLastGame: 'games',
-  readiness: 'body', soreLegs: 'body', painAreas: 'body', illnessReturnDay: 'body', reflectionDayFelt: 'body', reflectionBodyFelt: 'body',
+  readiness: 'body', soreLegs: 'body', painAreas: 'body', illnessReturnDay: 'body', painReturnArea: 'body', painReturnDay: 'body', reflectionDayFelt: 'body', reflectionBodyFelt: 'body',
   recent: 'week', daysTrainedInARow: 'week', lowerDaysAgo: 'week', upperDaysAgo: 'week', coreDaysAgo: 'week', jumpedYesterday: 'week', contactsLeft: 'week',
   availableMinutes: 'context', plannedGymDay: 'context', travelling: 'context', examOrLongDay: 'context', beforeSession: 'context', evening: 'context',
   said: 'context', twin: 'context', gymFocus: 'gym', gymLength: 'gym', requested: 'gym', seed: 'gym',
@@ -123,6 +123,8 @@ function inputCards() {
       ${field('Bereitschaft', `<select name="readiness">${c.readiness.map((x) => opt(x, READY_DE[x] || x)).join('')}</select>`)}
       ${check('soreLegs', 'Muskelkater Beine')}
       ${field('Nach Krankheit, Tag', num('illnessReturnDay', '–', 1, 14))}
+      ${field('Nach Schmerz: Bereich', `<select name="painReturnArea">${opt('', '–')}${c.painArea.filter((x) => x !== 'head' && x !== 'other').map((x) => opt(x, PAIN_DE[x] || x)).join('')}</select>`)}
+      ${field('Nach Schmerz: Tag (1–10)', num('painReturnDay', '–', 1, 10))}
       ${field('Gestern: Tag (1–4)', num('reflectionDayFelt', '–', 1, 4))}
       ${field('Gestern: Körper (1–4)', num('reflectionBodyFelt', '–', 1, 4))}
       <div class="sub">Schmerz</div>${multi('painAreas', c.painArea, PAIN_DE)}`],
@@ -195,7 +197,7 @@ function readForm() {
 
 function toRequest(s) {
   const out = {};
-  const ints = ['age', 'daysToNextGame', 'daysSinceLastGame', 'daysToKeyEvent', 'illnessReturnDay', 'daysTrainedInARow', 'availableMinutes',
+  const ints = ['age', 'daysToNextGame', 'daysSinceLastGame', 'daysToKeyEvent', 'illnessReturnDay', 'painReturnDay', 'daysTrainedInARow', 'availableMinutes',
     'reflectionDayFelt', 'reflectionBodyFelt', 'gymLength', 'lowerDaysAgo', 'upperDaysAgo', 'coreDaysAgo', 'contactsLeft'];
   for (const [k, v] of Object.entries(s)) {
     if (v === '' || v === undefined || (Array.isArray(v) && !v.length)) continue;

@@ -163,6 +163,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// Today's practice is dry land / off-ice / off-court fitness (`SportLanguage.Covers.dryLand`): strength and
     /// conditioning are already done, so the session after it is easy movement.
     case dryLandToday = "DRY_LAND_TODAY"
+    /// An area whose pain the athlete said is gone comes back over ten days (`PainReturn`):
+    /// lighter work for it first, never a diagnosis, only ever less load.
+    case painReturn = "PAIN_RETURN"
 }
 
 /// Where an athlete is in their development (docs/TRAINING-RESEARCH.md §1:
@@ -343,6 +346,9 @@ public struct TrainingDay: Sendable {
     public var painAreas: Set<PainArea>
     /// 1…5 after being sick (nil: not returning).
     public var illnessReturnDay: Int?
+    /// Areas whose pain the athlete said is gone, by ramp day 1…10 (`PainReturn`):
+    /// eased back in, lighter first. The head is never here (its own safety path).
+    public var painReturn: [PainArea: Int] = [:]
     public var examOrLongDay: Bool
     public var daysTrainedInARow: Int
     /// Minutes the athlete has (nil: not limited).
@@ -502,6 +508,19 @@ public enum SessionPlanner {
             add(.returnAfterIllness)
             avoid.formUnion([.hardConditioning, .heavyLowerBody, .maxSprinting])
             if illness <= 2 { avoid.insert(.highVolumeLowerBody) }
+        }
+        // Pain the athlete said is gone: its area comes back over ten days (`PainReturn`).
+        // The builder keeps the hard work for that area out; here, the whole-body parts
+        // (jumps, sprints, running) that would land on a lower-body area.
+        if !day.easing.isEmpty {
+            add(.painReturn)
+            let lower: Set<PainArea> = [.leg, .knee, .ankle, .hip]
+            if !day.easing(.light).isDisjoint(with: lower) {
+                avoid.formUnion([.heavyLowerBody, .highImpact, .maxSprinting, .hardConditioning])
+            } else if !day.easing(.moderate).isDisjoint(with: lower) {
+                avoid.insert(.maxSprinting)
+            }
+            if !day.easing(.light).isDisjoint(with: [.shoulder, .chest, .arm, .back, .neck]) { avoid.insert(.heavyUpperBody) }
         }
         if day.examOrLongDay { add(.examOrLongDay) }
         if day.daysTrainedInARow >= 6 { add(.manyDaysInARow) }

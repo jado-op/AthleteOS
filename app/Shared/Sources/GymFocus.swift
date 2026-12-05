@@ -250,6 +250,10 @@ public enum GymAdvisor {
         else if day.twinHoldsLegsAfterGame { legsBlocked = "You usually still feel a \(day.event) two days later" }
         else if day.context.lowerFatigue >= 2 { legsBlocked = "You said your legs are still tired" }
         else if day.soreLegs { legsBlocked = "Your legs are sore" }
+        else if let area = PainReturn.firstLight(day, among: [.hip, .leg, .knee, .ankle]) {
+            // The first days back after pain (`PainReturn`): legs aren't the session's focus yet.
+            legsBlocked = "Your \(area.title.lowercased()) is easing back in after the pain cleared"
+        }
         else if day.practice == .hard { legsBlocked = "Hard practice today already loads your legs" }
         else if let left = history.legsHeldByTwin, let days = history.legsTwinDays {
             // The twin's own finding, said as such (one analyst, every why traceable).
@@ -270,7 +274,11 @@ public enum GymAdvisor {
             notToday[.lower] = legsBlocked
             notToday[.full] = legsBlocked
         }
-        if day.context.upperFatigue >= 2 {
+        if let area = PainReturn.firstLight(day, among: [.shoulder, .chest, .arm, .back, .neck]) {
+            let why = "Your \(area.title.lowercased()) is easing back in after the pain cleared"
+            notToday[.upper] = why
+            if notToday[.full] == nil { notToday[.full] = why }
+        } else if day.context.upperFatigue >= 2 {
             notToday[.upper] = "You said your upper body is still tired"
             if notToday[.full] == nil { notToday[.full] = "You said your upper body is still tired" }
         } else if history.upperHeldByPushUps, let push = history.pushUps {

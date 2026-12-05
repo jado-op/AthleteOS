@@ -236,6 +236,8 @@ enum TodayEngine {
             .min()
             .flatMap { calendar.dateComponents([.day], from: day, to: $0).day }
         built.context = context
+        // An area whose pain the athlete said is gone comes back over ten days (`PainReturn`).
+        built.painReturn = PainFollowUp.returning(on: date, calendar: calendar)
         // The first two strength sessions for a new lifter or after 14+ days
         // without one are a bit lighter (twin priors step 5; only adds caution).
         // Loaded lifting only: logged strength sets, or a Health / told workout the
@@ -357,6 +359,7 @@ enum TodayEngine {
                 "\(catalogue.itemsBySlug.count)", answers, "\(sessions.count)", athlete.competitions.map { "\(Int($0.date.timeIntervalSince1970))\($0.kind.rawValue)" }.sorted().joined(separator: ","),
                 "\(ScheduleStore.isExamWeek(date, calendar: calendar))\(PainStore.report()?.level.rawValue ?? "")",
                 DayStatusStore.status(on: date, calendar: calendar).rawValue + "\(NoGymDays.contains(date, calendar: calendar))", "\(ReadinessOverride.isOn(date, calendar: calendar))", TodaysPain.areas().map(\.rawValue).sorted().joined(),
+                PainFollowUp.returning(on: date, calendar: calendar).map { "\($0.key.rawValue)\($0.value)" }.sorted().joined(),
                 Struggles.selected.map(\.rawValue).joined(), TrainingExperience.current.rawValue,
                 "\(PracticeSchedule.hasPractice(on: date, calendar: calendar))",
                 DayChoiceStore.answer(on: date, calendar: calendar)?.encoded ?? "auto",

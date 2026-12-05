@@ -91,11 +91,12 @@ public enum PainStore {
     }
 }
 
-/// After reported pain: no automatic return plan. The time since pain
-/// can't say what is safe (Backend Knowledge System §12–13), so training
-/// stays lighter until the athlete says in a check-in that the pain is gone
-/// ("No" to "Any pain or discomfort?"). A head injury isn't handled here —
-/// the concussion steps and a doctor decide.
+/// After reported pain: the time since pain can't say what is safe (Backend
+/// Knowledge System §12–13), so training stays lighter until the athlete says
+/// in a check-in that the pain is gone ("No" to "Any pain or discomfort?").
+/// Only then does the area come back, and over ten days (`PainReturn`), never
+/// all at once. A head injury isn't handled here — the concussion steps and a
+/// doctor decide.
 public enum PainFollowUp {
     static let resolvedKey = "safety.painResolved"
 
@@ -124,6 +125,13 @@ public enum PainFollowUp {
         let day = DayKey.of(date, calendar: calendar)
         let days = (resolvedDays(defaults).filter { $0 != day } + [day]).sorted().suffix(30)
         defaults.set(Array(days), forKey: resolvedKey)
+    }
+
+    /// Areas easing back in on `date` after the athlete said their pain is gone
+    /// (`PainReturn`: ten days, lighter first), with their ramp day.
+    public static func returning(on date: Date = .now, calendar: Calendar = .current, _ defaults: UserDefaults = .standard) -> [PainArea: Int] {
+        PainReturn.days(reports: PainStore.all(defaults).map { PainReturn.Report(day: $0.day, areas: Set($0.areas)) },
+                        resolvedDays: resolvedDays(defaults), today: date, calendar: calendar)
     }
 
     public static func reason(_ report: PainReport) -> String {

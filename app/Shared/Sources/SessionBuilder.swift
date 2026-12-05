@@ -196,6 +196,9 @@ private struct BuildState {
               item.minAge <= day.age,
               day.experience.allows(item),
               !PainFilter.loads(item, areas: day.painAreas) else { return false }
+        // An area easing back in after pain (`PainReturn`): nothing too hard for it yet.
+        let easing = day.easing
+        if !easing.isEmpty, let eased = PainReturn.stage(for: item, ramp: easing), PainReturn.tooHard(item, stage: eased.stage) { return false }
         let restful = ["prep", "mobility", "recovery"].contains(p.role)
         if !restful {
             let primerStart = decision.sessionType == .primer && p.group == "sprint-accel"
@@ -858,6 +861,12 @@ private struct BuildState {
         if day.tapering, [.primaryStrength, .secondaryStrength, .accessory, .power].contains(block), dose.sets > 1 {
             dose.sets = (dose.sets + 1) / 2
             if dose.kind == plyometricDoseKind, let contacts = dose.contacts { dose.contacts = max(3, contacts / 2) }
+        }
+        // Easing an area back in after pain (`PainReturn`): its work lighter, last so nothing grows it back.
+        if [.primaryStrength, .secondaryStrength, .accessory, .power, .skill].contains(block),
+           let eased = PainReturn.stage(for: item, ramp: day.easing) {
+            dose.sets = PainReturn.dose(sets: dose.sets, stage: eased.stage)
+            effort = PainReturn.effort(area: eased.area, stage: eased.stage)
         }
         return (dose, rest, effort)
     }

@@ -55,6 +55,8 @@ struct Scenario: Codable {
     var soreLegs: Bool?
     var painAreas: [String]?
     var illnessReturnDay: Int?
+    var painReturnArea: String?      // a PainArea easing back in after pain (PainReturn)
+    var painReturnDay: Int?          // its ramp day 1…10
     var examOrLongDay: Bool?
     var daysTrainedInARow: Int?
     var availableMinutes: Int?
@@ -135,6 +137,9 @@ func trainingDay(_ s: Scenario) -> TrainingDay {
         twin: Set((s.twin ?? []).compactMap(TwinSteer.init(rawValue:))),
         said: Set((s.said ?? []).compactMap(DayChoice.init(rawValue:))))
     day.daysToKeyEvent = s.daysToKeyEvent
+    if let area = s.painReturnArea.flatMap(PainArea.init(rawValue:)), let rampDay = s.painReturnDay {
+        day.painReturn = [area: rampDay]
+    }
     return day
 }
 

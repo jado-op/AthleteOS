@@ -100,6 +100,10 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
 
         // What the athlete told AthleteOS (tired legs, sprint-heavy practice,
         // equipment, time): the first thing it changed goes in the summary.
+        // An area easing back in after pain: the first one in the summary, every one under "What's behind it?".
+        let easing = painReturnLines(r, day: day)
+        if let first = easing.first, decision.sessionType != .rest { summary += " " + first }
+
         let told = contextLines(r, day: day, decision: decision)
         if let first = told.first, decision.sessionType != .rest { summary += " " + first }
         if told.count > 1 { add("What did you tell AthleteOS?", told.joined(separator: " ")) }
@@ -203,6 +207,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         }
         if r.contains(.dryLandToday) { behind.append("Today's \(day.practiceKindNoun ?? "dry land") already trains strength and fitness, so after it there's only easy movement — the next session on its own day builds on it.") }
         if r.contains(.weekSetsFull) { behind.append("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.") }
+        if easing.count > 1 { behind.append(contentsOf: easing.dropFirst()) }
         if r.contains(.firstSessionsBack) { behind.append("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.") }
         if r.contains(.taper) { behind.append("A tournament or meet is coming: half the sets at the same weights, so you arrive strong and fresh.") }
         if r.contains(.jumpsYesterday) { behind.append("You jumped yesterday. Today's fast work is throws, because legs need about 48 hours between jump sessions.") }
@@ -214,6 +219,13 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             add("Conditioning", "\(conditioning.type.title): \(conditioning.summary).")
         }
         return PlanExplanation(summary: summary, parts: parts)
+    }
+
+    /// Each area easing back in after pain (`PainReturn`), most recent first — one calm line each.
+    public static func painReturnLines(_ r: Set<PlanReason>, day: TrainingDay) -> [String] {
+        guard r.contains(.painReturn) else { return [] }
+        return day.easing.sorted { $0.value != $1.value ? $0.value < $1.value : $0.key.rawValue < $1.key.rawValue }
+            .compactMap { PainReturn.line(area: $0.key, day: $0.value) }
     }
 
     /// What the athlete told AthleteOS, as it changed today — one calm sentence each.
@@ -338,7 +350,7 @@ public extension PlanExplanation {
     /// Screen anyone nearby can read (docs/PLAN-CHANGES-RESEARCH.md P13).
     static let privateReasons: Set<PlanReason> = [
         .reflectionSomethingHurt, .returnAfterIllness, .highLowerBodyFatigue, .lowerBodyFatigue,
-        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness
+        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn
     ]
 
     /// The same short because, without anything private.
@@ -355,6 +367,7 @@ public extension PlanExplanation {
             (.gameYesterday, "Played yesterday"),
             (.reflectionSomethingHurt, "Something hurt yesterday"),
             (.returnAfterIllness, "Back from being sick"),
+            (.painReturn, "Easing back in after pain"),
             (.taper, "\(event) day close: fewer sets"),
             (.highLowerBodyFatigue, "Legs very tired"),
             (.lowerBodyFatigue, "Legs tired"),
