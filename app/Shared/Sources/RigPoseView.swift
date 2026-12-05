@@ -13,54 +13,133 @@ public struct RigPoseView: View {
     private let pattern: PosePatternInfo
     private let muscles: [String: Double]
     private let animated: Bool
+    /// Library and "How to do it": name the position under the figure, and a tap
+    /// steps to the next one and holds it. The live workout keeps the figure quiet.
+    private let detailed: Bool
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Which of the stills is showing.
     @State private var shown = 0
+    /// Bumped by a tap: restarts the cycle so the chosen position holds.
+    @State private var holdToken = 0
 
     /// How long each position stays, fade included, and the fade itself.
     private static let stepSeconds = 1.5
     private static let fadeSeconds = 0.5
+    /// After a tap, the chosen position stays this long before the cycle goes on.
+    private static let tapHoldSeconds = 5.0
 
-    public init(pattern: PosePatternInfo, muscles: [String: Double] = [:], animated: Bool = true) {
+    public init(pattern: PosePatternInfo, muscles: [String: Double] = [:], animated: Bool = true, detailed: Bool = false) {
         self.pattern = pattern
         self.muscles = muscles
         self.animated = animated
+        self.detailed = detailed
+    }
+
+    /// The word for each position: a rep starts, (passes a middle,) and turns at its far end;
+    /// a cyclic movement (running, rowing) has no start or end, so it gets none.
+    static func phaseWords(count: Int, loops: Bool) -> [String] {
+        guard !loops, count > 1 else { return [] }
+        if count == 2 { return ["Start", "End of the rep"] }
+        return ["Start"] + Array(repeating: "Middle", count: count - 2) + ["End of the rep"]
     }
 
     public var body: some View {
         let playback = RigPlaybackCache.playback(for: pattern)
-        let glow = RigMuscleRegion.glow(for: muscles)
-        let palette = RigPalette.forScheme(colorScheme)
         let stills = animated ? playback.stills : [RigFraming.thumbIndex(for: playback)]
-        let visible = shown < stills.count ? shown : 0
-        ZStack {
-            ForEach(Array(stills.enumerated()), id: \.offset) { entry in
-                let skeleton = playback.still(entry.element)
-                let frame = RigFraming.bounds(for: playback, keyframe: entry.element)
-                Canvas { context, size in
-                    RigCanvas.draw(RigShapes.scene(skeleton, playback: playback, glow: glow, palette: palette, scheme: colorScheme), in: &context,
-                                   size: size, frame: frame, ground: playback.info.fixture?.kind != "water" ? Color(hex: palette.ground) : nil)
+        let words = Self.phaseWords(count: stills.count, loops: pattern.loops)
+        if reduceMotion && stills.count > 1 {
+            // Reduce Motion: every position at once, side by side, nothing moves.
+            HStack(spacing: 6) {
+                ForEach(Array(stills.enumerated()), id: \.offset) { entry in
+                    VStack(spacing: 6) {
+                        picture(entry.element, playback: playback)
+                        if detailed, entry.offset < words.count { phaseLabel(words[entry.offset]) }
+                    }
                 }
-                .opacity(entry.offset == visible ? 1 : 0)
             }
-        }
-        .clipped() // water and backdrops are drawn wider than the view
-        .accessibilityHidden(true) // decorative alongside the item's own text
-        .task(id: "\(pattern.id)-\(stills.count)") {
-            shown = 0
-            let count = stills.count
-            guard count > 1 else { return }
-            for _ in 0..<200_000 {
-                do {
-                    try await Task.sleep(nanoseconds: UInt64(Self.stepSeconds * 1_000_000_000))
-                } catch {
-                    return
+            .accessibilityHidden(true)
+        } else {
+            let visible = shown < stills.count ? shown : 0
+            VStack(spacing: 8) {
+                ZStack {
+                    ForEach(Array(stills.enumerated()), id: \.offset) { entry in
+                        picture(entry.element, playback: playback)
+                            .opacity(entry.offset == visible ? 1 : 0)
+                    }
                 }
-                withAnimation(.easeInOut(duration: Self.fadeSeconds)) { shown = (shown + 1) % count }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard detailed, stills.count > 1 else { return }
+                    withAnimation(.easeInOut(duration: Self.fadeSeconds)) { shown = (visible + 1) % stills.count }
+                    holdToken += 1
+                }
+                if detailed && stills.count > 1 {
+                    HStack(spacing: 8) {
+                        HStack(spacing: 4) {
+                            ForEach(0..<stills.count, id: \.self) { i in
+                                Capsule()
+                                    .fill(Color.white.opacity(i == visible ? 0.9 : 0.25))
+                                    .frame(width: i == visible ? 14 : 5, height: 5)
+                            }
+                        }
+                        if visible < words.count { phaseLabel(words[visible]) }
+                    }
+                    .animation(.easeInOut(duration: Self.fadeSeconds), value: visible)
+                }
+            }
+            .accessibilityHidden(true) // decorative alongside the item's own text
+            .modifier(StepHaptic(trigger: holdToken))
+            .task(id: "\(pattern.id)-\(stills.count)-\(holdToken)") {
+                if holdToken == 0 { shown = 0 }
+                let count = stills.count
+                guard count > 1 else { return }
+                if holdToken > 0 {
+                    do { try await Task.sleep(nanoseconds: UInt64(Self.tapHoldSeconds * 1_000_000_000)) } catch { return }
+                }
+                for _ in 0..<200_000 {
+                    do {
+                        try await Task.sleep(nanoseconds: UInt64(Self.stepSeconds * 1_000_000_000))
+                    } catch {
+                        return
+                    }
+                    withAnimation(.easeInOut(duration: Self.fadeSeconds)) { shown = (shown + 1) % count }
+                }
             }
         }
     }
 
+    private func picture(_ keyframe: Int, playback: RigPlayback) -> some View {
+        let glow = RigMuscleRegion.glow(for: muscles)
+        let palette = RigPalette.forScheme(colorScheme)
+        let skeleton = playback.still(keyframe)
+        let frame = RigFraming.bounds(for: playback, keyframe: keyframe)
+        return Canvas { context, size in
+            RigCanvas.draw(RigShapes.scene(skeleton, playback: playback, glow: glow, palette: palette, scheme: colorScheme), in: &context,
+                           size: size, frame: frame, ground: playback.info.fixture?.kind != "water" ? Color(hex: palette.ground) : nil)
+        }
+        .clipped() // water and backdrops are drawn wider than the view
+    }
+
+    private func phaseLabel(_ word: String) -> some View {
+        Text(word)
+            .scaledFont(size: 13, weight: .medium, relativeTo: .footnote)
+            .foregroundStyle(AppTheme.secondaryText)
+            .lineLimit(1)
+            .contentTransition(.opacity)
+    }
+}
+
+/// A light pick felt when a tap steps to the next position (phone only).
+private struct StepHaptic: ViewModifier {
+    let trigger: Int
+    func body(content: Content) -> some View {
+        #if os(iOS) && !APP_EXTENSION
+        content.sensoryFeedback(Haptics.pick, trigger: trigger)
+        #else
+        content
+        #endif
+    }
 }
 
 /// A still frame for list thumbnails — the pattern's most telling keyframe.

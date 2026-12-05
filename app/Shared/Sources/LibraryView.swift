@@ -444,7 +444,7 @@ struct ItemDetailView: View {
                         RadialGradient(colors: [AuraTone.training.mark.opacity(0.3), .clear], center: UnitPoint(x: 0.5, y: 0.6),
                                        startRadius: 0, endRadius: 190)
                         if let pattern = item.posePattern {
-                            RigPoseView(pattern: pattern, muscles: item.muscles)
+                            RigPoseView(pattern: pattern, muscles: item.muscles, detailed: true)
                                 .padding(24)
                         }
                     }

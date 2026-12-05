@@ -593,6 +593,12 @@ Reading files, CI logs or the GitHub API needs no lock.
 - Animation fixes ship without an app build: `content/dist/animations.json` is served by the
   backend and downloaded by the app at launch. New joints, a new poseModelVersion or new
   drawing kinds still need an app build.
+- How the app shows a pattern (owner kept stills, 2026-11-13; research pass 2026-12-05): its stills cross-fade, the motion between
+  them is never played. Library and "How to do it" name the position under the figure ("Start", "Middle", "End of the rep";
+  none for cyclic movements) with step dots, and a tap steps to the next position and holds it 5 s (`RigPoseView(detailed:)`);
+  the live workout's figure stays quiet. Reduce Motion: the stills side by side, nothing moves. Each pattern's `view` is
+  chosen to show the main fault (side for depth, hinges, rows, presses, planks; front/three-quarter for knee tracking and
+  lateral moves).
 - Sport guides: `content/src/guides/*.js`; cite only from `sources.js` (each verified).
 
 ## Backend

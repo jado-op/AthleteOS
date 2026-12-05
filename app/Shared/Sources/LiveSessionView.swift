@@ -818,7 +818,7 @@ public struct LiveSessionView: View {
                 if let currentItem {
                     if let pattern = currentItem.posePattern {
                         HStack(spacing: 8) {
-                            RigPoseView(pattern: pattern, muscles: currentItem.muscles)
+                            RigPoseView(pattern: pattern, muscles: currentItem.muscles, detailed: true)
                                 .frame(maxWidth: .infinity)
                             if !currentItem.muscles.isEmpty {
                                 MuscleMapView(side: .front, weights: currentItem.muscles)
