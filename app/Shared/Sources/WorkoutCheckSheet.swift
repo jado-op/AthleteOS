@@ -77,10 +77,10 @@ struct WorkoutCheckSheet: View {
     /// Activities where distance is the detail that matters (not which muscles).
     private static let distanceActivities: Set<String> = ["Run", "Ride", "Swim", "Walk", "Hike", "Row"]
     private var isDistanceActivity: Bool { Self.distanceActivities.contains(activity) }
-    /// Typed distance in km (swims typed in metres).
+    /// Typed distance in km (swims typed in metres; runs and rides in the athlete's km or mi, saved as km).
     private var typedKm: Double? {
         guard let value = Double(distanceText.replacingOccurrences(of: ",", with: ".")), value > 0 else { return nil }
-        return activity == "Swim" ? value / 1000 : value
+        return activity == "Swim" ? value / 1000 : DistanceUnits.km(fromTyped: value)
     }
 
     private var device: String {
@@ -326,7 +326,7 @@ struct WorkoutCheckSheet: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 22) {
                     stat("\(minutes)", unit: "min")
-                    if let healthDistance { stat(healthDistance < 10 ? String(format: "%.1f", healthDistance) : "\(Int(healthDistance.rounded()))", unit: "km") }
+                    if let healthDistance { stat(DistanceUnits.number(km: healthDistance), unit: DistanceUnits.unit()) }
                     if let heartRate { stat("\(heartRate)", unit: "bpm avg") }
                 }
             }
@@ -508,7 +508,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.85))
                     }
-                    Text("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { String(format: ", %.1f km", $0) } ?? ""), counted as today's training.")
+                    Text("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training.")
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
@@ -644,7 +644,7 @@ struct WorkoutCheckSheet: View {
                 .keyboardType(.decimalPad)
                 #endif
                 .frame(maxWidth: 180)
-            Text(activity == "Swim" ? "m" : "km")
+            Text(activity == "Swim" ? "m" : DistanceUnits.unit())
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(AppTheme.secondaryText)
             Spacer(minLength: 0)
@@ -653,18 +653,16 @@ struct WorkoutCheckSheet: View {
         .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
-    /// "5:30 min per km" for runs and walks, "24 km/h" for rides, "2:05 per 100 m" for swims.
+    /// "5:30 min per km" (or per mi) for runs and walks, "24 km/h" (or mph) for rides, "2:05 per 100 m" for swims.
     private func paceLine(km: Double?) -> String? {
         guard let km, km > 0, minutes > 0 else { return nil }
         switch activity {
-        case "Ride": return "About \(Int((km / (Double(minutes) / 60)).rounded())) km/h"
+        case "Ride": return DistanceUnits.speed(km: km, minutes: minutes).map { "About \($0)" }
         case "Swim":
             let per100 = Double(minutes) * 60 / (km * 10)
             return "About \(Int(per100) / 60):\(String(format: "%02ld", Int(per100) % 60)) per 100 m"
         default:
-            let perKm = Double(minutes) * 60 / km
-            guard perKm < 60 * 60 else { return nil }
-            return "About \(Int(perKm) / 60):\(String(format: "%02ld", Int(perKm) % 60)) min per km"
+            return DistanceUnits.pace(km: km, minutes: minutes).map { "About \($0)" }
         }
     }
 

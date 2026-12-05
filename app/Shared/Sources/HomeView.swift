@@ -68,6 +68,9 @@ struct HomeView: View {
     /// Bumped when a practice card is answered, so the notices redraw.
     @State private var practiceRevision = 0
     @State private var reminderOfferAnswered = UserDefaults.standard.bool(forKey: ReminderOfferCard.answeredKey)
+    /// The Sunday look back, once opened (its card goes once opened or closed).
+    @State private var weekReview: WeekReviewContent?
+    @State private var weekReviewRevision = 0
     /// What the twin changes this week, in a few words, for the Body tile
     /// ("Legs ready Sunday") — the same effects the Twin page shows.
     @State private var twinTile: String?
@@ -1072,6 +1075,18 @@ struct HomeView: View {
                     }
                     .transition(noticeTransition)
                 }
+                // Sunday from 12:00 to Monday morning: the week in one look (roadmap #25).
+                if let monday = weekReviewDue {
+                    WeekReviewCard {
+                        weekReview = WeekReviewStore.content(athlete: athlete, sessions: Array(allSessions), monday: monday, now: clock)
+                        WeekReviewStore.seen(monday)
+                        weekReviewRevision += 1
+                    } onClose: {
+                        WeekReviewStore.seen(monday)
+                        withAnimation { weekReviewRevision += 1 }
+                    }
+                    .transition(noticeTransition)
+                }
                 // Better practice data (P14–P17): yesterday in one tap, a routine offered, not assumed.
                 if let day = practiceToAsk {
                     let words = SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug)
@@ -1112,7 +1127,17 @@ struct HomeView: View {
                     .transition(noticeTransition)
                 } else if !scheduleIsSet && status == .active { scheduleCard }
             }
+            .sheet(item: $weekReview) { WeekReviewSheet(content: $0) }
         }
+    }
+
+    /// The week the Sunday review is for, while it's due (nil otherwise).
+    private var weekReviewDue: Date? {
+        _ = weekReviewRevision
+        // Quiet while sick or paused: no look back at training then.
+        // Demo data (screenshots, UI tests) stays the same on any weekday.
+        guard status != .sick && status != .concussion, !DemoData.isEnabled else { return nil }
+        return WeekReviewStore.due(athlete: athlete, sessions: Array(allSessions), now: clock)
     }
 
     /// Slot 2: three tiles, each a doorway to its one home — the body today

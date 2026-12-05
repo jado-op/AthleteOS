@@ -29,7 +29,8 @@ enum TwinKnowledgeStore {
                    "\(HeartStore.resting.count)\(HeartStore.resting.last?.value ?? 0)", "\(MeasuredSleepStore.all().count)",
                    "\(HeartStore.variability.count)\(HeartStore.variability.last?.value ?? 0)",
                    "\(HeartStore.morning(now: now, calendar: calendar).signs)",
-                   UserDefaults.standard.string(forKey: "sleep.backfilledDay") ?? ""].joined(separator: "|")
+                   UserDefaults.standard.string(forKey: "sleep.backfilledDay") ?? "",
+                   DistanceUnits.imperial ? "mi" : "km"].joined(separator: "|")
         if let cache, cache.key == key { return cache.knowledge }
         let knowledge = TwinKnowledgeEngine.build(input(athlete, state: state, now: now, calendar: calendar), calendar: calendar)
         cache = (key, knowledge)
@@ -65,6 +66,7 @@ enum TwinKnowledgeStore {
         knowledge.steps = byDay(MeasuredSleepStore.steps())
         // Only workouts still in the athlete's training (not removed, not turned into practice).
         let live = Set(athlete.sessions.map(\.clientId))
+        knowledge.imperial = DistanceUnits.imperial
         knowledge.cardio = HealthWorkoutInbox.cardioLog.filter { live.contains($0.session) }.map {
             KnowledgeInput.Cardio(date: $0.date, activity: $0.activity, minutes: $0.minutes, km: $0.km, averageHeartRate: $0.averageHeartRate,
                                   source: $0.source, seconds: $0.seconds)
@@ -80,7 +82,8 @@ enum TwinKnowledgeStore {
                         calendar: Calendar = .current) -> [TwinChange] {
         let base = knowledge.base
         var changes = ChangesInput(now: now)
-        changes.performances = records
+        // Lifts in the athlete's own unit (stored in kg): "+10 lb", never "+4.5 kg" for a pounds athlete.
+        changes.performances = WeightUnit.current == .lb ? records.map(Self.inPounds) : records
         changes.restingHeart = knowledge.restingHeart
         changes.variability = knowledge.variability
         // Whole weeks only: this week's half-done total isn't a change.
@@ -96,6 +99,15 @@ enum TwinKnowledgeStore {
         changes.calm = TwinTrends.weekly(answered.filter { $0.stress > 0 }.map { ($0.date, Double(6 - $0.stress)) }, now: now, weeks: 26, calendar: calendar)
         changes.felt = TwinTrends.weekly(base.reflections.compactMap { r in r.feeling.map { (r.date, Double($0)) } }, now: now, weeks: 26, calendar: calendar)
         return TwinChanges.build(changes, calendar: calendar)
+    }
+
+    /// A kg record shown in pounds (values only; the record itself stays in kg everywhere else).
+    static func inPounds(_ record: PerformanceRecord) -> PerformanceRecord {
+        guard record.unit == "kg" else { return record }
+        var shown = record
+        shown.unit = "lb"
+        shown.history = record.history.map { TwinPoint(date: $0.date, value: WeightUnit.lb.value(kg: $0.value), marked: $0.marked) }
+        return shown
     }
 
     /// How hard each session worked the legs (CR-10): the athlete's own

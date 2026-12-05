@@ -59,7 +59,7 @@ struct RemindersSheet: View {
                         .padding(.vertical, 8)
                         Divider().overlay(AppTheme.hairline)
                         Toggle(isOn: $settings.smartTiming) {
-                            row("Smart timing", "Later check-in at weekends, reflection after practice", "wand.and.stars", AppTheme.ink)
+                            row("Smart timing", "Check-in near when you usually do it, reflection after practice", "wand.and.stars", AppTheme.ink)
                         }
                         .tint(AppTheme.green)
                         .padding(.vertical, 8)

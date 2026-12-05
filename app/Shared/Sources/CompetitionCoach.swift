@@ -87,7 +87,7 @@ public enum ResultEntry {
         case .strokes:
             return Shape(outcomes: [], usThem: false, valueLabel: "Strokes", placeholder: "74", asksPlace: true)
         case .total:
-            return Shape(outcomes: [], usThem: false, valueLabel: "Total", placeholder: "185 kg", asksPlace: true)
+            return Shape(outcomes: [], usThem: false, valueLabel: "Total", placeholder: DistanceUnits.imperial ? "405 lb" : "185 kg", asksPlace: true)
         }
     }
 

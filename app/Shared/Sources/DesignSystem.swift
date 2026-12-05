@@ -1259,4 +1259,10 @@ public enum Measure {
     public static func centimetres(fromTyped value: Double, imperial: Bool = Measure.imperial) -> Double {
         imperial ? value * 2.54 : value
     }
+
+    /// A run or a ride: "5.2 km" / "3.2 mi" (km stored; `DistanceUnits` holds
+    /// the rules, Foundation-only, so the twin and Health cards share them).
+    public static func distance(km: Double, imperial: Bool = Measure.imperial) -> String {
+        DistanceUnits.amount(km: km, imperial: imperial)
+    }
 }

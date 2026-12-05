@@ -60,6 +60,8 @@ public struct KnowledgeInput: Sendable {
     public var steps: [Date: Double] = [:]
     /// Runs, rides, swims… from Health, with what the device (or the athlete) said about them.
     public var cardio: [Cardio] = []
+    /// Distances in miles (the athlete's kg / lb choice, `DistanceUnits`); stored values stay km.
+    public var imperial = false
 
     public struct Cardio: Sendable, Equatable {
         public var date: Date
@@ -684,15 +686,17 @@ public enum TwinKnowledgeEngine {
             guard these.count >= 3 else { return nil }
             let km = these.compactMap(\.km).reduce(0, +)
             let words = cardioWord(activity, these.count)
-            let amount = km < 10 ? String(format: "%.1f km", km) : "\(Int(km.rounded())) km"
+            let amount = DistanceUnits.amount(km: km, imperial: input.imperial)
             return "\(amount) \(words.doing) in \(these.count) \(words.noun)"
         }
         guard !parts.isEmpty else { return .none }
         let joined = parts.count == 1 ? parts[0] : parts.dropLast().joined(separator: ", ") + " and " + parts[parts.count - 1]
-        let points = recent.sorted { $0.date < $1.date }.compactMap { session in session.km.map { TwinPoint(date: session.date, value: $0) } }
+        let points = recent.sorted { $0.date < $1.date }.compactMap { session in
+            session.km.map { TwinPoint(date: session.date, value: DistanceUnits.value(km: $0, imperial: input.imperial)) }
+        }
         return .line(KnowledgeLine(id: "training.distance", area: .training, text: "In the last four weeks: \(joined).",
                                    basis: "Workouts from Apple Health with a distance",
-                                   evidence: TwinEvidence(style: .bars, points: points, unit: "km", caption: "Each session with a distance, last 4 weeks")))
+                                   evidence: TwinEvidence(style: .bars, points: points, unit: DistanceUnits.unit(imperial: input.imperial), caption: "Each session with a distance, last 4 weeks")))
     }
 
     /// Easy runs at the athlete's usual pace (H, Buchheit 2014: heart rate at a fixed pace is the steadiest marker):

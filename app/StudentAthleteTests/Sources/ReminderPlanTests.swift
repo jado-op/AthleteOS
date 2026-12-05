@@ -23,6 +23,19 @@ final class ReminderPlanTests: XCTestCase {
         XCTAssertEqual(ReminderScheduler.plan(for: day(26), settings: plain, practice: nil, sessionTomorrowStart: nil, calendar: calendar).checkIn, 7 * 60)
     }
 
+    func testTheLearnedCheckInTimeLeadsWhenSmartTimingIsOn() {
+        let usual = ReminderTiming.Usual(weekday: 7 * 60 + 20, weekend: nil)
+        XCTAssertEqual(ReminderScheduler.plan(for: day(21), settings: settings, practice: nil, sessionTomorrowStart: nil,
+                                              usual: usual, calendar: calendar).checkIn, 7 * 60 + 20)
+        // No weekend time learned yet: the weekend rule as before.
+        XCTAssertEqual(ReminderScheduler.plan(for: day(26), settings: settings, practice: nil, sessionTomorrowStart: nil,
+                                              usual: usual, calendar: calendar).checkIn, 7 * 60 + 75)
+        var plain = settings
+        plain.smartTiming = false
+        XCTAssertEqual(ReminderScheduler.plan(for: day(21), settings: plain, practice: nil, sessionTomorrowStart: nil,
+                                              usual: usual, calendar: calendar).checkIn, 7 * 60)
+    }
+
     func testBedtimeGivesNineHoursAndMovesEarlierForAnEarlyStart() {
         XCTAssertEqual(Bedtime.suggested(wakeMinutes: 7 * 60, firstSessionTomorrow: nil), 22 * 60)
         XCTAssertEqual(Bedtime.suggested(wakeMinutes: 7 * 60, firstSessionTomorrow: 8 * 60), 21 * 60 + 30, "up 90 minutes before an 8:00 start")

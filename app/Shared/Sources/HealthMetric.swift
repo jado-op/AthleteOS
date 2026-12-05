@@ -196,8 +196,9 @@ public enum HealthMetric: String, CaseIterable, Sendable, Codable {
 }
 
 public enum HealthFormat {
-    /// Metric unless the phone is set to US units.
-    public static var usesMetric: Bool { Locale.current.usesMetricSystem }
+    /// The app's one unit choice (Me → kg / lb; without one, the phone's
+    /// region), not the phone's setting alone: a lb athlete sees miles.
+    public static var usesMetric: Bool { !DistanceUnits.imperial }
 
     /// Grouped thousands, fixed decimals, POSIX-stable for tests ("9,420", "6.4").
     public static func number(_ value: Double, decimals: Int) -> String {

@@ -59,6 +59,8 @@ public enum ReminderScheduler {
         let suffix = "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
         var ids: [String] = []
         if checkIn {
+            // When the athlete really checks in: the morning reminder learns from it.
+            ReminderTiming.record(now, calendar: calendar)
             UserDefaults.standard.set(DayKey.of(now, calendar: calendar), forKey: checkedInDayKey)
             ids.append("\(checkInIdentifier).\(suffix)")
         }
@@ -131,12 +133,19 @@ public enum ReminderScheduler {
 
     /// Minutes after midnight for one day's check-in and reflection, and the
     /// bedtime nudge (nil when off or not on that day). Pure, for testing.
+    /// `usual`: when the athlete really checks in (`ReminderTiming.usual`); with
+    /// smart timing it sets the morning reminder for that kind of day.
     public static func plan(for day: Date, settings: Settings, practice: PracticeTime?, sessionTomorrowStart: Int?,
+                            usual: ReminderTiming.Usual? = nil,
                             calendar: Calendar = .current) -> (checkIn: Int?, reflection: Int?, bedtime: Int?) {
         let weekday = calendar.component(.weekday, from: day)
         let weekend = weekday == 1 || weekday == 7
         var checkIn = settings.checkInHour * 60 + settings.checkInMinute
-        if settings.smartTiming && weekend { checkIn += weekendDelayMinutes }
+        if settings.smartTiming, let learned = usual?.minute(weekend: weekend) {
+            checkIn = learned
+        } else if settings.smartTiming && weekend {
+            checkIn += weekendDelayMinutes
+        }
         var reflection = settings.reflectionHour * 60 + settings.reflectionMinute
         if settings.smartTiming, let practice {
             // An hour after practice, but never later than 21:30 or earlier than 17:00.
@@ -211,10 +220,14 @@ public enum ReminderScheduler {
             // status) stay quiet. Rescheduled every time the app opens.
             let calendar = Calendar.current
             let today = calendar.startOfDay(for: .now)
+            // Smart timing: the time they really check in, once there are enough mornings.
+            let usual = current.smartTiming
+                ? ReminderTiming.usual(ReminderTiming.moments(), setMinute: current.checkInHour * 60 + current.checkInMinute, now: .now, calendar: calendar)
+                : nil
             for offset in 0..<14 {
                 guard let day = calendar.date(byAdding: .day, value: offset, to: today),
                       DayStatusStore.status(on: day).trainsAsPlanned else { continue }
-                let minutes = plan(for: day, settings: current, practice: nil, sessionTomorrowStart: nil).checkIn ?? 0
+                let minutes = plan(for: day, settings: current, practice: nil, sessionTomorrowStart: nil, usual: usual).checkIn ?? 0
                 var components = calendar.dateComponents([.year, .month, .day], from: day)
                 components.hour = minutes / 60
                 components.minute = minutes % 60
