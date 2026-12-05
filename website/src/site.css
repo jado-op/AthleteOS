@@ -340,3 +340,19 @@ dl.rows { margin: 0; }
   .fine { flex-direction: column; }
   .ctas .btn { flex: 1 1 auto; }
 }
+
+/* ---------- Scroll scenes (site.js; only with .motion) ---------- */
+.sports-band { overflow: hidden; padding: 3vh 0; border-block: 1px solid var(--hair); }
+.sports-track { display: flex; gap: 0; width: max-content; will-change: transform; }
+.sports-track span {
+  display: inline-flex; align-items: center; gap: .5em; padding-right: .5em; white-space: nowrap;
+  font-size: clamp(40px, 6.4vw, 96px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; color: var(--soft);
+}
+.sports-track span::after { content: ""; width: .18em; height: .18em; border-radius: 50%; background: var(--faint); }
+.sports-track span:nth-child(5n+1) { color: var(--ink); }
+.sports-track span:nth-child(5n+3) { color: #fb7a35; }
+.still .sports-band, html:not(.js) .sports-band { display: none; }
+.motion .hero .stage { perspective: 1400px; }
+.motion .phone { will-change: transform; }
+.motion .shot-row figure.reveal { opacity: 1; transform: none; transition: none; }
+.say span.w, .quote span.w { color: inherit; }

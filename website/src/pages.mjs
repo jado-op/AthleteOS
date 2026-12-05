@@ -39,6 +39,8 @@ export const home = {
   </div>
 </section>
 
+<div class="sports-band" aria-hidden="true"><div class="sports-track">${SPORTS.map((s) => `<span>${esc(s)}</span>`).join('')}</div></div>
+
 <section class="band tight" id="loop"><div class="wrap">
   <p class="quote reveal">Prepare in the morning. Perform at practice and in the gym. Reflect in the evening. <span>Tomorrow adapts.</span></p>
   <div class="loop reveal" style="margin-top:56px">
