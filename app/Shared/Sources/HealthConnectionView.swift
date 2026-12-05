@@ -77,11 +77,11 @@ struct HealthConnectionView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 case .unavailable:
                     Text("Apple Health isn't on this device.")
-                        .font(.system(size: 28, weight: .semibold))
+                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
                         .foregroundStyle(AppTheme.ink)
                 default:
                     Text("Nothing from Apple Health yet.")
-                        .font(.system(size: 28, weight: .semibold))
+                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
                         .tracking(-0.6)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)

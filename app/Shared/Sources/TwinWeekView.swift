@@ -128,8 +128,8 @@ struct TwinWeekView: View {
             .ignoresSafeArea()
         }
         .preferredColorScheme(.dark)
-        .sensoryFeedback(.selection, trigger: selectedGroup)
-        .sensoryFeedback(.selection, trigger: selectedStat)
+        .sensoryFeedback(Haptics.pick, trigger: selectedGroup)
+        .sensoryFeedback(Haptics.pick, trigger: selectedStat)
         .onAppear {
             withAnimation(.easeOut(duration: reduceMotion ? 0 : 0.45)) { shown = true }
             withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.9).delay(reduceMotion ? 0 : 0.25)) { drawn = 1 }
@@ -143,7 +143,7 @@ struct TwinWeekView: View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Your last 7 days")
-                    .font(.system(size: 28, weight: .semibold))
+                    .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                 Text(range)
@@ -349,7 +349,7 @@ struct TwinWeekView: View {
                     chart(stat)
                 } else {
                     Text(TwinHeat.sentence(weeks))
-                        .font(.system(size: 21, weight: .semibold))
+                        .scaledFont(size: 21, weight: .semibold, relativeTo: .title3)
                         .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -385,7 +385,7 @@ struct TwinWeekView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(group.title)
-                        .font(.system(size: 28, weight: .semibold))
+                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
                         .tracking(-0.5)
                         .foregroundStyle(AppTheme.ink)
                     HStack(spacing: 8) {
@@ -445,7 +445,7 @@ struct TwinWeekView: View {
     private func figure(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: 30, weight: .light).monospacedDigit())
+                .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
             Text(label)
                 .font(.caption)
@@ -466,7 +466,7 @@ struct TwinWeekView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(stat.title)
-                    .font(.system(size: 22, weight: .semibold))
+                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                 Spacer()

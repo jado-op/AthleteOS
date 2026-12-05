@@ -822,7 +822,7 @@ struct PracticeLogSheet: View {
                         let selected = mood == value
                         Button { mood = value } label: {
                             Text(faces[value - 1])
-                                .font(.system(size: 30))
+                                .scaledFont(size: 30, relativeTo: .largeTitle)
                                 .opacity(selected ? 1 : 0.45)
                                 .frame(maxWidth: .infinity, minHeight: 54)
                                 .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))

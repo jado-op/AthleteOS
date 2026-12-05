@@ -463,7 +463,7 @@ struct AcademyHomeView: View {
             }
             // A pain line is read in full, never half dimmed (T9).
             Text(line.kind == .safety ? TwinHeroText.whole(line.text) : TwinHeroText.styled(line.text))
-                .font(.system(size: 22, weight: .regular))
+                .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                 .tracking(-0.2)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
@@ -522,7 +522,7 @@ struct AcademyHomeView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("What I know about you")
-                    .font(.system(size: 22, weight: .semibold))
+                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -710,7 +710,7 @@ struct AcademyHomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(title)
-                        .font(.system(size: 30, weight: .bold))
+                        .scaledFont(size: 30, weight: .bold, relativeTo: .largeTitle)
                         .tracking(-0.6)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)

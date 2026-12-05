@@ -188,8 +188,9 @@ struct AppTourView: View {
                                 .foregroundStyle(AppTheme.ink.opacity(0.75))
                             Spacer()
                             Image(systemName: page.icon)
-                                .font(.system(size: 30, weight: .semibold))
+                                .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                                 .foregroundStyle(AppTheme.ink)
+                                .accessibilityHidden(true)
                         }
                         Headline([.strong(page.title)], size: 32)
                         Text(page.body)

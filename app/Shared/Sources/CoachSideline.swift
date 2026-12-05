@@ -60,7 +60,7 @@ struct ReadinessTile: View {
                     .foregroundStyle(member.checkedInToday || paused ? AppTheme.ink : AppTheme.secondaryText)
             }
             Text(member.nickname)
-                .font(.system(size: large ? 34 : 24, weight: .semibold))
+                .scaledFont(size: large ? 34 : 24, weight: .semibold, relativeTo: .title)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

@@ -300,7 +300,7 @@ public struct SpaceSection<Trailing: View>: View {
         // V8: a plain big label — the number and the hairline are gone.
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .font(.system(size: 24, weight: .semibold))
+                .scaledFont(size: 24, weight: .semibold, relativeTo: .title2)
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -492,12 +492,47 @@ public extension ButtonStyle where Self == QuietButtonStyle {
     static var quiet: QuietButtonStyle { QuietButtonStyle() }
 }
 
+/// The app's haptic vocabulary: one feeling per kind of moment, so a tap
+/// means the same thing on every screen. Use these with `.sensoryFeedback`
+/// (`.sensoryFeedback(Haptics.saved, trigger: …)`) rather than picking a new
+/// one; UIKit feedback generators aren't used. The Watch keeps its own
+/// `WKInterfaceDevice` sounds.
+///
+/// | Moment                                         | Haptic                  | Name        |
+/// |------------------------------------------------|-------------------------|-------------|
+/// | Picking a value (scale, chip, range, scrub)    | `.selection`            | `pick`      |
+/// | A primary button going down                    | `.impact(.light, 0.7)`  | `press`     |
+/// | A set saved, a step done                       | `.impact(.light)`       | `saved`     |
+/// | Starting a workout                             | `.impact(.medium)`      | `start`     |
+/// | A clock event you may not be looking at        | `.impact(.heavy)`       | `clock`     |
+/// |   (a hold switching sides)                     |                         |             |
+/// | A new breathing phase                          | `.impact(.soft)`        | `breath`    |
+/// | Finishing: workout, check-in, goal, a new best | `.success`              | `done`      |
+/// | A wrong answer (Campus quiz)                   | `.error`                | `wrong`     |
+/// | Needs you now: pain/stop prompts, rest is over | `.warning`              | `attention` |
+/// | Steppers and counters going up / down          | `.increase`/`.decrease` | `up`/`down` |
+///
+/// Never for decoration, never on a loop, and never success on a pain answer.
+public enum Haptics {
+    public static var pick: SensoryFeedback { .selection }
+    public static var press: SensoryFeedback { .impact(weight: .light, intensity: 0.7) }
+    public static var saved: SensoryFeedback { .impact(weight: .light) }
+    public static var start: SensoryFeedback { .impact(weight: .medium) }
+    public static var clock: SensoryFeedback { .impact(weight: .heavy) }
+    public static var breath: SensoryFeedback { .impact(flexibility: .soft) }
+    public static var done: SensoryFeedback { .success }
+    public static var wrong: SensoryFeedback { .error }
+    public static var attention: SensoryFeedback { .warning }
+    public static var up: SensoryFeedback { .increase }
+    public static var down: SensoryFeedback { .decrease }
+}
+
 /// A light tap felt when a primary button goes down (phone only).
 struct PressHaptic: ViewModifier {
     let pressed: Bool
     func body(content: Content) -> some View {
         #if os(iOS) && !APP_EXTENSION
-        content.sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: pressed) { _, isDown in isDown }
+        content.sensoryFeedback(Haptics.press, trigger: pressed) { _, isDown in isDown }
         #else
         content
         #endif
@@ -732,7 +767,7 @@ public struct ListRow<Trailing: View>: View {
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 18, weight: .semibold))
+                    .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                 if let detail {
@@ -837,7 +872,7 @@ public struct QuestionPage<Content: View>: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if !question.isEmpty {
                             Text(question)
-                                .font(.system(size: tone == nil ? 26 : 34, weight: .semibold))
+                                .scaledFont(size: tone == nil ? 26 : 34, weight: .semibold, relativeTo: .title)
                                 .tracking(tone == nil ? 0 : -0.7)
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -952,7 +987,7 @@ public struct ScreenTitle: View {
             // V3 type scale: page 32 bold, section 22 semibold, card 18–20,
             // body 15–17, secondary 14–15.
             Text(title)
-                .font(.system(size: 34, weight: .semibold))
+                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             if let subtitle {
@@ -987,7 +1022,7 @@ public struct SectionHeader<Trailing: View>: View {
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.system(size: 22, weight: .semibold))
+                        .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
                         .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityAddTraits(.isHeader)

@@ -82,7 +82,7 @@ public struct SetupFlowView: View {
         VStack(alignment: .leading, spacing: 18) {
             Spacer()
             Image(systemName: sportSlug.map(SportIcon.name(for:)) ?? "sportscourt.fill")
-                .font(.system(size: 34, weight: .semibold))
+                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
                 .foregroundStyle(AuraTone.training.mark)
                 .accessibilityHidden(true)
             Headline([.strong(finishingMessage),

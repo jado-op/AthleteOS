@@ -129,7 +129,7 @@ struct SportGuideView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.8))
                 Text(AthleteStats.phaseLabel(phase))
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                 Text(guide.seasonAdvice(for: phase))

@@ -13,7 +13,7 @@ struct PlanHero: View {
         AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 210) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(session.title)
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)

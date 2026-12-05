@@ -34,8 +34,9 @@ public struct SessionHistoryView: View {
                     if sessions.isEmpty {
                         VStack(spacing: 12) {
                             Image(systemName: "figure.strengthtraining.traditional")
-                                .font(.system(size: 30))
+                                .scaledFont(size: 30, relativeTo: .largeTitle)
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                             Text("No sessions yet")
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.ink)
@@ -157,7 +158,7 @@ struct SessionDetailView: View {
     private func summaryLine(_ value: String, _ label: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(value)
-                .font(.system(size: 22, weight: .semibold).monospacedDigit())
+                .scaledFont(size: 22, weight: .semibold, relativeTo: .title2, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
             Text(label)
                 .font(.subheadline.weight(.semibold))

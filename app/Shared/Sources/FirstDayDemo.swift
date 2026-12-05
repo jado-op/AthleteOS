@@ -39,13 +39,14 @@ struct FirstDayDemo: View {
                 ForEach(Self.moments) { moment in
                     VStack(alignment: .leading, spacing: 18) {
                         Text(moment.time)
-                            .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                            .scaledFont(size: 17, weight: .semibold, relativeTo: .body, monospacedDigit: true)
                             .foregroundStyle(AppTheme.secondaryText)
                         Image(systemName: moment.icon)
                             .font(.system(size: 44, weight: .semibold))
                             .foregroundStyle(AppTheme.brand)
+                            .accessibilityHidden(true)
                         Text(moment.title)
-                            .font(.system(size: 32, weight: .semibold))
+                            .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
                             .foregroundStyle(AppTheme.ink)
                         Text(moment.body)
                             .font(.title3)

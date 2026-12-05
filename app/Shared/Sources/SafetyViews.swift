@@ -125,7 +125,7 @@ private struct SafetyTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.system(size: 34, weight: .semibold))
+                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)

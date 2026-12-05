@@ -170,7 +170,7 @@ struct CheckInSheet: View {
                 .id(step)
                 .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
-        .sensoryFeedback(.success, trigger: saveCount)
+        .sensoryFeedback(Haptics.done, trigger: saveCount)
         .task {
             canConnectHealth = await HealthKitManager.shared.needsAuthorization()
             await loadHealth()
@@ -841,7 +841,7 @@ struct ScaleList: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
+        .sensoryFeedback(Haptics.pick, trigger: selected)
     }
 }
 

@@ -212,8 +212,9 @@ public struct LibraryView: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "books.vertical")
-                .font(.system(size: 30))
+                .scaledFont(size: 30, relativeTo: .largeTitle)
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
             Text("Nothing downloaded yet")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -256,6 +257,7 @@ struct LibraryRow: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
         }
         .cardStyle(padding: 12)
     }
@@ -454,7 +456,7 @@ struct ItemDetailView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(item.name)
-                        .font(.system(size: 34, weight: .semibold))
+                        .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
                     FlowLayout(spacing: 6) {
@@ -565,7 +567,7 @@ struct ItemDetailView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.secondaryText)
             Text(value)
-                .font(.system(size: 22, weight: .light))
+                .scaledFont(size: 22, weight: .light, relativeTo: .title2)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)

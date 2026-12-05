@@ -1,7 +1,4 @@
 import SwiftUI
-#if os(iOS)
-import UIKit
-#endif
 
 extension MindsetRoutine: Identifiable {
     public var id: String { rawValue }
@@ -237,7 +234,7 @@ struct ReflectionSheet: View {
                 .id(step)
                 .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
-        .sensoryFeedback(.success, trigger: step == .done)
+        .sensoryFeedback(Haptics.done, trigger: step == .done)
     }
 
     @ViewBuilder
@@ -805,6 +802,7 @@ struct BreathingView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 72))
                     .foregroundStyle(AppTheme.green)
+                    .accessibilityHidden(true)
                 Text("Nice. Calm and ready.")
                     .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
@@ -846,6 +844,8 @@ struct BreathingView: View {
         }
         .padding(24)
         .appScreen()
+        // A new breathing phase: a soft tap (see `Haptics`).
+        .sensoryFeedback(Haptics.breath, trigger: lastPhase)
     }
 
     private func remainingText(_ seconds: Double) -> String {
@@ -856,9 +856,6 @@ struct BreathingView: View {
     private func phaseChanged(_ index: Int) {
         guard index != lastPhase else { return }
         lastPhase = index
-        #if os(iOS)
-        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-        #endif
     }
 }
 
@@ -925,6 +922,7 @@ struct VisualizationView: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 72))
                     .foregroundStyle(AppTheme.green)
+                    .accessibilityHidden(true)
                 Text("You've played it once already.")
                     .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)

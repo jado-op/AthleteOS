@@ -69,8 +69,8 @@ struct PushUpCard: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
         .glassSurface()
-        .sensoryFeedback(.increase, trigger: added)
-        .sensoryFeedback(.decrease, trigger: takenBack)
+        .sensoryFeedback(Haptics.up, trigger: added)
+        .sensoryFeedback(Haptics.down, trigger: takenBack)
         .onAppear {
             log = PushUpStore.load()
             guard !risen else { return }

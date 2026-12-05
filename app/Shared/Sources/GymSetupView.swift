@@ -63,7 +63,7 @@ struct GymSetupView: View {
                             }
                         }
                         Text(advice.focus.title)
-                            .font(.system(size: 32, weight: .semibold))
+                            .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
                             .tracking(-0.7)
                             .foregroundStyle(AppTheme.ink)
                         Text(advice.reason)
@@ -105,7 +105,7 @@ struct GymSetupView: View {
         let warning = advice?.notToday[option]
         return VStack(alignment: .leading, spacing: 8) {
             Image(systemName: option.symbol)
-                .font(.system(size: 20, weight: .regular))
+                .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                 .foregroundStyle(selected ? Color.black : AppTheme.secondaryText)
             Spacer(minLength: 0)
             Text(option.title)
@@ -145,7 +145,7 @@ struct GymSetupView: View {
                     Button { withAnimation(.easeInOut(duration: 0.2)) { length = option } } label: {
                         VStack(spacing: 2) {
                             Text("\(option.minutes)")
-                                .font(.system(size: 28, weight: .light).monospacedDigit())
+                                .scaledFont(size: 28, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                             Text(option.title)
                                 .font(.caption.weight(.semibold))
                         }

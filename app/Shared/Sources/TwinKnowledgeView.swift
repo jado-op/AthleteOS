@@ -55,7 +55,7 @@ struct KnowledgeRow: View {
     private func lineText(chevron: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(line.text)
-                .font(.system(size: 17))
+                .scaledFont(size: 17, relativeTo: .body)
                 .lineSpacing(5)
                 .foregroundStyle(AppTheme.ink)
                 .multilineTextAlignment(.leading)
@@ -87,7 +87,7 @@ struct KnowledgeRow: View {
                         .accessibilityHidden(true)
                 }
                 Text(line.text)
-                    .font(.system(size: 17))
+                    .scaledFont(size: 17, relativeTo: .body)
                     .lineSpacing(4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)

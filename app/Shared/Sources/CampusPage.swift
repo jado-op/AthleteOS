@@ -106,7 +106,7 @@ struct CampusAsksSection: View {
                     .buttonStyle(.quiet)
                 }
                 Text(family.fill(question.prompt))
-                    .font(.system(size: 22, weight: .semibold))
+                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)

@@ -185,7 +185,7 @@ struct IntakeInterviewView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.mutedText)
             Text(family.fill(question.prompt))
-                .font(.system(size: 32, weight: .semibold))
+                .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -257,7 +257,7 @@ struct IntakeInterviewView: View {
                 .accessibilityHint(picked ? "Tap again to clear" : "")
             }
         }
-        .sensoryFeedback(.selection, trigger: answers[question.id])
+        .sensoryFeedback(Haptics.pick, trigger: answers[question.id])
     }
 
     // MARK: Footer

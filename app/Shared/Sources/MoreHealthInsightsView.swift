@@ -230,6 +230,7 @@ struct HealthInsightsSection: View {
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.bold))
                             .foregroundStyle(AppTheme.secondaryText)
+                            .accessibilityHidden(true)
                     }
                     .padding(18)
                     .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -275,8 +276,9 @@ struct HealthEmptyState: View {
         AuraCard(.calm, padding: 22) {
             VStack(alignment: .leading, spacing: 14) {
                 Image(systemName: "heart.text.square.fill")
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .foregroundStyle(AuraTone.training.mark)
+                    .accessibilityHidden(true)
                 Text(available ? "Nothing from Apple Health yet." : "Apple Health isn't on this device.")
                     .font(.title3.weight(.bold))
                     .foregroundStyle(AppTheme.ink)

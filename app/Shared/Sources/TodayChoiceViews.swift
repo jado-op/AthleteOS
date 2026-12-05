@@ -46,7 +46,7 @@ struct DayChoicePicker: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: choice.systemImage)
-                    .font(.system(size: 20, weight: .semibold))
+                    .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
                     .foregroundStyle(selected ? AppTheme.ink : AppTheme.secondaryText)
                 Text(title(choice))
                     .font(.headline)
@@ -110,6 +110,7 @@ struct TodayChoiceSheet: View {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(AppTheme.mutedText)
+                        .accessibilityHidden(true)
                 }
                 .font(.subheadline.weight(.semibold))
                 .frame(maxWidth: .infinity, minHeight: 44)

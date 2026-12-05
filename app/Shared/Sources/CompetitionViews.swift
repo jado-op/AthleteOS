@@ -430,7 +430,7 @@ struct CompetitionHubView: View {
                 if let result = results[last.id] {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(result.summary)
-                            .font(.system(size: 26, weight: .semibold))
+                            .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
                             .foregroundStyle(AppTheme.ink)
                         if let rating = CompetitionStore.rating(for: result.id) { HStack(spacing: 6) {
                             ForEach(1...5, id: \.self) { n in

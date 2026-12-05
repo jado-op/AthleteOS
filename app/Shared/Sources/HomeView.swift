@@ -907,7 +907,7 @@ struct HomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(clock.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                .font(.system(size: 34, weight: .semibold))
+                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             Headline(headlineParts)
@@ -1459,7 +1459,7 @@ struct HomeView: View {
 
     private func heroTitle(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 32, weight: .semibold))
+            .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
             .tracking(-0.6)
             .foregroundStyle(AppTheme.ink)
             .multilineTextAlignment(.leading)
@@ -1761,7 +1761,7 @@ struct HomeView: View {
                             .foregroundStyle(AppTheme.ink.opacity(0.85))
                         Spacer(minLength: 8)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 20, weight: .semibold))
+                            .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
                             .foregroundStyle(Color(rgb: 0x1E40AF))
                             // Once, as the day completes (symbol effects follow Reduce Motion themselves).
                             .symbolEffect(.bounce, value: dayCompleteBounce)
@@ -1805,7 +1805,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel("Tomorrow")
                     tomorrowText(tomorrow)
-                        .font(.system(size: 28, weight: .semibold))
+                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
                         .tracking(-0.5)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -2180,6 +2180,7 @@ struct SessionPreviewSheet: View {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
             }
             .cardStyle(padding: 12)
         }

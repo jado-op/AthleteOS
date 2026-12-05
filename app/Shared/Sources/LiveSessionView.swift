@@ -166,9 +166,9 @@ public struct LiveSessionView: View {
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .appScreen()
-        .sensoryFeedback(.success, trigger: loggedCount)
-        .sensoryFeedback(.warning, trigger: restEndedCount)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: holdPhaseCount)
+        .sensoryFeedback(Haptics.saved, trigger: loggedCount)
+        .sensoryFeedback(Haptics.attention, trigger: restEndedCount)
+        .sensoryFeedback(Haptics.clock, trigger: holdPhaseCount)
         .task { await start() }
         // Locked or left during a rest or a hold: one alert when it's over (none while watching).
         .onChange(of: scenePhase) { _, phase in
@@ -295,7 +295,7 @@ public struct LiveSessionView: View {
                 }
                 TimelineView(.periodic(from: startedAt, by: 1)) { context in
                     Text(elapsedText(context.date))
-                        .font(.system(size: 20, weight: .semibold).monospacedDigit())
+                        .scaledFont(size: 20, weight: .semibold, relativeTo: .title3, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
                 }
                 .accessibilityLabel("Time")
@@ -380,7 +380,7 @@ public struct LiveSessionView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 Text(currentItem?.name ?? displayName(forSlug: current.itemSlug))
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(2)
@@ -398,7 +398,7 @@ public struct LiveSessionView: View {
             }
             Spacer(minLength: 0)
         }
-        .sensoryFeedback(.success, trigger: bestCount) { old, new in new > old }
+        .sensoryFeedback(Haptics.done, trigger: bestCount) { old, new in new > old }
     }
 
     @ViewBuilder
@@ -552,13 +552,13 @@ public struct LiveSessionView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(text)
-                    .font(.system(size: size, weight: .semibold).monospacedDigit())
+                    .scaledFont(size: size, weight: .semibold, relativeTo: .title, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
                 Image(systemName: editingDose ? "chevron.up" : "pencil")
-                    .font(.system(size: size * 0.5, weight: .semibold))
+                    .scaledFont(size: size * 0.5, weight: .semibold, relativeTo: .title)
                     .foregroundStyle(AppTheme.ink.opacity(0.6))
             }
             .frame(minHeight: 44, alignment: .leading)
@@ -771,7 +771,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Where does it hurt?")
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                 Text("Pain means stop. Pick the place and the next workouts leave it alone.")
@@ -812,7 +812,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(currentItem?.name ?? "How to do it")
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                 if let currentItem {
@@ -859,7 +859,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 Text("This workout")
-                    .font(.system(size: 30, weight: .semibold))
+                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                     .padding(.bottom, 12)
@@ -1508,7 +1508,7 @@ struct BigStepper: View {
             Spacer()
             VStack(spacing: 2) {
                 Text(value)
-                    .font(.system(size: 34, weight: .semibold).monospacedDigit())
+                    .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
                     .contentTransition(.numericText())
                     .lineLimit(1)
@@ -1558,7 +1558,7 @@ struct DoseStepper: View {
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Decrease \(label.lowercased())")
                 Text(value)
-                    .font(.system(size: 26, weight: .semibold).monospacedDigit())
+                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2, monospacedDigit: true)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)

@@ -307,7 +307,7 @@ struct CampusView: View {
         let done = topic.lessons.filter { learned.contains($0.id) }.count
         return VStack(alignment: .leading, spacing: 10) {
             Image(systemName: topic.systemImage)
-                .font(.system(size: 18, weight: .semibold))
+                .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
                 .foregroundStyle(Self.color(for: topic))
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
@@ -361,7 +361,7 @@ struct CampusView: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                             Text(next.lesson.title)
-                                .font(.system(size: 24, weight: .semibold))
+                                .scaledFont(size: 24, weight: .semibold, relativeTo: .title2)
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -411,6 +411,7 @@ struct CampusView: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
@@ -592,7 +593,7 @@ struct CampusLessonPlayer: View {
         .background(AppTheme.background.ignoresSafeArea())
         .onAppear { if queue.isEmpty { queue = allSteps } }
         .onDisappear { speaker.stop() }
-        .sensoryFeedback(trigger: feedbackTrigger) { _, _ in phase == .wrong ? .error : .success }
+        .sensoryFeedback(trigger: feedbackTrigger) { _, _ in phase == .wrong ? Haptics.wrong : Haptics.done }
         .confirmationDialog("Quit this lesson?", isPresented: $confirmQuit, titleVisibility: .visible) {
             Button("Quit", role: .destructive) { dismiss() }
             Button("Keep learning", role: .cancel) {}
@@ -753,11 +754,11 @@ private struct TeachCard: View {
                 .foregroundStyle(AuraTone.mind.mark)
             if forYou || example {
                 Label(section.heading, systemImage: forYou ? "person.fill.checkmark" : "figure.run")
-                    .font(.system(size: 26, weight: .semibold))
+                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
                     .foregroundStyle(AppTheme.ink)
             } else {
                 Text(section.heading)
-                    .font(.system(size: 26, weight: .semibold))
+                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -963,10 +964,11 @@ private struct FeedbackPanel: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: correct ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
-                    .font(.system(size: 22, weight: .semibold))
+                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
                     .foregroundStyle(correct ? AppTheme.green : AppTheme.coral)
+                    .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 20, weight: .semibold))
+                    .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
             }
             if let detail, !detail.isEmpty {
@@ -1016,6 +1018,6 @@ private struct CampusComplete: View {
         }
         .padding(24)
         .onAppear { appeared = true }
-        .sensoryFeedback(.success, trigger: appeared)
+        .sensoryFeedback(Haptics.done, trigger: appeared)
     }
 }

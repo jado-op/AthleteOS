@@ -428,7 +428,7 @@ struct TwinDoors: View {
                     if items.isEmpty {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Learning")
-                                .font(.system(size: 18, weight: .light))
+                                .scaledFont(size: 18, weight: .light, relativeTo: .body)
                                 .foregroundStyle(AppTheme.ink.opacity(0.6))
                             Text("needs a few weeks")
                                 .font(.caption)
@@ -444,7 +444,7 @@ struct TwinDoors: View {
                                 .lineLimit(2)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(change.change)
-                                .font(.system(size: 18, weight: .light))
+                                .scaledFont(size: 18, weight: .light, relativeTo: .body)
                                 .monospacedDigit()
                                 .foregroundStyle(AppTheme.ink)
                                 .lineLimit(1)
@@ -503,7 +503,7 @@ struct TwinChangesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(title)
-                    .font(.system(size: 26, weight: .semibold))
+                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -566,7 +566,7 @@ struct TwinChangesView: View {
                     Spacer(minLength: 8)
                     TwinSparkline(points: change.points, tone: tone).frame(width: 64, height: 28)
                     Text(change.change)
-                        .font(.system(size: 19, weight: .light))
+                        .scaledFont(size: 19, weight: .light, relativeTo: .body)
                         .monospacedDigit()
                         .foregroundStyle(AppTheme.ink)
                         .frame(minWidth: 70, alignment: .trailing)
@@ -788,7 +788,7 @@ struct SeriesChart: View {
             }
         }
         .chartXSelection(value: $selected)
-        .sensoryFeedback(.selection, trigger: selectedPoint?.date)
+        .sensoryFeedback(Haptics.pick, trigger: selectedPoint?.date)
         .chartYScale(domain: yDomain)
         // The top and bottom of the scale in a right gutter, short ("8 h", "48"); three quiet grid lines.
         .chartYAxis {
@@ -882,7 +882,7 @@ struct TwinReadingView: View {
             VStack(alignment: .leading, spacing: 20) {
                 bodyZoom
                 Text(reading.title)
-                    .font(.system(size: 22, weight: .regular))
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .tracking(-0.2)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -914,7 +914,7 @@ struct TwinReadingView: View {
                         ForEach(reading.stats, id: \.label) { stat in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(stat.value)
-                                    .font(.system(size: 22, weight: .light))
+                                    .scaledFont(size: 22, weight: .light, relativeTo: .title2)
                                     .monospacedDigit()
                                     .foregroundStyle(AppTheme.ink)
                                     .lineLimit(1)
@@ -971,7 +971,7 @@ struct TwinReadingView: View {
         }
         .padding(3)
         .background(Color.white.opacity(0.06), in: Capsule())
-        .sensoryFeedback(.selection, trigger: range)
+        .sensoryFeedback(Haptics.pick, trigger: range)
     }
 
     private var bodyZoom: some View {
@@ -1057,7 +1057,7 @@ struct TwinEvidenceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(line.text)
-                    .font(.system(size: 24, weight: .regular))
+                    .scaledFont(size: 24, weight: .regular, relativeTo: .title2)
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1108,7 +1108,7 @@ struct TwinEvidenceView: View {
         return HStack(spacing: 8) {
             ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(cell.0).font(.system(size: 22, weight: .light)).monospacedDigit().foregroundStyle(AppTheme.ink)
+                    Text(cell.0).scaledFont(size: 22, weight: .light, relativeTo: .title2).monospacedDigit().foregroundStyle(AppTheme.ink)
                     Text(cell.1).font(.caption).foregroundStyle(AppTheme.secondaryText)
                 }
                 .padding(12)

@@ -653,7 +653,7 @@ struct TeamBoardView: View {
             SectionHeader("Athletic trainer", subtitle: "With this code a trainer sees the pain reports and training pauses athletes choose to share. Nothing else.")
             if let trainerCode {
                 Text(trainerCode)
-                    .font(.system(size: 30, weight: .semibold, design: .monospaced))
+                    .scaledFont(size: 30, weight: .semibold, design: .monospaced, relativeTo: .largeTitle)
                     .foregroundStyle(AppTheme.ink)
                     #if os(iOS)
                     .textSelection(.enabled)

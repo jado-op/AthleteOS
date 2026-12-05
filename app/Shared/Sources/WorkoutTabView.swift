@@ -326,7 +326,7 @@ struct WorkoutTabView: View {
             Text(status == .active && TodayEngine.workoutDone(athlete) ? "Training done"
                  : recommendedSession?.decision != nil ? (recommendedSession?.title ?? "Rest today")
                  : (rec.mode.map { $0 == .gymDay ? (recommendedSession?.title ?? gymSession?.session.title ?? $0.title) : $0.title } ?? "Rest today"))
-                .font(.system(size: 38, weight: .semibold))
+                .scaledFont(size: 38, weight: .semibold, relativeTo: .largeTitle)
                 .tracking(-1)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(2)
@@ -410,7 +410,7 @@ struct WorkoutTabView: View {
                     }
                     .buttonStyle(.primary)
                     // A firm tap as the workout begins.
-                    .sensoryFeedback(.impact(weight: .medium), trigger: started)
+                    .sensoryFeedback(Haptics.start, trigger: started)
                     Button("Preview") {
                         preview = PreviewBox(session: session, kind: kind(mode), slot: slot(for: mode, session: session))
                     }
@@ -430,7 +430,7 @@ struct WorkoutTabView: View {
                     overrideTaps += 1
                 }
                 // Only on the tap (the choice also lapses by itself at midnight — no buzz then).
-                .sensoryFeedback(.selection, trigger: overrideTaps)
+                .sensoryFeedback(Haptics.pick, trigger: overrideTaps)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .frame(minHeight: 44)
@@ -509,6 +509,7 @@ struct WorkoutTabView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.5))
                 .padding(.top, 4)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
@@ -655,7 +656,7 @@ struct WorkoutTabView: View {
                 .frame(height: 8)
                 Spacer(minLength: 0)
                 Text(main?.title ?? "Rest")
-                    .font(.system(size: 18, weight: .semibold))
+                    .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
                     .tracking(-0.3)
                     .foregroundStyle(main == nil ? AppTheme.secondaryText : AppTheme.ink)
                     .lineLimit(2)
@@ -663,7 +664,7 @@ struct WorkoutTabView: View {
                 if let workout, main?.kind == .workout, main?.state == .planned {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text("\(workout.session.estimatedMinutes)")
-                            .font(.system(size: 26, weight: .light).monospacedDigit())
+                            .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                         Text("min · \(workout.session.items.count) exercises")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(AppTheme.ink.opacity(0.65))
@@ -783,7 +784,7 @@ struct WorkoutTabView: View {
         let tint = color(mode)
         return VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon(mode))
-                .font(.system(size: 20, weight: .semibold))
+                .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
                 .foregroundStyle(tint)
             Spacer(minLength: 0)
             Text(mode.title)
@@ -795,7 +796,7 @@ struct WorkoutTabView: View {
             if let session {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text("\(session.estimatedMinutes)")
-                        .font(.system(size: 30, weight: .light).monospacedDigit())
+                        .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
                     Text("min")
                         .font(.footnote.weight(.semibold))

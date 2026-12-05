@@ -162,7 +162,7 @@ struct TwinQuestion: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(question)
-                .font(.system(size: 28, weight: .bold))
+                .scaledFont(size: 28, weight: .bold, relativeTo: .largeTitle)
                 .tracking(-0.6)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -195,7 +195,7 @@ struct LiftTrendWidget: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(headline)
-                    .font(.system(size: 22, weight: .bold))
+                    .scaledFont(size: 22, weight: .bold, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -292,7 +292,7 @@ struct BodyStatusWidget: View {
         TwinWidget("Your body", tint: AuraTone.body.mark) {
             if let report, report.workouts > 0 {
                 Text(sentence)
-                    .font(.system(size: 22, weight: .bold))
+                    .scaledFont(size: 22, weight: .bold, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -472,7 +472,7 @@ struct MindWidget: View {
     var body: some View {
         TwinWidget("Mindset", tint: AuraTone.mind.mark) {
             Text(sentence)
-                .font(.system(size: 22, weight: .bold))
+                .scaledFont(size: 22, weight: .bold, relativeTo: .title2)
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)

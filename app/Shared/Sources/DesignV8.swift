@@ -1,5 +1,67 @@
 import SwiftUI
 
+// MARK: - Dynamic Type for the V8 type sizes
+//
+// V8 sets its type in points (34 semibold headlines, 22 light numbers…), and a
+// bare `.font(.system(size:))` ignores the athlete's text size. Use
+// `.scaledFont(size:weight:design:relativeTo:)` instead for anything that is
+// reading text — titles, questions, row labels, values in a list: the size
+// follows Dynamic Type along the curve of `relativeTo`, so 34 at the default
+// size stays 34 and grows with the setting.
+//
+// Keep a fixed `.font(.system(size:))` only where growing would break the
+// thing itself, and say why at the call site:
+// - hero numbers of 40 pt and more (`BigFigure`, countdowns, the rest ring) —
+//   they already fill the width and shrink to fit;
+// - labels pinned to a drawing (the twin stage's readings, chart marks);
+// - SF Symbols sized to sit inside a fixed circle or tile;
+// - the printable report (`ReportPage`) — paper has no text size;
+// - widgets, Live Activities and the Watch (their own targets, left alone).
+// Where a block would break at the accessibility sizes but should still grow,
+// cap it with `.dynamicTypeSize(...DynamicTypeSize.accessibility2)`.
+
+/// `.font(.system(size:weight:design:))` that follows Dynamic Type.
+/// `@ScaledMetric` re-reads the size whenever the setting changes, on iOS and
+/// watchOS alike. The scaled size is capped at twice the design size, so a 34 pt
+/// headline never outgrows the screen at the largest accessibility sizes.
+public struct ScaledSystemFont: ViewModifier {
+    @ScaledMetric private var scaled: CGFloat
+    private let base: CGFloat
+    private let weight: Font.Weight
+    private let design: Font.Design
+    private let monospacedDigit: Bool
+
+    public init(size: CGFloat, weight: Font.Weight, design: Font.Design, relativeTo style: Font.TextStyle, monospacedDigit: Bool) {
+        _scaled = ScaledMetric(wrappedValue: size, relativeTo: style)
+        base = size
+        self.weight = weight
+        self.design = design
+        self.monospacedDigit = monospacedDigit
+    }
+
+    public func body(content: Content) -> some View {
+        let size = min(scaled, base * 2)
+        let font = Font.system(size: size, weight: weight, design: design)
+        return content.font(monospacedDigit ? font.monospacedDigit() : font)
+    }
+}
+
+public extension View {
+    /// A V8 point size that grows with Dynamic Type (see the note above).
+    /// `relativeTo` picks the curve: `.largeTitle` for 28 pt and up, `.title2`
+    /// for 22–27, `.title3` for 20–21, `.headline`/`.body` for 17–19,
+    /// `.subheadline` and smaller below.
+    func scaledFont(
+        size: CGFloat,
+        weight: Font.Weight = .regular,
+        design: Font.Design = .default,
+        relativeTo style: Font.TextStyle = .body,
+        monospacedDigit: Bool = false
+    ) -> some View {
+        modifier(ScaledSystemFont(size: size, weight: weight, design: design, relativeTo: style, monospacedDigit: monospacedDigit))
+    }
+}
+
 // MARK: - Design V8 (owner, 2026-11-18)
 //
 // Big, short sentences that carry the whole message ("Good evening, Dominik.
@@ -125,7 +187,7 @@ public struct Headline: View {
 
     public var body: some View {
         text
-            .font(.system(size: size, weight: .semibold))
+            .scaledFont(size: size, weight: .semibold, relativeTo: .largeTitle)
             .tracking(-0.7)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,7 +253,7 @@ public struct SectionLabel<Trailing: View>: View {
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .font(.system(size: 24, weight: .semibold))
+                .scaledFont(size: 24, weight: .semibold, relativeTo: .title2)
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -280,7 +342,7 @@ public struct QuestionStep<Content: View>: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(question)
-                            .font(.system(size: 34, weight: .semibold))
+                            .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
                             .tracking(-0.7)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
@@ -393,7 +455,7 @@ private struct TabTick: ViewModifier {
     let selection: AppTab
     func body(content: Content) -> some View {
         #if os(iOS) && !APP_EXTENSION
-        content.sensoryFeedback(.selection, trigger: selection)
+        content.sensoryFeedback(Haptics.pick, trigger: selection)
         #else
         content
         #endif

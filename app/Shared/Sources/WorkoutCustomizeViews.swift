@@ -628,7 +628,7 @@ struct SharedWorkoutSheet: View {
             AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 190) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(shared.title)
-                        .font(.system(size: 26, weight: .semibold))
+                        .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     BigFigure("\(workout.estimatedMinutes)", unit: "min", size: 56)
