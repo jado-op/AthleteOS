@@ -361,12 +361,12 @@ main { overflow-x: clip; }
 /* ---------- The world: every page is a place (world-engine.js) ----------
    A pixel-art picture covers the first screen; things in it are doors. With
    WebGL it gets depth; without, the still picture and plain links. */
-.world { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); z-index: 0; }
+.world { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
+/* no stacking context on .world or its frame: the doors' tags sit above the page's words */
 .world-frame {
   --fw: max(100vw, calc(100svh * 1.5 * 1.06));
   position: absolute; width: var(--fw); height: calc(var(--fw) / 1.5);
   left: calc((100vw - var(--fw)) * var(--fx, .5)); top: calc((100svh - var(--fw) / 1.5) / 2);
-  z-index: 1;
 }
 .world-still { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .world-gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
@@ -392,32 +392,20 @@ main { overflow-x: clip; }
 .has-world main > section:first-child.center .lede { margin-inline: 0; }
 .leaving main > section:first-child .wrap { opacity: 0; transform: translateY(6px); transition: opacity .16s ease-out, transform .16s ease-out; }
 
-/* Doors: always marked, so nobody has to hunt for them. Ember corners frame
-   each clickable place and a tag names it; hover or focus lights it fully. */
-.world-spots { position: absolute; inset: 0; }
+/* Doors: a tag on each place names it; the tag is the button. */
+.world-spots { position: absolute; inset: 0; z-index: 3; }
 .spot {
   position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h);
-  border-radius: 4px; outline: none; cursor: pointer; text-decoration: none;
+  outline: none; text-decoration: none; pointer-events: none;   /* only the tag is clicked, never an area */
 }
-.spot::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  --c: #fb7a35; --l: clamp(10px, 1.3vw, 18px); --t: 3px;
-  background:
-    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--t), linear-gradient(var(--c), var(--c)) top left / var(--t) var(--l),
-    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--t), linear-gradient(var(--c), var(--c)) top right / var(--t) var(--l),
-    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--t), linear-gradient(var(--c), var(--c)) bottom left / var(--t) var(--l),
-    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--t), linear-gradient(var(--c), var(--c)) bottom right / var(--t) var(--l);
-  background-repeat: no-repeat;
-  opacity: .5; transform: scale(1.04); transition: opacity .16s ease-out, transform .2s cubic-bezier(0.23, 1, 0.32, 1);
-}
-.spot:hover::before, .spot:focus-visible::before { opacity: 1; transform: none; }
-.spot:active::before { transform: scale(.98); }
 .spot-label {
+  cursor: pointer;
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
   padding: 7px 11px 7px 9px; border-radius: 9px; background: rgba(11, 11, 18, .86); border: 1px solid rgba(251, 122, 53, .55);
   color: var(--ink); font: 600 14px/1 var(--font); letter-spacing: -0.01em; box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
-  pointer-events: none; transition: background-color .16s ease-out, color .16s ease-out, transform .2s cubic-bezier(0.23, 1, 0.32, 1);
+  translate: 0 var(--dy, 0px);
+  pointer-events: auto; transition: background-color .16s ease-out, color .16s ease-out, transform .2s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .spot-label::before { content: ""; width: 6px; height: 6px; background: #fb7a35; flex: none; }
 .spot-label i { font-style: normal; color: #fb7a35; transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1), color .16s; }

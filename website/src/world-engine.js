@@ -56,6 +56,35 @@
   const world = $('.world');
   wireSpots(document);
 
+  // Door tags never sit under the page's words: a tag that would overlap the
+  // headline, the text or another tag moves up until it is clear.
+  function placeTags() {
+    const tags = $$('.world-spots .spot-label');
+    tags.forEach((t) => t.style.setProperty('--dy', '0px'));
+    const hero = $('main > section:first-child');
+    const pad = 8;
+    const blocks = [...(hero ? $$('.say, h1, h2, p, .kicker, .ctas, .btn', hero) : []), ...$$('.site-head, .world-hint, .edge')]
+      .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const hit = (a, b) => a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+    const placed = [];
+    tags.map((t) => [t, t.getBoundingClientRect()]).sort((a, b) => b[1].top - a[1].top).forEach(([t, r]) => {
+      let dy = 0;
+      for (let i = 0; i < 40; i++) {
+        const box = { left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy };
+        const b = [...blocks, ...placed].find((o) => hit(box, o));
+        if (!b) break;
+        dy = b.top - pad - r.bottom;
+      }
+      t.style.setProperty('--dy', `${Math.round(dy)}px`);
+      placed.push({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy });
+    });
+  }
+  window.AOS_placeTags = placeTags;
+  addEventListener('resize', placeTags);
+  addEventListener('load', placeTags);
+  if (document.fonts) document.fonts.ready.then(placeTags);
+  requestAnimationFrame(placeTags);
+
   // First visit: say once how to get around.
   if (world && $('.spot', world)) {
     let seen = false;
@@ -260,6 +289,7 @@ void main(){
     const [x, y, w, h] = frameFor(cur.fx);
     const f = $('.world-frame', world);
     if (f) Object.assign(f.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    placeTags();
   }
 
   // ---------------------------------------------------------------- state
@@ -399,6 +429,7 @@ void main(){
     main.replaceWith(nmain);
     const spots = $('.world-spots', world), nspots = $('.world-spots', doc);
     if (spots && nspots) { spots.replaceWith(nspots); wireSpots(world); }
+    requestAnimationFrame(placeTags);
     const edges = $('.world-edges'), nedges = $('.world-edges', doc);
     if (edges && nedges) edges.replaceWith(nedges);
     hoverRect = null;

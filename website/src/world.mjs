@@ -58,17 +58,17 @@ export const PLACES = {
   '/sports/': { scene: 'campus', name: 'Campus', fx: 0.5, spots: [
     { to: '/sports/field/', label: 'Stadium field', r: [2, 52, 44, 12] },
     { to: '/sports/track/', label: 'Track', r: [0, 64, 52, 9] },
-    { to: '/sports/court/', label: 'Gym hall', r: [42, 35, 37, 18] },
+    { to: '/sports/court/', label: 'Gym hall', r: [44, 36, 18, 18] },
+    { to: '/sports/gymnastics/', label: 'Gymnastics hall', r: [28, 40, 14, 14] },
+    { to: '/sports/mat-room/', label: 'Mat room', r: [65, 40, 13, 14] },
     { to: '/sports/pool/', label: 'Pool', r: [79, 40, 21, 17] },
     { to: '/sports/tennis/', label: 'Racket courts', r: [57, 64, 33, 14] },
     { to: '/sports/mountain/', label: 'The mountain', r: [22, 17, 78, 13] },
+    { to: '/sports/water/', label: 'The waterfront', r: [1, 40, 26, 11] },
+    { to: '/sports/outdoors/', label: 'Golf course & trails', r: [93, 64, 7, 14] },
   ], edges: [
     { to: '/sports/diamond/', label: 'The diamond', side: 'left', y: 24 },
-    { to: '/sports/outdoors/', label: 'Golf course & trails', side: 'left', y: 31 },
-    { to: '/sports/water/', label: 'The waterfront', side: 'right', y: 18 },
     { to: '/sports/ice-rink/', label: 'Ice rink', side: 'right', y: 25 },
-    { to: '/sports/gymnastics/', label: 'Gymnastics hall', side: 'right', y: 32 },
-    { to: '/sports/mat-room/', label: 'Mat room', side: 'right', y: 39 },
   ] },
   '/coaches/': { scene: 'office', name: "Coach's office", fx: 0.45, spots: [
     { to: '/sports/court/', label: 'Down to the court', r: [28, 3, 45, 50] },
