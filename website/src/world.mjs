@@ -99,17 +99,17 @@ export const PLACES = {
     { to: '/safety/', label: "Athletic trainer's room", side: 'right', y: 32 },
   ] },
   '/sports/ice-rink/': { spots: [toCampus([9, 10, 90, 28])] },
-  '/sports/field/': { spots: [toCampus([0, 0, 55, 30]), { to: '/parents/', label: 'The stands', r: [57, 20, 43, 32] }] },
-  '/sports/track/': { spots: [toCampus([0, 0, 60, 30]), { to: '/sports/court/', label: 'Gym hall', r: [65, 25, 35, 25] }] },
+  '/sports/field/': { spots: [toCampus([0, 0, 55, 30]), { to: '/sports/mountain/', label: 'The mountain', r: [18, 26, 24, 8] }, { to: '/parents/', label: 'The stands', r: [57, 20, 43, 32] }] },
+  '/sports/track/': { spots: [toCampus([0, 0, 60, 30]), { to: '/sports/field/', label: 'Stadium field', r: [0, 30, 28, 16] }, { to: '/sports/mountain/', label: 'The mountain', r: [20, 22, 30, 8] }, { to: '/sports/court/', label: 'Gym hall', r: [65, 25, 35, 25] }] },
   '/sports/pool/': { spots: [toCampus([0, 0, 65, 48])] },
-  '/sports/tennis/': { spots: [toCampus([0, 0, 100, 26])] },
+  '/sports/tennis/': { spots: [toCampus([0, 0, 50, 26]), { to: '/sports/mountain/', label: 'The mountain', r: [50, 22, 40, 10] }] },
   '/sports/gymnastics/': { spots: [toCampus([0, 0, 35, 55])] },
   '/sports/mat-room/': { spots: [toCampus([65, 18, 35, 22])] },
   '/sports/weight-room/': { spots: [{ to: '/sports/field/', label: 'Out to the field', r: [9, 16, 52, 42] }, { to: '/features/', label: 'How the app trains you', r: [66, 0, 34, 95] }] },
-  '/sports/diamond/': { spots: [toCampus([30, 0, 70, 25])] },
-  '/sports/water/': { spots: [toCampus([45, 18, 55, 35])] },
+  '/sports/diamond/': { spots: [toCampus([30, 0, 40, 25]), { to: '/sports/mountain/', label: 'The mountain', r: [50, 24, 45, 10] }] },
+  '/sports/water/': { spots: [toCampus([75, 20, 25, 30]), { to: '/sports/mountain/', label: 'The mountain', r: [35, 18, 35, 14] }] },
   '/sports/mountain/': { spots: [toCampus([0, 0, 70, 28])] },
-  '/sports/outdoors/': { spots: [toCampus([0, 0, 70, 30])] },
+  '/sports/outdoors/': { spots: [toCampus([0, 0, 40, 30]), { to: '/sports/mountain/', label: 'The mountain', r: [20, 22, 40, 12] }] },
 };
 for (const v of VENUES) Object.assign(PLACES[v.path], { scene: v.id, name: v.short, fx: PLACES[v.path].fx ?? 0.5 });
 

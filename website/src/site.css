@@ -377,15 +377,16 @@ main { overflow-x: clip; }
   min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end;
   padding: 120px 0 clamp(40px, 9vh, 104px);
   background:
-    linear-gradient(to top, var(--bg) 0%, rgba(3, 3, 4, .86) 20%, rgba(3, 3, 4, .38) 44%, rgba(3, 3, 4, 0) 66%),
-    linear-gradient(to right, rgba(3, 3, 4, .62) 0%, rgba(3, 3, 4, .3) 34%, rgba(3, 3, 4, 0) 58%);
+    linear-gradient(to top, var(--bg) 0%, rgba(3, 3, 4, .8) 16%, rgba(3, 3, 4, .3) 36%, rgba(3, 3, 4, 0) 54%),
+    linear-gradient(to right, rgba(3, 3, 4, .5) 0%, rgba(3, 3, 4, .2) 30%, rgba(3, 3, 4, 0) 50%);
   pointer-events: none;
 }
 .has-world main > section:first-child :is(a, button, summary, input) { pointer-events: auto; }
 .has-world main > section:first-child .wrap { display: block; }
 .has-world main > section:first-child .wrap > div:first-child, .has-world main > section:first-child .wrap { max-width: var(--wrap); }
-.has-world main > section:first-child .say.xl { font-size: clamp(40px, 5.4vw, 76px); max-width: 15ch; }
-.has-world main > section:first-child .lede { max-width: 540px; }
+.has-world main > section:first-child .say.xl { font-size: clamp(26px, 3.2vw, 46px); max-width: 20ch; }
+.has-world main > section:first-child .lede { font-size: clamp(15px, 1.2vw, 17px); }
+.has-world main > section:first-child .lede { max-width: 460px; }
 .has-world main > section:first-child .stage { display: none; }
 .has-world main > section:first-child.center { text-align: left; }
 .has-world main > section:first-child.center .ctas { justify-content: flex-start; }

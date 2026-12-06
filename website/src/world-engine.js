@@ -62,26 +62,37 @@
     const tags = $$('.world-spots .spot-label');
     tags.forEach((t) => { t.style.setProperty('--dy', '0px'); t.style.setProperty('--dx', '0px'); });
     const hero = $('main > section:first-child');
-    const pad = 8;
-    const blocks = [...(hero ? $$('.say, h1, h2, p, .kicker, .ctas, .btn', hero) : []), ...$$('.site-head, .world-hint, .edge')]
+    const pad = 8, W = document.documentElement.clientWidth, H = innerHeight;
+    const head = $('.site-head');
+    const minTop = (head ? head.getBoundingClientRect().bottom : 0) + pad;
+    const blocks = [...(hero ? $$('.say, h1, h2, p, .kicker, .ctas, .btn', hero) : []), ...$$('.world-hint, .edge')]
       .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
     const hit = (a, b) => a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
     const placed = [];
-    const W = document.documentElement.clientWidth;
-    tags.map((t) => [t, t.getBoundingClientRect()]).sort((a, b) => b[1].top - a[1].top).forEach(([t, r0]) => {
-      // keep the whole tag on screen
-      const dx = r0.left < 12 ? 12 - r0.left : r0.right > W - 12 ? W - 12 - r0.right : 0;
-      t.style.setProperty('--dx', `${Math.round(dx)}px`);
-      const r = { left: r0.left + dx, right: r0.right + dx, top: r0.top, bottom: r0.bottom };
-      let dy = 0;
-      for (let i = 0; i < 40; i++) {
-        const box = { left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy };
-        const b = [...blocks, ...placed].find((o) => hit(box, o));
-        if (!b) break;
-        dy = b.top - pad - r.bottom;
+    // Each tag takes the nearest free spot to its place: on screen, below the
+    // header, clear of the words and of the other tags.
+    const steps = [0];
+    for (let k = 6; k < Math.max(W, H); k += 6) steps.push(-k, k);
+    tags.map((t) => [t, t.getBoundingClientRect()]).sort((a, b) => a[1].top - b[1].top).forEach(([t, r]) => {
+      const w = r.right - r.left, h = r.bottom - r.top;
+      let best = null;
+      for (const dy of steps) {
+        if (best && Math.abs(dy) >= best.cost) break;
+        const top = r.top + dy;
+        if (top < minTop || top + h > H - pad) continue;
+        for (const dx of steps) {
+          const cost = Math.abs(dy) + Math.abs(dx) * 1.4;
+          if (best && cost >= best.cost) break;
+          const left = r.left + dx;
+          if (left < 12 || left + w > W - 12) continue;
+          const box = { left, right: left + w, top, bottom: top + h };
+          if (!blocks.some((o) => hit(box, o)) && !placed.some((o) => hit(box, o))) { best = { dx, dy, cost, box }; break; }
+        }
       }
-      t.style.setProperty('--dy', `${Math.round(dy)}px`);
-      placed.push({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy });
+      if (!best) { const top = Math.max(r.top, minTop); best = { dx: 0, dy: top - r.top, box: { left: r.left, right: r.right, top, bottom: top + h } }; }
+      t.style.setProperty('--dx', `${Math.round(best.dx)}px`);
+      t.style.setProperty('--dy', `${Math.round(best.dy)}px`);
+      placed.push(best.box);
     });
   }
   window.AOS_placeTags = placeTags;
