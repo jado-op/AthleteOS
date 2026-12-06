@@ -12,8 +12,8 @@ public enum BenchmarkUnit: String, Codable, Sendable {
         switch self {
         case .centimeters: Measure.length(cm: value)
         case .seconds: value >= 60 ? Self.minutes(value) : String(format: "%.2f s", value)
-        case .reps: "\(Int(value.rounded()))"
-        case .outOf10: "\(Int(value.rounded()))/10"
+        case .reps: "\(Int(max(-1e9, min(1e9, value.rounded()))))"
+        case .outOf10: "\(Int(max(-1e9, min(1e9, value.rounded()))))/10"
         }
     }
 
@@ -28,9 +28,9 @@ public enum BenchmarkUnit: String, Codable, Sendable {
             if higherIsBetter { return "\(amount) \(better ? "longer" : "shorter")" }
             return "\(amount) \(better ? "faster" : "slower")"
         case .reps:
-            return "\(Int(size.rounded())) \(delta > 0 ? "more" : "fewer")"
+            return "\(Int(max(-1e9, min(1e9, size.rounded())))) \(delta > 0 ? "more" : "fewer")"
         case .outOf10:
-            let n = Int(size.rounded())
+            let n = Int(max(-1e9, min(1e9, size.rounded())))
             return "\(n) \(n == 1 ? "point" : "points") \(delta > 0 ? "higher" : "lower")"
         }
     }
@@ -49,7 +49,7 @@ public enum BenchmarkUnit: String, Codable, Sendable {
     }
 
     private static func minutes(_ seconds: Double) -> String {
-        let s = Int(seconds.rounded())
+        let s = Int(max(-1e9, min(1e9, seconds.rounded())))
         return String(format: "%d:%02d", s / 60, s % 60)
     }
 }

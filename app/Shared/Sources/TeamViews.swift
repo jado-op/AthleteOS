@@ -331,7 +331,7 @@ struct CoachView: View {
                                     .background(AuraTone.game.mark.opacity(0.14), in: Circle())
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(team.name).font(.headline).foregroundStyle(AppTheme.ink)
-                                    Text("\(team.memberCount) athletes · code \(team.code)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                                    Text("\(countedNoun(team.memberCount, "athlete")) · code \(team.code)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").foregroundStyle(AppTheme.secondaryText)
@@ -757,6 +757,8 @@ struct AssignWorkoutSheet: View {
                             Spacer()
                             Button { chosen.remove(at: index) } label: {
                                 Image(systemName: "minus.circle.fill").font(.title3).foregroundStyle(AppTheme.red)
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.pressable)
                             .accessibilityLabel("Remove")

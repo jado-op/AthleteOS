@@ -232,9 +232,9 @@ struct ReflectionSheet: View {
         ZStack {
             page
                 .id(step)
-                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
+                .transition(.asymmetric(insertion: .moving(.move(edge: .trailing).combined(with: .opacity)), removal: .opacity))
         }
-        .sensoryFeedback(Haptics.done, trigger: step == .done)
+        .sensoryFeedback(trigger: step == .done) { _, isDone in isDone ? (painAreas.isEmpty ? Haptics.done : Haptics.attention) : nil }
     }
 
     @ViewBuilder

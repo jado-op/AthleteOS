@@ -218,6 +218,7 @@ struct CompetitionHubView: View {
                 .accessibilityElement(children: .combine)
                 .contentShape(Rectangle())
                 .onTapGesture { editingGame = next }
+                .accessibilityAddTraits(.isButton)
                 .accessibilityAction(named: "Edit") { editingGame = next }
                 // The twin, where it helps: before the game, what your best ones share.
                 if let bestGames {
@@ -376,7 +377,7 @@ struct CompetitionHubView: View {
 
     private var focusSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SpaceSection(number(.focus), "Until the next one") { Text("\(focus.count) things") }
+            SpaceSection(number(.focus), "Until the next one") { Text(countedNoun(focus.count, "thing")) }
             ForEach(Array(focus.enumerated()), id: \.element.id) { index, point in
                 HStack(alignment: .top, spacing: 14) {
                     Text("\(index + 1)")

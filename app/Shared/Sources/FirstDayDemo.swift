@@ -70,6 +70,7 @@ struct FirstDayDemo: View {
         .padding(24)
         .appScreen()
         .task(id: page) {
+            if Motion.reduced || Motion.voiceOver { return }
             try? await Task.sleep(for: .seconds(12))
             if !Task.isCancelled, page < Self.moments.count - 1 { withAnimation { page += 1 } }
         }

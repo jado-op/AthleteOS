@@ -285,7 +285,8 @@ struct TipCard: View {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 24, height: 24)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                         .background(AppTheme.fill, in: Circle())
                 }
                 .buttonStyle(.plain)
@@ -293,7 +294,7 @@ struct TipCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle(padding: 14)
-            .transition(.opacity.combined(with: .move(edge: .top)))
+            .transition(.moving(.opacity.combined(with: .move(edge: .top))))
         }
     }
 }

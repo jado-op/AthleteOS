@@ -442,7 +442,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
                 .shadow(color: Color.white.opacity(isEnabled ? 0.12 : 0), radius: 14, x: 0, y: 4)
                 .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.3)
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
-                .animation(.spring(response: 0.28, dampingFraction: 0.72), value: configuration.isPressed)
+                .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
                 .modifier(PressHaptic(pressed: configuration.isPressed))
         }
     }
@@ -459,13 +459,13 @@ public struct SecondaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .foregroundStyle(Color.white)
             .tint(.white)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 54)
             // A dark glass capsule: readable on black and on a coloured card.
             .background(Color.black.opacity(0.24), in: Capsule())
             .overlay { Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 1) }
             .opacity(configuration.isPressed ? 0.75 : 1)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.72), value: configuration.isPressed)
+            .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
     }
 }
 
@@ -484,7 +484,7 @@ public struct QuietButtonStyle: ButtonStyle {
             .overlay { Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1) }
             .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.72), value: configuration.isPressed)
+            .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
     }
 }
 
@@ -513,6 +513,29 @@ public extension ButtonStyle where Self == QuietButtonStyle {
 /// | Steppers and counters going up / down          | `.increase`/`.decrease` | `up`/`down` |
 ///
 /// Never for decoration, never on a loop, and never success on a pain answer.
+/// Reduce Motion, read where a view has no environment at hand.
+public enum Motion {
+    public static var reduced: Bool {
+        #if os(iOS)
+        UIAccessibility.isReduceMotionEnabled
+        #else
+        false
+        #endif
+    }
+    public static var voiceOver: Bool {
+        #if os(iOS)
+        UIAccessibility.isVoiceOverRunning
+        #else
+        false
+        #endif
+    }
+}
+
+public extension AnyTransition {
+    /// The given movement, or only a fade when Reduce Motion is on.
+    static func moving(_ t: AnyTransition) -> AnyTransition { Motion.reduced ? .opacity : t }
+}
+
 public enum Haptics {
     public static var pick: SensoryFeedback { .selection }
     public static var press: SensoryFeedback { .impact(weight: .light, intensity: 0.7) }
@@ -547,7 +570,7 @@ public struct PressableStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: configuration.isPressed)
+            .animation(.spring(response: 0.3, dampingFraction: 1), value: configuration.isPressed)
     }
 }
 
@@ -1275,12 +1298,12 @@ public enum Measure {
 
     /// A jump or a throw: "47 cm" / "18.5 in".
     public static func length(cm: Double, imperial: Bool = Measure.imperial) -> String {
-        imperial ? "\((cm / 2.54).formatted(.number.precision(.fractionLength(0...1)))) in" : "\(Int(cm.rounded())) cm"
+        imperial ? "\((cm / 2.54).formatted(.number.precision(.fractionLength(0...1)))) in" : "\(Int(max(-1e9, min(1e9, cm.rounded())))) cm"
     }
 
     /// A drill or a sprint: "20 m" / "22 yd".
     public static func distance(m: Double, imperial: Bool = Measure.imperial) -> String {
-        imperial ? "\(Int((m / 0.9144).rounded())) yd" : "\(Int(m.rounded())) m"
+        imperial ? "\(Int(max(-1e9, min(1e9, (m / 0.9144).rounded())))) yd" : "\(Int(max(-1e9, min(1e9, m.rounded())))) m"
     }
 
     /// A body height: "175 cm" / "5 ft 9 in".

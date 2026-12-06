@@ -379,8 +379,11 @@ public struct RingTimer: View {
     let unit: String
     let caption: String
     let size: CGFloat
+    /// A clock running down: the ring moves at an even pace, not in eased steps.
+    let countdown: Bool
 
-    public init(progress: Double, value: String, unit: String = "", caption: String, size: CGFloat = 220) {
+    public init(progress: Double, value: String, unit: String = "", caption: String, size: CGFloat = 220, countdown: Bool = false) {
+        self.countdown = countdown
         self.progress = progress
         self.value = value
         self.unit = unit
@@ -397,7 +400,7 @@ public struct RingTimer: View {
                 .trim(from: 0, to: max(0, min(1, progress)))
                 .stroke(Color.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.easeOut(duration: 0.5), value: progress)
+                .animation(countdown ? .linear(duration: 1) : .easeOut(duration: 0.5), value: progress)
             VStack(spacing: 2) {
                 Text(caption)
                     .font(.subheadline.weight(.semibold))
@@ -424,7 +427,7 @@ struct PillTabBar: View {
             ForEach(items, id: \.title) { item in
                 let selected = selection == item.tab
                 Button {
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) { selection = item.tab }
+                    withAnimation(Motion.reduced ? nil : .snappy(duration: 0.3)) { selection = item.tab }
                 } label: {
                     Image(systemName: item.symbol)
                         .font(.system(size: 19, weight: .semibold))

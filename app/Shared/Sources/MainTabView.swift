@@ -258,6 +258,7 @@ public struct MainTabView: View {
                 await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                 await HeartStore.refresh()
                 await MeasuredSleepStore.backfill()
+                guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
                 HealthWorkoutInbox.importNew(athlete: athlete, context: modelContext)
             }
             workoutContext = WorkoutContext(athlete: athlete, apiClient: apiClient)
@@ -274,12 +275,14 @@ public struct MainTabView: View {
             regenerate()
             await openPendingLink()
             await backUp()
+            guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
             // Keep the offline packs current: newer exercises, cues and
             // animations arrive without re-running setup.
             if !DemoData.isEnabled {
-                for sport in athlete.sports {
-                    await SportPackInstaller.install(slug: sport.sportSlug, context: modelContext)
+                for slug in athlete.sports.map(\.sportSlug) {
+                    await SportPackInstaller.install(slug: slug, context: modelContext)
                 }
+                guard !Task.isCancelled, !athlete.isDeleted, athlete.modelContext != nil else { return }
                 regenerate()
                 await refreshAnimations()
             }

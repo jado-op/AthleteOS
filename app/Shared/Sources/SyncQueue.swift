@@ -38,8 +38,8 @@ public struct SyncQueue {
 
         var succeeded = 0
         var failed = 0
-        for session in pending {
-            let request = APIClient.SyncSessionRequest(
+        func request(for session: Session) -> APIClient.SyncSessionRequest {
+            APIClient.SyncSessionRequest(
                 session: .init(
                     clientId: session.clientId, startedAt: session.startedAt, endedAt: session.endedAt,
                     sessionRPE: session.sessionRPE, minutes: session.minutes,
@@ -54,10 +54,16 @@ public struct SyncQueue {
                     )
                 }
             )
-
+        }
+        for session in pending {
+            // Deleted while an earlier one was on its way (history, log out): skip it.
+            guard !session.isDeleted, session.modelContext != nil else { continue }
+            let sent = request(for: session)
             do {
-                try await apiClient.syncSession(request, sessionToken: token)
-                session.syncedAt = .now
+                try await apiClient.syncSession(sent, sessionToken: token)
+                guard !session.isDeleted, session.modelContext != nil else { continue }
+                // Edited while it was on its way: it stays pending and goes up again.
+                if Self.same(sent, request(for: session)) { session.syncedAt = .now }
                 succeeded += 1
             } catch {
                 failed += 1
@@ -79,16 +85,21 @@ public struct SyncQueue {
 
         var succeeded = 0
         var failed = 0
-        for checkIn in pending {
-            let payload = APIClient.CheckInPayload(
+        func payload(for checkIn: CheckIn) -> APIClient.CheckInPayload {
+            APIClient.CheckInPayload(
                 clientId: checkIn.clientId, date: checkIn.date, sleepQuality: checkIn.sleepQuality,
                 sleepHours: checkIn.sleepHours, soreness: checkIn.soreness, sorenessAreas: checkIn.sorenessAreas,
                 energy: checkIn.energy, stress: checkIn.stress,
                 readinessBand: checkIn.readinessBand?.rawValue, readinessZ: checkIn.readinessZ
             )
+        }
+        for checkIn in pending {
+            guard !checkIn.isDeleted, checkIn.modelContext != nil else { continue }
+            let sent = payload(for: checkIn)
             do {
-                try await apiClient.syncCheckIn(payload, sessionToken: token)
-                checkIn.syncedAt = .now
+                try await apiClient.syncCheckIn(sent, sessionToken: token)
+                guard !checkIn.isDeleted, checkIn.modelContext != nil else { continue }
+                if Self.same(sent, payload(for: checkIn)) { checkIn.syncedAt = .now }
                 succeeded += 1
             } catch {
                 failed += 1
@@ -96,5 +107,13 @@ public struct SyncQueue {
         }
         try? modelContext.save()
         return (succeeded, failed)
+    }
+
+    /// Two payloads say the same thing (an edit in flight makes them differ).
+    private static func same<T: Encodable>(_ a: T, _ b: T) -> Bool {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        guard let x = try? encoder.encode(a), let y = try? encoder.encode(b) else { return false }
+        return x == y
     }
 }

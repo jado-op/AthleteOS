@@ -113,8 +113,7 @@ struct PushUpCard: View {
 
     private func buttons(_ count: Int) -> some View {
         HStack(spacing: 10) {
-            if count > 0 {
-                Button {
+            Button {
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
                         change { $0.remove(on: PushUpStore.today()) }
                     }
@@ -129,10 +128,10 @@ struct PushUpCard: View {
                         .overlay(Capsule().strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
                 }
                 .buttonStyle(.pressable)
-                .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
+                .opacity(count > 0 ? 1 : 0.35)
+                .disabled(count == 0)
                 .accessibilityLabel("Take back 10 push-ups")
                 .accessibilityValue("\(count) today")
-            }
             Button(action: addTen) {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
@@ -149,7 +148,6 @@ struct PushUpCard: View {
             .accessibilityLabel("Add 10 push-ups")
             .accessibilityValue("\(count) today")
         }
-        .animation(reduceMotion ? nil : .snappy(duration: 0.3), value: count > 0)
     }
 
     private func addTen() {

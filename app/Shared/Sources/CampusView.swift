@@ -984,7 +984,7 @@ private struct FeedbackPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // V8: the answer's own colour — green when right, the calm plate when not.
         .background(AuraBackground(correct ? .game : .calm, focus: UnitPoint(x: 0.1, y: 0), radius: 260).ignoresSafeArea(edges: .bottom))
-        .transition(.move(edge: .bottom))
+        .transition(.moving(.move(edge: .bottom)))
     }
 }
 
@@ -1010,7 +1010,7 @@ private struct CampusComplete: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .opacity(appeared ? 1 : 0)
-            .offset(y: appeared ? 0 : 16)
+            .offset(y: appeared || Motion.reduced ? 0 : 16)
             .animation(.spring(response: 0.45, dampingFraction: 0.9), value: appeared)
             Spacer()
             Button("Continue", action: onContinue)

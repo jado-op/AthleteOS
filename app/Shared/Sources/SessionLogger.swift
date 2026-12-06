@@ -53,11 +53,14 @@ public struct SessionLogger {
     /// Workouts left open (a crash, a force-quit, a dead phone), after six
     /// hours: without a set they're removed (never "training"); with sets
     /// they're closed as they were, so the work counts and gets backed up.
+    /// The workout on screen right now (LiveSessionView): never removed as abandoned.
+    public static var openOnScreen: PersistentIdentifier?
+
     public func removeAbandoned(now: Date = .now) {
         let cutoff = now.addingTimeInterval(-6 * 3600)
         let descriptor = FetchDescriptor<Session>(predicate: #Predicate { $0.endedAt == nil && $0.startedAt < cutoff })
         guard let open = try? modelContext.fetch(descriptor) else { return }
-        for session in open {
+        for session in open where session.persistentModelID != Self.openOnScreen {
             if session.sets.isEmpty { modelContext.delete(session) } else { try? close(session) }
         }
         try? modelContext.save()

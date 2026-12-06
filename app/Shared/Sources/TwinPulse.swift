@@ -109,7 +109,7 @@ struct TwinPulseLine: View {
                     Image(systemName: "xmark")
                         .font(.footnote.weight(.bold))
                         .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Dismiss")

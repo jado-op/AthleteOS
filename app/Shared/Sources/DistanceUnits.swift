@@ -32,7 +32,7 @@ public enum DistanceUnits {
     /// The number alone: one decimal under 10, whole above ("5.2", "24").
     public static func number(km: Double, imperial: Bool = DistanceUnits.imperial) -> String {
         let shown = value(km: km, imperial: imperial)
-        return shown < 10 ? String(format: "%.1f", shown) : "\(Int(shown.rounded()))"
+        return shown < 10 ? String(format: "%.1f", shown) : "\(Int(max(-1e9, min(1e9, shown.rounded()))))"
     }
 
     /// "5.2 km" / "3.2 mi".
@@ -44,8 +44,9 @@ public enum DistanceUnits {
     public static func pace(km: Double, minutes: Int, imperial: Bool = DistanceUnits.imperial) -> String? {
         let shown = value(km: km, imperial: imperial)
         guard shown > 0, minutes > 0 else { return nil }
-        let seconds = Int((Double(minutes) * 60 / shown).rounded())
-        guard seconds < 60 * 60 else { return nil }
+        let raw = (Double(minutes) * 60 / shown).rounded()
+        guard raw.isFinite, raw < 60 * 60 else { return nil }
+        let seconds = Int(raw)
         return "\(seconds / 60):\(String(format: "%02d", seconds % 60)) min per \(unit(imperial: imperial))"
     }
 
@@ -53,6 +54,6 @@ public enum DistanceUnits {
     public static func speed(km: Double, minutes: Int, imperial: Bool = DistanceUnits.imperial) -> String? {
         let shown = value(km: km, imperial: imperial)
         guard shown > 0, minutes > 0 else { return nil }
-        return "\(Int((shown / (Double(minutes) / 60)).rounded())) \(imperial ? "mph" : "km/h")"
+        return "\(Int(max(-1e9, min(1e9, (shown / (Double(minutes) / 60)).rounded())))) \(imperial ? "mph" : "km/h")"
     }
 }

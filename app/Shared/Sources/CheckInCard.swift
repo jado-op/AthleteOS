@@ -95,6 +95,8 @@ struct CheckInSheet: View {
     @State private var dayStatus = DayStatusStore.status()
     @State private var showingSafety = false
     @State private var saveCount = 0
+    /// Which way the last step went: Back slides in from the left.
+    @State private var forward = true
     /// Follow-ups on what the athlete told AthleteOS ("You said your legs were
     /// very tired. How do they feel this morning?"): only what can change today's plan.
     @State private var contextQuestions: [ContextQuestion] = AthleteContextStore.questions()
@@ -168,9 +170,9 @@ struct CheckInSheet: View {
         ZStack {
             page
                 .id(step)
-                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
+                .transition(.asymmetric(insertion: .moving(.move(edge: forward ? .trailing : .leading).combined(with: .opacity)), removal: .opacity))
         }
-        .sensoryFeedback(Haptics.done, trigger: saveCount)
+        .sensoryFeedback(trigger: saveCount) { _, _ in hasPain == true ? Haptics.attention : Haptics.done }
         .task {
             canConnectHealth = await HealthKitManager.shared.needsAuthorization()
             await loadHealth()
@@ -414,19 +416,21 @@ struct CheckInSheet: View {
     }
 
     private func next(from current: Step) {
+        forward = true
         if current == .painDetail, saveAfterPain, step == .painDetail {
             save()
             return
         }
         guard step == current, let index = steps.firstIndex(of: current) else { return }
         if index + 1 < steps.count {
-            withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
+            forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
         } else {
             save()
         }
     }
 
     private func back() {
+        forward = false
         if hasSummary, step == steps.first || step == .today || step == .sleepHours || (saveAfterPain && step == .painDetail) {
             saveAfterPain = false
             withAnimation(.easeInOut(duration: 0.2)) { step = .summary }
@@ -612,14 +616,14 @@ struct CheckInSheet: View {
 
     private func edit(from start: Step) {
         saveAfterPain = false
-        withAnimation(.easeInOut(duration: 0.25)) { step = start }
+        forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = start }
     }
 
     /// Confirm: saves straight away — or first asks where it hurts.
     private func confirm() {
         if hasPain == true {
             saveAfterPain = true
-            withAnimation(.easeInOut(duration: 0.25)) { step = .painDetail }
+            forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = .painDetail }
         } else {
             save()
         }
@@ -682,7 +686,7 @@ struct CheckInSheet: View {
         if hasPain != true { TwinPulse.after(athlete, before: twinBefore, input: .checkIn) }
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         saveCount += 1
-        withAnimation(.easeInOut(duration: 0.25)) { step = .result }
+        forward = true; withAnimation(.easeInOut(duration: 0.25)) { step = .result }
     }
 
     // MARK: Result

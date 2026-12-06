@@ -179,6 +179,8 @@ struct TellView: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.body)
                             .foregroundStyle(AppTheme.mutedText)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Forget: \(event.reported.first ?? "")")

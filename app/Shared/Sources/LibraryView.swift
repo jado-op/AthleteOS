@@ -97,7 +97,7 @@ public struct LibraryView: View {
                     if let region {
                         activeRegionRow(region)
                     }
-                    Text("\(filteredItems.count) results")
+                    Text(countedNoun(filteredItems.count, "result"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.secondaryText)
                     if catalogue.itemsBySlug.isEmpty {

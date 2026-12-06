@@ -30,7 +30,7 @@ struct WorkoutLiveActivity: Widget {
                 }
                 Spacer(minLength: 0)
                 if let rest = context.state.restEndsAt, rest > .now {
-                    Text(timerInterval: Date.now...rest, countsDown: true)
+                    Text(timerInterval: min(Date.now, rest)...rest, countsDown: true)
                         .font(.system(size: 32, weight: .bold).monospacedDigit())
                         .frame(width: 96)
                         .multilineTextAlignment(.trailing)
@@ -51,7 +51,7 @@ struct WorkoutLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     if let rest = context.state.restEndsAt, rest > .now {
-                        Text(timerInterval: Date.now...rest, countsDown: true)
+                        Text(timerInterval: min(Date.now, rest)...rest, countsDown: true)
                             .font(.title3.bold().monospacedDigit())
                             .frame(width: 64)
                     } else {
@@ -68,7 +68,7 @@ struct WorkoutLiveActivity: Widget {
                 Image(systemName: "figure.strengthtraining.traditional")
             } compactTrailing: {
                 if let rest = context.state.restEndsAt, rest > .now {
-                    Text(timerInterval: Date.now...rest, countsDown: true)
+                    Text(timerInterval: min(Date.now, rest)...rest, countsDown: true)
                         .monospacedDigit()
                         .frame(width: 44)
                 } else {

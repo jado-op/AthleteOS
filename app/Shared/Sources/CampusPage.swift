@@ -62,7 +62,7 @@ struct CampusAsksSection: View {
             switch part {
             case .ask:
                 if let next {
-                    askCard(next)
+                    ZStack(alignment: .topLeading) { askCard(next) }
                 } else if answeredCount < questions.count {
                     Button("Show the skipped questions") { withAnimation(.easeInOut(duration: 0.2)) { skipped = [] } }
                         .buttonStyle(.secondary)

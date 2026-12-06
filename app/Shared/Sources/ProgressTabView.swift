@@ -584,7 +584,7 @@ struct ProgressTabView: View {
     private var workoutsSection: some View {
         let kinds = SessionKinds.all
         return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("Training history", subtitle: "\(sessions.count) workouts so far.")
+            SectionHeader("Training history", subtitle: "\(countedNoun(sessions.count, "workout")) so far.")
             ForEach(sessions.prefix(3)) { session in
                 let kind = kinds[session.clientId] ?? .gym
                 HStack(spacing: 12) {

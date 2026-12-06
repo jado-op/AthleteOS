@@ -37,7 +37,7 @@ struct WeekBendView: View {
                     }
                     if let undo {
                         Button {
-                            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { undo.action() }
+                            withAnimation(Motion.reduced ? nil : .spring(response: 0.5, dampingFraction: 1)) { undo.action() }
                         } label: {
                             Label(undo.label, systemImage: "arrow.uturn.backward")
                                 .font(.subheadline.weight(.semibold))
@@ -108,7 +108,7 @@ struct WeekBendView: View {
                     Label(change, systemImage: "arrow.triangle.swap")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(AuraTone.training.mark)
-                        .transition(.opacity.combined(with: .move(edge: .leading)))
+                        .transition(.moving(.opacity.combined(with: .move(edge: .leading))))
                 }
             }
             Spacer(minLength: 0)
@@ -180,7 +180,7 @@ struct WeekBendView: View {
         PlanStore.shared.rebuild(for: athlete, announce: false)
         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
         let after = current()
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.85)) {
+        withAnimation(Motion.reduced ? nil : .spring(response: 0.55, dampingFraction: 1)) {
             days = after
             words = describe(after)
             changes = WeekBend.changes(before: before, after: after, event: event, calendar: calendar)

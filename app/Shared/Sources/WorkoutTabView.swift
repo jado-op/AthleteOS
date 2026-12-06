@@ -678,7 +678,8 @@ struct WorkoutTabView: View {
                         .multilineTextAlignment(.leading)
                 }
             }
-            .frame(width: 152, height: 140, alignment: .leading)
+            .frame(width: 152, alignment: .topLeading)
+            .frame(minHeight: 140, alignment: .topLeading)
             .padding(16)
             // Unslop (2026-12-01): today's card above carries the ember; today's tile is one surface step up.
             .background(Color.white.opacity(isToday ? 0.10 : 0.05))

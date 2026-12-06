@@ -632,7 +632,7 @@ struct SharedWorkoutSheet: View {
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     BigFigure("\(workout.estimatedMinutes)", unit: "min", size: 56)
-                    Text("\(workout.items.count) exercises")
+                    Text(countedNoun(workout.items.count, "exercise"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.ink.opacity(0.8))
                 }

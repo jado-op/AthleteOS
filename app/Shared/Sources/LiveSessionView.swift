@@ -26,6 +26,8 @@ public struct LiveSessionView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
+    /// The main button just changed (set → rest, start → done): taps wait half a second.
+    @State private var actionGuardUntil = Date.distantPast
     @State private var session: Session?
     @State private var catalogue = Catalogue()
     @State private var queue: [GeneratedPlannedItem] = []
@@ -150,7 +152,7 @@ public struct LiveSessionView: View {
                     statusCard(current)
                     if editingDose && !allDone && hold == nil {
                         doseControls(current)
-                            .transition(.opacity.combined(with: .move(edge: .top)))
+                            .transition(.moving(.opacity.combined(with: .move(edge: .top))))
                     }
                 }
                 .padding(.horizontal, 20)
@@ -184,7 +186,9 @@ public struct LiveSessionView: View {
         .onChange(of: painHeard) { _, area in
             if area != nil { cancelHold() }
         }
+        .onChange(of: session?.persistentModelID) { _, id in SessionLogger.openOnScreen = id }
         .onDisappear {
+            SessionLogger.openOnScreen = nil
             restTask?.cancel()
             holdTask?.cancel()
             undoTask?.cancel()
@@ -209,7 +213,7 @@ public struct LiveSessionView: View {
                     .background(Color.black.opacity(0.85), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
                     .padding(.top, 64)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(.moving(.move(edge: .top).combined(with: .opacity)))
                     .accessibilityAddTraits(.isStaticText)
             }
         }
@@ -297,8 +301,9 @@ public struct LiveSessionView: View {
                     Text(elapsedText(context.date))
                         .scaledFont(size: 20, weight: .semibold, relativeTo: .title3, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
+                        .accessibilityLabel("Time")
+                        .accessibilityValue(elapsedText(context.date))
                 }
-                .accessibilityLabel("Time")
                 #if os(iOS) && !APP_EXTENSION
                 if voice.isListening {
                     // Only while listening: a small pill, tap to stop.
@@ -325,7 +330,7 @@ public struct LiveSessionView: View {
             if !queue.isEmpty {
                 Button { showingList = true } label: {
                     segments
-                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -386,8 +391,7 @@ public struct LiveSessionView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
-                    .id(current.itemSlug)
-                    .transition(.opacity)
+                    .contentTransition(.opacity)
                 if let note = (done == 0 && restRemaining == 0 && hold == nil ? (targetNote ?? lastTimeNote) : nil) {
                     Text(note)
                         .font(.footnote)
@@ -621,7 +625,7 @@ public struct LiveSessionView: View {
         return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170, padding: 18) {
             HStack(spacing: 18) {
                 RingTimer(progress: reading.total > 0 ? Double(reading.remaining) / Double(reading.total) : 0,
-                          value: LiveSet.clock(reading.remaining), caption: caption, size: 112)
+                          value: LiveSet.clock(reading.remaining), caption: caption, size: 112, countdown: true)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title)
                         .font(.title2.weight(.semibold))
@@ -674,7 +678,7 @@ public struct LiveSessionView: View {
             HStack(spacing: 18) {
                 RingTimer(progress: restTotal > 0 ? Double(restRemaining) / Double(restTotal) : 0,
                           value: String(format: "%d:%02d", restRemaining / 60, restRemaining % 60),
-                          caption: "Rest", size: 112)
+                          caption: "Rest", size: 112, countdown: true)
                 VStack(alignment: .leading, spacing: 6) {
                     // A new best is told here, between sets (W10).
                     if let bestNote {
@@ -951,10 +955,10 @@ public struct LiveSessionView: View {
                 Button { finishWorkout() } label: { HeroCTALabel("Finish workout") }
                     .buttonStyle(.primary)
             } else if restRemaining > 0 {
-                Button("Skip rest") { endRest(silently: true) }
+                Button("Skip rest") { if Date.now >= actionGuardUntil { endRest(silently: true) } }
                     .buttonStyle(.secondary)
             } else if hold != nil {
-                Button { finishHold(at: .now) } label: { HeroCTALabel("Done") }
+                Button { if Date.now >= actionGuardUntil { finishHold(at: .now) } } label: { HeroCTALabel("Done") }
                     .buttonStyle(.primary)
                     .accessibilityHint("Saves the time held so far")
             } else if LiveSet.isTimed(kind: current.dose.kind) {
@@ -1280,6 +1284,7 @@ public struct LiveSessionView: View {
     }
 
     private func startRest(_ duration: Int) {
+        actionGuardUntil = .now.addingTimeInterval(0.5)
         restTask?.cancel()
         // No rest to take (conditioning intervals) or nothing left to do.
         guard duration > 0, !allDone else {
@@ -1332,6 +1337,7 @@ public struct LiveSessionView: View {
     /// Start: the clock runs from now; the first side, "switch sides", the second.
     private func startHold(_ current: GeneratedPlannedItem) {
         guard hold == nil, restRemaining == 0, !allDone else { return }
+        actionGuardUntil = .now.addingTimeInterval(0.5)
         editingDose = false
         let clock = HoldClock(startedAt: .now, seconds: seconds, perSide: current.dose.perSide == true)
         hold = clock
@@ -1360,6 +1366,8 @@ public struct LiveSessionView: View {
     /// The clock ran out, or Done: save what was held and move on as after any set.
     private func finishHold(at date: Date) {
         guard let clock = hold, let current else { return }
+        // A double tap on Start lands here: nothing held yet, nothing saved.
+        guard date.timeIntervalSince(clock.startedAt) >= 1 else { return }
         let held = clock.loggedSeconds(at: date)
         holdTask?.cancel()
         holdTask = nil
@@ -1382,6 +1390,8 @@ public struct LiveSessionView: View {
         undoable = set
         undoTask?.cancel()
         undoTask = Task {
+            // VoiceOver users need longer to reach Undo: it stays until the next set.
+            if Motion.voiceOver { return }
             try? await Task.sleep(for: .seconds(6))
             if Task.isCancelled { return }
             undoable = nil
@@ -1456,6 +1466,7 @@ public struct LiveSessionView: View {
                 start: sessionRef.startedAt, end: sessionRef.endedAt ?? .now,
                 sportSlug: sportSlug, existingId: sessionRef.healthKitWorkoutId
             )
+            guard !sessionRef.isDeleted, sessionRef.modelContext != nil else { return }
             if let id, sessionRef.healthKitWorkoutId == nil {
                 sessionRef.healthKitWorkoutId = id
                 sessionRef.syncedAt = nil
@@ -1784,6 +1795,7 @@ struct RPEPromptView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Effort \(value) of 10: \(description(value))")
+                        .accessibilityAddTraits(rpe == value ? .isSelected : [])
                     }
                 }
                 if let recap {

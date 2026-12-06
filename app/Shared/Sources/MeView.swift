@@ -809,7 +809,7 @@ struct CheckInHistoryView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    ScreenTitle("Check-ins", subtitle: "\(checkIns.count) mornings logged")
+                    ScreenTitle("Check-ins", subtitle: "\(countedNoun(checkIns.count, "morning")) logged")
                     if sorted.isEmpty {
                         Text("No check-ins yet. Your first one takes a few taps on Home.")
                             .font(.subheadline)

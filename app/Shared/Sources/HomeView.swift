@@ -328,15 +328,18 @@ struct HomeView: View {
                         header
                         tellBar
                     }
-                    nowSlot
-                        .id(contentKey)
-                        .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 16)), removal: .opacity))
-                    if loaded { glanceRow }
+                    ZStack(alignment: .topLeading) {
+                        nowSlot
+                            .id(contentKey)
+                            .transition(.asymmetric(insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 16)), removal: .opacity))
+                    }
+                    // Always laid out, so today's plan doesn't jump down when the tiles arrive.
+                    if loaded { glanceRow } else { glanceRow.hidden().accessibilityHidden(true) }
                     dayDetails
                     notices
                     if loaded, status != .concussion, todayPlan.next != .sleep { alsoToday }
                 }
-                .animation(.easeInOut(duration: 0.45), value: contentKey)
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: contentKey)
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 40)
@@ -702,10 +705,10 @@ struct HomeView: View {
                 .glassCapsule()
             }
             .buttonStyle(.pressable)
+            .accessibilityLabel("Today is: \(dayChipTitle). Change what's on today.")
             .fixedSize()
             .layoutPriority(1)
             Spacer(minLength: 4)
-            .accessibilityLabel("Today is: \(dayChipTitle). Change what's on today.")
             searchButton
         }
     }
@@ -1181,10 +1184,17 @@ struct HomeView: View {
     }
 
     private var gameGlance: (value: String, detail: String) {
-        guard let next = AthleteStats.upcomingCompetitions(athlete).first else { return ("None", "Add one in a sentence") }
+        // Same rule as the games hub: a game two hours past its start is over.
+        let usual = UserDefaults.standard.object(forKey: GameTime.usualStartKey) as? Int ?? GameTime.defaultUsualMinutes
+        guard let next = AthleteStats.upcomingCompetitions(athlete).first(where: {
+            GameTime.start($0.date, usualMinutes: usual).addingTimeInterval(2 * 3600) >= .now
+        }) else { return ("None", "Add one in a sentence") }
         let days = AthleteStats.daysUntil(next.date)
         let value = days == 0 ? "Today" : days == 1 ? "Tomorrow" : "\(days) days"
-        return (value, next.date.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
+        // Midnight = no time was said: the day alone, never "12:00 AM".
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: next.date)
+        let untimed = parts.hour == 0 && parts.minute == 0
+        return (value, untimed ? next.date.formatted(.dateTime.weekday(.wide)) : next.date.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
     }
 
     private var weekGlance: (value: String, detail: String) {

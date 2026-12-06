@@ -83,6 +83,6 @@ public enum Performances {
     public static func number(_ value: Double, unit: String) -> String {
         if unit == "s" { return String(format: "%.2f", value) }
         let rounded = (value * 10).rounded() / 10
-        return rounded == rounded.rounded() ? String(Int(rounded)) : String(format: "%.1f", rounded)
+        return rounded == rounded.rounded() ? String(Int(max(-1e9, min(1e9, rounded)))) : String(format: "%.1f", rounded)
     }
 }

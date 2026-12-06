@@ -147,7 +147,7 @@ struct WorkoutCheckSheet: View {
         page
             .animation(.easeInOut(duration: 0.22), value: step)
             .sensoryFeedback(.selection, trigger: rating)
-            .sensoryFeedback(.success, trigger: savedCount)
+            .sensoryFeedback(trigger: savedCount) { _, _ in hurt ? Haptics.attention : Haptics.done }
             .sheet(isPresented: $pickingExercise) {
                 ExercisePickerSheet(catalogue: catalogue, sports: sports) { item in
                     if !exercises.contains(where: { $0.slug == item.slug }) { exercises.append(item) }

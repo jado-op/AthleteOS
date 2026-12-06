@@ -160,13 +160,15 @@ struct SessionEditSheet: View {
 
     static func text(_ value: Double) -> String {
         let rounded = (value * 10).rounded() / 10
-        return rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)
+        return rounded == rounded.rounded() ? String(Int(max(-1e9, min(1e9, rounded)))) : String(rounded)
     }
 
     /// "62,5" and "62.5" both read; empty = not logged.
     static func number(_ text: String) -> Double? {
         let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        return Double(cleaned).map { max(0, $0) }
+        // A typo like 20 nines is not a set: nothing past 100,000 is kept.
+        guard let v = Double(cleaned), v.isFinite, v < 100_000 else { return nil }
+        return max(0, v)
     }
 
     private func field(_ text: Binding<String>, unit: String, decimal: Bool = false) -> some View {
@@ -194,8 +196,8 @@ struct SessionEditSheet: View {
                 modelContext.delete(set)
                 continue
             }
-            let reps = Self.number(row.reps).map { Int($0.rounded()) }
-            let seconds = Self.number(row.seconds).map { Int($0.rounded()) }
+            let reps = Self.number(row.reps).map { Int(min($0, 10_000).rounded()) }
+            let seconds = Self.number(row.seconds).map { Int(min($0, 100_000).rounded()) }
             let kg = Self.number(row.weight).map { unit.kg(from: $0) }
             let weightChanged = abs((kg ?? -1) - (set.weightKg ?? -1)) > 0.05
             if set.reps != reps {
