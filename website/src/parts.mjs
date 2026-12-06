@@ -33,7 +33,7 @@ const placeName = (p) => PLACES[p]?.name ?? '';
 export function worldStage(path) {
   const place = PLACES[path];
   if (!place?.scene) return '';
-  const spots = place.spots.map((s) => `<a class="spot" href="${s.to}" style="--x:${s.r[0]}%;--y:${s.r[1]}%;--w:${s.r[2]}%;--h:${s.r[3]}%"><span class="spot-label">${esc(s.label)}<i aria-hidden="true">→</i></span></a>`).join('');
+  const spots = place.spots.map((s, i) => `<a class="spot" href="${s.to}" style="--x:${s.r[0]}%;--y:${s.r[1]}%;--w:${s.r[2]}%;--h:${s.r[3]}%;--i:${i}"><span class="spot-label">${esc(s.label)}<i aria-hidden="true">→</i></span></a>`).join('');
   return `<div class="world" data-scene="${place.scene}" style="--fx:${place.fx}">
   <div class="world-frame">
     <img class="world-still" src="/assets/world/${place.scene}.png" alt="" width="252" height="168" fetchpriority="high">

@@ -55,6 +55,21 @@
 
   const world = $('.world');
   wireSpots(document);
+
+  // First visit: say once how to get around.
+  if (world && $('.spot', world)) {
+    let seen = false;
+    try { seen = localStorage.getItem('aos-world-hint') === '1'; } catch (e) { seen = true; }
+    if (!seen) {
+      const hint = document.createElement('p');
+      hint.className = 'world-hint';
+      hint.textContent = matchMedia('(hover: none)').matches ? 'Tap a marked place to walk there' : 'Click a marked place to walk there';
+      world.append(hint);
+      const gone = () => { hint.classList.add('gone'); try { localStorage.setItem('aos-world-hint', '1'); } catch (e) { /* private mode */ } };
+      setTimeout(gone, 9000);
+      document.addEventListener('click', (e) => { if (e.target.closest('.spot, .map-place')) gone(); });
+    }
+  }
   if (!world || still || !DATA) return;
 
   // ---------------------------------------------------------------- WebGL
