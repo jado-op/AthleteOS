@@ -393,25 +393,32 @@ public enum GymAdvisor {
         } else if let own = focus.regions.first, history.daysSince[own] == nil {
             parts.append("\(own.title) not trained in two weeks")
         }
-        if let legsNote { parts.append(legsNote.prefix(1).lowercased() + legsNote.dropFirst()) }
-        if let region = focus.regions.first(where: history.stalledRegions.contains) { parts.append("\(region.title) stalled — new angle on it") }
+        var notes: [String] = []
+        if let legsNote { notes.append(legsNote) }
+        if let region = focus.regions.first(where: history.stalledRegions.contains) { notes.append("\(region.title) stalled — new angle on it") }
         if day.daysToNextGame == 2, notToday[.lower] == nil {
-            parts.append(focus.regions.contains(.lower) ? "\(day.event) in two days, so legs stay short and light" : "\(day.event) in two days, legs stay fresh")
+            notes.append(focus.regions.contains(.lower) ? "\(day.event) in two days, so legs stay short and light" : "\(day.event) in two days, legs stay fresh")
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
-            parts.append("a week without heavy legs is when strength starts to fade in season")
+            notes.append("a week without heavy legs is when strength starts to fade in season")
         }
         if focus.regions.contains(.upper), history.sides.pullBehind {
             let sides = history.sides
-            parts.append("pulling first: \(sides.push) pushing sets this week, \(sides.pull) pulling")
+            notes.append("pulling first: \(sides.push) pushing sets this week, \(sides.pull) pulling")
         }
         for region in [GymRegion.lower, .upper] where focus.regions.contains(region) && full.contains(region) {
             if let top = WeekBalance.fullest(region, in: history.groupSets) {
-                parts.append("\(top.group.name) already had \(top.sets) hard sets this week, so the extras stay short")
+                notes.append("\(top.group.name) already had \(top.sets) hard sets this week, so the extras stay short")
             }
         }
-        if let sleepNote { parts.append(sleepNote) }
-        if parts.isEmpty { return sentence + "." }
-        return sentence + ": " + parts.joined(separator: ", ") + "."
+        if let sleepNote { notes.append(sleepNote) }
+        // One short sentence per note, not one long run-on line.
+        let tail = notes.map { (note: String) -> String in
+            let first = note.prefix(1).uppercased()
+            let end = note.hasSuffix(".") ? "" : "."
+            return " " + first + String(note.dropFirst()) + end
+        }.joined()
+        if parts.isEmpty { return sentence + "." + tail }
+        return sentence + ": " + parts.joined(separator: ", ") + "." + tail
     }
 }
 
