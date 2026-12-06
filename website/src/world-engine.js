@@ -60,14 +60,19 @@
   // headline, the text or another tag moves up until it is clear.
   function placeTags() {
     const tags = $$('.world-spots .spot-label');
-    tags.forEach((t) => t.style.setProperty('--dy', '0px'));
+    tags.forEach((t) => { t.style.setProperty('--dy', '0px'); t.style.setProperty('--dx', '0px'); });
     const hero = $('main > section:first-child');
     const pad = 8;
     const blocks = [...(hero ? $$('.say, h1, h2, p, .kicker, .ctas, .btn', hero) : []), ...$$('.site-head, .world-hint, .edge')]
       .map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
     const hit = (a, b) => a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
     const placed = [];
-    tags.map((t) => [t, t.getBoundingClientRect()]).sort((a, b) => b[1].top - a[1].top).forEach(([t, r]) => {
+    const W = document.documentElement.clientWidth;
+    tags.map((t) => [t, t.getBoundingClientRect()]).sort((a, b) => b[1].top - a[1].top).forEach(([t, r0]) => {
+      // keep the whole tag on screen
+      const dx = r0.left < 12 ? 12 - r0.left : r0.right > W - 12 ? W - 12 - r0.right : 0;
+      t.style.setProperty('--dx', `${Math.round(dx)}px`);
+      const r = { left: r0.left + dx, right: r0.right + dx, top: r0.top, bottom: r0.bottom };
       let dy = 0;
       for (let i = 0; i < 40; i++) {
         const box = { left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy };

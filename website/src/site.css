@@ -404,7 +404,7 @@ main { overflow-x: clip; }
   display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
   padding: 7px 11px 7px 9px; border-radius: 9px; background: rgba(11, 11, 18, .86); border: 1px solid rgba(251, 122, 53, .55);
   color: var(--ink); font: 600 14px/1 var(--font); letter-spacing: -0.01em; box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
-  translate: 0 var(--dy, 0px);
+  translate: var(--dx, 0px) var(--dy, 0px);
   pointer-events: auto; transition: background-color .16s ease-out, color .16s ease-out, transform .2s cubic-bezier(0.23, 1, 0.32, 1);
 }
 .spot-label::before { content: ""; width: 6px; height: 6px; background: #fb7a35; flex: none; }

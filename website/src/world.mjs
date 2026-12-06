@@ -57,7 +57,7 @@ export const PLACES = {
   ] },
   '/sports/': { scene: 'campus', name: 'Campus', fx: 0.5, spots: [
     { to: '/sports/field/', label: 'Stadium field', r: [2, 52, 44, 12] },
-    { to: '/sports/track/', label: 'Track', r: [0, 64, 52, 9] },
+    { to: '/sports/track/', label: 'Track', r: [47, 54, 10, 8] },
     { to: '/sports/court/', label: 'Gym hall', r: [44, 36, 18, 18] },
     { to: '/sports/gymnastics/', label: 'Gymnastics hall', r: [28, 40, 14, 14] },
     { to: '/sports/mat-room/', label: 'Mat room', r: [65, 40, 13, 14] },
