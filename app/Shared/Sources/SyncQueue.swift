@@ -110,10 +110,8 @@ public struct SyncQueue {
     }
 
     /// Two payloads say the same thing (an edit in flight makes them differ).
-    private static func same<T: Encodable>(_ a: T, _ b: T) -> Bool {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        guard let x = try? encoder.encode(a), let y = try? encoder.encode(b) else { return false }
-        return x == y
+    /// Their full printed form holds every field, sets included.
+    private static func same<T>(_ a: T, _ b: T) -> Bool {
+        String(reflecting: a) == String(reflecting: b)
     }
 }
