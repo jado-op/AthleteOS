@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { PRIVACY_BODY, SUPPORT_BODY, TERMS_BODY, UPDATED } from '../backend/src/routes/legal.js';
 import { SITE, layout } from './src/parts.mjs';
 import * as pages from './src/pages.mjs';
+import { SPORT_VENUE, worldScript } from './src/world.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, 'src');
@@ -23,11 +24,22 @@ fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
 fs.cpSync(path.join(src, 'assets'), path.join(dist, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(src, 'site.css'), path.join(dist, 'assets/site.css'));
 fs.copyFileSync(path.join(src, 'site.js'), path.join(dist, 'assets/site.js'));
+fs.copyFileSync(path.join(src, 'world-engine.js'), path.join(dist, 'assets/world-engine.js'));
+fs.writeFileSync(path.join(dist, 'assets/world.js'), worldScript());
+
+// Every sport trains somewhere on the campus, exactly once.
+{
+  const placed = Object.values(SPORT_VENUE).flat();
+  const missing = pages.SPORTS.filter((s) => !placed.includes(s));
+  const twice = placed.filter((s, i) => placed.indexOf(s) !== i);
+  const unknown = placed.filter((s) => !pages.SPORTS.includes(s));
+  if (missing.length || twice.length || unknown.length) throw new Error(`sport venues: missing ${missing} twice ${twice} unknown ${unknown}`);
+}
 fs.copyFileSync(path.join(src, 'favicon.svg'), path.join(dist, 'favicon.svg'));
 fs.copyFileSync(path.join(src, 'favicon.ico'), path.join(dist, 'favicon.ico'));
 
 const version = crypto.createHash('sha256')
-  .update(fs.readFileSync(path.join(src, 'site.css'))).update(fs.readFileSync(path.join(src, 'site.js')))
+  .update(fs.readFileSync(path.join(src, 'site.css'))).update(fs.readFileSync(path.join(src, 'site.js'))).update(fs.readFileSync(path.join(src, 'world-engine.js'))).update(worldScript())
   .digest('hex').slice(0, 10);
 
 // The backend's legal text links relatively ("support", "support/messages");
@@ -48,7 +60,7 @@ const legalPage = (pathName, title, description, body) => ({
 });
 
 const all = [
-  pages.home, pages.features, pages.coaches, pages.parents, pages.safety, pages.pricing, pages.sports, pages.notFound, pages.open,
+  pages.home, pages.features, pages.coaches, pages.parents, pages.safety, pages.pricing, pages.sports, ...pages.venuePages, pages.notFound, pages.open,
   legalPage('/privacy/', 'Privacy Policy', 'How AthleteOS handles data: the minimum needed, no ads, no tracking, nothing sold, and deletion at any time.', PRIVACY_BODY),
   legalPage('/terms/', 'Terms of Use', 'The terms for using AthleteOS, its subscriptions and its community rules.', TERMS_BODY),
   legalPage('/support/', 'Support', 'Get help with AthleteOS: common questions and a form to contact us.', SUPPORT_BODY),

@@ -1,4 +1,5 @@
 import { APP_STORE, DASHBOARD, TESTFLIGHT, appStoreButton, phoneShot } from './parts.mjs';
+import { SPORT_VENUE, VENUES } from './world.mjs';
 
 export const SPORTS = ['Archery', 'Badminton', 'Baseball', 'Basketball', 'BMX', 'Boccia', 'Bowling', 'Climbing', 'Color Guard', 'Competitive Dance / Drill', 'Competitive Cheer / Spirit', 'Cross Country', 'Strength & Conditioning Team', 'Cycling', 'Disc Golf', 'Equestrian', 'Esports (Physical Conditioning)', 'Fencing', 'Field Hockey', 'Flag Football', 'Football', 'Goalball', 'Golf', 'Gymnastics', 'Ice Hockey', 'Indoor Track & Field', 'Judo', 'Lacrosse', 'Marching Band (Physical Conditioning)', 'Mountain Biking', 'Netball', 'Orienteering', 'Pickleball', 'Powerlifting', 'Racquetball', 'Rifle', 'Rowing / Crew', 'Rugby', 'Sailing', 'Skateboarding', 'Skiing', 'Snowboarding', 'Soccer', 'Softball', 'Spikeball (Roundnet)', 'Squash', 'Step / Dance Team', 'Surfing', 'Swimming', 'Table Tennis', 'Team Handball', 'Tennis', 'Track & Field', 'Triathlon', 'Ultimate (Frisbee)', 'Unified Sports', 'Volleyball', 'Water Polo', 'Weightlifting', 'Wrestling'];
 
@@ -494,14 +495,45 @@ export const sports = {
 <section class="page-hero"><div class="wrap">
   <p class="kicker"><i class="dot game"></i>Sports</p>
   ${say('xl', '<b>60 sports.</b> Yours too.', 'h1')}
-  <p class="lede">Each with its drills, formats and positions, in its own words, and a plan built around how that sport stresses the body. 29 have a researched guide.</p>
+  <p class="lede">Each with its drills, formats and positions, in its own words, and a plan built around how that sport stresses the body. Pick a place on the campus.</p>
 </div></section>
 <section class="band tight" style="padding-top:16px"><div class="wrap">
+  <div class="venues">${VENUES.map((v) => `<a class="venue reveal" href="${v.path}"><img src="/assets/world/${v.id}.png" alt="" width="252" height="168" loading="lazy"><span class="venue-name">${v.short}</span><span class="venue-sports">${SPORT_VENUE[v.id].map(esc).join(' · ')}</span></a>`).join('')}</div>
+</div></section>
+<section class="band tight"><div class="wrap">
+  <div class="head reveal">${say('m', '<b>Every sport,</b> A to Z.')}</div>
   <div class="sports reveal">${SPORTS.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
   <p class="faint" style="margin-top:28px">Content not yet reviewed by an expert is marked as a draft in the app.</p>
 </div></section>
 ${cta()}`,
 };
+
+// ---------------------------------------------------------------- One page per venue
+const others = (id) => VENUES.filter((v) => v.id !== id);
+export const venuePages = VENUES.map((v) => {
+  const list = SPORT_VENUE[v.id];
+  const names = list.length === 1 ? list[0] : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  return {
+    path: v.path,
+    title: `${v.short}: ${list.length === 1 ? list[0] : `${list.length} sports`}`,
+    description: `AthleteOS plans training for ${names}: drills of your own sport and position, built around your practice, games and school week.`,
+    body: `
+<section class="page-hero"><div class="wrap">
+  <p class="kicker"><i class="dot game"></i><a class="textlink" href="/sports/">Sports</a> · ${v.short}</p>
+  ${say('xl', v.line, 'h1')}
+  <p class="lede">${list.length === 1 ? `${esc(list[0])} plans hold` : 'Plans for every sport here hold'} general exercises plus drills of your own sport and position, and bend around your practice and games.</p>
+  <div class="ctas">${appStoreButton()}</div>
+</div></section>
+<section class="band tight" style="padding-top:16px"><div class="wrap">
+  <div class="sports reveal">${list.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+</div></section>
+<section class="band tight"><div class="wrap">
+  <div class="head reveal">${say('m', '<b>Other places</b> on the campus.')}</div>
+  <div class="venues small">${others(v.id).map((o) => `<a class="venue reveal" href="${o.path}"><img src="/assets/world/${o.id}.png" alt="" width="252" height="168" loading="lazy"><span class="venue-name">${o.short}</span></a>`).join('')}</div>
+</div></section>
+${cta()}`,
+  };
+});
 
 // ---------------------------------------------------------------- 404
 export const notFound = {

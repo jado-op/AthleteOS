@@ -364,6 +364,14 @@ Reading files, CI logs or the GitHub API needs no lock.
   `/root/.config/athleteos/apple-team-id` — never in the repo); without the app `/open/` sends people to the TestFlight beta.
   Deploy: `sudo sh website/deploy.sh` on the server (also installs the vhost when it changed). App Store listing:
   `tools/metadata/v8.json` via `asc-metadata-edit` (subtitle and URLs included).
+- Website world (owner, 2026-12-06: "anime in pixel art… click on the door to the gym and then going to the gym… like a video
+  game, the camera flies into the new spot"): every page is a place in one sports building/campus, drawn as dusk pixel art
+  (scenes generated from the owner's prompts, then `website/art/pixelize.py` → `cleanup.py` → `depth.py` → `world.py`; real
+  252 × 168 pixels + a depth map in `src/assets/world/`). `src/world.mjs` is the map: page → scene, its doors (`spots`, % rects),
+  sport → venue (all 60 exactly once, checked by the build), one page per venue (`/sports/<venue>/`). `src/world-engine.js`:
+  WebGL depth parallax, hover label + ember corners on a door, click = the camera flies into it and the next place morphs in
+  without a reload (history works, every URL is a real page), 8 fps sprite effects (twinkling lights, dust in sun shafts, water
+  glints); Map button = every place. Reduce Motion / no WebGL: the still picture and plain links.
 
 ## Design (V7, owner 2026-11-18: "space", done smart — superseded by V8)
 - Deep space, not decoration: `AppBackground` is a quiet seeded starfield (`Starfield`) with two

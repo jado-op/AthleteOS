@@ -1,6 +1,8 @@
 // Shared pieces of the AthleteOS website: layout, icons and the frames for
 // real screenshots of the app (no stock art, no drawn mockups).
 
+import { MAP, PLACES } from './world.mjs';
+
 export const SITE = 'https://athleteos.lejacob.dev';
 export const APP_STORE = 'https://apps.apple.com/app/id6814844837';
 export const DASHBOARD = '/coach/';
@@ -25,7 +27,35 @@ const NAV = [
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+// ---------- The world: the page's place, its doors, the map ----------
+const placeName = (p) => PLACES[p]?.name ?? '';
+
+export function worldStage(path) {
+  const place = PLACES[path];
+  if (!place?.scene) return '';
+  const spots = place.spots.map((s) => `<a class="spot" href="${s.to}" style="--x:${s.r[0]}%;--y:${s.r[1]}%;--w:${s.r[2]}%;--h:${s.r[3]}%"><span class="spot-label">${esc(s.label)}<i aria-hidden="true">→</i></span></a>`).join('');
+  return `<div class="world" data-scene="${place.scene}" style="--fx:${place.fx}">
+  <div class="world-frame">
+    <img class="world-still" src="/assets/world/${place.scene}.png" alt="" width="252" height="168" fetchpriority="high">
+    <nav class="world-spots" aria-label="Doors from here">${spots}</nav>
+  </div>
+</div>`;
+}
+
+function mapDialog() {
+  const card = (p) => {
+    const place = PLACES[p];
+    return `<a class="map-place" href="${p}"><img src="/assets/world/${place.scene}.png" alt="" width="252" height="168" loading="lazy"><span>${esc(place.name)}</span></a>`;
+  };
+  return `<dialog class="map" id="map" aria-label="Map">
+  <div class="map-head"><p class="say m"><span></span>Where to?</p><button class="map-close" type="button" aria-label="Close map">×</button></div>
+  ${MAP.map(([title, paths]) => `<h2 class="map-group">${title}</h2><div class="map-grid">${paths.map(card).join('')}</div>`).join('')}
+</dialog>`;
+}
+
+
 export function layout({ path, title, description, body, ogTitle, noindex = false, head = '' }) {
+  const stage = worldStage(path);
   const fullTitle = path === '/' ? title : `${title} — AthleteOS`;
   const canonical = `${SITE}${path === '/404.html' ? '/' : path}`;
   const nav = NAV.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
@@ -58,17 +88,21 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <script>document.documentElement.classList.add('js', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'motion')</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'AthleteOS', operatingSystem: 'iOS', applicationCategory: 'HealthApplication', url: SITE, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })}</script>
 ${head}</head>
-<body>
+<body${stage ? ' class="has-world"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="bar">
     <a class="logo" href="/" aria-label="AthleteOS home">${LOGO}<span>AthleteOS</span></a>
+    <span class="place" aria-live="polite">${esc(placeName(path))}</span>
     <nav class="menu" aria-label="Main">${nav}</nav>
+    <button class="btn small map-open" type="button" aria-haspopup="dialog" aria-controls="map">Map</button>
     <a class="btn small primary" href="${APP_STORE}" rel="noopener">Get the app</a>
     <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav"><span></span></button>
   </div>
 </header>
 <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">${nav}<a href="${DASHBOARD}">Coach dashboard</a><a class="btn primary" href="${APP_STORE}" rel="noopener">Get AthleteOS</a></nav>
+${stage}
+${mapDialog()}
 <main id="main">
 ${body}
 </main>
@@ -94,6 +128,8 @@ ${body}
 <script src="/assets/vendor/gsap.min.js" defer></script>
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/site.js?v=__V__" defer></script>
+<script src="/assets/world.js?v=__V__" defer></script>
+<script src="/assets/world-engine.js?v=__V__" defer></script>
 </body>
 </html>
 `;

@@ -15,41 +15,63 @@
   $$('.mobile-nav a').forEach((a) => a.addEventListener('click', close));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
-  // Reveal once: blocks fade up as they come in.
-  const items = $$('.reveal');
-  if (!('IntersectionObserver' in window) || root.classList.contains('still')) {
-    items.forEach((el) => el.classList.add('in'));
-  } else {
-    const io = new IntersectionObserver((entries) => {
+  // Reveal once: blocks fade up as they come in. Runs again for every page the
+  // world swaps in (world-engine.js calls window.AOS.init()).
+  let io = null;
+  function reveal() {
+    const items = $$('main .reveal');
+    if (!('IntersectionObserver' in window) || root.classList.contains('still')) {
+      items.forEach((el) => el.classList.add('in'));
+      return;
+    }
+    if (io) io.disconnect();
+    io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
     items.forEach((el, i) => { el.style.transitionDelay = `${(i % 4) * 50}ms`; io.observe(el); });
   }
+  reveal();
+  window.AOS = {
+    init() {
+      reveal();
+      if (setup.done) { window.ScrollTrigger.getAll().forEach((t) => t.kill()); scenes(); }
+    },
+  };
 
   if (!root.classList.contains('motion')) return;
-  addEventListener('DOMContentLoaded', scenes);
-  if (document.readyState !== 'loading') scenes();
+  addEventListener('DOMContentLoaded', setup);
+  if (document.readyState !== 'loading') setup();
 
-  function scenes() {
-    if (scenes.done) return; scenes.done = true;
+  function setup() {
+    if (setup.done) return;
     const { gsap, ScrollTrigger, Lenis } = window;
     if (!gsap || !ScrollTrigger) { root.classList.replace('motion', 'still'); return; }
+    setup.done = true;
     gsap.registerPlugin(ScrollTrigger);
-    const phone = () => innerWidth <= 820;
-
     // Smooth scrolling, kept in step with ScrollTrigger; in-page links glide.
     if (Lenis) {
       const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+      window.AOS.lenis = lenis;
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
-      $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
-        const el = $(a.getAttribute('href'));
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href^="#"]');
+        const id = a && a.getAttribute('href');
+        const el = id && id.length > 1 && $(id);
         if (!el) return;
         e.preventDefault();
         lenis.scrollTo(el, { offset: -80, duration: 1.4 });
-      }));
+      });
     }
+    addEventListener('load', () => ScrollTrigger.refresh());
+    if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+    scenes();
+  }
+
+  function scenes() {
+    const { gsap, ScrollTrigger } = window;
+    const phone = () => innerWidth <= 820;
 
     // Split a sentence into words, keeping each word's own tone (white or dimmed).
     const words = (el) => {
@@ -69,7 +91,7 @@
     };
 
     // Hero: the headline rises word by word; the phone tips up flat, then drifts as you scroll on.
-    const hero = $('.hero');
+    const hero = document.body.classList.contains('has-world') ? null : $('.hero');
     if (hero) {
       const h1 = $('h1', hero);
       if (h1) {
@@ -140,7 +162,6 @@
       gsap.fromTo(a, { scale: 0.9, borderRadius: 48 }, { scale: 1, borderRadius: 32, ease: 'none', scrollTrigger: { trigger: a, start: 'top bottom', end: 'top 45%', scrub: 1 } });
     });
 
-    addEventListener('load', () => ScrollTrigger.refresh());
-    document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+    ScrollTrigger.refresh();
   }
 })();
