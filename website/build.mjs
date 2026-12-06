@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { PRIVACY_BODY, SUPPORT_BODY, TERMS_BODY, UPDATED } from '../backend/src/routes/legal.js';
 import { SITE, layout } from './src/parts.mjs';
 import * as pages from './src/pages.mjs';
-import { SPORT_VENUE, worldScript } from './src/world.mjs';
+import { SPORT_VENUE, worldScript, unreachable } from './src/world.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.join(here, 'src');
@@ -34,6 +34,11 @@ fs.writeFileSync(path.join(dist, 'assets/world.js'), worldScript());
   const twice = placed.filter((s, i) => placed.indexOf(s) !== i);
   const unknown = placed.filter((s) => !pages.SPORTS.includes(s));
   if (missing.length || twice.length || unknown.length) throw new Error(`sport venues: missing ${missing} twice ${twice} unknown ${unknown}`);
+}
+// Every place can be walked to from the campus.
+{
+  const lost = unreachable();
+  if (lost.length) throw new Error(`places nobody can walk to: ${lost}`);
 }
 fs.copyFileSync(path.join(src, 'favicon.svg'), path.join(dist, 'favicon.svg'));
 fs.copyFileSync(path.join(src, 'favicon.ico'), path.join(dist, 'favicon.ico'));

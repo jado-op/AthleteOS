@@ -67,7 +67,7 @@
       world.append(hint);
       const gone = () => { hint.classList.add('gone'); try { localStorage.setItem('aos-world-hint', '1'); } catch (e) { /* private mode */ } };
       setTimeout(gone, 9000);
-      document.addEventListener('click', (e) => { if (e.target.closest('.spot, .map-place')) gone(); });
+      document.addEventListener('click', (e) => { if (e.target.closest('.spot, .edge, .map-place')) gone(); });
     }
   }
   if (!world || still || !DATA) return;
@@ -399,6 +399,8 @@ void main(){
     main.replaceWith(nmain);
     const spots = $('.world-spots', world), nspots = $('.world-spots', doc);
     if (spots && nspots) { spots.replaceWith(nspots); wireSpots(world); }
+    const edges = $('.world-edges'), nedges = $('.world-edges', doc);
+    if (edges && nedges) edges.replaceWith(nedges);
     hoverRect = null;
     document.title = doc.title;
     const desc = $('meta[name="description"]'), ndesc = $('meta[name="description"]', doc);

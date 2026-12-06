@@ -34,12 +34,14 @@ export function worldStage(path) {
   const place = PLACES[path];
   if (!place?.scene) return '';
   const spots = place.spots.map((s, i) => `<a class="spot" href="${s.to}" style="--x:${s.r[0]}%;--y:${s.r[1]}%;--w:${s.r[2]}%;--h:${s.r[3]}%;--i:${i}"><span class="spot-label">${esc(s.label)}<i aria-hidden="true">→</i></span></a>`).join('');
+  const edges = (place.edges ?? []).map((e) => `<a class="edge ${e.side}" href="${e.to}" style="--ey:${e.y}%">${e.side === 'left' ? '<i aria-hidden="true">←</i>' : ''}${esc(e.label)}${e.side === 'right' ? '<i aria-hidden="true">→</i>' : ''}</a>`).join('');
   return `<div class="world" data-scene="${place.scene}" style="--fx:${place.fx}">
   <div class="world-frame">
     <img class="world-still" src="/assets/world/${place.scene}.png" alt="" width="252" height="168" fetchpriority="high">
     <nav class="world-spots" aria-label="Doors from here">${spots}</nav>
   </div>
-</div>`;
+</div>
+<nav class="world-edges" aria-label="Further away">${edges}</nav>`;
 }
 
 function mapDialog() {

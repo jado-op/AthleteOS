@@ -40,7 +40,9 @@ export const VENUES = [
 
 const toCampus = (r) => ({ to: '/sports/', label: 'Out to the campus', r });
 
-// The place each page shows, and its doors. `fx` is where the picture keeps
+// The place each page shows, and its doors. `edges` are ways out of the
+// picture: places that lie beyond its left or right side, shown as buttons on
+// that side of the screen (`y` = how far down, in % of the screen). `fx` is where the picture keeps
 // its centre when a narrow screen crops it (0 = left edge, 1 = right edge).
 export const PLACES = {
   '/': { scene: 'locker', name: 'Locker room', fx: 0.62, spots: [
@@ -60,6 +62,13 @@ export const PLACES = {
     { to: '/sports/pool/', label: 'Pool', r: [79, 40, 21, 17] },
     { to: '/sports/tennis/', label: 'Racket courts', r: [57, 64, 33, 14] },
     { to: '/sports/mountain/', label: 'The mountain', r: [22, 17, 78, 13] },
+  ], edges: [
+    { to: '/sports/diamond/', label: 'The diamond', side: 'left', y: 24 },
+    { to: '/sports/outdoors/', label: 'Golf course & trails', side: 'left', y: 31 },
+    { to: '/sports/water/', label: 'The waterfront', side: 'right', y: 18 },
+    { to: '/sports/ice-rink/', label: 'Ice rink', side: 'right', y: 25 },
+    { to: '/sports/gymnastics/', label: 'Gymnastics hall', side: 'right', y: 32 },
+    { to: '/sports/mat-room/', label: 'Mat room', side: 'right', y: 39 },
   ] },
   '/coaches/': { scene: 'office', name: "Coach's office", fx: 0.45, spots: [
     { to: '/sports/court/', label: 'Down to the court', r: [28, 3, 45, 50] },
@@ -83,6 +92,11 @@ export const PLACES = {
     toCampus([16, 6, 58, 32]),
     { to: '/', label: 'Locker room', r: [33, 46, 8, 18] },
     { to: '/coaches/', label: "Up to the coach's office", r: [68, 23, 14, 13] },
+  ], edges: [
+    { to: '/sports/weight-room/', label: 'Weight room', side: 'left', y: 24 },
+    { to: '/sports/gymnastics/', label: 'Gymnastics hall', side: 'right', y: 18 },
+    { to: '/sports/mat-room/', label: 'Mat room', side: 'right', y: 25 },
+    { to: '/safety/', label: "Athletic trainer's room", side: 'right', y: 32 },
   ] },
   '/sports/ice-rink/': { spots: [toCampus([9, 10, 90, 28])] },
   '/sports/field/': { spots: [toCampus([0, 0, 55, 30]), { to: '/parents/', label: 'The stands', r: [57, 20, 43, 32] }] },
@@ -98,6 +112,17 @@ export const PLACES = {
   '/sports/outdoors/': { spots: [toCampus([0, 0, 70, 30])] },
 };
 for (const v of VENUES) Object.assign(PLACES[v.path], { scene: v.id, name: v.short, fx: PLACES[v.path].fx ?? 0.5 });
+
+// Every page with a place can be reached by walking from the campus, and
+// every place leads somewhere (checked by build.mjs).
+export function unreachable() {
+  const seen = new Set(['/sports/']), q = ['/sports/'];
+  while (q.length) {
+    const p = q.shift();
+    for (const d of [...(PLACES[p]?.spots ?? []), ...(PLACES[p]?.edges ?? [])]) if (PLACES[d.to] && !seen.has(d.to)) { seen.add(d.to); q.push(d.to); }
+  }
+  return Object.keys(PLACES).filter((p) => !seen.has(p) && !['/open/', '/404.html'].includes(p));
+}
 
 // Small pixel animations per scene, in scene pixels. Lights that twinkle are
 // found in the picture itself; these add dust in sun shafts, a flickering tube

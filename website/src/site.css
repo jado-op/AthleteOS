@@ -429,6 +429,42 @@ main { overflow-x: clip; }
 @keyframes spot-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } }
 @media (max-width: 640px) { .spot-label { font-size: 12px; padding: 6px 9px 6px 7px; gap: 6px; } }
 
+/* Ways out of the picture: places beyond its left or right edge */
+.world-edges { position: absolute; top: 0; left: 0; right: 0; height: 100svh; pointer-events: none; z-index: 3; }
+.edge {
+  position: absolute; top: var(--ey); pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; text-decoration: none;
+  padding: 9px 13px; background: rgba(11, 11, 18, .86); border: 1px solid rgba(251, 122, 53, .55);
+  color: var(--ink); font: 600 14px/1 var(--font); letter-spacing: -0.01em; box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+  transition: background-color .16s ease-out, color .16s ease-out, transform .2s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.edge.left { left: 0; border-left: 0; border-radius: 0 999px 999px 0; padding-left: max(14px, env(safe-area-inset-left)); }
+.edge.right { right: 0; border-right: 0; border-radius: 999px 0 0 999px; padding-right: max(14px, env(safe-area-inset-right)); }
+.edge i { font-style: normal; color: #fb7a35; transition: transform .2s cubic-bezier(0.23, 1, 0.32, 1), color .16s; }
+.edge:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .edge:hover { background: #fb7a35; color: #0b0b12; }
+  .edge:hover i { color: #0b0b12; }
+  .edge.left:hover i { transform: translateX(-3px); }
+  .edge.right:hover i { transform: translateX(3px); }
+}
+.edge:active { transform: scale(.97); }
+.world.flying ~ .world-edges .edge { opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+.motion .world-edges .edge.left { animation: edge-l .45s cubic-bezier(0.23, 1, 0.32, 1) .6s backwards; }
+.motion .world-edges .edge.right { animation: edge-r .45s cubic-bezier(0.23, 1, 0.32, 1) .6s backwards; }
+@keyframes edge-l { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes edge-r { from { opacity: 0; transform: translateX(12px); } }
+/* A phone has no room down the sides: the ways out become one row that scrolls sideways. */
+@media (max-width: 640px) {
+  .world-edges:not(:empty) {
+    top: calc(100svh - 430px); height: auto; display: flex; gap: 8px; overflow-x: auto; pointer-events: auto;
+    padding: 4px 16px; scrollbar-width: none; overscroll-behavior-x: contain;
+  }
+  .world-edges::-webkit-scrollbar { display: none; }
+  .edge, .edge.left, .edge.right { position: static; flex: none; border: 1px solid rgba(251, 122, 53, .55); border-radius: 999px; padding: 8px 12px; font-size: 13px; gap: 6px; }
+  .motion .world-edges .edge { animation: none; }
+}
+
 /* First visit: one line that says how the world works */
 .world-hint {
   position: absolute; left: 50%; top: 84px; z-index: 3; transform: translateX(-50%);
