@@ -119,7 +119,7 @@ struct IntakeInterviewView: View {
     private var header: some View {
         // The app's flow bar: ✕ (closing a first interview keeps the answers), the progress, ✓ when editing.
         SheetTopBar(leading: .close, progress: progress, progressTint: AuraTone.mind.mark,
-                    leadingLabel: "Close — your answers so far are kept", onLeading: close) {
+                    leadingLabel: editing ? "Close" : "Close — your answers so far are kept", onLeading: close) {
             if editing {
                 ConfirmCircleButton(enabled: hasChanges, action: finish)
             }

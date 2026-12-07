@@ -124,11 +124,11 @@ struct SessionEditSheet: View {
             // V9: the app's round − / + (glass minus, charcoal plus), 5 min a step.
             HStack(spacing: Space.s) {
                 StepCircle(kind: .minus, size: 44, label: "Decrease minutes") {
-                    withAnimation(.snappy(duration: 0.2)) { minutes = max(0, minutes - 5) }
+                    withAnimation(.smooth(duration: 0.2)) { minutes = max(0, minutes - 5) }
                 }
                 .disabled(minutes <= 0)
                 StepCircle(kind: .plus, size: 44, label: "Increase minutes") {
-                    withAnimation(.snappy(duration: 0.2)) { minutes = min(max(300, session.minutes), minutes + 5) }
+                    withAnimation(.smooth(duration: 0.2)) { minutes = min(max(300, session.minutes), minutes + 5) }
                 }
             }
         }

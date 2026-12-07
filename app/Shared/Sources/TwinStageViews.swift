@@ -202,7 +202,8 @@ struct TwinStage: View {
         ZStack {
             AuraBackground(.body, focus: UnitPoint(x: 0.5, y: 0.42), radius: 260)
             // A warm light high on the card, like the reference's gold-to-lilac footprint card.
-            LinearGradient(colors: [Color(rgb: 0xE8DDB0).opacity(0.35), .clear], startPoint: .topLeading, endPoint: .center)
+            // Kept off the reading columns and faint: white words over it stay readable.
+            LinearGradient(colors: [Color(rgb: 0xE8DDB0).opacity(0.14), .clear], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.35))
         }
         .accessibilityHidden(true)
     }

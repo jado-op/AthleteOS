@@ -40,6 +40,8 @@ struct WorkoutLiveActivity: Widget {
                 }
             }
             .padding(16)
+            // The tint is dark on any Lock Screen: the text follows it, not the system's light appearance.
+            .environment(\.colorScheme, .dark)
             .activityBackgroundTint(Color.black.opacity(0.85))
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in

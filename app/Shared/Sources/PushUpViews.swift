@@ -96,7 +96,7 @@ struct PushUpCard: View {
 
     private func todayFigure(_ count: Int) -> some View {
         BigFigure("\(count)", unit: "today", size: 44)
-            .animation(.snappy(duration: 0.25), value: count)
+            .animation(.smooth(duration: 0.25), value: count)
             .scaleEffect(glow && !reduceMotion ? 1.06 : 1, anchor: .trailing)
             .overlay(alignment: .topLeading) {
                 ZStack {
@@ -116,7 +116,7 @@ struct PushUpCard: View {
     private func buttons(_ count: Int) -> some View {
         HStack(spacing: Space.s) {
             Button {
-                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) {
                         change { $0.remove(on: PushUpStore.today()) }
                     }
                     takenBack += 1

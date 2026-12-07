@@ -238,7 +238,7 @@ struct SegmentSwitch<Option: Hashable>: View {
             ForEach(options, id: \.self) { option in
                 let picked = option == selection
                 Button {
-                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { selection = option }
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { selection = option }
                 } label: {
                     Text(title(option))
                         .font(.subheadline.weight(.medium))
@@ -506,7 +506,10 @@ private struct DrawIn: ViewModifier {
         content
             .mask(alignment: .leading) {
                 GeometryReader { proxy in
-                    Rectangle().frame(width: shown || reduceMotion ? proxy.size.width + 16 : 0)
+                    // Taller and wider than the plot: a scrub tooltip above it or a label at its edge stays visible.
+                    Rectangle()
+                        .frame(width: shown || reduceMotion ? proxy.size.width + 160 : 0, height: proxy.size.height + 240)
+                        .offset(x: -80, y: -120)
                 }
             }
             .onAppear {

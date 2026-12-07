@@ -108,7 +108,7 @@ struct HealthMetricCard: View {
                 HStack(alignment: .center, spacing: Space.s) {
                     if let value = selectedDay?.value ?? summary.shownValue {
                         BigFigure(metric.format(value), unit: metric.unit(), size: 46)
-                            .animation(.snappy(duration: 0.2), value: selectedDay?.date)
+                            .animation(.smooth(duration: 0.2), value: selectedDay?.date)
                     }
                     Spacer(minLength: 0)
                 }
@@ -241,6 +241,7 @@ struct HealthChart: View {
             }
         }
         .chartXSelection(value: $selected)
+        .drawIn()
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: 7)) { _ in
                 AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(AppTheme.quietText)
@@ -280,7 +281,6 @@ struct Sparkline: View {
                 }
             }
         }
-        .drawIn()
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .chartYScale(domain: domain)

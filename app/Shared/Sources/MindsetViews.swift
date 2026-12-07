@@ -62,6 +62,8 @@ struct ReflectionSheet: View {
     @State private var reviewAnswer: Int?
 
     @State private var step: Step = .hardness
+    /// Next slides the question in from the trailing edge, Back from the leading edge (like the check-in).
+    @State private var forward = true
     @State private var hardness: Int?
     @State private var bodyFeel: Int?
     @State private var practice: Int?
@@ -233,7 +235,7 @@ struct ReflectionSheet: View {
             page
                 .questionFlowPage(step)
                 .id(step)
-                .transition(.asymmetric(insertion: .moving(.move(edge: .trailing).combined(with: .opacity)), removal: .opacity))
+                .transition(.asymmetric(insertion: .moving(.move(edge: forward ? .trailing : .leading).combined(with: .opacity)), removal: .opacity))
         }
         // Only the question moves between steps; the bar and the button stay where they are.
         .questionFlowHost(step)
@@ -580,6 +582,7 @@ struct ReflectionSheet: View {
     private func next(from current: Step) {
         guard step == current, let index = steps.firstIndex(of: current) else { return }
         if index + 1 < steps.count {
+            forward = true
             withAnimation(.easeInOut(duration: 0.25)) { step = steps[index + 1] }
         } else {
             save()
@@ -588,6 +591,7 @@ struct ReflectionSheet: View {
 
     private func back() {
         guard let index = steps.firstIndex(of: step), index > 0 else { return }
+        forward = false
         withAnimation(.easeInOut(duration: 0.2)) { step = steps[index - 1] }
     }
 
@@ -733,6 +737,7 @@ struct ReflectionSheet: View {
 /// A circle that grows as you breathe in and shrinks as you breathe out.
 struct BreathingView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pattern: BreathingPattern = .calm
     @State private var minutes = 2
     @State private var startedAt: Date?
@@ -758,7 +763,8 @@ struct BreathingView: View {
     private var content: some View {
         VStack(spacing: Space.xl) {
             if let startedAt, !finished {
-                TimelineView(.animation) { context in
+                // Reduce Motion: the circle stays still and only its fill tells the phase, redrawn a few times a second.
+                TimelineView(.animation(minimumInterval: reduceMotion ? 0.25 : nil)) { context in
                     let elapsed = min(total, context.date.timeIntervalSince(startedAt))
                     let phase = pattern.phase(at: elapsed)
                     let hold = phase.label == "Hold"
@@ -772,7 +778,8 @@ struct BreathingView: View {
                             Circle()
                                 .fill(AppTheme.solid)
                                 .frame(width: 280, height: 280)
-                                .scaleEffect(scale)
+                                .scaleEffect(reduceMotion ? 0.75 : scale)
+                                .opacity(reduceMotion ? 0.45 + 0.55 * (scale - 0.5) * 2 : 1)
                             Text(phase.label)
                                 .font(.title.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)

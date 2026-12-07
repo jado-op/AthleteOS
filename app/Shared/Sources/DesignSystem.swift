@@ -25,10 +25,10 @@ public enum AppTheme {
     public static let starlight = accent
     /// Text and glyphs drawn on `accent`.
     public static let onAccent = Color.dynamic(light: 0xFFFFFF, dark: 0x111014)
-    public static let secondaryText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.68, dark: 0xFFFFFF, darkAlpha: 0.85)
+    public static let secondaryText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.68, dark: 0xFFFFFF, darkAlpha: 0.92)
     public static let mutedText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.38, dark: 0xFFFFFF, darkAlpha: 0.45)
     /// Meta text that should step back further than secondary text: where a reading comes from, footers.
-    public static let quietText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.62, dark: 0xFFFFFF, darkAlpha: 0.75)
+    public static let quietText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.62, dark: 0xFFFFFF, darkAlpha: 0.85)
     /// Glass borders and dividers.
     public static let hairline = Color.dynamic(light: 0x1A1820, lightAlpha: 0.09, dark: 0xFFFFFF, darkAlpha: 0.14)
     /// Glass on the canvas or on a card: frosted white on the mist, a smoky veil on a dark card.
@@ -93,8 +93,12 @@ extension Color {
     static func dynamic(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) -> Color {
         #if os(iOS)
         Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(rgb: dark).withAlphaComponent(darkAlpha)
-                : UIColor(rgb: light).withAlphaComponent(lightAlpha)
+            // Increase Contrast: every translucent text, edge and line steps up (a quiet alpha becomes a strong one),
+            // so glass edges and secondary words stay visible on the mist and on the cards.
+            let high = traits.accessibilityContrast == .high
+            func boosted(_ alpha: CGFloat) -> CGFloat { high && alpha < 1 ? min(1, alpha + (1 - alpha) * 0.6) : alpha }
+            return traits.userInterfaceStyle == .dark ? UIColor(rgb: dark).withAlphaComponent(boosted(darkAlpha))
+                : UIColor(rgb: light).withAlphaComponent(boosted(lightAlpha))
         })
         #else
         Color(rgb: dark).opacity(Double(darkAlpha))
@@ -483,9 +487,21 @@ public struct SecondaryButtonStyle: ButtonStyle {
             // V9: a frosted glass capsule, readable on the mist and on a coloured card.
             .background(AppTheme.glass, in: Capsule())
             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            // On the light mist white glass alone barely reads as a button: a faint ink line gives it its edge.
+            .overlay { Capsule().strokeBorder(AppTheme.hairline, lineWidth: 1) }
             .opacity(configuration.isPressed ? 0.75 : 1)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
+            .modifier(PressScale(pressed: configuration.isPressed))
+    }
+}
+
+/// The 0.97 dip of a pressed control; Reduce Motion keeps only the dim (no scale).
+struct PressScale: ViewModifier {
+    let pressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pressed && !reduceMotion ? 0.97 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 1), value: pressed)
     }
 }
 
@@ -502,9 +518,9 @@ public struct QuietButtonStyle: ButtonStyle {
             .frame(minHeight: 44)
             .background(AppTheme.glass.opacity(configuration.isPressed ? 0.6 : 1), in: Capsule())
             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            .overlay { Capsule().strokeBorder(AppTheme.hairline, lineWidth: 1) }
             .contentShape(Capsule())
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
+            .modifier(PressScale(pressed: configuration.isPressed))
     }
 }
 

@@ -976,7 +976,7 @@ enum TwinHeroText {
 
     static func styled(_ text: String) -> AttributedString {
         var out = AttributedString(text)
-        out.foregroundColor = AppTheme.ink.opacity(0.5)
+        out.foregroundColor = AppTheme.quietText
         for range in TwinPage.keyRanges(text) {
             guard let lower = AttributedString.Index(range.lowerBound, within: out),
                   let upper = AttributedString.Index(range.upperBound, within: out) else { continue }

@@ -232,7 +232,7 @@ struct TwinWeekView: View {
         let isSelected = selectedStat == stat.id
         let dimmed = selectedStat != nil && !isSelected
         return Button {
-            withAnimation(.snappy(duration: 0.25)) {
+            withAnimation(.smooth(duration: 0.25)) {
                 selectedGroup = nil
                 selectedStat = isSelected ? nil : stat.id
             }
@@ -315,7 +315,7 @@ struct TwinWeekView: View {
 
     private func tapped(_ slug: String) {
         guard let group = MuscleGroup.allCases.first(where: { $0.drawableMuscles.contains(slug) }) else { return }
-        withAnimation(.snappy(duration: 0.25)) {
+        withAnimation(.smooth(duration: 0.25)) {
             selectedStat = nil
             selectedGroup = selectedGroup == group ? nil : group
         }

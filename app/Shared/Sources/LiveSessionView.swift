@@ -574,7 +574,7 @@ public struct LiveSessionView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
-        .animation(.snappy(duration: 0.2), value: text)
+        .animation(.smooth(duration: 0.2), value: text)
         .accessibilityLabel(text)
         .accessibilityHint(editingDose ? "Hides the controls" : "Change it")
     }
@@ -1590,7 +1590,7 @@ struct DoseStepper: View {
             .foregroundStyle(AppTheme.ink)
             .background(AppTheme.glass, in: Capsule())
             .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
-            .animation(.snappy(duration: 0.2), value: value)
+            .animation(.smooth(duration: 0.2), value: value)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
@@ -1789,7 +1789,7 @@ struct RPEPromptView: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 5), spacing: Space.s) {
                     ForEach(1...10, id: \.self) { value in
                         Button {
-                            withAnimation(.snappy) { rpe = value }
+                            withAnimation(.smooth) { rpe = value }
                         } label: {
                             Text("\(value)")
                                 .font(.headline.monospacedDigit())

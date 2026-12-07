@@ -177,6 +177,8 @@ struct CampusView: View {
         .fullScreenCover(item: $playing, onDismiss: { playingFromContinue = false }) { lesson in
             CampusLessonPlayer(lesson: lesson) { finish(lesson) }
                 .zoomDestination("campus.continue", in: playingFromContinue ? lessonZoom : nil)
+                // The zoom adds a swipe-to-close; a lesson ends through its own ✕ (progress is saved there).
+                .interactiveDismissDisabled()
         }
         .fullScreenCover(item: $reviewing) { session in
             CampusLessonPlayer(

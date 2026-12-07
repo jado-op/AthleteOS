@@ -265,7 +265,9 @@ struct GlanceTile: View {
                     Text(label)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
-                        .lineLimit(1)
+                        // "Next competition" needs two lines in a third of a phone; the row keeps the tiles level.
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 // V9: the thin big number of the reference.
                 Text(value)
@@ -276,7 +278,7 @@ struct GlanceTile: View {
                     .minimumScaleFactor(0.6)
                     // "2/3" → "3/3", "Check in" → "Ready": the new value rolls in.
                     .contentTransition(.numericText())
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: value)
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: value)
                 Text(detail)
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)

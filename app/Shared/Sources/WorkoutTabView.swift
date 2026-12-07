@@ -434,7 +434,7 @@ struct WorkoutTabView: View {
             if band != nil || readinessOverridden {
                 Button(readinessOverridden ? "Use the lighter version" : "Train as planned instead") {
                     // The card changes in place: minutes roll, the words cross-fade.
-                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.35)) { readinessOverridden.toggle() }
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.35)) { readinessOverridden.toggle() }
                     overrideTaps += 1
                 }
                 // Only on the tap (the choice also lapses by itself at midnight — no buzz then).

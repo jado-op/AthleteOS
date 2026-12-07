@@ -448,7 +448,7 @@ struct WorkoutCheckSheet: View {
             }
             .padding(Space.xxs)
             .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-            .animation(.snappy(duration: 0.18), value: chosen)
+            .animation(.smooth(duration: 0.18), value: chosen)
         }
     }
 
@@ -759,12 +759,12 @@ struct EffortScale: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.m) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-                if let rating {
-                    Text("\(rating)")
-                        .font(.system(size: 64, weight: .thin).monospacedDigit())
-                        .foregroundStyle(AppTheme.ink)
-                        .contentTransition(.numericText())
-                }
+                // Always in place (a dash before a pick), so the grid below never moves under the finger.
+                Text(rating.map(String.init) ?? "–")
+                    .font(.system(size: 64, weight: .thin).monospacedDigit())
+                    .foregroundStyle(rating == nil ? AppTheme.mutedText : AppTheme.ink)
+                    .contentTransition(.numericText())
+                    .accessibilityHidden(rating == nil)
                 VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(rating.map(WorkoutTagging.word) ?? "Pick a number")
                         .font(.title3.weight(.medium))
@@ -772,10 +772,10 @@ struct EffortScale: View {
                     Text(rating.map(WorkoutTagging.feel) ?? "0 is rest, 10 is the hardest you can go")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(2, reservesSpace: true)
                 }
             }
-            .animation(.snappy(duration: 0.2), value: rating)
+            .animation(.smooth(duration: 0.2), value: rating)
             // Two full rows, no orphan: 0–5 over 6–10, each row spanning the width.
             VStack(spacing: Space.s) {
                 HStack(spacing: Space.s) {

@@ -81,6 +81,8 @@ struct AcademyTabView: View {
             case .campus: CampusPage(athlete: athlete)
             }
         }
+        // Twin ↔ Campus is switched many times a day: the page changes at once, no cross-fade (remove-animations).
+        .transaction(value: navigation.page) { $0.animation = nil }
         .onAppear(perform: openLessonsIfAsked)
         .onChange(of: navigation.showingLessons) { openLessonsIfAsked() }
     }

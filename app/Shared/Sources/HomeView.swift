@@ -281,6 +281,7 @@ struct HomeView: View {
     /// After Tell AthleteOS or the Competitions hub: the day status, the plan
     /// and the reading may all have changed.
     private func refreshAfterChange() {
+        planChange = nil
         planReactionArmed = .now
         status = DayStatusStore.status()
         revision += 1
@@ -444,6 +445,7 @@ struct HomeView: View {
             }
             .sheet(item: $activeSheet, onDismiss: {
                 zoomFromTile = nil
+                planChange = nil
                 planReactionArmed = .now
                 status = DayStatusStore.status()
                 revision += 1
@@ -712,6 +714,7 @@ struct HomeView: View {
                         .accessibilityHidden(true)
                     Text(dayChipTitle)
                         .lineLimit(1)
+                        .truncationMode(.tail)
                     Image(systemName: "chevron.down")
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
@@ -720,15 +723,16 @@ struct HomeView: View {
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, Space.s)
-                // The same 40 pt glass as the profile and search buttons beside it.
-                .frame(height: 40)
+                // The same 40 pt glass as the profile and search buttons beside it (grows with large text).
+                .frame(minHeight: 40)
                 .glassCapsule()
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Today is: \(dayChipTitle). Change what's on today.")
-            .fixedSize()
+            // Takes the room it needs, never more than the bar has: a long day ("game + something light") truncates
+            // instead of pushing search off the screen.
             .layoutPriority(1)
             Spacer(minLength: Space.xxs)
             searchButton
@@ -1078,6 +1082,13 @@ struct HomeView: View {
                 planReactionArmed = nil
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = line }
                 AccessibilityNotification.Announcement(line).post()
+            }
+            // Said once: the line steps back after a while, it doesn't stay as a fact on Home.
+            .task(id: planChange) {
+                guard planChange != nil else { return }
+                try? await Task.sleep(for: .seconds(12))
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = nil }
             }
         }
     }
@@ -1625,7 +1636,7 @@ struct HomeView: View {
                 Text("\(plan.doneCount) of \(plan.total) done")
                     .monospacedDigit()
                     .contentTransition(.numericText())
-                    .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: plan.doneCount)
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: plan.doneCount)
             }
             .padding(.bottom, Space.s)
             VStack(spacing: 0) {
@@ -1705,7 +1716,8 @@ struct HomeView: View {
             }
         case .workout:
             if workoutDoneToday { activeSheet = .history } else if let workout = todaysWorkout {
-                preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode), fromTodayCard: true)
+                // From a plan row, not the card: a plain sheet (the zoom comes from what was tapped).
+                preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode))
             }
         case .lesson: openLesson()
         case .reflection: activeSheet = .reflection

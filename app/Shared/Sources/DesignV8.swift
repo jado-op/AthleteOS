@@ -131,9 +131,9 @@ public enum AuraTone: String, Sendable, CaseIterable {
         #endif
         return switch self {
         case .training: [Color(rgb: 0xFBF77A).opacity(0.95), Color(rgb: 0xF6F08A).opacity(0.4), .clear]
-        case .body: [Color(rgb: 0xD9CCFF).opacity(0.55), Color(rgb: 0x9B8CF0).opacity(0.25), .clear]
-        case .mind: [Color(rgb: 0xFFB08A).opacity(0.6), Color(rgb: 0xF472B6).opacity(0.25), .clear]
-        case .game: [Color(rgb: 0x86EFAC).opacity(0.55), Color(rgb: 0x4ADE80).opacity(0.2), .clear]
+        case .body: [Color(rgb: 0xA493F0).opacity(0.42), Color(rgb: 0x8E7FE8).opacity(0.2), .clear]
+        case .mind: [Color(rgb: 0xE0805C).opacity(0.42), Color(rgb: 0xD9609E).opacity(0.2), .clear]
+        case .game: [Color(rgb: 0x4FB37E).opacity(0.42), Color(rgb: 0x3E9E6C).opacity(0.2), .clear]
         case .calm: [Color.white.opacity(0.6), .clear]
         }
     }
@@ -302,7 +302,7 @@ public struct Headline: View {
         for part in parts {
             switch part {
             case .strong(let words): result = result + Text(words).foregroundColor(AppTheme.ink)
-            case .soft(let words): result = result + Text(words).foregroundColor(AppTheme.ink.opacity(0.52))
+            case .soft(let words): result = result + Text(words).foregroundColor(AppTheme.quietText)
             case .icon(let name): result = result + Text(Image(systemName: name)).foregroundColor(AppTheme.ink.opacity(0.85))
             }
         }
@@ -506,7 +506,7 @@ struct PillTabBar: View {
             ForEach(items, id: \.title) { item in
                 let selected = selection == item.tab
                 Button {
-                    withAnimation(Motion.reduced ? nil : .snappy(duration: 0.3)) { selection = item.tab }
+                    withAnimation(Motion.reduced ? nil : .smooth(duration: 0.3)) { selection = item.tab }
                 } label: {
                     Image(systemName: item.symbol)
                         .font(.system(size: 19, weight: .regular))

@@ -40,7 +40,7 @@ struct RemindersSheet: View {
                         divider
                         toggleRow($settings.bedtimeEnabled, "Bedtime", "In the evening message, or a silent nudge before bed", "bed.double.fill", AuraTone.body.mark)
                         divider
-                        toggleRow($settings.smartTiming, "Smart timing", "Check-in near when you usually do it, reflection after practice", "wand.and.stars", AppTheme.ink)
+                        toggleRow($settings.smartTiming, "Smart timing", "Check-in near when you usually do it, reflection after practice", "clock.arrow.circlepath", AppTheme.ink)
                     }
 
                     if PushSettings.hasTeam {

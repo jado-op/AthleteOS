@@ -154,14 +154,14 @@ struct AppTourView: View {
                         .frame(width: index == page ? 22 : 8, height: 8)
                 }
             }
-            .animation(.snappy, value: page)
+            .animation(.smooth, value: page)
             .padding(.top, Space.s)
             .padding(.bottom, Space.l)
             .accessibilityHidden(true)
 
             Button(page < Self.pages.count - 1 ? "Next" : "Let's go") {
                 if page < Self.pages.count - 1 {
-                    withAnimation(.snappy) { page += 1 }
+                    withAnimation(.smooth) { page += 1 }
                 } else {
                     onFinish()
                 }
@@ -287,7 +287,7 @@ struct TipCard: View {
                 }
                 Spacer(minLength: 0)
                 Button {
-                    withAnimation(.snappy) { dismissed = true }
+                    withAnimation(.smooth) { dismissed = true }
                 } label: {
                     // The app's small ✕: a glass circle in a 44 pt target.
                     Image(systemName: "xmark")
@@ -369,7 +369,7 @@ struct HelpCenterView: View {
                         VStack(spacing: 0) {
                             ForEach(Array(faqs.enumerated()), id: \.offset) { index, faq in
                                 Button {
-                                    withAnimation(.snappy) { expanded = expanded == faq.q ? nil : faq.q }
+                                    withAnimation(.smooth) { expanded = expanded == faq.q ? nil : faq.q }
                                 } label: {
                                     VStack(alignment: .leading, spacing: Space.xs) {
                                         HStack {

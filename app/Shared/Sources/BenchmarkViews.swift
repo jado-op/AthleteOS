@@ -658,7 +658,7 @@ struct TestCounter: View {
     var body: some View {
         VStack(spacing: Space.m) {
             if let timeLimit {
-                TimelineView(.periodic(from: .now, by: 0.2)) { context in
+                TimelineView(.animation(minimumInterval: 0.2, paused: timerStart == nil || timeUp)) { context in
                     let left = timerStart.map { max(0, Double(timeLimit) - context.date.timeIntervalSince($0)) } ?? Double(timeLimit)
                     Text(timeUp ? "Time" : "\(Int(left.rounded(.up))) s")
                         .scaledFont(size: 34, weight: .light, relativeTo: .title, monospacedDigit: true)
