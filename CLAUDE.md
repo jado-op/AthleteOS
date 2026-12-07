@@ -49,6 +49,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   "athleteos" stay. Logo: the A is two chevrons on one baseline (inner = outer moved in by weight + gap, edges
   parallel), "THLE" in Michroma (OFL, `website/art/fonts/`), A weight 9 % of cap height — `website/logo.py` writes
   `src/assets/logo/athle.svg`; the app icon draws the same A (`tools/make-app-icon.py`, 10.5 %).
+  In-app logo = Apple's renders (`Logo` / `LogoWinter` imagesets with dark variants, `AppLogo.assetName`); every body
+  figure is the V9 halftone (`MuscleMapView` draws through `TrainingBodyView`; the old shaded mannequin is gone).
   **Winter edition** (owner, 2026-12-07): snow (always plain white, no outline) on the A's outer peak only, uneven snow line, white dots
   on the icon; shown December–February only, the usual logo the rest of the year — website `html[data-season=winter]`
   (`athle-winter-web.svg`), app `WinterIcon` (alternate icon `AppIconWinter.icon`, Me → "Winter icon in winter" turns it off).
@@ -349,7 +351,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   aura tiles in their area's tone. The Watch stays dark with its V8 card colours.
 - Where V8 below says black canvas, white type, white primary button or "one aura per screen", V9 wins.
 - **Dark mode is opt-in** (owner, 2026-12-07: "only when the user turns it on, default light"): app Me → Settings → Dark mode
-  (`AppAppearance.storageKey` = `ui.darkMode`, `.preferredColorScheme` in `StudentAthleteApp`); the dynamic ink tokens,
+  (`AppAppearance.storageKey` = `ui.darkMode`, `.preferredColorScheme` in `StudentAthleteApp` plus `AppAppearance.apply` on
+  every window so an open sheet switches at once — owner, 2026-12-08); the dynamic ink tokens,
   `MistBackground` and the calm aura follow the scheme. Website: the moon button (`data-theme="dark"`, localStorage `aos-theme`).
 - **App icon V9** (owner, 2026-12-07: "real native Apple Liquid Glass… use Icon Composer, don't recreate it"): an Icon
   Composer document `app/StudentAthlete/Resources/AppIcon.icon` (iPhone and Watch), written by `tools/make-app-icon.py`

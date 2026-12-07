@@ -6,23 +6,16 @@ import UIKit
 /// rest of the year. Me → Settings → "Winter icon" turns the switch off (`ui.winterIcon` = false).
 /// iOS shows its own short note when the icon changes, so it only changes when the season does.
 enum WinterIcon {
-    static let storageKey = "ui.winterIcon"
+    static let storageKey = AppLogo.winterSettingKey
     static let name = "AppIconWinter"
 
-    /// December, January, February.
-    static func isSeason(_ date: Date = .now, calendar: Calendar = .current) -> Bool {
-        [12, 1, 2].contains(calendar.component(.month, from: date))
-    }
-
-    static var enabled: Bool {
-        UserDefaults.standard.object(forKey: storageKey) as? Bool ?? true
-    }
+    static var enabled: Bool { AppLogo.winterEnabled }
 
     /// Puts the icon that fits today and the setting in place (no change, no call).
     @MainActor static func apply(date: Date = .now) async {
         let app = UIApplication.shared
         guard app.supportsAlternateIcons else { return }
-        let wanted: String? = enabled && isSeason(date) ? name : nil
+        let wanted: String? = enabled && AppLogo.isWinter(date) ? name : nil
         guard app.alternateIconName != wanted else { return }
         try? await app.setAlternateIconName(wanted)
     }

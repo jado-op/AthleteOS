@@ -37,6 +37,8 @@ struct StudentAthleteApp: App {
                 .tint(AppTheme.accent)
                 // V9: the light mist, unless the athlete switched dark mode on.
                 .preferredColorScheme(darkMode ? .dark : .light)
+                .onChange(of: darkMode) { _, dark in AppAppearance.apply(dark: dark) }
+                .onAppear { AppAppearance.apply(dark: darkMode) }
                 // The system's standard text size and up (V3: calmer type; the
                 // athlete's own larger sizes still work).
                 .dynamicTypeSize(.large ... .accessibility3)

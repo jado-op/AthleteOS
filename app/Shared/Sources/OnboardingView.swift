@@ -71,7 +71,7 @@ public struct OnboardingView: View {
                     // V9: the first screen's one aura card (training lemon) carries the promise.
                     AuraCard(.training, focus: .topTrailing) {
                         VStack(alignment: .leading, spacing: Space.l) {
-                            Image("Logo")
+                            Image(AppLogo.assetName)
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 64, height: 64)

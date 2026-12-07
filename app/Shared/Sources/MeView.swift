@@ -487,11 +487,15 @@ struct MeView: View {
         }
     }
 
-    /// Dark mode: off unless the athlete turns it on; the whole app follows at once.
+    /// Dark mode: off unless the athlete turns it on; the whole app follows at once, this open sheet
+    /// included (`AppAppearance.apply`, also called by the app on the stored change).
     private var darkModeRow: some View {
         rowContent("Dark mode", icon: "moon.fill", tint: AppTheme.ink) {
             Toggle("Dark mode", isOn: $darkMode)
                 .labelsHidden()
+                #if os(iOS) && !APP_EXTENSION
+                .onChange(of: darkMode) { _, dark in AppAppearance.apply(dark: dark) }
+                #endif
                 .tint(AppTheme.accent)
         }
     }

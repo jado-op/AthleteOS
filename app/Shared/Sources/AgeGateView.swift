@@ -47,7 +47,7 @@ public struct AgeGateView: View {
             buttonEnabled: result == .eligible, onContinue: { onEligible(birthDate) }
         ) {
             HStack(spacing: Space.s) {
-                Image("Logo")
+                Image(AppLogo.assetName)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 52, height: 52)

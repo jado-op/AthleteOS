@@ -11,6 +11,7 @@ the website's logo, favicons and social preview) takes ictool's renders from the
     python3 website/make-icons.py
 """
 
+import json
 import pathlib
 import sys
 
@@ -22,8 +23,22 @@ renders = pathlib.Path(sys.argv[1])
 default = Image.open(renders / "ios-Default.png").convert("RGBA")
 dark = Image.open(renders / "ios-Dark.png").convert("RGBA")
 
-# In-app logo (onboarding, age gate): the default rendition.
-default.save(repo / "app/StudentAthlete/Resources/Assets.xcassets/Logo.imageset/logo-1024.png", optimize=True)
+# In-app logo (onboarding, age gate): the default and dark renditions, and the winter edition
+# (Dec–Feb, `AppLogo` in the app). 512 px is plenty for a 64 pt picture at 3x.
+assets = repo / "app/StudentAthlete/Resources/Assets.xcassets"
+for name, light, darkfile in (("Logo", "ios-Default.png", "ios-Dark.png"),
+                              ("LogoWinter", "winter-ios-Default.png", "winter-ios-Dark.png")):
+    folder = assets / f"{name}.imageset"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.png"):
+        old.unlink()
+    for file, src in (("logo.png", light), ("logo-dark.png", darkfile)):
+        Image.open(renders / src).convert("RGBA").resize((512, 512), Image.LANCZOS).save(folder / file, optimize=True)
+    (folder / "Contents.json").write_text(json.dumps({"images": [
+        {"filename": "logo.png", "idiom": "universal", "scale": "1x"},
+        {"appearances": [{"appearance": "luminosity", "value": "dark"}],
+         "filename": "logo-dark.png", "idiom": "universal", "scale": "1x"},
+    ], "info": {"author": "xcode", "version": 1}}, indent=2) + "\n")
 
 # Website: the full-size renders the icon script works from, light and dark.
 web = repo / "website/art/icon"  # full-size renders, not published; make-icons.py makes the small ones

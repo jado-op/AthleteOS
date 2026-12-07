@@ -10,6 +10,17 @@ import UIKit
 /// The app's appearance: the light V9 mist by default; dark only when the athlete switches it on (Me → Settings).
 public enum AppAppearance {
     public static let storageKey = "ui.darkMode"
+
+    #if os(iOS) && !APP_EXTENSION
+    /// Sets the style on every window at once (owner, 2026-12-08: "the dark mode toggle should update
+    /// immediately, even the window that is popped up"): `.preferredColorScheme` alone reaches an open
+    /// sheet only after it is closed; the window's own style changes everything on screen in the same frame.
+    @MainActor public static func apply(dark: Bool) {
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.overrideUserInterfaceStyle = dark ? .dark : .light }
+        }
+    }
+    #endif
 }
 
 public enum AppTheme {
