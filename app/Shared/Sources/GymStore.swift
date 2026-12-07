@@ -91,7 +91,7 @@ enum MeasuredSleepStore {
 
 /// What the athlete picked on the gym sheet, for one day: the focus (or
 /// "you pick") and the length. The athlete's choice always wins; the advisor
-/// only fills in what they left to AthleteOS.
+/// only fills in what they left to ATHLE.
 enum GymChoiceStore {
     private static let key = "gym.choice"
     private static let lengthKey = "gym.lastLength"
@@ -208,7 +208,7 @@ enum GymHistoryBuilder {
                 if days <= 7 { weekCount[region, default: 0] += 1 }
             }
         }
-        // Workouts the athlete told AthleteOS about ("bench, rows and pull-ups yesterday").
+        // Workouts the athlete told ATHLE about ("bench, rows and pull-ups yesterday").
         // A told workout is also a logged session (`HealthWorkoutInbox.logTold`): counted once.
         for (region, days) in AthleteContext.regionDays(AthleteContextStore.all, now: now, calendar: calendar) {
             guard daysSince[region] != days else { continue }
@@ -277,7 +277,7 @@ enum GymHistoryBuilder {
                 case nil: break
                 }
             }
-            // A workout told to AthleteOS without named exercises: what it said it trained.
+            // A workout told to ATHLE without named exercises: what it said it trained.
             if counted == 0, HealthWorkoutInbox.isTold(session) {
                 weekSets += HealthWorkoutInbox.bodyMapSets(session, catalogue: catalogue).map { (daysAgo: days, muscles: $0.muscles) }
             }

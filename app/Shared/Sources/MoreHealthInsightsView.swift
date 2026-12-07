@@ -310,7 +310,7 @@ struct HealthEmptyState: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if available {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        step(1, "Allow AthleteOS to read your Health data.")
+                        step(1, "Allow ATHLE to read your Health data.")
                         step(2, "Let your watch or band's app write to Apple Health: Apple Watch does it by itself; Garmin Connect, Suunto, Fitbit, Polar Flow, COROS, Oura or WHOOP in their own settings.")
                         if !compact {
                             step(3, "Cards appear here as soon as data arrives: only the ones your devices actually measure.")
@@ -325,12 +325,12 @@ struct HealthEmptyState: View {
                     }
                     .buttonStyle(.primary)
                     .disabled(working)
-                    Text("Already allowed? Check Settings → Health → Data Access & Devices → AthleteOS.")
+                    Text("Already allowed? Check Settings → Health → Data Access & Devices → ATHLE.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("Health insights need an iPhone with the Health app. Everything else in AthleteOS works as usual.")
+                    Text("Health insights need an iPhone with the Health app. Everything else in ATHLE works as usual.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

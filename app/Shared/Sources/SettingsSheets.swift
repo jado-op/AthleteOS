@@ -60,7 +60,7 @@ struct RemindersSheet: View {
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(width: 28)
                                 .accessibilityHidden(true)
-                            Text("Notifications are turned off for AthleteOS. Turn them on in the Settings app → Notifications.")
+                            Text("Notifications are turned off for ATHLE. Turn them on in the Settings app → Notifications.")
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)

@@ -166,7 +166,7 @@ struct SessionDetailView: View {
                 .padding(.bottom, Space.s)
                 summaryCard
                 if HealthWorkoutInbox.isImported(session) {
-                    // From Apple Health or told in Tell AthleteOS: what it was, and that it stays on this phone.
+                    // From Apple Health or told in Tell ATHLE: what it was, and that it stays on this phone.
                     VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(HealthWorkoutInbox.activity(of: session))
                             .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
@@ -175,7 +175,7 @@ struct SessionDetailView: View {
                             Image(systemName: HealthWorkoutInbox.isTold(session) ? "text.bubble" : "heart.text.square")
                                 .accessibilityHidden(true)
                             Text(HealthWorkoutInbox.isTold(session)
-                                 ? (session.healthKitWorkoutId != nil ? "Told AthleteOS · times from Apple Health" : "Told AthleteOS · stays on this phone")
+                                 ? (session.healthKitWorkoutId != nil ? "Told ATHLE · times from Apple Health" : "Told ATHLE · stays on this phone")
                                  : "From Apple Health · stays on this phone")
                         }
                         .font(.caption.weight(.medium))

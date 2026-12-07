@@ -79,7 +79,7 @@ struct CampusAsksSection: View {
         }
     }
 
-    static let changed = Notification.Name("AthleteOS.campusAnswersChanged")
+    static let changed = Notification.Name("ATHLE.campusAnswersChanged")
 
     private func load() {
         state = AcademyStore.load()

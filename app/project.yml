@@ -25,7 +25,7 @@ options:
 
 # One place for the identifiers. §23 records these as changeable constants.
 attributes:
-  ORGANIZATIONNAME: AthleteOS
+  ORGANIZATIONNAME: ATHLE
 
 settings:
   base:
@@ -66,7 +66,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app
-        # iOS 26 on-device language model (Tell AthleteOS); weak so iOS 17/18 still launch.
+        # iOS 26 on-device language model (Tell ATHLE); weak so iOS 17/18 still launch.
         OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
         PRODUCT_NAME: Sportvisor
         INFOPLIST_FILE: StudentAthlete/Info.plist
@@ -104,6 +104,7 @@ targets:
         # without the app that page sends people to the TestFlight beta.
         com.apple.developer.associated-domains:
           - applinks:api.lejacob.dev
+          - applinks:athle.lejacob.dev
           - applinks:athleteos.lejacob.dev
     dependencies:
       - target: StudentAthleteWatch
@@ -203,7 +204,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.tests
-        # iOS 26 on-device language model (Tell AthleteOS); weak so iOS 17/18 still launch.
+        # iOS 26 on-device language model (Tell ATHLE); weak so iOS 17/18 still launch.
         OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
         GENERATE_INFOPLIST_FILE: YES
 

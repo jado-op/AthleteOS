@@ -185,7 +185,9 @@ final class DeepLinkTests: XCTestCase {
             XCTAssertEqual(DeepLink(url: link.webURL), link)
             XCTAssertEqual(DeepLink(url: link.appURL), link)
         }
-        XCTAssertEqual(DeepLink.workout("ABC234").webURL.absoluteString, "https://api.lejacob.dev/athleteos/workout/ABC234")
+        XCTAssertEqual(DeepLink.workout("ABC234").webURL.absoluteString, "https://api.lejacob.dev/athle/workout/ABC234")
+        XCTAssertEqual(DeepLink(url: URL(string: "https://api.lejacob.dev/athle/team/ABC234")!), .team("ABC234"))
+        XCTAssertEqual(DeepLink(url: URL(string: "athle://workout/ABC234")!), .workout("ABC234"))
         XCTAssertEqual(DeepLink.code("ABC234").appURL.absoluteString, "aos://ABC234")
     }
 

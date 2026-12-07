@@ -107,7 +107,7 @@ final class PracticeKindPlanTests: XCTestCase {
     }
 }
 
-/// Tell AthleteOS hears the sport's own words (owner, 2026-12-01).
+/// Tell ATHLE hears the sport's own words (owner, 2026-12-01).
 final class SportWordsTellTests: XCTestCase {
     func testAPracticeKindIsHeardInEnglishAndGerman() {
         let ski = SportLanguage.of("skiing")

@@ -240,21 +240,21 @@ enum HealthWorkoutInbox {
                                                 bands: bands.filter { !covered.contains($0.key) })
     }
 
-    // MARK: Told in Tell AthleteOS
+    // MARK: Told in Tell ATHLE
 
-    /// Marks a session the athlete told AthleteOS about (no Health workout yet).
+    /// Marks a session the athlete told ATHLE about (no Health workout yet).
     private static let toldPrefix = "told:"
-    private static let toldKey = "health.toldWorkouts"           // session clientIds told in Tell AthleteOS
+    private static let toldKey = "health.toldWorkouts"           // session clientIds told in Tell ATHLE
 
     private static var told: Set<String> {
         get { Set(UserDefaults.standard.stringArray(forKey: toldKey) ?? []) }
         set { UserDefaults.standard.set(Array(newValue.suffix(300)), forKey: toldKey) }
     }
 
-    /// A workout the athlete told AthleteOS about ("chest, upper back and core, 1 h").
+    /// A workout the athlete told ATHLE about ("chest, upper back and core, 1 h").
     static func isTold(_ session: Session) -> Bool { told.contains(session.clientId) }
 
-    /// Logs a workout told in Tell AthleteOS as the athlete's own training, so
+    /// Logs a workout told in Tell ATHLE as the athlete's own training, so
     /// it shows in Training History, Home's "Training done", the body map and
     /// the gym planner — like a workout from Health, already answered with what
     /// they said (never asked again). Told twice for one day: one workout, merged.
@@ -304,7 +304,7 @@ enum HealthWorkoutInbox {
             existing.sessionRPE = answer.rating
             let old = activity(of: existing)
             let merged = merge(old == "Workout" ? [] : old.components(separatedBy: ", ").flatMap { $0.components(separatedBy: " and ") }, names)
-            existing.notes = "\(toldTitle(merged)) · told AthleteOS"
+            existing.notes = "\(toldTitle(merged)) · told ATHLE"
             if !regions.isEmpty { SessionKinds.record(existing.clientId, .gym) }
             bump()
             try? context.save()
@@ -316,7 +316,7 @@ enum HealthWorkoutInbox {
         // Told for today, it stays today: just after midnight it never starts yesterday.
         let start = max(end.addingTimeInterval(-Double(length) * 60), calendar.startOfDay(for: day))
         let session = Session(startedAt: start, endedAt: end, sessionRPE: rating, minutes: length,
-                              source: .phone, notes: "\(toldTitle(names)) · told AthleteOS", syncedAt: now, athlete: athlete)
+                              source: .phone, notes: "\(toldTitle(names)) · told ATHLE", syncedAt: now, athlete: athlete)
         context.insert(session)
         if !regions.isEmpty { SessionKinds.record(session.clientId, .gym) }
         map[session.clientId] = toldPrefix + session.clientId
@@ -379,7 +379,7 @@ enum HealthWorkoutInbox {
         let known = Set(imported.values).union(removed).union(asPractice).union(asGame)
         let counted = forced
         let age = PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: now)
-        // Never twice: also skip one the AthleteOS Watch app already logged.
+        // Never twice: also skip one the ATHLE Watch app already logged.
         let logged = Set(athlete.sessions.compactMap(\.healthKitWorkoutId))
         var added = 0
         var map = imported
@@ -411,7 +411,7 @@ enum HealthWorkoutInbox {
                 continue
             }
             taken.append((workout.start, workout.end))
-            // The athlete told AthleteOS about this workout already: the told one gets
+            // The athlete told ATHLE about this workout already: the told one gets
             // the watch's real times and minutes, and stays the one workout.
             let toldSet = told
             if let toldSession = athlete.sessions.first(where: { toldSet.contains($0.clientId) && $0.healthKitWorkoutId == nil
@@ -542,7 +542,7 @@ enum HealthWorkoutInbox {
     // MARK: Was it practice?
 
     /// Whether to ask "Was this your practice?" (`PracticeRoutine.mightBePractice`): an imported workout, not one told
-    /// to AthleteOS, on a day that could have had practice and no other watch workout already stands for it.
+    /// to ATHLE, on a day that could have had practice and no other watch workout already stands for it.
     static func mightBePractice(_ session: Session, sportSlug: String?, calendar: Calendar = .current) -> Bool {
         guard isImported(session), !isTold(session) else { return false }
         let day = DayKey.of(session.startedAt, calendar: calendar)
@@ -617,7 +617,7 @@ enum HealthWorkoutInbox {
     /// A run, ride or game from Health whose leg work is load, not strength: an imported cardio or sport
     /// workout that works the legs (`WeekBalance.legImpact`). Its answer can't make it a leg lift — the check
     /// pre-ticks legs for every run — but leg exercises the athlete picked are sets and count as a lift.
-    /// A workout told to AthleteOS is never one: its title isn't an activity.
+    /// A workout told to ATHLE is never one: its title isn't an activity.
     static func isLegCardio(_ session: Session) -> Bool {
         guard isImported(session), !isTold(session) else { return false }
         let activity = activity(of: session)

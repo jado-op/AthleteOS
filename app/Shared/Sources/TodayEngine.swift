@@ -48,7 +48,7 @@ enum TodayEngine {
         case 1?: return .light
         default:
             if let said = said?.practice { return said }
-            // What the athlete told AthleteOS about that practice ("brutal", "barely ran").
+            // What the athlete told ATHLE about that practice ("brutal", "barely ran").
             let told = AthleteContext.signals(AthleteContextStore.all, on: date, calendar: calendar)
             if told.hardPractice { return .hard }
             if told.lightPractice { return .light }
@@ -61,7 +61,7 @@ enum TodayEngine {
         }
     }
 
-    /// The athlete's answer for that day, when they decided (nil: left to AthleteOS).
+    /// The athlete's answer for that day, when they decided (nil: left to ATHLE).
     static func said(on date: Date, calendar: Calendar = .current) -> DayAnswer? {
         DayChoiceStore.answer(on: date, calendar: calendar).flatMap { $0.isAuto ? nil : $0 }
     }
@@ -134,7 +134,7 @@ enum TodayEngine {
             }
             days.append(load)
         }
-        // Workouts and practices the athlete told AthleteOS about count like logged ones.
+        // Workouts and practices the athlete told ATHLE about count like logged ones.
         for told in AthleteContext.pastLoads(AthleteContextStore.all, before: date, calendar: calendar) {
             guard let index = days.firstIndex(where: { $0.daysAgo == told.daysAgo }) else { continue }
             var load = days[index]
@@ -164,7 +164,7 @@ enum TodayEngine {
 
         var readiness: ReadinessLevel = .normal
         var soreLegs = false
-        // What the athlete told AthleteOS (tired legs, sprint-heavy practice, temporary equipment or time).
+        // What the athlete told ATHLE (tired legs, sprint-heavy practice, temporary equipment or time).
         let context = AthleteContextStore.signals(on: date)
         var pain: Set<PainArea> = []
         var reflection: ReflectionSignal?
@@ -193,7 +193,7 @@ enum TodayEngine {
                 || sessions.contains { calendar.isDate($0.startedAt, inSameDayAs: d) }
             if busy { inARow += 1 } else { break }
         }
-        // Days told ahead (Tell AthleteOS: "holiday Friday until Monday") count on their own day.
+        // Days told ahead (Tell ATHLE: "holiday Friday until Monday") count on their own day.
         let status = isToday ? DayStatusStore.status() : DayStatusStore.status(on: date, calendar: calendar)
         let said = Self.said(on: date, calendar: calendar)
         let gameToday = said.map { $0.choices.contains(.game) } ?? games.contains(day)

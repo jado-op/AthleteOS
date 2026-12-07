@@ -489,7 +489,7 @@ struct AcademyHomeView: View {
 
     @ViewBuilder
     private func heroAction(_ line: TwinHero) -> some View {
-        if line.kind == .plan, let url = URL(string: "athleteos://workout") {
+        if line.kind == .plan, let url = URL(string: "athle://workout") {
             heroButton("See your week") { _ = IntentRoute.open(url) }
         } else if let briefing = line.insight?.briefing {
             heroButton(state.read[briefing.id] != nil ? "Read it again" : "Read \u{201C}\(briefing.title)\u{201D}") {
@@ -671,7 +671,7 @@ struct AcademyHomeView: View {
         switch item.id {
         case "habits.sleep", "training.sleep":
             let checkedIn = athlete.checkIns.contains { Calendar.current.isDateInToday($0.date) }
-            guard !checkedIn, let url = URL(string: "athleteos://checkin") else { return nil }
+            guard !checkedIn, let url = URL(string: "athle://checkin") else { return nil }
             return ("Check in now", { _ = IntentRoute.open(url) })
         case "games.best":
             // Only the newest past game: the hub offers a result for that one.

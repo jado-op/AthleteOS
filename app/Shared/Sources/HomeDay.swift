@@ -77,7 +77,7 @@ public struct AmbientLight: Equatable, Sendable {
     static let anchors: [(minute: Int, light: AmbientLight)] = [
         (0, .night), (270, .night),          // until 4:30 near-black with faint deep violet
         (390, .morning), (630, .morning),    // 6:30–10:30 soft lavender morning light
-        (750, .day), (990, .day),            // 12:30–16:30 pure AthleteOS violet
+        (750, .day), (990, .day),            // 12:30–16:30 pure ATHLE violet
         (1110, .evening), (1350, .evening),  // 18:30–22:30 deep violet
         (1440, .night),
     ]

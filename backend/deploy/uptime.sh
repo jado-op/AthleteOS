@@ -8,26 +8,26 @@ set -u
 OPS=/root/.config/fitness-ops
 TO=$(cat "$OPS/alert-email")
 STATE="$OPS/uptime-state"
-URL=https://api.lejacob.dev/athleteos/health
+URL=https://api.lejacob.dev/athle/health
 mail() {
-  printf 'From: AthleteOS monitor <noreply@lejacob.dev>\nTo: %s\nSubject: %s\n\n%s\n' "$TO" "$1" "$2" | /usr/sbin/sendmail -t -f noreply@lejacob.dev
+  printf 'From: ATHLE monitor <noreply@lejacob.dev>\nTo: %s\nSubject: %s\n\n%s\n' "$TO" "$1" "$2" | /usr/sbin/sendmail -t -f noreply@lejacob.dev
 }
 code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$URL" || echo 000)
 prev=$(cat "$STATE" 2>/dev/null || echo up)
 if [ "$code" = 200 ]; then
-  [ "$prev" = down ] && mail "AthleteOS API is back" "$URL answers again ($(date -u +%FT%TZ))."
+  [ "$prev" = down ] && mail "ATHLE API is back" "$URL answers again ($(date -u +%FT%TZ))."
   echo up > "$STATE"
 elif [ "$prev" = up ]; then
   echo maybe > "$STATE"
 elif [ "$prev" = maybe ]; then
-  mail "AthleteOS API is down" "$URL answered $code twice in a row ($(date -u +%FT%TZ)). Check: cd /root/fitness/backend && docker compose ps && docker compose logs --tail 50 api"
+  mail "ATHLE API is down" "$URL answered $code twice in a row ($(date -u +%FT%TZ)). Check: cd /root/fitness/backend && docker compose ps && docker compose logs --tail 50 api"
   echo down > "$STATE"
 fi
 # The nightly backup (03:15 UTC) should never be older than 26 hours.
 latest=$(ls -t /root/backups/fitness/athleteos-*.gpg 2>/dev/null | head -1)
 flag="$OPS/backup-alerted"
 if [ -z "$latest" ] || [ -n "$(find "$latest" -mmin +1560)" ]; then
-  [ -f "$flag" ] || { mail "AthleteOS backup is missing" "No database backup in the last 26 hours. See /var/log/fitness-backup.log"; touch "$flag"; }
+  [ -f "$flag" ] || { mail "ATHLE backup is missing" "No database backup in the last 26 hours. See /var/log/fitness-backup.log"; touch "$flag"; }
 else
   rm -f "$flag"
 fi

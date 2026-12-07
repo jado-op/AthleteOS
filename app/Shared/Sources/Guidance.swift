@@ -114,8 +114,8 @@ struct AppTourView: View {
     static let pages: [Page] = [
         Page(icon: "house.fill", color: AppTheme.ink, tab: "Home",
              title: "Your day at a glance",
-             body: "Home is your day: the morning check-in, today's readiness, the one next step, and why. Tell AthleteOS what's coming up in your own words, and the trophy opens your competitions.",
-             steps: ["Check in each morning — 30 seconds", "Do the next step at the top", "Type \u{201C}match on Saturday\u{201D} into Tell AthleteOS"]),
+             body: "Home is your day: the morning check-in, today's readiness, the one next step, and why. Tell ATHLE what's coming up in your own words, and the trophy opens your competitions.",
+             steps: ["Check in each morning — 30 seconds", "Do the next step at the top", "Type \u{201C}match on Saturday\u{201D} into Tell ATHLE"]),
         Page(icon: "figure.stand.line.dotted.figure.stand", color: AppTheme.brightRed, tab: "Academy",
              title: "Your digital twin",
              body: "Your twin reads your check-ins, training, games and tests, and an interview about how you think. It shows what's really going on, holds your best performances, and your coach assigns a briefing for each thing it finds. Trends live under “How are you changing?”. Only you can see it.",
@@ -327,11 +327,11 @@ struct HelpCenterView: View {
         ("Why did my workout change?",
          "If your morning check-in shows poor sleep or high soreness, workouts get lighter. You can always switch back to the full ones."),
         ("How do games change my week?",
-         "Tell AthleteOS (“game on Saturday”), or use the trophy on Home (your games, results and game prep). Heavy work moves early in the week and the day before the game stays light, so you're fresh."),
+         "Tell ATHLE (“game on Saturday”), or use the trophy on Home (your games, results and game prep). Heavy work moves early in the week and the day before the game stays light, so you're fresh."),
         ("What do the colours in the calendar mean?",
          "Gold: a workout, the one after practice too. Violet: team practice. Cyan: stretching and mobility. Green: a game. One mark for each under a day: filled means done, a ring means still to come, a dash is a day off."),
         ("How do I log team practice?",
-         "Tell AthleteOS (“practice was hard”), or Workout → Training calendar → Team practice → Log today's practice, or tap an earlier day in the calendar. Choose Easy (how hard, how it went, mood) or Exact (also tired muscles and how each part of your game went)."),
+         "Tell ATHLE (“practice was hard”), or Workout → Training calendar → Team practice → Log today's practice, or tap an earlier day in the calendar. Choose Easy (how hard, how it went, mood) or Exact (also tired muscles and how each part of your game went)."),
         ("How do I get better at one skill?",
          "Workout → Build and explore → Skill plans → choose a skill → set the date → Build my plan. Its drills then show on Home and Workout."),
         ("How do I make workouts more personal?",
@@ -487,7 +487,7 @@ struct ProFeatureSheet: View {
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Available with AthleteOS Pro.")
+            Text("Available with ATHLE Pro.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
             Spacer(minLength: Space.s)
@@ -545,7 +545,7 @@ struct ProLockCard: View {
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Available with AthleteOS Pro.")
+            Text("Available with ATHLE Pro.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
             Button("Upgrade") { showingPaywall = true }

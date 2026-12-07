@@ -97,7 +97,7 @@ struct CheckInSheet: View {
     @State private var saveCount = 0
     /// Which way the last step went: Back slides in from the left.
     @State private var forward = true
-    /// Follow-ups on what the athlete told AthleteOS ("You said your legs were
+    /// Follow-ups on what the athlete told ATHLE ("You said your legs were
     /// very tired. How do they feel this morning?"): only what can change today's plan.
     @State private var contextQuestions: [ContextQuestion] = AthleteContextStore.questions()
     @State private var contextAnswers: [UUID: ContextQuestion.Answer] = [:]
@@ -744,7 +744,7 @@ struct ReadinessBlock: View {
 // MARK: - Decided before you look (owner, 2026-11-27)
 
 /// The plan is already made from the calendar, the watch and what the
-/// athlete told AthleteOS; the morning check-in can be one tap: "feeling
+/// athlete told ATHLE; the morning check-in can be one tap: "feeling
 /// like my usual self, no pain, not sick". That answer is saved as the
 /// athlete's own usual (the middle of their last two weeks), never as an
 /// invented "good" day. Only offered when nothing needs asking: no open

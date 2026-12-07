@@ -649,7 +649,7 @@ struct AddCalendarSheet: View {
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
                 if choices.isEmpty {
-                    Text(phoneDenied ? "AthleteOS can't read your calendars. Allow it in Settings → AthleteOS → Calendars, or paste a link below."
+                    Text(phoneDenied ? "ATHLE can't read your calendars. Allow it in Settings → ATHLE → Calendars, or paste a link below."
                                      : "No calendars on this phone yet. Paste a link below.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)

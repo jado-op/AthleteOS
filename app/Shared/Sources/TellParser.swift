@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Tell AthleteOS": the athlete writes in their own words — "tournament on
+/// "Tell ATHLE": the athlete writes in their own words — "tournament on
 /// Saturday, my knee hurts a bit, exams next week, I want to get faster" —
 /// and this reads it and proposes changes to the app (a competition, a pain
 /// report, an exam week, a day status, development goals). Rule-based, on

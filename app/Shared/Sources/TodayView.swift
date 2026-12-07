@@ -31,7 +31,7 @@ struct SessionRow: View {
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 if session.notes != nil, HealthWorkoutInbox.isImported(session) {
-                    // A workout from Health or told in Tell AthleteOS: what it was.
+                    // A workout from Health or told in Tell ATHLE: what it was.
                     Text(HealthWorkoutInbox.activity(of: session))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)

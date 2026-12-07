@@ -56,7 +56,7 @@ export function cleanTitle(value) {
  *   GET    /workouts/shared/:code    the workout (public)
  *   DELETE /workouts/shared/:code    stop sharing it (owner only)
  */
-export function workoutsRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos' }) {
+export function workoutsRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athle' }) {
   const router = express.Router();
   const auth = requireAuth({ sessionSecret, prisma });
   const urlFor = (code) => `${publicBaseURL.replace(/\/$/, '')}/workout/${code}`;

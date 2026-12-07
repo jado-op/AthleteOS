@@ -1,6 +1,6 @@
 import Foundation
 
-/// Talking to AthleteOS mid-workout (owner, 2026-11-27: "talk to it mid
+/// Talking to ATHLE mid-workout (owner, 2026-11-27: "talk to it mid
 /// workout"): hands full, the phone on the floor, the athlete says what they
 /// would tell a coach. The words are recognised on the phone (never sent
 /// anywhere) and read here into one of a few commands. Pain always wins: a

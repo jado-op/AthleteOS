@@ -1,6 +1,6 @@
 import Foundation
 
-// The governed core of AthleteOS's decisions (docs: "Athlete OS — The
+// The governed core of ATHLE's decisions (docs: "Athlete OS — The
 // Backend Knowledge System", 2026-09-28): evidence and authority labelled
 // separately, typed versioned rules in a fixed priority order, explicit
 // decision outcomes (including "no extra training"), an inspectable record

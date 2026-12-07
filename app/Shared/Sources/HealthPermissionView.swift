@@ -13,7 +13,7 @@ struct HealthPermissionView: View {
     var body: some View {
         QuestionStep(
             question: "Connect Apple Health?",
-            hint: "Optional. Everything in AthleteOS works without it.",
+            hint: "Optional. Everything in ATHLE works without it.",
             buttonTitle: isRequesting ? "Connecting…" : "Continue",
             buttonEnabled: !isRequesting,
             onClose: { finish() },

@@ -278,7 +278,7 @@ struct HomeView: View {
         return briefingReadToday || CampusProgress.newLessonDates().contains { calendar.isDateInToday($0) }
     }
 
-    /// After Tell AthleteOS or the Competitions hub: the day status, the plan
+    /// After Tell ATHLE or the Competitions hub: the day status, the plan
     /// and the reading may all have changed.
     private func refreshAfterChange() {
         planChange = nil
@@ -422,7 +422,7 @@ struct HomeView: View {
                 // No prompts tied to streaks (Backend Knowledge System §18):
                 // ratings are only asked after a new test best.
                 catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
-                // The record of today's decision (Me → How AthleteOS decides).
+                // The record of today's decision (Me → How ATHLE decides).
                 let planningContext = PlanningRules.context(athlete, sessions: allSessions)
                 let evaluation = PlanningRules.evaluate(planningContext, disabled: Set(KnowledgeReleaseStore.current.disabledRules))
                 DecisionTraceStore.record(evaluation, context: planningContext,
@@ -592,7 +592,7 @@ struct HomeView: View {
         case .gamePrep: openHub(.gamePrep)
         case .tests: openTwin("tests")
         case .trends: openTwin("trends")
-        // One door for input (owner, 2026-11-26): adding goes through Tell AthleteOS.
+        // One door for input (owner, 2026-11-26): adding goes through Tell ATHLE.
         case .logWorkout:
             IntentRoute.prefillTell("I did a workout: ")
             showingTell = true
@@ -700,7 +700,7 @@ struct HomeView: View {
     // MARK: - Top
 
     /// Small floating glass controls: the kind of day and search. Everything the
-    /// athlete adds goes through one door, Tell AthleteOS (owner, 2026-11-26).
+    /// athlete adds goes through one door, Tell ATHLE (owner, 2026-11-26).
     private var topBar: some View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: athlete.displayName)
@@ -739,7 +739,7 @@ struct HomeView: View {
         }
     }
 
-    /// The athlete's answer to "What's on today?" (nil: left to AthleteOS).
+    /// The athlete's answer to "What's on today?" (nil: left to ATHLE).
     private var saidToday: DayAnswer? {
         _ = revision
         return TodayEngine.said(on: .now)
@@ -776,7 +776,7 @@ struct HomeView: View {
                 Image(systemName: "text.bubble")
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
-                Text("Tell AthleteOS")
+                Text("Tell ATHLE")
                     .foregroundStyle(AppTheme.secondaryText)
                 Spacer(minLength: 0)
             }
@@ -787,7 +787,7 @@ struct HomeView: View {
             .glassSurface(cornerRadius: 22)
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel("Tell AthleteOS what's going on")
+        .accessibilityLabel("Tell ATHLE what's going on")
     }
 
     /// Search everything, at the end of the top bar.
@@ -1457,7 +1457,7 @@ struct HomeView: View {
                 Button { openLesson() } label: { heroTitle(briefing.title) }
                     .buttonStyle(.pressable)
                 bigNumber("\(briefing.minutes)", unit: "min")
-                heroMeta("Picked for you by AthleteOS Coach, from your twin")
+                heroMeta("Picked for you by ATHLE Coach, from your twin")
                 Button { openLesson() } label: { HeroCTALabel("Read") }
                     .buttonStyle(.primary)
                     .padding(.top, Space.xs)

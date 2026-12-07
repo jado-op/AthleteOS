@@ -336,7 +336,7 @@ public enum ReminderScheduler {
     #endif
 }
 
-/// Reminders for days told ahead in Tell AthleteOS ("holiday Friday until
+/// Reminders for days told ahead in Tell ATHLE ("holiday Friday until
 /// Monday", "no gym this weekend"): one the evening before the first day and
 /// one each morning — a short bodyweight workout is ready, always optional.
 /// Kept apart from `ReminderScheduler.reschedule`, which leaves these alone.

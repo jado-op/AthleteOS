@@ -43,9 +43,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   `tools/asc.mjs` (App Store Connect API client).
 
 ## Name, version, identity
-- Name **AthleteOS** (one word; short form AOS). App Store name "AthleteOS: Train & Learn"
-  ("AthleteOS" alone is taken). Bundle IDs stay `com.studentathlete.app*`; internal
-  PRODUCT_NAME stays Sportvisor (CI paths depend on it).
+- Name **ATHLE** (owner, 2026-12-07: "AthleteOS already exists more than 5 times"; was AthleteOS / AOS until then).
+  App Store name "ATHLE: Train & Learn" (`tools/asc-metadata.mjs` NAMES). Bundle IDs stay `com.studentathlete.app*`;
+  internal PRODUCT_NAME stays Sportvisor (CI paths depend on it); internal paths, keys, file and conf names with
+  "athleteos" stay. Logo: the A is two chevrons on one baseline (inner = outer moved in by weight + gap, edges
+  parallel), "THLE" in Michroma (OFL, `website/art/fonts/`), A weight 9 % of cap height — `website/logo.py` writes
+  `src/assets/logo/athle.svg`; the app icon draws the same A (`tools/make-app-icon.py`, 10.5 %).
+- Addresses (2026-12-07): website **athle.lejacob.dev** (athleteos.lejacob.dev keeps `/open` — the NFC card — and the
+  AASA, everything else redirects; `website/deploy/*.conf`); API **api.lejacob.dev/athle** (`/athleteos` and `/fitness`
+  stay aliases forever); scheme **athle://** (`athleteos://` and `aos://` still open the app).
 - **Stays version 1.0 in App Store Connect** — owner's decision; V3 ships as new builds
   of 1.0. Build number = the workflow's `github.run_number`. Don't bump without asking.
 

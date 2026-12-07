@@ -38,7 +38,7 @@ let sleepLessons: [CampusLesson] = [
     campusLesson("sr-school-stress", "School stress and recovery", 3,
                  hook: ("Your body doesn't know the difference", "Stress from exams and stress from training draw on the same recovery."), [
         ("Stress adds up", "A big test, problems with friends, worries at home — they raise stress hormones, disturb sleep and make training feel harder. That's not weakness; it's biology."),
-        ("Adjust the plan", "During exam weeks, lighter training is smart, not lazy. AthleteOS lightens exam weeks automatically when your school calendar is connected."),
+        ("Adjust the plan", "During exam weeks, lighter training is smart, not lazy. ATHLE lightens exam weeks automatically when your school calendar is connected."),
         ("Recovery for the mind", "Breaks, time outside, slow breathing, time with friends and enough sleep help your mind recover the same way rest helps your muscles."),
     ], example: "Matteo, 17, kept his full training load through finals week and got sick. The next term, he and his coach lightened exam weeks — and he trained and studied better.",
                  ["School stress and training stress add up.", "Lighter training in exam weeks is smart.", "Your mind needs recovery too."]),

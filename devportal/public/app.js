@@ -1,4 +1,4 @@
-// AthleteOS developer portal: everything as a top-down tree.
+// ATHLE developer portal: everything as a top-down tree.
 import { layersHTML, wire, renderTree } from './tree.js';
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -367,7 +367,7 @@ const ECO_LAYERS = [
     ['catalogue', 'Übungskatalog', '871 Grundübungen → 1.022', 'Jede Übung mit Muskeln, Qualitäten, Equipment, Untergrund, Mindestalter, Dosis und eigenem 3D-Bewegungsmuster.', ['content/src/catalogue.js', 'content/src/profiles.js', 'content/src/poses/*']],
     ['guides', 'Sport-Guides', '60 Sportarten, 29 recherchiert', 'Anforderungen, Positionen, Formate, Drills und die Wörter jeder Sportart.', ['content/src/guides/*.js', 'app/Shared/Sources/SportLanguage.swift']],
     ['academy-content', 'Academy-Inhalte', 'Briefings, Interview, Campus', 'Lange Coach-Briefings, das Twin-Interview und ~100 Campus-Lektionen.', ['content/src/academy/', 'app/Shared/Sources/CampusLibrary.swift']],
-    ['athlete', 'Athlet', 'Check-in, Abend, Tell, Kalender', 'Morgen-Check-in, Abend-Reflexion, Tell AthleteOS, Trainingsplan, Spiele, Ergebnisse.', ['app/Shared/Sources/HomeView.swift', 'app/Shared/Sources/TellParser.swift', 'app/Shared/Sources/AthleteContext.swift']],
+    ['athlete', 'Athlet', 'Check-in, Abend, Tell, Kalender', 'Morgen-Check-in, Abend-Reflexion, Tell ATHLE, Trainingsplan, Spiele, Ergebnisse.', ['app/Shared/Sources/HomeView.swift', 'app/Shared/Sources/TellParser.swift', 'app/Shared/Sources/AthleteContext.swift']],
     ['health', 'Apple Health', 'Schlaf, Herz, Workouts', 'Jede Uhr über HealthKit. Bleibt auf dem Handy.', ['app/Shared/Sources/HealthKitManager.swift', 'app/Shared/Sources/HealthWorkoutInbox.swift']],
   ]],
   ['Aufbereitung', [

@@ -3,7 +3,7 @@ import Foundation
 import FoundationModels
 #endif
 
-/// "Tell AthleteOS" with real language understanding: Apple's on-device
+/// "Tell ATHLE" with real language understanding: Apple's on-device
 /// language model reads what the athlete wrote and lists the changes. The
 /// text never leaves the phone. On phones without Apple Intelligence (or with
 /// it switched off) `TellParser`'s rules read it instead.

@@ -132,7 +132,7 @@ function timingSafeEqualHex(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
-/** What AthleteOS keeps on the server, and what stays on the phone. Shared by the email and the page. */
+/** What ATHLE keeps on the server, and what stays on the phone. Shared by the email and the page. */
 export const CONSENT_FACTS = {
   server: [
     'An account from Sign in with Apple: an anonymous ID and the date of birth. No name, email or phone number.',
@@ -145,14 +145,14 @@ export const CONSENT_FACTS = {
 export function consentEmail(row, link) {
   const who = row.athleteFirstName ? row.athleteFirstName : 'Your child';
   return {
-    subject: `${who} asks to back up their training in AthleteOS`,
+    subject: `${who} asks to back up their training in ATHLE`,
     text: [
       'Hi,',
       '',
-      `${who} uses AthleteOS, a training app for young athletes, and gave this address to ask for your permission.`,
+      `${who} uses ATHLE, a training app for young athletes, and gave this address to ask for your permission.`,
       'Because they are under 16 and live in the EU, the app keeps everything on their phone until a parent agrees (GDPR Art. 8).',
       '',
-      'With your permission, AthleteOS stores on its server:',
+      'With your permission, ATHLE stores on its server:',
       ...CONSENT_FACTS.server.map((line) => `- ${line}`),
       '',
       CONSENT_FACTS.phone,
@@ -174,13 +174,13 @@ function renderConsentPage(row, status) {
 <button type="submit" style="width:100%;font:inherit;font-weight:700;padding:14px;border-radius:999px;border:${dark ? '0' : '1px solid #999'};background:${dark ? '#111' : 'transparent'};color:${dark ? '#fff' : 'inherit'}">${label}</button></form>`;
   let decide;
   if (status === 'pending') {
-    decide = `<section><p>${who} is under 16 and lives in the EU, so AthleteOS works on their phone only until a parent agrees. Do you agree to the backup and the features above?</p>
+    decide = `<section><p>${who} is under 16 and lives in the EU, so ATHLE works on their phone only until a parent agrees. Do you agree to the backup and the features above?</p>
 ${button('approve', 'Yes, I agree', true)}${button('decline', 'No', false)}</section>`;
   } else if (status === 'approved') {
     decide = `<section><p>Thank you — you agreed. ${who}'s app can now back up and join a team. Changed your mind? You can withdraw here; the app goes back to the phone only.</p>
 ${button('decline', 'Withdraw my permission', false)}</section>`;
   } else if (status === 'declined') {
-    decide = `<section><p>You said no. AthleteOS keeps working on ${who === 'Your child' ? 'your child\'s' : `${who}'s`} phone only, and nothing is sent to our server.</p></section>`;
+    decide = `<section><p>You said no. ATHLE keeps working on ${who === 'Your child' ? 'your child\'s' : `${who}'s`} phone only, and nothing is sent to our server.</p></section>`;
   } else {
     decide = '<section><p>This request has expired. Your athlete can ask again in the app.</p></section>';
   }

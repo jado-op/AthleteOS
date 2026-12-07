@@ -1,4 +1,4 @@
-// Builds the AthleteOS website into website/dist (plain static files).
+// Builds the ATHLE website into website/dist (plain static files).
 //
 //   node website/build.mjs            build
 //   sudo website/deploy.sh            build and publish to /var/www/athleteos
@@ -66,9 +66,9 @@ const legalPage = (pathName, title, description, body) => ({
 
 const all = [
   pages.home, pages.features, pages.coaches, pages.parents, pages.safety, pages.pricing, pages.sports, ...pages.venuePages, pages.notFound, pages.open,
-  legalPage('/privacy/', 'Privacy Policy', 'How AthleteOS handles data: the minimum needed, no ads, no tracking, nothing sold, and deletion at any time.', PRIVACY_BODY),
-  legalPage('/terms/', 'Terms of Use', 'The terms for using AthleteOS, its subscriptions and its community rules.', TERMS_BODY),
-  legalPage('/support/', 'Support', 'Get help with AthleteOS: common questions and a form to contact us.', SUPPORT_BODY),
+  legalPage('/privacy/', 'Privacy Policy', 'How ATHLE handles data: the minimum needed, no ads, no tracking, nothing sold, and deletion at any time.', PRIVACY_BODY),
+  legalPage('/terms/', 'Terms of Use', 'The terms for using ATHLE, its subscriptions and its community rules.', TERMS_BODY),
+  legalPage('/support/', 'Support', 'Get help with ATHLE: common questions and a form to contact us.', SUPPORT_BODY),
 ];
 
 // Every phone screenshot a page shows must exist (made by screens.py from the
@@ -114,10 +114,10 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
 ${all.filter((p) => !p.path.endsWith('.html') && !p.noindex).map((p) => `  <url><loc>${SITE}${p.path}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /athleteos/\nDisallow: /fitness/\nDisallow: /coach/\nDisallow: /open/\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /athle/\nDisallow: /athleteos/\nDisallow: /fitness/\nDisallow: /coach/\nDisallow: /open/\nSitemap: ${SITE}/sitemap.xml\n`);
 fs.writeFileSync(path.join(dist, 'site.webmanifest'), JSON.stringify({
-  name: 'AthleteOS',
-  short_name: 'AthleteOS',
+  name: 'ATHLE',
+  short_name: 'ATHLE',
   start_url: '/',
   display: 'standalone',
   background_color: '#ecebf1',

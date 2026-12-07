@@ -22,7 +22,7 @@ let anatomyLessons: [CampusLesson] = [
     campusLesson("am-patterns", "The movement patterns", 3,
                  hook: ("Hundreds of exercises, a handful of patterns", "Almost every exercise is a version of a few basic movements."), [
         ("The patterns", "Squat (hips and knees bend together), hinge (bend at the hips, back flat), push (away from you), pull (toward you), lunge or single-leg, carry, rotate, and resist rotation. Jumping, throwing and sprinting are the fast versions."),
-        ("Why they matter", "A balanced plan trains all of them over a week. That's how AthleteOS picks exercises: by pattern and purpose, not at random."),
+        ("Why they matter", "A balanced plan trains all of them over a week. That's how ATHLE picks exercises: by pattern and purpose, not at random."),
         ("Swaps make sense", "If you swap an exercise, swap it for the same pattern. A goblet squat can replace a back squat; a push-up can't."),
     ], example: "Omar, 15, only did bench press and curls. When he learned the patterns, he added squats, hinges, rows and carries. His posture and his sport both improved.",
                  ["Squat, hinge, push, pull, single-leg, carry, rotate.", "A good week trains all the patterns.", "Swap exercises within the same pattern."]),
@@ -31,7 +31,7 @@ let anatomyLessons: [CampusLesson] = [
                  hook: ("Two ways to bend down", "They look similar. They train different things."), [
         ("Squat", "Hips and knees bend together, torso fairly upright: goblet squat, back squat, split squat. It loads the quads and glutes — great for jumping, landing and accelerating."),
         ("Hinge", "Hips push back, knees only slightly bent, back flat: Romanian deadlift, trap-bar deadlift, kettlebell swing. It loads the glutes and hamstrings — key for sprinting and protecting the hamstrings."),
-        ("Train both", "Athletes need both patterns every week. AthleteOS alternates the main lower-body lift between them for this reason."),
+        ("Train both", "Athletes need both patterns every week. ATHLE alternates the main lower-body lift between them for this reason."),
     ], example: "Lily, 16, a sprinter, did lots of squats but almost no hinges. After a hamstring strain, her coach added Romanian deadlifts and Nordic curls. She stayed healthy the next season.",
                  ["Squat: hips and knees together.", "Hinge: hips back, back flat.", "Every athlete needs both, every week."]),
 

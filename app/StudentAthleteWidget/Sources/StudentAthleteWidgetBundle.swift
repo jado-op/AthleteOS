@@ -226,7 +226,7 @@ struct TodayWidgetView: View {
     private var medium: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(snapshot?.sportName ?? "AthleteOS")
+                Text(snapshot?.sportName ?? "ATHLE")
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(WidgetInk.muted)
                 Text(bigNumber)
@@ -349,27 +349,27 @@ struct MorningCard: Equatable {
     var because: String?
     var link: URL
 
-    static let open = MorningCard(headline: "Open AthleteOS to plan today", because: nil, link: URL(string: "athleteos://today")!)
+    static let open = MorningCard(headline: "Open ATHLE to plan today", because: nil, link: URL(string: "athle://today")!)
 
     static func make(_ snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar = .current) -> MorningCard {
         guard let snapshot else { return .open }
         let event = snapshot.eventWord ?? "Game"
         if calendar.isDate(snapshot.day, inSameDayAs: date) {
             if snapshot.isGameDay {
-                return MorningCard(headline: "\(event) day", because: "Warm up, then save everything for it", link: URL(string: "athleteos://today")!)
+                return MorningCard(headline: "\(event) day", because: "Warm up, then save everything for it", link: URL(string: "athle://today")!)
             }
             if snapshot.doneToday == true {
-                return MorningCard(headline: "Done for today", because: "Recovery is training too", link: URL(string: "athleteos://today")!)
+                return MorningCard(headline: "Done for today", because: "Recovery is training too", link: URL(string: "athle://today")!)
             }
             let headline = snapshot.sessionMinutes.map { "\($0) min · \(snapshot.sessionTitle ?? "Training")" } ?? "Rest day"
             // Before the check-in the card still shows the plan; the tap opens the check-in.
             return MorningCard(headline: headline, because: snapshot.why,
-                               link: URL(string: snapshot.checkedIn ? "athleteos://workout" : "athleteos://checkin")!)
+                               link: URL(string: snapshot.checkedIn ? "athle://workout" : "athle://checkin")!)
         }
         if let tomorrow = snapshot.tomorrowDay, calendar.isDate(tomorrow, inSameDayAs: date), let title = snapshot.tomorrowTitle {
             let headline = snapshot.tomorrowMinutes.map { "\($0) min · \(title)" } ?? title
             return MorningCard(headline: headline, because: snapshot.tomorrowWhy,
-                               link: URL(string: snapshot.tomorrowIsGame == true ? "athleteos://today" : "athleteos://checkin")!)
+                               link: URL(string: snapshot.tomorrowIsGame == true ? "athle://today" : "athle://checkin")!)
         }
         return .open
     }

@@ -26,7 +26,7 @@ enum UncertaintyWords {
     }
 }
 
-/// Me → How AthleteOS decides: the rules, in the order they win; every
+/// Me → How ATHLE decides: the rules, in the order they win; every
 /// recent decision with its reasons and what was unknown; the sources; and
 /// an honest line that nothing has been expert-reviewed yet.
 struct DecisionsView: View {
@@ -39,8 +39,8 @@ struct DecisionsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        Headline([.strong("How AthleteOS decides."), .soft(" Written rules, safety first. You can always stop or say no.")], size: 34)
-                        Text("AthleteOS gives general training guidance, not medical advice. Its rules and exercises haven't been reviewed by sports-medicine, coaching or psychology experts yet, so every one is marked draft below. Missing information is shown as unknown, never as rest or as \"cleared\".")
+                        Headline([.strong("How ATHLE decides."), .soft(" Written rules, safety first. You can always stop or say no.")], size: 34)
+                        Text("ATHLE gives general training guidance, not medical advice. Its rules and exercises haven't been reviewed by sports-medicine, coaching or psychology experts yet, so every one is marked draft below. Missing information is shown as unknown, never as rest or as \"cleared\".")
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)

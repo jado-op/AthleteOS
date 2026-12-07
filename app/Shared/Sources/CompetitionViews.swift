@@ -292,7 +292,7 @@ struct CompetitionHubView: View {
 
     // MARK: Coming up
 
-    /// Everything planned after the next one (added here, by Tell AthleteOS
+    /// Everything planned after the next one (added here, by Tell ATHLE
     /// or from a team calendar).
     private var comingUpSection: some View {
         let games = Array(upcoming.dropFirst().prefix(8))

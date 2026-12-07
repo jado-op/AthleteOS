@@ -53,7 +53,7 @@ function nameLookup(packsDir) {
  *   GET /codes/:code          → { kind: team|workout, name }
  *   GET /team|workout|c/:code
  *       The page a link opens when the app isn't installed (or the link was
- *       typed into Safari): the code, "Open in AthleteOS" and the App Store.
+ *       typed into Safari): the code, "Open in ATHLE" and the App Store.
  */
 export function linksRouter({
   prisma,
@@ -69,8 +69,8 @@ export function linksRouter({
     applinks: {
       details: [{
         appIDs,
-        // /athleteos since 2026-12-03; /fitness stays for links and QR codes made before.
-        components: ['athleteos', 'fitness'].flatMap((base) => ['team', 'workout', 'c', 'login']
+        // /athle since 2026-12-07; /athleteos (2026-12-03) and /fitness stay for links and QR codes made before.
+        components: ['athle', 'athleteos', 'fitness'].flatMap((base) => ['team', 'workout', 'c', 'login']
           .map((kind) => ({ '/': `/${base}/${kind}/*`, comment: kind === 'login' ? 'coach dashboard sign-in' : `${kind} codes` }))),
       }],
     },
@@ -130,12 +130,12 @@ export function linksRouter({
       res.type('html').send(page({
         title: heading,
         appStoreId,
-        appArgument: `https://api.lejacob.dev/athleteos/${found.kind}/${code}`,
+        appArgument: `https://api.lejacob.dev/athle/${found.kind}/${code}`,
         body: `<section class="code"><div class="big">${code}</div>
-<a class="button" href="${appLink}">Open in AthleteOS</a>
+<a class="button" href="${appLink}">Open in ATHLE</a>
 <p>${how}</p></section>
 ${exercises}
-<section><p>Don't have AthleteOS yet? <a href="https://apps.apple.com/app/id${escape(appStoreId)}">Get it on the App Store</a>, then open this link again or enter the code.</p></section>`,
+<section><p>Don't have ATHLE yet? <a href="https://apps.apple.com/app/id${escape(appStoreId)}">Get it on the App Store</a>, then open this link again or enter the code.</p></section>`,
       }));
     });
   }
@@ -154,7 +154,7 @@ function page({ title, body, appStoreId, appArgument }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 ${banner}
-<title>${title.replace(/<[^>]+>/g, '')} — AthleteOS</title>
+<title>${title.replace(/<[^>]+>/g, '')} — ATHLE</title>
 <style>
   :root { color-scheme: light dark; --bg: #fff; --card: #f5f5f5; --ink: #111; --muted: #6e6e73; --brand: #6D28D9; --red: #E5383B; }
   @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #141414; --ink: #fff; --muted: #9a9aa0; --brand: #A78BFA; } }

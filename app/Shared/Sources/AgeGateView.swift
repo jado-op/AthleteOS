@@ -43,7 +43,7 @@ public struct AgeGateView: View {
     public var body: some View {
         QuestionStep(
             progress: 0.12, question: "When's your birthday?",
-            hint: "AthleteOS is built for athletes 13 and up. We only use this to keep training age-appropriate.",
+            hint: "ATHLE is built for athletes 13 and up. We only use this to keep training age-appropriate.",
             buttonEnabled: result == .eligible, onContinue: { onEligible(birthDate) }
         ) {
             HStack(spacing: Space.s) {
@@ -54,7 +54,7 @@ public struct AgeGateView: View {
                     .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("AthleteOS")
+                    Text("ATHLE")
                         .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     Text("Your sport. Your season. Your plan.")
@@ -77,14 +77,14 @@ public struct AgeGateView: View {
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityHidden(true)
-                    Text("AthleteOS is for athletes 13 and up. Come back once you turn 13.")
+                    Text("ATHLE is for athletes 13 and up. Come back once you turn 13.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 .cardStyle()
-                .accessibilityLabel("You must be 13 or older to use AthleteOS")
+                .accessibilityLabel("You must be 13 or older to use ATHLE")
             }
 
             Text("General training information, not medical advice. Talk to your coach or athletic trainer before changing how you train. Stop and tell an adult if something hurts.")

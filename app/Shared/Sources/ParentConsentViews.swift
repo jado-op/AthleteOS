@@ -79,7 +79,7 @@ struct ParentConsentCard: View {
 }
 
 /// The athlete types a parent's email; the parent gets one email with what
-/// AthleteOS keeps on its server and decides on the page it links to.
+/// ATHLE keeps on its server and decides on the page it links to.
 struct AskParentSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
@@ -96,7 +96,7 @@ struct AskParentSheet: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
-                    ScreenTitle("Ask a parent", subtitle: "They get one email that explains what AthleteOS keeps, and decide with one tap.")
+                    ScreenTitle("Ask a parent", subtitle: "They get one email that explains what ATHLE keeps, and decide with one tap.")
                         .padding(.bottom, Space.s)
                     VStack(alignment: .leading, spacing: Space.xs) {
                         Text("With their OK")

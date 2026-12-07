@@ -8,14 +8,14 @@ public enum IntentRoute: String, Sendable {
     static let key = "intent.pendingRoute"
     static let tellKey = "intent.tellText"
 
-    /// "Tell AthleteOS …" from Siri: the words wait for Tell AthleteOS to open.
+    /// "Tell ATHLE …" from Siri: the words wait for Tell ATHLE to open.
     public static func tell(_ text: String) {
         UserDefaults.standard.set(text, forKey: tellKey)
         set(.tell)
     }
 
     /// The words Siri brought, once.
-    /// Tell AthleteOS opened from inside the app with a sentence started.
+    /// Tell ATHLE opened from inside the app with a sentence started.
     public static func prefillTell(_ text: String) {
         UserDefaults.standard.set(text, forKey: tellKey)
     }
@@ -28,9 +28,9 @@ public enum IntentRoute: String, Sendable {
     /// Posted when a route arrives while the app is already open (a widget tap).
     public static let didChange = Notification.Name("IntentRoute.didChange")
 
-    /// The lock-screen card's links: athleteos://checkin, athleteos://workout.
+    /// The lock-screen card's links: athle://checkin, athle://workout (athleteos:// from older widgets).
     public static func route(from url: URL) -> IntentRoute? {
-        guard let scheme = url.scheme?.lowercased(), scheme == "athleteos" || scheme == "aos" else { return nil }
+        guard let scheme = url.scheme?.lowercased(), ["athle", "athleteos", "aos"].contains(scheme) else { return nil }
         switch url.host(percentEncoded: false)?.lowercased() {
         case "checkin": return .checkIn
         case "workout": return .workout

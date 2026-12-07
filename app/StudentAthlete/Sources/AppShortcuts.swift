@@ -1,13 +1,13 @@
 import AppIntents
 import Foundation
 
-/// Siri and Shortcuts: "Start my workout in AthleteOS", "Check in with
-/// AthleteOS", "Log practice in AthleteOS", "Evening reflection in
-/// AthleteOS", and "What's my plan today in AthleteOS?" — answered from the
+/// Siri and Shortcuts: "Start my workout in ATHLE", "Check in with
+/// ATHLE", "Log practice in ATHLE", "Evening reflection in
+/// ATHLE", and "What's my plan today in ATHLE?" — answered from the
 /// same snapshot the widget shows, without opening the app.
 struct StartWorkoutIntent: AppIntent {
     static let title: LocalizedStringResource = "Start today's workout"
-    static let description = IntentDescription("Opens AthleteOS on today's workout.")
+    static let description = IntentDescription("Opens ATHLE on today's workout.")
     static let openAppWhenRun = true
 
     @MainActor
@@ -53,12 +53,12 @@ struct LogPracticeIntent: AppIntent {
     }
 }
 
-/// "Tell AthleteOS": say what's going on ("my legs are dead", "did chest and
-/// back for an hour"); the app opens on Tell AthleteOS with the words read,
+/// "Tell ATHLE": say what's going on ("my legs are dead", "did chest and
+/// back for an hour"); the app opens on Tell ATHLE with the words read,
 /// and nothing changes until the athlete confirms.
 struct TellIntent: AppIntent {
-    static let title: LocalizedStringResource = "Tell AthleteOS"
-    static let description = IntentDescription("Tell AthleteOS what's going on — a workout, tired legs, a game. You confirm the changes in the app.")
+    static let title: LocalizedStringResource = "Tell ATHLE"
+    static let description = IntentDescription("Tell ATHLE what's going on — a workout, tired legs, a game. You confirm the changes in the app.")
     static let openAppWhenRun = true
 
     @Parameter(title: "What's going on", requestValueDialog: "What's going on?")
@@ -78,7 +78,7 @@ struct TodaysPlanIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         guard let snapshot = WidgetSnapshot.load(), snapshot.isCurrent else {
-            return .result(dialog: "Open AthleteOS once today and I'll know your plan.")
+            return .result(dialog: "Open ATHLE once today and I'll know your plan.")
         }
         if snapshot.isGameDay { return .result(dialog: "It's game day. No workout — save your energy.") }
         if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
@@ -89,7 +89,7 @@ struct TodaysPlanIntent: AppIntent {
     }
 }
 
-struct AthleteOSShortcuts: AppShortcutsProvider {
+struct ATHLEShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: StartWorkoutIntent(), phrases: ["Start my workout in \(.applicationName)", "Start training with \(.applicationName)"],
                     shortTitle: "Start workout", systemImageName: "play.fill")
@@ -100,7 +100,7 @@ struct AthleteOSShortcuts: AppShortcutsProvider {
         AppShortcut(intent: ReflectionIntent(), phrases: ["Evening reflection in \(.applicationName)", "Reflect on my day with \(.applicationName)"],
                     shortTitle: "Reflect", systemImageName: "moon.stars.fill")
         AppShortcut(intent: TellIntent(), phrases: ["Tell \(.applicationName)", "Tell \(.applicationName) something", "Update \(.applicationName)"],
-                    shortTitle: "Tell AthleteOS", systemImageName: "text.bubble")
+                    shortTitle: "Tell ATHLE", systemImageName: "text.bubble")
         AppShortcut(intent: TodaysPlanIntent(), phrases: ["What's my plan today in \(.applicationName)", "What's my training today in \(.applicationName)"],
                     shortTitle: "Today's plan", systemImageName: "calendar")
     }

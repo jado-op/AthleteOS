@@ -58,7 +58,7 @@ public enum PhaseCalculator {
 }
 
 /// The day pre-season training starts, when the athlete has said so (Tell
-/// AthleteOS: "dryland starts the first week of December"). Used by
+/// ATHLE: "dryland starts the first week of December"). Used by
 /// `PhaseCalculator` only while it lies before the season start.
 public enum PreSeasonStore {
     static let key = "season.preSeasonStart"

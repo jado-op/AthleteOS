@@ -1,4 +1,4 @@
-// AthleteOS developer portal (owner, 2026-12-03): the ecosystem, the sports,
+// ATHLE developer portal (owner, 2026-12-03): the ecosystem, the sports,
 // what the engine trains when, and a lab that runs the app's real engine on a
 // scenario. Plain Node, no dependencies. Password: DEVPORTAL_PASSWORD (set in
 // Render, never in the repo); any user name.
@@ -73,7 +73,7 @@ const server = createServer(async (req, res) => {
   if (url.pathname === '/healthz') return send(res, 200, 'ok', 'text/plain');
   if (!PASSWORD) return send(res, 503, 'DEVPORTAL_PASSWORD is not set on the server.', 'text/plain; charset=utf-8');
   if (!authorized(req)) {
-    res.writeHead(401, { 'www-authenticate': 'Basic realm="AthleteOS developer portal", charset="UTF-8"', 'content-type': 'text/plain' });
+    res.writeHead(401, { 'www-authenticate': 'Basic realm="ATHLE developer portal", charset="UTF-8"', 'content-type': 'text/plain' });
     return res.end('Password required');
   }
   try {
@@ -110,6 +110,6 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`AthleteOS developer portal on :${PORT}`);
+  console.log(`ATHLE developer portal on :${PORT}`);
   meta().then(() => console.log('engine ready'), (e) => console.error('engine meta failed:', e.message));
 });

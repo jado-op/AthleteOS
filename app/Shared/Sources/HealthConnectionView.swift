@@ -39,7 +39,7 @@ struct HealthConnectionView: View {
                         workoutsSection
                         setup
                     }
-                    Text("AthleteOS connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents.")
+                    Text("ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents.")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -183,7 +183,7 @@ struct HealthConnectionView: View {
             Text("Set it up once")
                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
-            step(1, "Allow AthleteOS to read Health: sleep, heart, activity, workouts and body measurements.")
+            step(1, "Allow ATHLE to read Health: sleep, heart, activity, workouts and body measurements.")
             step(2, "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Fitbit, Polar Flow, COROS, Oura, WHOOP…) and allow it to write.")
             step(3, "That's all. New data shows up by itself, and only what your devices actually measure.")
             // Once data arrives the athlete has allowed it; changes go through Settings.
@@ -198,7 +198,7 @@ struct HealthConnectionView: View {
                 .buttonStyle(.secondary)
                 .disabled(working || !HealthKitManager.shared.isAvailable)
             }
-            Text("Changed your mind? Settings → Health → Data Access & Devices → AthleteOS.")
+            Text("Changed your mind? Settings → Health → Data Access & Devices → ATHLE.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

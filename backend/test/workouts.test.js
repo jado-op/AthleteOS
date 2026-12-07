@@ -76,7 +76,7 @@ test('shared workouts: share under a code, anyone opens it, only the owner stops
     assert.equal(created.status, 201);
     const { code, url } = await created.json();
     assert.match(code, /^[A-HJ-KM-NP-Z2-9]{6}$/);
-    assert.equal(url, `https://api.lejacob.dev/athleteos/workout/${code}`);
+    assert.equal(url, `https://api.lejacob.dev/athle/workout/${code}`);
 
     // No account needed to open it; lower-case codes work.
     const opened = await (await call(null, 'GET', `/workouts/shared/${code.toLowerCase()}`)).json();
@@ -167,7 +167,8 @@ test('links: the page a link opens, and Apple\'s app-links file', async () => {
     const body = await aasa.json();
     assert.deepEqual(body.applinks.details[0].appIDs, ['TEAMID1234.com.studentathlete.app']);
     assert.deepEqual(body.applinks.details[0].components.map((c) => c['/']),
-      ['/athleteos/team/*', '/athleteos/workout/*', '/athleteos/c/*', '/athleteos/login/*',
+      ['/athle/team/*', '/athle/workout/*', '/athle/c/*', '/athle/login/*',
+        '/athleteos/team/*', '/athleteos/workout/*', '/athleteos/c/*', '/athleteos/login/*',
         '/fitness/team/*', '/fitness/workout/*', '/fitness/c/*', '/fitness/login/*']);
   } finally {
     await close();

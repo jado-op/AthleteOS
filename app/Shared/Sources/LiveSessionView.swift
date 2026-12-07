@@ -428,7 +428,7 @@ public struct LiveSessionView: View {
                 voice.toggle()
                 if !wasListening { showVoiceNote("Listening: say \u{201C}that was heavy\u{201D}, \u{201C}two more\u{201D}, \u{201C}skip\u{201D}") }
             } label: {
-                Label(voice.isListening ? "Stop listening" : "Talk to AthleteOS", systemImage: voice.isListening ? "mic.slash" : "mic")
+                Label(voice.isListening ? "Stop listening" : "Talk to ATHLE", systemImage: voice.isListening ? "mic.slash" : "mic")
             }
             #endif
             Button { openPainPicker() } label: { Label("Something hurts", systemImage: "cross.case") }

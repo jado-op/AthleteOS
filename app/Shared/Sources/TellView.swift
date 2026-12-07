@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// "Tell AthleteOS": write what's going on in your own words; the app reads it
+/// "Tell ATHLE": write what's going on in your own words; the app reads it
 /// (TellParser, on the phone) and proposes how to change itself — a
 /// competition, a pain report, an exam week, a day status, goals. Nothing
 /// changes until the athlete ticks it and taps Apply.
@@ -23,7 +23,7 @@ struct TellView: View {
     @State private var remind = true
     /// A told workout was saved as training (shown on the done screen).
     @State private var savedWorkout = false
-    /// What AthleteOS is using from earlier (shown under the empty editor).
+    /// What ATHLE is using from earlier (shown under the empty editor).
     @State private var remembered: [AthleteContextEvent] = []
     /// What the on-device language model read (nil: the rules' reading shows).
     @State private var modelResult: TellParser.Result?
@@ -50,11 +50,11 @@ struct TellView: View {
             }
             .scrollIndicators(.hidden)
             .background(AppBackground(.subtle).ignoresSafeArea())
-            .navigationTitle("Tell AthleteOS")
+            .navigationTitle("Tell ATHLE")
             .navigationBarTitleDisplayModeInline()
-            .sheetBar("Tell AthleteOS", onClose: { dismiss() })
+            .sheetBar("Tell ATHLE", onClose: { dismiss() })
             .onAppear {
-                // Said to Siri ("Tell AthleteOS my legs are dead"): the words are already here to confirm.
+                // Said to Siri ("Tell ATHLE my legs are dead"): the words are already here to confirm.
                 if text.isEmpty, let said = IntentRoute.takeTellText() { text = said }
                 remembered = AthleteContextStore.remembered()
                 writing = true
@@ -161,7 +161,7 @@ struct TellView: View {
     /// ends — and removable when it's wrong or over.
     private var rememberedList: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("AthleteOS remembers")
+            Text("ATHLE remembers")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .padding(.top, Space.s)
@@ -569,7 +569,7 @@ struct TellView: View {
         let day = DayKey.of(date)
         let hard = level >= 3 ? 4 : level <= 1 ? 2 : 3
         var log = PracticeLogStore.log(on: day, sportSlug: sport)
-            ?? PracticeLog(day: day, sportSlug: sport, types: [], hard: hard, went: 0, mood: 0, note: "Told AthleteOS")
+            ?? PracticeLog(day: day, sportSlug: sport, types: [], hard: hard, went: 0, mood: 0, note: "Told ATHLE")
         log.hard = hard
         // "Dry land was brutal": that day's practice was that kind (on the log and for the plan).
         // Only when the message names one kind: "dry land yesterday, on snow today" can't be split safely here.
@@ -738,7 +738,7 @@ struct TellView: View {
                 if sport.seasonEnd <= weeks(4, sport.seasonStart) { sport.seasonEnd = weeks(20, sport.seasonStart) }
                 try? modelContext.save()
             case .training(let date, let qualities, let level):
-                let event = AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellAthleteOS,
+                let event = AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellATHLE,
                                                 reported: [title(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
                                                 level: level, practice: true)
                 AthleteContextStore.add(event)
@@ -751,7 +751,7 @@ struct TellView: View {
                 HealthWorkoutInbox.logTold(day: date, names: names, patterns: patterns, qualities: qualities, level: level,
                                            minutes: minutes, athlete: athlete, context: modelContext)
                 savedWorkout = true
-                AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellAthleteOS,
+                AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: date), kind: .exposure, source: .tellATHLE,
                                                             reported: [title(proposal)], qualities: qualities.compactMap(ContextQuality.init(rawValue:)),
                                                             level: level, patterns: patterns, minutes: minutes))
             case .fatigue:
@@ -760,19 +760,19 @@ struct TellView: View {
             case .equipment(let from, let days, let tags):
                 let start = calendar.startOfDay(for: from)
                 AthleteContextStore.add(AthleteContextEvent(from: start, until: calendar.date(byAdding: .day, value: max(0, days - 1), to: start),
-                                                            kind: .equipment, source: .tellAthleteOS, reported: [title(proposal)], equipment: tags))
+                                                            kind: .equipment, source: .tellATHLE, reported: [title(proposal)], equipment: tags))
             case .result(let date, let outcome, let score, let placement, let rating):
                 saveResult(day: date, outcome: outcome, score: score, placement: placement, rating: rating)
             case .time(let date, let minutes):
                 let start = calendar.startOfDay(for: date)
-                AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellAthleteOS,
+                AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellATHLE,
                                                             reported: [title(proposal)], minutes: minutes))
             }
             lines.append(title(proposal))
         }
         for case .fatigue(let date, let regions, let level) in fatigues {
             let day = calendar.startOfDay(for: date)
-            AthleteContextStore.add(AthleteContextEvent(from: day, kind: .fatigue, source: .tellAthleteOS, reported: [title(.fatigue(day: date, regions: regions, level: level))],
+            AthleteContextStore.add(AthleteContextEvent(from: day, kind: .fatigue, source: .tellATHLE, reported: [title(.fatigue(day: date, regions: regions, level: level))],
                                                         regions: regions.compactMap(ContextRegion.init(rawValue:)), level: level,
                                                         relatedID: exposures[day]))
         }

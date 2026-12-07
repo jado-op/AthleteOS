@@ -127,7 +127,7 @@ struct MeView: View {
                         menuDivider
                         menuRow("Emergency card", icon: "staroflife.fill", tint: AppTheme.danger, detail: "Allergies, who to call") { activeSheet = .emergency }
                         menuDivider
-                        menuRow("How AthleteOS decides", icon: "list.bullet.rectangle", tint: AppTheme.ink, detail: "Rules and sources") { activeSheet = .decisions }
+                        menuRow("How ATHLE decides", icon: "list.bullet.rectangle", tint: AppTheme.ink, detail: "Rules and sources") { activeSheet = .decisions }
                     }
                     }
 
@@ -220,7 +220,7 @@ struct MeView: View {
                     }
                     }
 
-                    Text("AthleteOS \(BuildEvidence().version) (\(BuildEvidence().build))")
+                    Text("ATHLE \(BuildEvidence().version) (\(BuildEvidence().build))")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
@@ -276,7 +276,7 @@ struct MeView: View {
                 Button("Delete everything", role: .destructive) { deleteAccount() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This permanently deletes your account, everything backed up on our server and everything on this phone, and removes AthleteOS from your Apple ID's Sign in with Apple list. If you coach a team, the team is deleted too, for everyone in it. It can't be undone.")
+                Text("This permanently deletes your account, everything backed up on our server and everything on this phone, and removes ATHLE from your Apple ID's Sign in with Apple list. If you coach a team, the team is deleted too, for everyone in it. It can't be undone.")
             }
             .confirmationDialog("Log out?", isPresented: $showingLogOutConfirmation, titleVisibility: .visible) {
                 Button("Log out") { logOut(force: false) }
@@ -509,7 +509,7 @@ struct MeView: View {
     /// Using the app without an account: what signing in adds, the button,
     /// and deleting everything on this phone.
     private var guestAccount: some View {
-        meSection("Account", subtitle: "You're using AthleteOS without an account — everything is on this phone only.") {
+        meSection("Account", subtitle: "You're using ATHLE without an account — everything is on this phone only.") {
             if consent.isNeeded {
                 ParentConsentCard()
             } else {
@@ -956,12 +956,12 @@ struct DataExportView: View {
                         exportStat("\(athlete.checkIns.count)", "check-ins")
                     }
                     VStack(spacing: Space.s) {
-                        ShareLink(item: exportText, preview: SharePreview("AthleteOS export")) {
+                        ShareLink(item: exportText, preview: SharePreview("ATHLE export")) {
                             Label("Share export", systemImage: "square.and.arrow.up")
                         }
                         .buttonStyle(.primary)
                         if !UsageCounts.all.isEmpty {
-                            ShareLink(item: "AthleteOS app usage (counted on this phone only)\n\n" + UsageCounts.summary) {
+                            ShareLink(item: "ATHLE app usage (counted on this phone only)\n\n" + UsageCounts.summary) {
                                 Label("Share app usage with support", systemImage: "chart.bar")
                             }
                             .buttonStyle(.secondary)

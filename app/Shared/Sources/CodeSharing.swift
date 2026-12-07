@@ -56,7 +56,7 @@ struct CodeShareView: View {
                     .padding(Space.m)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                     .accessibilityLabel("QR code for \(link.code)")
-                Text("Scan with the iPhone Camera to open it in AthleteOS.")
+                Text("Scan with the iPhone Camera to open it in ATHLE.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)
@@ -69,7 +69,7 @@ struct CodeShareView: View {
             }
             #endif
             #if os(iOS) && !APP_EXTENSION
-            ShareLink(item: link.webURL, subject: Text("AthleteOS"), message: Text("\(message) — code \(link.code)")) {
+            ShareLink(item: link.webURL, subject: Text("ATHLE"), message: Text("\(message) — code \(link.code)")) {
                 Label("Send the link", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.primary)
@@ -180,7 +180,7 @@ struct CodeField: View {
 }
 
 #if os(iOS) && !APP_EXTENSION
-/// The camera, looking for an AthleteOS QR code; reports the first one found.
+/// The camera, looking for an ATHLE QR code; reports the first one found.
 struct CodeScanner: UIViewControllerRepresentable {
     let onFound: (String) -> Void
 

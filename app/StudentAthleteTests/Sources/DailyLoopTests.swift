@@ -106,7 +106,7 @@ final class DailyLoopTests: XCTestCase {
         DayChoiceStore.set(DayAnswer(choices: [.practice, .gym], practice: .hard), on: morning, calendar: calendar)
         XCTAssertTrue(PracticeSchedule.hasPractice(on: morning, calendar: calendar))
         XCTAssertEqual(DayChoiceStore.answer(on: morning, calendar: calendar)?.practice, .hard)
-        // "Let AthleteOS decide": nothing stored, the schedule decides again.
+        // "Let ATHLE decide": nothing stored, the schedule decides again.
         DayChoiceStore.set(DayAnswer(choices: [.auto]), on: morning, calendar: calendar)
         XCTAssertNil(DayChoiceStore.answer(on: morning, calendar: calendar))
         XCTAssertNil(DayChoiceStore.saysGame(on: morning, calendar: calendar))

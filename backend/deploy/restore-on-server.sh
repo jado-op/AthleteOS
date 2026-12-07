@@ -1,9 +1,9 @@
 #!/bin/sh
-# Brings AthleteOS back on the server it shares with the Hunting Game backend,
+# Brings ATHLE back on the server it shares with the Hunting Game backend,
 # after its folder was deleted: the backend (Docker Compose + Postgres) at
 # https://api.lejacob.dev/athleteos (and the old /fitness path), the website
 # athleteos.lejacob.dev and the server jobs. The Hunting Game is never
-# touched: its vhost only gains one Include line for AthleteOS's paths.
+# touched: its vhost only gains one Include line for ATHLE's paths.
 #
 #   sudo sh restore-on-server.sh          # look only: what is still there (changes nothing)
 #   sudo sh restore-on-server.sh run      # restore
@@ -97,7 +97,7 @@ if [ ! -f .env ]; then
       echo "POSTGRES_DB=$name"
       echo "API_PORT=8421"
       grep -E '^(SESSION_SECRET|APPLE_BUNDLE_ID|APPLE_SIWA_KEY_ID|APPLE_SIWA_TEAM_ID|APPLE_SIWA_PRIVATE_KEY_PATH|APNS_KEY_ID|APNS_TEAM_ID|APNS_PRIVATE_KEY_PATH|APPLE_APP_IDS|APP_STORE_ID|PACKS_DIR)=' "/root/backups/api-env-$STAMP" || true
-      echo "PUBLIC_BASE_URL=https://api.lejacob.dev/athleteos"
+      echo "PUBLIC_BASE_URL=https://api.lejacob.dev/athle"
       echo "APP_VERSION=dev"
     } > .env
     grep -q '^SESSION_SECRET=.' .env || die "the old container had no SESSION_SECRET; check /root/backups/api-env-$STAMP"
@@ -110,7 +110,7 @@ if [ ! -f .env ]; then
       echo "API_PORT=8421"
       echo "SESSION_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
       echo "APPLE_BUNDLE_ID=com.studentathlete.app"
-      echo "PUBLIC_BASE_URL=https://api.lejacob.dev/athleteos"
+      echo "PUBLIC_BASE_URL=https://api.lejacob.dev/athle"
       echo "APP_VERSION=dev"
     } > .env
     # An old database without its password: give it the new one.
@@ -119,7 +119,7 @@ if [ ! -f .env ]; then
   umask 022
 fi
 grep -q '^API_PORT=8421$' .env || die "backend/.env must say API_PORT=8421 (Apache sends /athleteos there)"
-grep -q '^PUBLIC_BASE_URL=' .env || echo "PUBLIC_BASE_URL=https://api.lejacob.dev/athleteos" >> .env
+grep -q '^PUBLIC_BASE_URL=' .env || echo "PUBLIC_BASE_URL=https://api.lejacob.dev/athle" >> .env
 sed -i "s/^APP_VERSION=.*/APP_VERSION=$(git rev-parse --short HEAD)/" .env
 if [ -z "$(ls secrets 2>/dev/null)" ] && has_container $API; then
   docker cp "$API:/run/secrets/siwa/." secrets/ 2>/dev/null && echo "keys copied from the old container: $(ls secrets | tr '\n' ' ')" || echo "no keys in the old container"
@@ -223,7 +223,7 @@ if [ -s /root/.config/fitness-ops/alert-email ] && [ -x /usr/sbin/sendmail ]; th
 else echo "uptime check and parent emails: off (needs /root/.config/fitness-ops/alert-email and sendmail)"; fi
 
 say "Check through Apache"
-for path in /athleteos/health /fitness/health /; do
+for path in /athle/health /athleteos/health /fitness/health /; do
   printf '  api.lejacob.dev%-18s %s\n' "$path" "$(curl -sk -o /dev/null -w '%{http_code}' --resolve api.lejacob.dev:443:127.0.0.1 "https://api.lejacob.dev$path")"
 done
 printf '  athleteos.lejacob.dev/       %s\n' "$(curl -sk -o /dev/null -w '%{http_code}' --resolve athleteos.lejacob.dev:443:127.0.0.1 https://athleteos.lejacob.dev/)"

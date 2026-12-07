@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// AthleteOS V5: a cinematic performance environment — near-black space,
+/// ATHLE V5: a cinematic performance environment — near-black space,
 /// violet light behind frosted glass, oversized type, precise data. Violet
 /// behaves like light (glows, reflections, selected marks), not like paint.
 /// Always dark (the app forces the dark appearance).

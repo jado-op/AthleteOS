@@ -40,11 +40,11 @@
   ],
   "groups": [
     {
-      "name": "upper",
+      "name": "outer",
       "layers": [
         {
-          "name": "upper",
-          "image-name": "chevron-upper.png",
+          "name": "outer",
+          "image-name": "arrow-outer.png",
           "glass": true,
           "fill-specializations": [
             {
@@ -74,11 +74,11 @@
       }
     },
     {
-      "name": "lower",
+      "name": "inner",
       "layers": [
         {
-          "name": "lower",
-          "image-name": "chevron-lower.png",
+          "name": "inner",
+          "image-name": "arrow-inner.png",
           "glass": true,
           "fill-specializations": [
             {
@@ -95,7 +95,7 @@
           ]
         }
       ],
-      "opacity": 0.55,
+      "opacity": 1.0,
       "lighting": "combined",
       "specular": true,
       "shadow": {

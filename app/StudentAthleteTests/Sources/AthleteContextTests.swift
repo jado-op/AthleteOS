@@ -4,7 +4,7 @@ import XCTest
 #endif
 
 /// The shared athlete context (owner, 2026-11-23): what the athlete told
-/// AthleteOS is stored, remembered until resolved, asked about the next
+/// ATHLE is stored, remembered until resolved, asked about the next
 /// morning only when it can change the plan, and read by the planner.
 final class AthleteContextTests: XCTestCase {
     private let calendar: Calendar = {
@@ -38,14 +38,14 @@ final class AthleteContextTests: XCTestCase {
 
     /// Monday evening: "Practice was brutal. Tons of sprints and my legs are cooked."
     private func mondayReport() -> [AthleteContextEvent] {
-        let practice = AthleteContextEvent(createdAt: monday, from: dayStart(0), kind: .exposure, source: .tellAthleteOS,
+        let practice = AthleteContextEvent(createdAt: monday, from: dayStart(0), kind: .exposure, source: .tellATHLE,
                                            reported: ["Hard practice: a lot of sprinting"], qualities: [.sprinting], level: 3, practice: true)
-        let legs = AthleteContextEvent(createdAt: monday, from: dayStart(0), kind: .fatigue, source: .tellAthleteOS,
+        let legs = AthleteContextEvent(createdAt: monday, from: dayStart(0), kind: .fatigue, source: .tellATHLE,
                                        reported: ["Legs very tired"], regions: [.legs], level: 3, relatedID: practice.id)
         return AthleteContext.adding(legs, to: AthleteContext.adding(practice, to: [], calendar: calendar), calendar: calendar)
     }
 
-    // MARK: Tell AthleteOS reads it
+    // MARK: Tell ATHLE reads it
 
     func testTellReadsTheOwnersExample() {
         let result = TellParser.parse("Practice was brutal. Tons of sprints and my legs are cooked.", now: monday, calendar: calendar)
@@ -196,7 +196,7 @@ final class AthleteContextTests: XCTestCase {
     }
 
     func testCalvesImproveThenResolveThenStopBeingAsked() {
-        var events = AthleteContext.adding(AthleteContextEvent(from: dayStart(0), kind: .fatigue, source: .tellAthleteOS,
+        var events = AthleteContext.adding(AthleteContextEvent(from: dayStart(0), kind: .fatigue, source: .tellATHLE,
                                                                regions: [.calves], level: 3), to: [], calendar: calendar)
         let tuesday = AthleteContext.questions(events, now: morning(1), calendar: calendar)
         XCTAssertEqual(tuesday.first?.context, "You said your calves were very tired.")
@@ -222,14 +222,14 @@ final class AthleteContextTests: XCTestCase {
     func testQuestionBudget() {
         var events: [AthleteContextEvent] = []
         for region in [ContextRegion.calves, .shoulders, .back, .core] {
-            events = AthleteContext.adding(AthleteContextEvent(from: dayStart(0), kind: .fatigue, source: .tellAthleteOS, regions: [region], level: 2),
+            events = AthleteContext.adding(AthleteContextEvent(from: dayStart(0), kind: .fatigue, source: .tellATHLE, regions: [region], level: 2),
                                            to: events, calendar: calendar)
         }
         XCTAssertEqual(AthleteContext.questions(events, now: morning(1), calendar: calendar).count, AthleteContext.questionBudget)
     }
 
     func testAHardPracticeWithNothingSaidIsAskedOnce() {
-        let practice = AthleteContextEvent(from: dayStart(0), kind: .exposure, source: .tellAthleteOS, qualities: [.conditioning], level: 3, practice: true)
+        let practice = AthleteContextEvent(from: dayStart(0), kind: .exposure, source: .tellATHLE, qualities: [.conditioning], level: 3, practice: true)
         var events = [practice]
         let questions = AthleteContext.questions(events, now: morning(1), calendar: calendar)
         XCTAssertEqual(questions.map(\.id), [practice.id])
@@ -249,7 +249,7 @@ final class AthleteContextTests: XCTestCase {
     // MARK: What the plan does with it
 
     func testPracticeThatCoveredConditioningAddsNone() {
-        let practice = AthleteContextEvent(from: dayStart(1), kind: .exposure, source: .tellAthleteOS, qualities: [.conditioning, .sprinting],
+        let practice = AthleteContextEvent(from: dayStart(1), kind: .exposure, source: .tellATHLE, qualities: [.conditioning, .sprinting],
                                            level: 3, practice: true)
         let signals = AthleteContext.signals([practice], on: morning(1), calendar: calendar)
         XCTAssertTrue(signals.conditioningCovered)
@@ -261,7 +261,7 @@ final class AthleteContextTests: XCTestCase {
     }
 
     func testAReportedWorkoutCountsForRegionRecency() {
-        let workout = AthleteContextEvent(from: dayStart(0), kind: .exposure, source: .tellAthleteOS, qualities: [.upperStrength],
+        let workout = AthleteContextEvent(from: dayStart(0), kind: .exposure, source: .tellATHLE, qualities: [.upperStrength],
                                           level: 2, patterns: ["push", "pull"])
         XCTAssertEqual(AthleteContext.regionDays([workout], now: morning(1), calendar: calendar), [.upper: 1])
         let loads = AthleteContext.pastLoads([workout], before: morning(1), calendar: calendar)
@@ -274,7 +274,7 @@ final class AthleteContextTests: XCTestCase {
     }
 
     func testTemporaryEquipmentOnlyWithinItsDays() {
-        let hotel = AthleteContextEvent(from: dayStart(1), until: dayStart(4), kind: .equipment, source: .tellAthleteOS, equipment: ["dumbbell", "bench"])
+        let hotel = AthleteContextEvent(from: dayStart(1), until: dayStart(4), kind: .equipment, source: .tellATHLE, equipment: ["dumbbell", "bench"])
         XCTAssertNil(AthleteContext.signals([hotel], on: morning(0), calendar: calendar).equipment)
         XCTAssertEqual(AthleteContext.signals([hotel], on: morning(2), calendar: calendar).equipment, ["dumbbell", "bench"])
         XCTAssertNil(AthleteContext.signals([hotel], on: morning(5), calendar: calendar).equipment, "the usual setup returns by itself")
@@ -294,14 +294,14 @@ final class AthleteContextTests: XCTestCase {
     }
 
     func testNewEquipmentReplacesTheOldForTheSameDays() {
-        let none = AthleteContextEvent(from: dayStart(1), until: dayStart(4), kind: .equipment, source: .tellAthleteOS, equipment: [])
-        let better = AthleteContextEvent(from: dayStart(2), until: dayStart(4), kind: .equipment, source: .tellAthleteOS, equipment: ["dumbbell", "cable-machine"])
+        let none = AthleteContextEvent(from: dayStart(1), until: dayStart(4), kind: .equipment, source: .tellATHLE, equipment: [])
+        let better = AthleteContextEvent(from: dayStart(2), until: dayStart(4), kind: .equipment, source: .tellATHLE, equipment: ["dumbbell", "cable-machine"])
         let events = AthleteContext.adding(better, to: [none], calendar: calendar)
         XCTAssertEqual(AthleteContext.signals(events, on: morning(3), calendar: calendar).equipment, ["dumbbell", "cable-machine"])
     }
 
     func testThirtyMinutesRecomposesTheSession() {
-        let told = AthleteContextEvent(from: dayStart(1), until: dayStart(1), kind: .time, source: .tellAthleteOS, minutes: 30)
+        let told = AthleteContextEvent(from: dayStart(1), until: dayStart(1), kind: .time, source: .tellATHLE, minutes: 30)
         let signals = AthleteContext.signals([told], on: morning(1), calendar: calendar)
         XCTAssertEqual(signals.minutes, 30)
         XCTAssertNil(AthleteContext.signals([told], on: morning(2), calendar: calendar).minutes, "only that day")

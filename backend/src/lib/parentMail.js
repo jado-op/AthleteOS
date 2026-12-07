@@ -1,7 +1,7 @@
 import { consentEmail } from '../routes/consent.js';
 import { renderSummary, weeklySummary } from '../routes/parent.js';
 
-const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos').replace(/\/$/, '');
+const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athle').replace(/\/$/, '');
 const DAY_MS = 86_400_000;
 
 /**
@@ -23,7 +23,7 @@ export async function dueParentEmails(prisma, now = new Date()) {
       text: [
         'Hi,',
         '',
-        'Your athlete added this address in the AthleteOS training app, to send you a short weekly summary every Sunday:',
+        'Your athlete added this address in the ATHLE training app, to send you a short weekly summary every Sunday:',
         'workouts, sleep, morning check-ins and upcoming games. Only numbers — never anything they wrote.',
         '',
         `Yes, send it to me: ${BASE}/parent-email/confirm/${row.token}`,
@@ -65,13 +65,13 @@ export async function dueParentEmails(prisma, now = new Date()) {
           summary.averageSleepHours == null ? 'Sleep: not recorded.' : `Average sleep: ${summary.averageSleepHours.toFixed(1)} hours (teenage athletes need about 8–10).`,
           `Ready days: ${summary.readiness.green}, tired days: ${summary.readiness.amber + summary.readiness.red}.`,
           '',
-          'Shared from the AthleteOS app. Only numbers — never anything your athlete wrote.',
+          'Shared from the ATHLE app. Only numbers — never anything your athlete wrote.',
           `Stop these emails: ${stop}`,
         ].join('\n'),
         html: `<!doctype html><html><body style="font:16px/1.5 -apple-system,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:16px;color:#111">
 <h1 style="font-size:22px">This week</h1>
 ${renderSummary(summary).replace(/<p class="foot">[\s\S]*?<\/p>/, '')}
-<p style="color:#666;font-size:13px">Shared from the AthleteOS app. Only numbers — never anything your athlete wrote.<br><a href="${stop}">Stop these emails</a></p>
+<p style="color:#666;font-size:13px">Shared from the ATHLE app. Only numbers — never anything your athlete wrote.<br><a href="${stop}">Stop these emails</a></p>
 </body></html>`,
         stop,
       });

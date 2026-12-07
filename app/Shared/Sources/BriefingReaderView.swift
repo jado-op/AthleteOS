@@ -54,7 +54,7 @@ struct BriefingReaderView: View {
                 .foregroundStyle(AppTheme.ink.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             if let insight { whyBlock(insight) }
-            Text("AthleteOS Coach\(briefing.sources.isEmpty ? "" : " · with sources")")
+            Text("ATHLE Coach\(briefing.sources.isEmpty ? "" : " · with sources")")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.quietText)
         }
@@ -83,7 +83,7 @@ struct BriefingReaderView: View {
 
     private func whyBlock(_ insight: TwinInsight) -> some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
-            Text("Why AthleteOS Coach gave you this")
+            Text("Why ATHLE Coach gave you this")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
             Text(insight.why)

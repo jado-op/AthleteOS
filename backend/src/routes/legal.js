@@ -15,7 +15,7 @@ function page(title, body) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} — AthleteOS</title>
+<title>${title} — ATHLE</title>
 <style>
   :root { color-scheme: light dark; --bg: #f4f4f6; --card: #fff; --ink: #111; --muted: #6e6e73; }
   @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --ink: #fff; --muted: #9a9aa0; } }
@@ -42,7 +42,7 @@ ${body}
 
 export const PRIVACY_BODY = `
 <section><h2>The short version</h2>
-<p>AthleteOS is a training app for athletes aged 13 and up. We collect the minimum needed to keep your training plan and history safe across devices. We never sell your data, never show ads, never use third-party analytics or trackers, and never share anything with anyone.</p></section>
+<p>ATHLE is a training app for athletes aged 13 and up. We collect the minimum needed to keep your training plan and history safe across devices. We never sell your data, never show ads, never use third-party analytics or trackers, and never share anything with anyone.</p></section>
 <section><h2>What we store</h2>
 <ul>
 <li><strong>Your Apple sign-in identifier</strong> — the anonymous ID Apple gives us. We never request your name or email.</li>
@@ -67,13 +67,13 @@ export const PRIVACY_BODY = `
 <li>Your location.</li>
 <li>Advertising identifiers, or any data for advertising or marketing.</li></ul></section>
 <section><h2>Apple Health</h2>
-<p>If you allow it, the app reads what your watch, band and phone write to Apple Health (sleep and its stages, heart rate, resting heart rate, heart-rate variability, activity such as steps and exercise minutes, workouts and their routes, and measurements such as VO2 max, blood oxygen, respiratory rate, temperature and body weight) to pre-fill your check-in, adapt your plan and show your health insights in the app, and writes your finished workouts back to Apple Health. AthleteOS connects to no watch or band maker directly: Apple Health is the only way this data comes in. Hours slept are stored with your check-in; everything else is only used on your phone and never sent to our server. Health data is used only inside the app to support your training. It is never used for advertising, never shared with third parties, and never sold.</p></section>
+<p>If you allow it, the app reads what your watch, band and phone write to Apple Health (sleep and its stages, heart rate, resting heart rate, heart-rate variability, activity such as steps and exercise minutes, workouts and their routes, and measurements such as VO2 max, blood oxygen, respiratory rate, temperature and body weight) to pre-fill your check-in, adapt your plan and show your health insights in the app, and writes your finished workouts back to Apple Health. ATHLE connects to no watch or band maker directly: Apple Health is the only way this data comes in. Hours slept are stored with your check-in; everything else is only used on your phone and never sent to our server. Health data is used only inside the app to support your training. It is never used for advertising, never shared with third parties, and never sold.</p></section>
 <section><h2>Microphone and speech</h2>
 <p>If you turn on talking during a workout ("that was heavy", "skip", "done"), the app uses the microphone and Apple's speech recognition on your phone only. No audio or transcript leaves your phone, nothing is recorded or kept, and it stops when the workout ends.</p></section>
 <section><h2>Using the app without an account</h2>
 <p>If you continue without an account, everything stays on your device and nothing is sent to our server. Signing in with Apple later backs it up.</p></section>
 <section><h2>Under 16 in the EU</h2>
-<p>If you are under 16 and live in the EU, the EEA or Switzerland, AthleteOS works on your phone only until a parent agrees: no account, backup, team or parent summary, and nothing about you is sent to our server. When you ask a parent, we store their email address and their answer, send them one email that explains what we store, and delete the request if it is not used. A parent's yes is kept with your account and deleted with it; a parent can withdraw it on the same page at any time.</p></section>
+<p>If you are under 16 and live in the EU, the EEA or Switzerland, ATHLE works on your phone only until a parent agrees: no account, backup, team or parent summary, and nothing about you is sent to our server. When you ask a parent, we store their email address and their answer, send them one email that explains what we store, and delete the request if it is not used. A parent's yes is kept with your account and deleted with it; a parent can withdraw it on the same page at any time.</p></section>
 <section><h2>Reports and messages</h2>
 <p>If you report content, we store what you reported and when, linked to your account, to review it; deleting your account deletes your reports. Messages sent through the Support page are stored with the email address you give, only to answer you.</p></section>
 <section><h2>Where your data lives</h2>
@@ -81,7 +81,7 @@ export const PRIVACY_BODY = `
 <section><h2>Deleting your data</h2>
 <p>You can delete your account at any time in the app: <strong>Me → Delete account</strong>. This permanently deletes your account and every check-in, session, set, plan, game, backup, team membership, shared workout, shared health note, return-to-play step, report, training-together workout, push token, parent link and parent email stored on our server, revokes Sign in with Apple, and removes the copy on your device. Our nightly server backups are encrypted and kept for at most 30 days, so a deleted account is gone from them within 30 days. It is free and never behind a subscription. <strong>Me → Log out</strong> backs everything up and removes it from the device without deleting your account.</p></section>
 <section><h2>Not medical advice</h2>
-<p>AthleteOS provides general training information. It never predicts injury, diagnoses anything, or clears anyone to return to play — its concussion page explains the usual steps and says a doctor decides. Always follow your coach, athletic trainer or doctor.</p></section>
+<p>ATHLE provides general training information. It never predicts injury, diagnoses anything, or clears anyone to return to play — its concussion page explains the usual steps and says a doctor decides. Always follow your coach, athletic trainer or doctor.</p></section>
 <section><h2>Changes</h2><p>If this policy changes, the new version will be posted here with a new date.</p></section>
 `;
 const PRIVACY = page('Privacy Policy', PRIVACY_BODY);
@@ -91,7 +91,7 @@ export const TERMS_BODY = `
 <section><h2>Training information, not medical advice</h2>
 <p>Plans, readiness suggestions, coaching messages and nutrition lessons are general information. They are not medical advice and do not replace your coach, athletic trainer, doctor or a registered dietitian. Stop exercising and tell an adult if something hurts. You train at your own discretion.</p></section>
 <section><h2>Subscriptions</h2>
-<p>Some features require AthleteOS Pro (monthly or yearly). Prices are shown in the app in your currency before you buy. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; your account is charged for renewal within 24 hours before the end of the period. Manage or cancel any time in your App Store account settings. An introductory price, when offered, applies once to new subscribers and is followed by the regular price. The daily check-in, your plan and all three kinds of workout, logging, the Apple Watch app, safety features, daily Campus lessons, sport guides and teams are free.</p></section>
+<p>Some features require ATHLE Pro (monthly or yearly). Prices are shown in the app in your currency before you buy. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period; your account is charged for renewal within 24 hours before the end of the period. Manage or cancel any time in your App Store account settings. An introductory price, when offered, applies once to new subscribers and is followed by the regular price. The daily check-in, your plan and all three kinds of workout, logging, the Apple Watch app, safety features, daily Campus lessons, sport guides and teams are free.</p></section>
 <section><h2>Community rules</h2>
 <p>Nicknames, team and workout names and coach notes can be seen by other people. There is no tolerance for objectionable content or abusive users: no insults, hate, harassment, sexual content, or anything you wouldn't say in front of your team. Names are checked when you save them. You can report a name, team or shared workout, and leave a team at any time; reports are reviewed within 24 hours, objectionable content is removed and accounts that break these rules are closed.</p></section>
 <section><h2>Your content</h2><p>Your training data belongs to you. You can export it from Me → Export my data, and delete it at any time.</p></section>

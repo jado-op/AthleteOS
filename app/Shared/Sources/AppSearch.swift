@@ -81,7 +81,7 @@ enum AppSearch {
     /// Everything the app can do, in the words athletes use for it.
     static var functions: [AppSearchEntry] { [
         function("Morning check-in", "Sleep, energy, soreness, pain, mood", "sun.max.fill", ["readiness", "sleep", "energy", "sore", "soreness", "pain", "mood", "stress", "morning"], .checkIn),
-        function("Log a workout", "Tell AthleteOS what you did", "plus.circle.fill", ["log", "record", "track", "sets", "reps", "weights", "start", "workout"], .logWorkout),
+        function("Log a workout", "Tell ATHLE what you did", "plus.circle.fill", ["log", "record", "track", "sets", "reps", "weights", "start", "workout"], .logWorkout),
         function("Log practice", "How practice went, effort and mood", "person.3.fill", ["practice", "team", "training", "effort", "mood", "log"], .practiceLog),
         function("Add a game", "Games, tournaments and meets", "sportscourt.fill", ["add game", "match", "tournament", "meet", "race", "event"], .addGame),
         function("Competitions", "Your next game, results and record", "trophy.fill", ["competition", "competitions", "games", "results", "record", "score", "chance"], .competitions),
@@ -119,13 +119,13 @@ enum AppSearch {
         function("Coach mode", "For coaches", "whistle.fill", ["coach", "team", "athletes", "assign"], .coach),
         function("Parent summary", "A weekly summary for parents", "house.fill", ["parent", "parents", "family", "summary"], .parent),
         function("Help & app tour", "How the app works", "questionmark.circle.fill", ["help", "tour", "faq", "support", "how"], .help),
-        function("AthleteOS Pro", "What Pro adds", "star.fill", ["pro", "upgrade", "subscription", "premium", "pay"], .upgrade),
+        function("ATHLE Pro", "What Pro adds", "star.fill", ["pro", "upgrade", "subscription", "premium", "pay"], .upgrade),
         function("Skill plans", "A dated plan to get better at one skill", "scope", ["skill", "skills", "improve", "get better", "technique", "plan", "block"], .skillPlans),
         function("Plan settings", "Gym days per week and session length", "slider.horizontal.3", ["plan settings", "days per week", "sessions", "how long", "minutes", "free time", "schedule"], .planSettings),
         function("New workout", "Build your own workout", "plus.rectangle.on.rectangle", ["new workout", "create", "my workout", "own", "custom", "build"], .newWorkout),
         function("Add a workout with a code", "From a teammate or coach", "qrcode.viewfinder", ["code", "qr", "import", "shared", "share", "teammate"], .addWithCode),
         function("Share a workout", "Send one of your workouts with a code", "square.and.arrow.up", ["share", "send", "code", "qr", "friend"], .tab(.workout)),
-        function("Add a training", "Tell AthleteOS about an extra session", "plus.circle", ["extra", "training", "session", "team", "add"], .addTraining),
+        function("Add a training", "Tell ATHLE about an extra session", "plus.circle", ["extra", "training", "session", "team", "add"], .addTraining),
         function("Team & school calendars", "Connect TeamSnap, Google or Apple", "link", ["calendar", "teamsnap", "google", "apple", "school", "sync", "import", "exams"], .calendars),
         function("Sport & position", "Your sport, position and format", "sportscourt.fill", ["position", "role", "format", "sport", "goalkeeper"], .sportPosition),
         function("Weight units", "kg or lb — in Me, Settings", "scalemass", ["units", "kg", "lb", "pounds", "kilograms", "metric", "imperial"], .tab(.me)),
@@ -273,7 +273,7 @@ struct AppSearchSheet: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
-            TextField("Search AthleteOS", text: $query)
+            TextField("Search ATHLE", text: $query)
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .focused($focused)

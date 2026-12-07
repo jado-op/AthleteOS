@@ -410,7 +410,7 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertTrue(decision.reasons.contains(.choseGym))
         XCTAssertTrue(session.items.contains { $0.block == .primaryStrength })
         XCTAssertTrue(session.explanation?.summary.hasPrefix("You said gym today") ?? false)
-        XCTAssertTrue(session.explanation?.parts.contains { $0.question == "What did you tell AthleteOS?" } ?? false)
+        XCTAssertTrue(session.explanation?.parts.contains { $0.question == "What did you tell ATHLE?" } ?? false)
     }
 
     func testSomethingLightIsMobilityNotTraining() {
@@ -437,7 +437,7 @@ final class WorkoutEngineTests: XCTestCase {
         let hard = SessionPlanner.decide(said([.practice, .gym], day("soccer", position: "midfielder", phase: .inSeason, practice: .hard, nextGame: 4)))
         XCTAssertEqual(hard.sessionType, .afterPractice)
         XCTAssertTrue(hard.reasons.contains(.choseGymMadeLighter))
-        // "Let AthleteOS decide" is today's behaviour exactly.
+        // "Let ATHLE decide" is today's behaviour exactly.
         let base = day("basketball", position: "guard", phase: .offSeason)
         XCTAssertEqual(SessionPlanner.decide(said([], base)), SessionPlanner.decide(base))
     }

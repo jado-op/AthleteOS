@@ -353,12 +353,12 @@ public struct MainTabView: View {
             if let resolved = DeepLink.resolved(code: code, kind: info.kind) {
                 linkSheet = resolved
             } else {
-                linkMessage = "This version of the app doesn't know what \(code) is — update AthleteOS."
+                linkMessage = "This version of the app doesn't know what \(code) is — update ATHLE."
             }
         } catch APIClient.APIError.http(status: 404, _) {
             linkMessage = "No team or workout has the code \(code)."
         } catch {
-            linkMessage = "Couldn't reach AthleteOS to open \(code) — check your connection and open the link again."
+            linkMessage = "Couldn't reach ATHLE to open \(code) — check your connection and open the link again."
         }
     }
 
@@ -422,7 +422,7 @@ enum PlanVariant {
 enum WeeklyPlan {
     /// Posted after a check-in is saved or a workout is finished: the tab
     /// view rebuilds the week once, and the widgets and the Watch with it.
-    static let inputsChanged = Notification.Name("AthleteOS.weeklyPlanInputsChanged")
+    static let inputsChanged = Notification.Name("ATHLE.weeklyPlanInputsChanged")
 
     /// What this week's plan is generated from (a plan variant other than the
     /// current one when building a new plan, and exercises to leave out).

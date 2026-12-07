@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from email.message import EmailMessage
 
 CONTAINER = "student-athlete-api-1"
-FROM = "AthleteOS <noreply@lejacob.dev>"
+FROM = "ATHLE <noreply@lejacob.dev>"
 
 
 def script(*args):

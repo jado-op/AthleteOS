@@ -43,7 +43,7 @@ final class WorkoutVoiceListener: ObservableObject {
         }
         let micAllowed = await AVAudioApplication.requestRecordPermission()
         guard speechAllowed, micAllowed else {
-            status = .unavailable("Allow the microphone and speech recognition for AthleteOS in Settings to talk to it.")
+            status = .unavailable("Allow the microphone and speech recognition for ATHLE in Settings to talk to it.")
             return
         }
         guard let recognizer = SFSpeechRecognizer(locale: Locale.current) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),

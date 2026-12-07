@@ -1,7 +1,7 @@
 import SwiftData
 import XCTest
 
-/// A workout told in Tell AthleteOS is saved as training (owner, 2026-11-24:
+/// A workout told in Tell ATHLE is saved as training (owner, 2026-11-24:
 /// "I put in a workout, but it didn't save anywhere").
 @MainActor
 final class ToldWorkoutTests: XCTestCase {

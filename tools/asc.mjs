@@ -1034,9 +1034,9 @@ const commands = {
     const app = await appFor(identifier);
     const PLANS = [
       { productId: 'com.studentathlete.app.pro.yearly', name: 'Pro Yearly', period: 'ONE_YEAR', level: 1, usd: '24.99',
-        description: 'A full year of AthleteOS Pro.' },
+        description: 'A full year of ATHLE Pro.' },
       { productId: 'com.studentathlete.app.pro.monthly', name: 'Pro Monthly', period: 'ONE_MONTH', level: 2, usd: '2.99',
-        description: 'One month of AthleteOS Pro.' },
+        description: 'One month of ATHLE Pro.' },
     ];
 
     // The group is the one holding the Pro products (whatever its reference
@@ -1072,11 +1072,11 @@ const commands = {
       const en = locs.find((l) => l.attributes.locale === 'en-US');
       if (en) {
         return api(`/v1/subscriptionGroupLocalizations/${en.id}`, { method: 'PATCH',
-          body: { data: { type: 'subscriptionGroupLocalizations', id: en.id, attributes: { name: 'AthleteOS Pro' } } } });
+          body: { data: { type: 'subscriptionGroupLocalizations', id: en.id, attributes: { name: 'ATHLE Pro' } } } });
       }
       return api('/v1/subscriptionGroupLocalizations', {
         method: 'POST',
-        body: { data: { type: 'subscriptionGroupLocalizations', attributes: { name: 'AthleteOS Pro', locale: 'en-US' },
+        body: { data: { type: 'subscriptionGroupLocalizations', attributes: { name: 'ATHLE Pro', locale: 'en-US' },
           relationships: { subscriptionGroup: { data: { type: 'subscriptionGroups', id: group.id } } } } },
       });
     });

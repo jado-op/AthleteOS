@@ -244,7 +244,7 @@ struct SeasonReviewSheet: View {
     private func shareSection(_ current: AthleteReport) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             SpaceSection(pastReviews.isEmpty ? 3 : 4, "Share")
-            if let pdf = ReportRenderer.pdf(ReportPage(report: current), fileName: "AthleteOS report.pdf") {
+            if let pdf = ReportRenderer.pdf(ReportPage(report: current), fileName: "ATHLE report.pdf") {
                 ShareLink(item: pdf) {
                     Label("PDF for a coach or parent", systemImage: "doc.richtext")
                 }
@@ -286,7 +286,7 @@ struct SeasonReviewSheet: View {
             Text("Only in the file you share. Don't add a phone number or address.")
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
-            if let pdf = ReportRenderer.pdf(ReportPage(report: current, recruiting: details), fileName: "AthleteOS profile.pdf") {
+            if let pdf = ReportRenderer.pdf(ReportPage(report: current, recruiting: details), fileName: "ATHLE profile.pdf") {
                 ShareLink(item: pdf) { Label("Share profile (PDF)", systemImage: "square.and.arrow.up") }
                     .buttonStyle(.primary)
             }

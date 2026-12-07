@@ -1,4 +1,4 @@
-# AthleteOS developer portal (Render). Built from the repo root:
+# ATHLE developer portal (Render). Built from the repo root:
 #   docker build -f devportal/Dockerfile .
 # 1. content packs, 2. the app's real engine compiled for Linux, 3. a small Node server.
 

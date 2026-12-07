@@ -13,7 +13,7 @@
 	<string>APPL</string>
 
 	<key>CFBundleDisplayName</key>
-	<string>AthleteOS</string>
+	<string>ATHLE</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
@@ -35,8 +35,8 @@
 	</array>
 
 	<key>NSHealthShareUsageDescription</key>
-	<string>AthleteOS reads your heart rate and workouts during a session so your training load is accurate. You can log sessions without granting this.</string>
+	<string>ATHLE reads your heart rate and workouts during a session so your training load is accurate. You can log sessions without granting this.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>AthleteOS saves each session you log to Health so it appears alongside your other activity.</string>
+	<string>ATHLE saves each session you log to Health so it appears alongside your other activity.</string>
 </dict>
 </plist>

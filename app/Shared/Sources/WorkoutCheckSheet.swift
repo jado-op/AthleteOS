@@ -159,7 +159,7 @@ struct WorkoutCheckSheet: View {
                     finish()
                 }
             } message: {
-                Text("It won't count as today's training, and AthleteOS won't add it again.")
+                Text("It won't count as today's training, and ATHLE won't add it again.")
             }
             .onAppear(perform: prepare)
     }

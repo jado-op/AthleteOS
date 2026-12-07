@@ -345,7 +345,7 @@ public struct PaywallView: View {
                 .foregroundStyle(AppTheme.danger)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .purchased:
-            Label("You're Pro. Thanks for supporting AthleteOS.", systemImage: "checkmark.seal")
+            Label("You're Pro. Thanks for supporting ATHLE.", systemImage: "checkmark.seal")
                 .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.green)
         case .idle, .purchasing:
@@ -431,7 +431,7 @@ public struct SubscriptionRow: View {
                         .frame(width: 28)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(store.isPro ? "AthleteOS Pro" : "Upgrade to Pro")
+                        Text(store.isPro ? "ATHLE Pro" : "Upgrade to Pro")
                             .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
                         Text(statusLine)

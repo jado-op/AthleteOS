@@ -621,7 +621,7 @@ async function assignDialog(team, done) {
 async function inviteTab(body, team) {
   const data = await teams(true).catch(() => teamsCache);
   const fresh = data?.coaching?.find((t) => t.id === team.id) ?? team;
-  const link = `https://api.lejacob.dev/athleteos/team/${fresh.code}`;
+  const link = `https://api.lejacob.dev/athle/team/${fresh.code}`;
   const qr = h('div.qr');
   fetch(`${API}/qr/team/${fresh.code}.svg?v=1`).then((r) => r.text()).then((svg) => { if (svg.startsWith('<svg')) qr.innerHTML = svg; }).catch(() => {});
   const copy = async (text, what) => { try { await navigator.clipboard.writeText(text); toast(`${what} copied.`); } catch { toast(text); } };

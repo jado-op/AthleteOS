@@ -44,7 +44,7 @@ final class PlanStore {
     /// them. Returns this week.
     ///
     /// `announce: false` when the athlete made the change themselves (Edit
-    /// week, Tell AthleteOS and the check-in show their own before → after):
+    /// week, Tell ATHLE and the check-in show their own before → after):
     /// nothing new is told, and anything waiting for those days is dropped
     /// because they just saw the day.
     @discardableResult

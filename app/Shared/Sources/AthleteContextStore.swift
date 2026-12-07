@@ -60,7 +60,7 @@ enum AthleteContextStore {
         AthleteContext.questions(all, now: now)
     }
 
-    /// What AthleteOS is using right now, newest first: open fatigue, equipment and
+    /// What ATHLE is using right now, newest first: open fatigue, equipment and
     /// time still ahead, and exposures from the last three days (resolved notes left out).
     static func remembered(now: Date = .now, calendar: Calendar = .current) -> [AthleteContextEvent] {
         let today = calendar.startOfDay(for: now)
@@ -83,7 +83,7 @@ enum AthleteContextStore {
 
     /// A told workout deleted from Training History: the plan forgets it too.
     static func forgetToldWorkout(on day: Date, calendar: Calendar = .current) {
-        all = all.filter { !($0.kind == .exposure && !$0.practice && $0.source == .tellAthleteOS && calendar.isDate($0.from, inSameDayAs: day)) }
+        all = all.filter { !($0.kind == .exposure && !$0.practice && $0.source == .tellATHLE && calendar.isDate($0.from, inSameDayAs: day)) }
     }
 
     /// Forgets every context event on this phone.

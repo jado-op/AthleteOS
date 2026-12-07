@@ -47,7 +47,7 @@ export function deviceName(userAgent = '') {
  * which opens the app); the secret never leaves the browser, so a photo of
  * the screen can't collect the session.
  */
-export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athleteos' }) {
+export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athle' }) {
   const router = express.Router();
   const auth = requireAuth({ sessionSecret, prisma, allowDashboard: true });
   const created = new Map();
@@ -153,11 +153,11 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
   // The QR link opened somewhere the app isn't (a computer, an Android phone).
   router.get('/login/:id', (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.type('html').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>AthleteOS</title>
+    res.type('html').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATHLE</title>
 <body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#050608;color:#fff;font:16px/1.5 -apple-system,system-ui,sans-serif;padding:24px;box-sizing:border-box">
 <main style="max-width:420px"><p style="letter-spacing:.2em;font-size:12px;color:#A78BFA;font-weight:700">ATHLETEOS</p>
-<h1 style="font-size:32px;line-height:1.1">Scan this code with the iPhone that has AthleteOS</h1>
-<p style="color:rgba(255,255,255,.6)">Open the Camera app on your iPhone and point it at the code on your computer. AthleteOS opens and asks you to approve the sign-in.</p></main>`);
+<h1 style="font-size:32px;line-height:1.1">Scan this code with the iPhone that has ATHLE</h1>
+<p style="color:rgba(255,255,255,.6)">Open the Camera app on your iPhone and point it at the code on your computer. ATHLE opens and asks you to approve the sign-in.</p></main>`);
   });
 
   return router;

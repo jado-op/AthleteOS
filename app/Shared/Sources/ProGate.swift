@@ -88,7 +88,7 @@ public extension ProFeature {
         case .multipleSports: "Several sports"
         case .exerciseProgress: "Exercise progress"
         case .dataExport: "Data export"
-        default: "AthleteOS Pro"
+        default: "ATHLE Pro"
         }
     }
 

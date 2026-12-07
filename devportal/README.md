@@ -1,4 +1,4 @@
-# AthleteOS developer portal
+# ATHLE developer portal
 
 The ecosystem, the sports, what the engine trains when, and a scenario lab that runs the
 app's real workout engine (`app/Shared/Sources`, compiled for Linux by `tools/engine-sources.sh`,

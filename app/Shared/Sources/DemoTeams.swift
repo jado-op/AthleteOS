@@ -40,7 +40,7 @@ enum DemoTeams {
         return decode("{\"members\":[\(members.joined(separator: ","))]}")
     }()
 
-    static let parentLink = URL(string: "https://api.lejacob.dev/athleteos/parent/demo-k7mp3q")
+    static let parentLink = URL(string: "https://api.lejacob.dev/athle/parent/demo-k7mp3q")
     static let parentEmail: APIClient.ParentEmail? = decode(#"{"email":"parent@example.com","confirmed":true}"#)
 
     private static func decode<T: Decodable>(_ json: String) -> T? {

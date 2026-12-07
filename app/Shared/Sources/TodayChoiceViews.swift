@@ -2,7 +2,7 @@ import SwiftUI
 
 /// "What's on today?" — big tappable choices the athlete combines (team
 /// practice and the gym, a game and something light); rest and "let
-/// AthleteOS decide" stand alone. With team practice, how hard it is.
+/// ATHLE decide" stand alone. With team practice, how hard it is.
 /// Used by the morning check-in and Home's "Today" sheet.
 struct DayChoicePicker: View {
     @Binding var answer: DayAnswer

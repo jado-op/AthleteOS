@@ -15,7 +15,7 @@ public enum DayChoice: String, Codable, Sendable, CaseIterable, Identifiable {
     case light
     /// A rest day.
     case rest
-    /// "Let AthleteOS decide": the schedule and the engine, as usual.
+    /// "Let ATHLE decide": the schedule and the engine, as usual.
     case auto
 
     public var id: String { rawValue }
@@ -27,7 +27,7 @@ public enum DayChoice: String, Codable, Sendable, CaseIterable, Identifiable {
         case .game: "Game"
         case .light: "Something light"
         case .rest: "Rest day"
-        case .auto: "Let AthleteOS decide"
+        case .auto: "Let ATHLE decide"
         }
     }
 
@@ -85,7 +85,7 @@ public struct DayAnswer: Codable, Sendable, Equatable {
         self.practice = choices.contains(.practice) ? practice : nil
     }
 
-    /// "Let AthleteOS decide" (or nothing picked): the schedule decides.
+    /// "Let ATHLE decide" (or nothing picked): the schedule decides.
     public var isAuto: Bool { choices.isEmpty || choices.contains(.auto) }
 
     /// What the engine reads (empty: decide as usual).
@@ -97,7 +97,7 @@ public struct DayAnswer: Codable, Sendable, Equatable {
     /// "gym", "practice + gym".
     public var label: String { ordered.map(\.shortTitle).joined(separator: " + ") }
 
-    /// Tapping a choice: rest and "let AthleteOS decide" stand alone; the
+    /// Tapping a choice: rest and "let ATHLE decide" stand alone; the
     /// others combine (practice and gym, a game and something light).
     public func toggling(_ choice: DayChoice) -> DayAnswer {
         var next = choices

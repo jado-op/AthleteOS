@@ -156,7 +156,7 @@ extension HealthKitManager {
     // MARK: Workouts
 
     /// Workouts every other app and device wrote in the last `days` days
-    /// (never the ones AthleteOS saved), newest first, with distance, energy,
+    /// (never the ones ATHLE saved), newest first, with distance, energy,
     /// heart rate and whether a GPS route is stored.
     public func healthWorkouts(days: Int = 30, calendar: Calendar = .current) async throws -> [HealthWorkout] {
         #if canImport(HealthKit)
@@ -330,7 +330,7 @@ extension HealthKitManager {
         case .skatingSports: "Skate"
         case .surfingSports: "Surf"
         case .paddleSports: "Paddle"
-        // Every sport AthleteOS knows gets its own name, so it never falls to "Workout" (Health's Other).
+        // Every sport ATHLE knows gets its own name, so it never falls to "Workout" (Health's Other).
         case .fencing: "Fencing"
         case .squash: "Squash"
         case .racquetball: "Racquetball"

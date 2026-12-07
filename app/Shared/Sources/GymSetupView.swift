@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Tap Gym: what to train and for how long (owner, 2026-11-19). "You pick"
-/// lets AthleteOS choose from what was trained when; the athlete's own pick
+/// lets ATHLE choose from what was trained when; the athlete's own pick
 /// always wins — a focus that isn't ideal today says why, but stays open.
 struct GymSetupView: View {
     let athlete: Athlete
@@ -79,7 +79,7 @@ struct GymSetupView: View {
                 }
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Let AthleteOS pick: \(advice.focus.title). \(advice.reason)")
+            .accessibilityLabel("Let ATHLE pick: \(advice.focus.title). \(advice.reason)")
             .accessibilityAddTraits(focus == .auto ? .isSelected : [])
         }
     }

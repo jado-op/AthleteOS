@@ -16,7 +16,7 @@ final class HomeSearchUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 20), "the search button is in Home's top bar")
         search.tap()
 
-        let field = app.textFields["Search AthleteOS"]
+        let field = app.textFields["Search ATHLE"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
         field.typeText("concussion")

@@ -212,7 +212,7 @@ struct MentalSkillSheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .cardStyle()
-                    Text("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How AthleteOS decides).")
+                    Text("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How ATHLE decides).")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

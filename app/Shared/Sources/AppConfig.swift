@@ -8,7 +8,7 @@ import Foundation
 /// through this one constant so redeployment or a domain change is a
 /// one-line edit here, not a hunt through every call site.
 public enum AppConfig {
-    public static let backendBaseURL = URL(string: "https://api.lejacob.dev/athleteos")!
+    public static let backendBaseURL = URL(string: "https://api.lejacob.dev/athle")!
 
     /// Where downloaded content packs live on disk — Application Support,
     /// not Caches, since §4's "a free user always has at least one sport

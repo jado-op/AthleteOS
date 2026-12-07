@@ -47,10 +47,10 @@ test('the bare API address sends a browser to the website and answers JSON other
   try {
     const page = await fetch(`http://127.0.0.1:${port}/`, { redirect: 'manual', headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } });
     assert.equal(page.status, 302);
-    assert.equal(page.headers.get('location'), 'https://athleteos.lejacob.dev/');
+    assert.equal(page.headers.get('location'), 'https://athle.lejacob.dev/');
     const api = await fetch(`http://127.0.0.1:${port}/`, { headers: { accept: 'application/json' } });
     assert.equal(api.status, 200);
-    assert.equal((await api.json()).service, 'AthleteOS API');
+    assert.equal((await api.json()).service, 'ATHLE API');
   } finally {
     await new Promise((r) => server.close(r));
   }

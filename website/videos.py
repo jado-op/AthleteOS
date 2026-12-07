@@ -11,6 +11,7 @@ to the site's phone width and writes src/assets/screens/<name>.mp4 (H.264, no
 sound, fast start) plus <name>.poster.webp, its first frame. phoneShot() shows a
 video wherever one exists, and the still otherwise.
 """
+import datetime
 import json
 import pathlib
 import subprocess
@@ -28,9 +29,16 @@ for mov in sorted(src.glob("*.mov")):
         print(f"skip {name}: no times")
         continue
     t = json.loads(times.read_text())
+    # The recording's first frame comes seconds after `simctl io recordVideo` starts, so
+    # the file's own creation time (its first frame, to the second) is the zero point;
+    # the time the workflow started it is only the fallback.
     rec_start = float(rec.read_text().strip())
-    begin = max(0.0, t["start"] - rec_start - 0.2)
-    length = t["end"] - t["start"] + 0.4
+    tag = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=creation_time", "-of", "csv=p=0", str(mov)],
+                         capture_output=True, text=True).stdout.strip()
+    if tag:
+        rec_start = datetime.datetime.fromisoformat(tag.replace("Z", "+00:00")).timestamp()
+    begin = max(0.0, t["start"] - rec_start - 0.3)
+    length = t["end"] - t["start"] + 0.6
     if length < 2:
         print(f"skip {name}: only {length:.1f} s")
         continue

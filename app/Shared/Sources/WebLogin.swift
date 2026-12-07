@@ -3,8 +3,8 @@ import SwiftUI
 /// The coach dashboard signs in without a password: the computer shows a QR
 /// code, the coach scans it with the iPhone camera, and approves it here.
 enum CoachDashboard {
-    static let url = URL(string: "https://api.lejacob.dev/athleteos/dashboard/")!
-    static let shortURL = "api.lejacob.dev/athleteos/dashboard"
+    static let url = URL(string: "https://api.lejacob.dev/athle/dashboard/")!
+    static let shortURL = "api.lejacob.dev/athle/dashboard"
 }
 
 /// "Sign in on a computer?" — opened by the dashboard's QR code.
@@ -79,7 +79,7 @@ struct WebLoginApproveSheet: View {
 
     private func load() async {
         guard let token = try? KeychainTokenStore().read() else {
-            message = "Sign in to AthleteOS on this phone first (Me → Account)."
+            message = "Sign in to ATHLE on this phone first (Me → Account)."
             return
         }
         do {
@@ -87,7 +87,7 @@ struct WebLoginApproveSheet: View {
         } catch APIClient.APIError.http(status: 404, _) {
             info = APIClient.WebLoginInfo(status: "expired", device: nil, createdAt: "")
         } catch {
-            message = "Couldn't reach AthleteOS — check your connection and scan again."
+            message = "Couldn't reach ATHLE — check your connection and scan again."
         }
     }
 
@@ -101,7 +101,7 @@ struct WebLoginApproveSheet: View {
         } catch APIClient.APIError.http(status: 404, _) {
             info = APIClient.WebLoginInfo(status: "expired", device: nil, createdAt: "")
         } catch {
-            message = "Couldn't reach AthleteOS — check your connection."
+            message = "Couldn't reach ATHLE — check your connection."
         }
     }
 }

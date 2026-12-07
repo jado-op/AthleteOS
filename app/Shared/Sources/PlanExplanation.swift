@@ -98,7 +98,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
                 : "Rest is part of the plan today. Doing nothing is the right thing to do."
         }
 
-        // What the athlete told AthleteOS (tired legs, sprint-heavy practice,
+        // What the athlete told ATHLE (tired legs, sprint-heavy practice,
         // equipment, time): the first thing it changed goes in the summary.
         // An area easing back in after pain: the first one in the summary, every one under "What's behind it?".
         let easing = painReturnLines(r, day: day)
@@ -106,15 +106,15 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
 
         let told = contextLines(r, day: day, decision: decision)
         if let first = told.first, decision.sessionType != .rest { summary += " " + first }
-        if told.count > 1 { add("What did you tell AthleteOS?", told.joined(separator: " ")) }
+        if told.count > 1 { add("What did you tell ATHLE?", told.joined(separator: " ")) }
 
         // 1. Why train today?
-        // What the athlete told AthleteOS about today: their word wins over the schedule.
+        // What the athlete told ATHLE about today: their word wins over the schedule.
         let said = DayChoice.order.filter { day.said.contains($0) && $0 != .auto }
         if !said.isEmpty {
             var answer = "You said: \(list(said.map(\.shortTitle))) today. Your word wins over the schedule."
             if r.contains(.choseGymMadeLighter) { answer += " Safety still comes first, so the session is lighter than a full gym day." }
-            add("What did you tell AthleteOS?", answer)
+            add("What did you tell ATHLE?", answer)
         }
         let whyToday: String
         if decision.sessionType == .rest {
@@ -228,7 +228,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             .compactMap { PainReturn.line(area: $0.key, day: $0.value) }
     }
 
-    /// What the athlete told AthleteOS, as it changed today — one calm sentence each.
+    /// What the athlete told ATHLE, as it changed today — one calm sentence each.
     public static func contextLines(_ r: Set<PlanReason>, day: TrainingDay, decision: SessionDecision) -> [String] {
         var lines: [String] = []
         let named = day.context.fatigueRegions.filter { $0.gymRegions.contains(.lower) || $0 == .wholeBody }
@@ -251,7 +251,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.availableTimeToday) {
             lines.append("You said you have \(day.context.minutes ?? decision.durationTarget) minutes, so the session is built for that time: the most important work first, the rest left out.")
         }
-        if r.contains(.limitedEquipment) { lines.append("You told AthleteOS what equipment you have these days, so every exercise uses only that.") }
+        if r.contains(.limitedEquipment) { lines.append("You told ATHLE what equipment you have these days, so every exercise uses only that.") }
         return lines
     }
 

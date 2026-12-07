@@ -1,11 +1,11 @@
 import Foundation
 
-// The shared athlete context (owner, 2026-11-23: "AthleteOS should never make
+// The shared athlete context (owner, 2026-11-23: "ATHLE should never make
 // the athlete repeatedly tell it something it already knows, and the workout
 // algorithm should never ignore relevant information the athlete has already
 // given it").
 //
-//   Tell AthleteOS · check-in · reflection · Health workout check · practice
+//   Tell ATHLE · check-in · reflection · Health workout check · practice
 //     → AthleteContextEvent (what the athlete reported, kept apart from what
 //       the rules derive from it)
 //     → unresolved events stay open until answered, superseded or expired
@@ -82,7 +82,7 @@ public enum ContextKind: String, Codable, Sendable {
 }
 
 public enum ContextSource: String, Codable, Sendable {
-    case tellAthleteOS, morningCheckIn, reflection, healthWorkout, aosWorkout, practiceLog
+    case tellATHLE, morningCheckIn, reflection, healthWorkout, aosWorkout, practiceLog
 }
 
 public enum ContextResolution: String, Codable, Sendable {
@@ -375,7 +375,7 @@ public enum AthleteContext {
     }
 
     /// Days since each region last got strength work in a workout the athlete
-    /// reported (Tell AthleteOS), for the gym advisor's region recency.
+    /// reported (Tell ATHLE), for the gym advisor's region recency.
     public static func regionDays(_ events: [AthleteContextEvent], now: Date, calendar: Calendar = .current) -> [GymRegion: Int] {
         let day = calendar.startOfDay(for: now)
         var out: [GymRegion: Int] = [:]

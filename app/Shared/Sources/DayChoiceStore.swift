@@ -17,7 +17,7 @@ public enum DayChoiceStore {
         return DayAnswer(encoded: String(entry.dropFirst(day.count + 1)))
     }
 
-    /// Stores the answer for that day ("let AthleteOS decide" or nil clears
+    /// Stores the answer for that day ("let ATHLE decide" or nil clears
     /// it). Team practice said or not said also becomes that day's practice
     /// override (PracticeOverride), so every screen that asks "practice
     /// today?" follows the athlete's word, not only the planner.

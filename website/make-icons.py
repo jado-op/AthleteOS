@@ -78,14 +78,34 @@ def font(names, size):
     return ImageFont.load_default()
 
 
+def wordmark(draw, x, top, cap, fill):
+    """ATHLE as in website/logo.py: the double-arrow A, then THLE in Michroma (+0.08 em)."""
+    import math
+    ratio, weight, gap = 0.62, 0.09, 0.12
+    base, half = top + cap, cap * 0.62
+    def chev(h):
+        th = math.atan2(h, h * ratio)
+        w = weight * cap
+        hx, dy = w / math.sin(th), w / math.cos(th)
+        hh = h * ratio
+        cx = x + half
+        return [(cx - hh, base), (cx, base - h), (cx + hh, base), (cx + hh - hx, base), (cx, base - h + dy), (cx - hh + hx, base)]
+    inner = cap - (weight * cap + gap * cap) / math.cos(math.atan2(cap, half))
+    draw.polygon(chev(cap), fill=fill)
+    draw.polygon(chev(inner), fill=fill)
+    mich = ImageFont.truetype(str(root / "art/fonts/Michroma-Regular.ttf"), round(cap / 0.75))
+    pos = x + 2 * half + 0.06 * cap
+    for ch in "THLE":
+        draw.text((pos, base), ch, font=mich, fill=fill, anchor="ls")
+        pos += mich.getlength(ch) + 0.08 * mich.size
+
+
 reg = ["Inter-Regular", "DejaVuSans"]
 med = ["Inter-Medium", "DejaVuSans"]
 d = ImageDraw.Draw(og)
-small = fit(icon, 64)
-og.paste(small, (90, 92), small)
-d.text((172, 104), "AthleteOS", font=font(med, 40), fill=(26, 24, 32))
+wordmark(d, 90, 104, 36, (26, 24, 32))
 d.text((86, 250), "Train around", font=font(reg, 88), fill=(26, 24, 32))
 d.text((86, 350), "your real life.", font=font(reg, 88), fill=(136, 134, 144))
-d.text((90, 520), "For student athletes 13+  ·  athleteos.lejacob.dev", font=font(reg, 26), fill=(98, 96, 106))
+d.text((90, 520), "For student athletes 13+  ·  athle.lejacob.dev", font=font(reg, 26), fill=(98, 96, 106))
 og.save(out / "og.png", optimize=True)
 print("ok")

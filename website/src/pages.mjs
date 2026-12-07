@@ -24,19 +24,19 @@ const cta = (title = '<b>Your season,</b> planned around you.', text = 'Free to 
 // ---------------------------------------------------------------- Home
 export const home = {
   path: '/',
-  title: 'AthleteOS — Training built around your real life',
-  description: 'AthleteOS is the training app for student athletes 13+: one plan built around your practice, games, school and sleep, a digital twin that learns you, and Campus lessons that teach you why.',
+  title: 'ATHLE — Training built around your real life',
+  description: 'ATHLE is the training app for student athletes 13+: one plan built around your practice, games, school and sleep, a digital twin that learns you, and Campus lessons that teach you why.',
   body: `
 <section class="hero">
   <div class="wrap">
     <div>
       <p class="kicker"><i class="dot training"></i>For student athletes 13+</p>
       ${say('xl', '<b>Train around</b> your real life.', 'h1')}
-      <p class="lede">Practice, games, exams, a short night. AthleteOS decides today's training once, around all of it, and tells you why.</p>
+      <p class="lede">Practice, games, exams, a short night. ATHLE decides today's training once, around all of it, and tells you why.</p>
       <div class="ctas">${appStoreButton()}<a class="btn" href="#loop">How it works <span class="arrow">→</span></a></div>
       <p class="hero-note">iPhone · Works with any watch through Apple Health · No ads, no tracking</p>
     </div>
-    <div class="stage">${phoneShot('workout', "AthleteOS Workout tab: today's training, how long it takes and why", true)}</div>
+    <div class="stage">${phoneShot('workout', "ATHLE Workout tab: today's training, how long it takes and why", true)}</div>
   </div>
 </section>
 
@@ -59,7 +59,7 @@ export const home = {
     <p class="lede">Home, the Workout tab and the Lock Screen all show the same decision. Change the week and every day says what moved and why.</p>
     ${list(['<b>Edit week:</b> tap a day you can\'t train, add a game, and the week rebuilds around it.', '<b>Gym by focus:</b> upper, legs, core or full body in 30, 60 or 90 minutes, or let it pick.', '<b>Talk mid-workout:</b> "that was heavy", "two more", "skip". Any pain word stops the exercise.', '<b>The week behind it:</b> runs, rides, games and push-ups count toward what your legs and shoulders can take.'])}
   </div>
-  ${shot('live', 'A live AthleteOS workout: one exercise, the set and a single action', 'calm')}
+  ${shot('live', 'A live ATHLE workout: one exercise, the set and a single action', 'calm')}
 </div></section>
 
 <section class="band"><div class="wrap split flip">
@@ -69,7 +69,7 @@ export const home = {
     <p class="lede">Your digital twin reads your own check-ins, games, sets, sleep and evenings and says what it has learned. Every line shows its evidence. Never a score.</p>
     ${list(['<b>How are you performing, changing, thinking:</b> three questions, answered with your data.', '<b>Compared only with you:</b> your usual sleep, your usual resting heart rate, your best games.', '<b>It changes the plan</b> only toward more rest, and says so.', '<b>Yours alone:</b> never shown to coaches, parents or teammates. Encrypted before backup.'])}
   </div>
-  ${shot('twin', 'The AthleteOS digital twin: a body lit by the week, with sleep, recovery and training readings', 'mind')}
+  ${shot('twin', 'The ATHLE digital twin: a body lit by the week, with sleep, recovery and training readings', 'mind')}
 </div></section>
 
 <section class="band tight"><div class="wrap">
@@ -84,10 +84,10 @@ export const home = {
 <section class="band"><div class="wrap">
   <div class="head reveal">${say('l', '<b>Three tabs.</b> One job each.')}</div>
   <div class="shot-row">
-    <figure class="reveal">${phoneShot('home', 'AthleteOS Home: the day, what is next, and three glance tiles')}<figcaption>Home: the day and the next step</figcaption></figure>
-    <figure class="reveal">${phoneShot('workout', "AthleteOS Workout: today's training and the week")}<figcaption>Workout: today and this week</figcaption></figure>
-    <figure class="reveal">${phoneShot('twin', 'AthleteOS Academy: the digital twin')}<figcaption>Academy: your twin</figcaption></figure>
-    <figure class="reveal">${phoneShot('campus', 'AthleteOS Campus: lessons, long reads and your sport')}<figcaption>Campus: learn why</figcaption></figure>
+    <figure class="reveal">${phoneShot('home', 'ATHLE Home: the day, what is next, and three glance tiles')}<figcaption>Home: the day and the next step</figcaption></figure>
+    <figure class="reveal">${phoneShot('workout', "ATHLE Workout: today's training and the week")}<figcaption>Workout: today and this week</figcaption></figure>
+    <figure class="reveal">${phoneShot('twin', 'ATHLE Academy: the digital twin')}<figcaption>Academy: your twin</figcaption></figure>
+    <figure class="reveal">${phoneShot('campus', 'ATHLE Campus: lessons, long reads and your sport')}<figcaption>Campus: learn why</figcaption></figure>
   </div>
 </div></section>
 
@@ -98,7 +98,7 @@ export const home = {
     <p class="lede">Connect a team, school or phone calendar once. Games, practices and exams come in by themselves.</p>
     ${list(['<b>Practice cancelled?</b> It becomes a gym day.', '<b>Exam week?</b> Two shorter gym sessions at most.', '<b>Game Saturday?</b> Heavy legs stay early in the week.', '<b>Sick or away?</b> One tap and the plan backs off, then eases you back in.'])}
   </div>
-  ${shot('schedule', 'AthleteOS schedule: practice days, team and school calendars, usual game start', 'body')}
+  ${shot('schedule', 'ATHLE schedule: practice days, team and school calendars, usual game start', 'body')}
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -114,9 +114,9 @@ export const home = {
 <section class="band tight"><div class="narrow">
   <div class="head reveal">${say('m', '<b>Good to know.</b>')}</div>
   ${faq([
-    ['Is AthleteOS free?', 'Yes. The check-in, your plan, every workout, logging, safety, three new Campus lessons a day, sport guides and teams are free. The Academy is free during the beta. <a href="/pricing/">AthleteOS Pro</a> adds the workout editor, unlimited lessons, your whole history and more.'],
+    ['Is ATHLE free?', 'Yes. The check-in, your plan, every workout, logging, safety, three new Campus lessons a day, sport guides and teams are free. The Academy is free during the beta. <a href="/pricing/">ATHLE Pro</a> adds the workout editor, unlimited lessons, your whole history and more.'],
     ['Who is it for?', 'Middle school, high school and college athletes from 13 up, in any of 60 sports, with a full gym or nothing but a park.'],
-    ['Which watches work?', 'Any watch or band that writes to Apple Health: Apple Watch, Garmin, Polar, Suunto, Fitbit, Oura, WHOOP and others. AthleteOS reads Health; it never sends that data to a server.'],
+    ['Which watches work?', 'Any watch or band that writes to Apple Health: Apple Watch, Garmin, Polar, Suunto, Fitbit, Oura, WHOOP and others. ATHLE reads Health; it never sends that data to a server.'],
     ['Does it replace my coach?', 'No. It works with your coach and fills the gap between practices. If you join your coach\'s team, you see exactly what they will see before you say yes.'],
     ['Do I need an account?', 'No. Everything works on your phone. Sign in with Apple when you want a backup, a team or the parent summary.'],
   ])}
@@ -128,7 +128,7 @@ ${cta()}`,
 export const features = {
   path: '/features/',
   title: 'How it works',
-  description: 'How AthleteOS works: a morning check-in, one plan built around practice, games and school, workouts that adapt, an evening reflection, a digital twin that learns you, and Campus lessons.',
+  description: 'How ATHLE works: a morning check-in, one plan built around practice, games and school, workouts that adapt, an evening reflection, a digital twin that learns you, and Campus lessons.',
   body: `
 <section class="page-hero"><div class="wrap">
   <p class="kicker">How it works</p>
@@ -151,7 +151,7 @@ export const features = {
     <p class="lede">The plan is ready when you wake up, on Home and on your Lock Screen. The check-in asks one question at a time and only what's different today.</p>
     ${list(['<b>Pain and illness are always asked.</b> Everything else defaults to your usual, marked as such.', '<b>Your body signs:</b> resting heart rate, heart rate variability, breathing and wrist temperature from Health, each against your own usual.', '<b>Two signs together</b> bring a calm question, never an alarm. Your answer moves the plan, never the heart data alone.'])}
   </div>
-  ${shot('checkin', 'The AthleteOS morning check-in: one question at a time', 'body')}
+  ${shot('checkin', 'The ATHLE morning check-in: one question at a time', 'body')}
 </div></section>
 
 <section class="band" id="training"><div class="wrap">
@@ -176,7 +176,7 @@ export const features = {
     <p class="lede">The live workout shows the set, the weight and one button. Rest runs a ring, timed holds run a clock, and every set can be undone.</p>
     ${list(['<b>Talk to it:</b> "too easy", "two more", "done". On-device speech only.', '<b>"Something hurts?"</b> is always one tap away and stops the exercise.', '<b>The week counts:</b> pushing vs pulling, runs and rides, and weekly sets keep the next session balanced.'])}
   </div>
-  ${shot('gym', 'AthleteOS gym setup: choose upper body, legs, core or full body, or let it pick', 'training')}
+  ${shot('gym', 'ATHLE gym setup: choose upper body, legs, core or full body, or let it pick', 'training')}
 </div></section>
 
 <section class="band" id="schedule"><div class="wrap split">
@@ -186,7 +186,7 @@ export const features = {
     <p class="lede">Paste the calendar link from your team app or school site, or pick a phone calendar. Everything after that is automatic.</p>
     ${list(['Works with TeamSnap, GameChanger, SportsEngine, school sites, Google and iCloud calendar links', 'A training calendar with four kinds and four colours: workout, practice, game, mobility', 'The past shows only what happened. The future shows what is planned.', 'Every sport in its own words: a race, a meet, a match, a round.'])}
   </div>
-  ${shot('calendar', 'The AthleteOS training calendar: a month of workouts, practices and games', 'body')}
+  ${shot('calendar', 'The ATHLE training calendar: a month of workouts, practices and games', 'body')}
 </div></section>
 
 <section class="band" id="academy"><div class="wrap split flip">
@@ -196,7 +196,7 @@ export const features = {
     <p class="lede">The twin writes short sentences about your body, training, games, mind and habits, each with the count it rests on. It waits until it is sure.</p>
     ${list(['<b>"Games leave you sore for a day — far more than training does."</b> With the evidence, every value.', '<b>"Goes with", never "causes".</b> A pattern has to hold now and before.', '<b>"Not right?"</b> hides a line. A monthly letter says what it learned.'])}
   </div>
-  ${shot('know', 'AthleteOS: what the twin knows about you, with the evidence', 'mind')}
+  ${shot('know', 'ATHLE: what the twin knows about you, with the evidence', 'mind')}
 </div></section>
 
 <section class="band" id="campus"><div class="wrap split">
@@ -206,7 +206,7 @@ export const features = {
     <p class="lede">About 100 short lessons in nine areas, long reads of about ten minutes, mental skills and a guide to your sport. Spaced review so it sticks.</p>
     ${list(['Training science, recovery, sleep, mindset, fuel, injury prevention and more', 'Long reads with chapters, your own chart, an example and one protocol to try', 'Three new lessons a day free; review is always free'])}
   </div>
-  ${shot('campus', 'AthleteOS Campus: lessons, review and your sport', 'mind')}
+  ${shot('campus', 'ATHLE Campus: lessons, review and your sport', 'mind')}
 </div></section>
 
 <section class="band" id="evening"><div class="wrap split flip">
@@ -214,9 +214,9 @@ export const features = {
     <p class="kicker"><i class="dot body"></i>Evening</p>
     ${say('l', '<b>The evening</b> follows the day.')}
     <p class="lede">After a game it asks how it went. After practice, how hard it was. On a rest day it asks less. Then it says tomorrow's plan.</p>
-    ${list(['<b>Tell AthleteOS:</b> type "dry land was brutal" or "we won 3-1" and it proposes the change. Nothing happens until you confirm.', '<b>Health workouts count:</b> a run or a practice from your watch is asked about once, then it is training.', '<b>Competitions:</b> the next game, your own chance (never a prediction), and what to work on until then.'])}
+    ${list(['<b>Tell ATHLE:</b> type "dry land was brutal" or "we won 3-1" and it proposes the change. Nothing happens until you confirm.', '<b>Health workouts count:</b> a run or a practice from your watch is asked about once, then it is training.', '<b>Competitions:</b> the next game, your own chance (never a prediction), and what to work on until then.'])}
   </div>
-  ${shot('reflection', 'The AthleteOS evening reflection: how did practice go?', 'calm')}
+  ${shot('reflection', 'The ATHLE evening reflection: how did practice go?', 'calm')}
 </div></section>
 ${cta()}`,
 };
@@ -225,7 +225,7 @@ ${cta()}`,
 export const coaches = {
   path: '/coaches/',
   title: 'For coaches & athletic trainers',
-  description: 'AthleteOS for coaches and athletic trainers: a free readiness board from morning check-ins, a return-to-play log, announcements, private notes and workouts, on iPhone, iPad and the web.',
+  description: 'ATHLE for coaches and athletic trainers: a free readiness board from morning check-ins, a return-to-play log, announcements, private notes and workouts, on iPhone, iPad and the web.',
   body: `
 <section class="page-hero"><div class="wrap split">
   <div>
@@ -234,7 +234,7 @@ export const coaches = {
     <p class="lede">Your athletes check in every morning. You see who is ready, who is tired and who didn't check in, without a group chat.</p>
     <div class="ctas"><a class="btn primary" href="${DASHBOARD}">Open the coach dashboard <span class="arrow">→</span></a><a class="btn" href="${APP_STORE}" rel="noopener">Get the app</a></div>
   </div>
-  ${shot('coach', 'AthleteOS coach mode: create a team and share the code', 'game', true)}
+  ${shot('coach', 'ATHLE coach mode: create a team and share the code', 'game', true)}
 </div></section>
 
 <section class="band tight"><div class="wrap">
@@ -264,7 +264,7 @@ export const coaches = {
     ${say('l', '<b>A return-to-play log</b> athletes see.')}
     <p class="lede">The coach makes an athletic-trainer code; you join with it. You see health, and only health, for athletes who chose to share it.</p>
     ${list(['<b>Pain reports:</b> where, how much, and how many days in the last two weeks', '<b>Training pauses</b> after a head injury, with the date', '<b>The return-to-play step</b> (1–6) with a note, shown in the athlete\'s app', '<b>History</b> of every recorded step'])}
-    <p class="faint" style="margin-top:20px">You decide the step. AthleteOS only records it and never clears anyone to play.</p>
+    <p class="faint" style="margin-top:20px">You decide the step. ATHLE only records it and never clears anyone to play.</p>
   </div>
   <div class="tile reveal">
     <p class="kicker" style="margin-bottom:6px">Return to play</p>
@@ -287,7 +287,7 @@ export const coaches = {
   <div class="aura game reveal" style="--fx:85%;--fy:20%">
     <p class="kicker" style="color:rgba(255,255,255,.8)">Web dashboard</p>
     ${say('m', '<b>No password.</b> Ever.', 'h3')}
-    <p style="margin-top:16px">Open the dashboard on any computer, scan the QR code with your iPhone and approve it in AthleteOS. You're signed in for 12 hours, and a photo of the screen can't sign anyone else in.</p>
+    <p style="margin-top:16px">Open the dashboard on any computer, scan the QR code with your iPhone and approve it in ATHLE. You're signed in for 12 hours, and a photo of the screen can't sign anyone else in.</p>
     <a class="btn primary" href="${DASHBOARD}" style="margin-top:14px">Open the dashboard <span class="arrow">→</span></a>
   </div>
 </div></section>
@@ -295,21 +295,21 @@ export const coaches = {
 <section class="band tight"><div class="narrow">
   <div class="head reveal">${say('m', '<b>Coaches ask.</b>')}</div>
   ${faq([
-    ['What does it cost a coach?', 'Nothing for the readiness board, sideline mode, the web dashboard, announcements, notes and the athletic-trainer log. Sending workouts to the team is part of AthleteOS Pro. For a whole program, <a href="/support/">ask us about team codes</a>.'],
+    ['What does it cost a coach?', 'Nothing for the readiness board, sideline mode, the web dashboard, announcements, notes and the athletic-trainer log. Sending workouts to the team is part of ATHLE Pro. For a whole program, <a href="/support/">ask us about team codes</a>.'],
     ['How many athletes and teams?', 'Up to 80 athletes per team and 10 teams per coach, with up to 5 staff.'],
     ['Can athletes see each other?', 'No. Only the coach and athletic trainer see the board. Athletes see announcements and their own private notes.'],
     ['Do my athletes need Pro?', 'No. Everything a team needs from an athlete (the check-in, the plan, workouts you send) is free for them.'],
     ['Is it a medical tool?', 'No. It shows what athletes report and what the athletic trainer records. It never diagnoses, predicts injury or clears anyone to return to play.'],
   ])}
 </div></section>
-${cta('<b>Bring your team</b> onto one screen.', 'Download AthleteOS, open Coach mode, and give your athletes the code.')}`,
+${cta('<b>Bring your team</b> onto one screen.', 'Download ATHLE, open Coach mode, and give your athletes the code.')}`,
 };
 
 // ---------------------------------------------------------------- Parents
 export const parents = {
   path: '/parents/',
   title: 'For parents',
-  description: 'AthleteOS for parents: age-appropriate training for athletes 13+, a weekly numbers-only summary, no ads, no tracking, no diet culture, and safety rules that never play doctor.',
+  description: 'ATHLE for parents: age-appropriate training for athletes 13+, a weekly numbers-only summary, no ads, no tracking, no diet culture, and safety rules that never play doctor.',
   body: `
 <section class="page-hero"><div class="wrap split">
   <div>
@@ -318,7 +318,7 @@ export const parents = {
     <p class="lede">Your athlete gets a plan that respects school, sleep and a growing body. You get a weekly summary and a clear picture of what the app does and doesn't do.</p>
     <div class="ctas">${appStoreButton()}</div>
   </div>
-  ${shot('parent', 'AthleteOS parent summary settings', 'calm', true)}
+  ${shot('parent', 'ATHLE parent summary settings', 'calm', true)}
 </div></section>
 
 <section class="band tight"><div class="wrap">
@@ -341,7 +341,7 @@ export const parents = {
     ${list(['Reflections, game notes, moods or anything they wrote', 'The digital twin'], 'no')}
   </div>
   <div class="aura body reveal" style="--fx:80%;--fy:85%">
-    <p class="faint" style="margin:0 0 6px;font-size:13px;color:rgba(255,255,255,.7)">Sunday 6:00 PM · from AthleteOS</p>
+    <p class="faint" style="margin:0 0 6px;font-size:13px;color:rgba(255,255,255,.7)">Sunday 6:00 PM · from ATHLE</p>
     ${say('m', '<b>Maya\'s week</b>', 'h3')}
     <div class="tiles two" style="margin-top:22px">
       ${[['4', 'workouts · 140 min'], ['7h 50m', 'average sleep'], ['6 of 7', 'morning check-ins'], ['Sat', 'next game']].map(([n, l]) => `<div style="padding:18px;border-radius:20px;background:rgba(0,0,0,.22)"><b class="num" style="font-size:36px;display:block">${n}</b><span style="font-size:14px;color:rgba(255,255,255,.75)">${l}</span></div>`).join('')}
@@ -366,20 +366,20 @@ ${cta('<b>A healthier season</b> starts here.', 'Free to download. No ads, no tr
 export const safety = {
   path: '/safety/',
   title: 'Safety & privacy',
-  description: 'How AthleteOS keeps student athletes safe: it never plays doctor, pauses training after a head knock, has no diet culture, and collects the minimum data with no ads or tracking.',
+  description: 'How ATHLE keeps student athletes safe: it never plays doctor, pauses training after a head knock, has no diet culture, and collects the minimum data with no ads or tracking.',
   body: `
 <section class="page-hero"><div class="wrap split">
   <div>
     <p class="kicker"><i class="dot danger"></i>Safety &amp; privacy</p>
     ${say('xl', '<b>The rules</b> we don\'t break.', 'h1')}
-    <p class="lede">An app for teenagers has to earn trust. These are built into how AthleteOS works, not settings you have to find.</p>
+    <p class="lede">An app for teenagers has to earn trust. These are built into how ATHLE works, not settings you have to find.</p>
   </div>
-  ${shot('safety', 'The AthleteOS Safety Center: pain, head injury, when to stop, heat, returning after illness', 'calm', true)}
+  ${shot('safety', 'The ATHLE Safety Center: pain, head injury, when to stop, heat, returning after illness', 'calm', true)}
 </div></section>
 
 <section class="band tight"><div class="wrap">
   ${rows([
-    ['It never plays doctor', 'AthleteOS never diagnoses, never predicts injury and never clears anyone to return to play. When something sounds medical, it says who to talk to.'],
+    ['It never plays doctor', 'ATHLE never diagnoses, never predicts injury and never clears anyone to return to play. When something sounds medical, it says who to talk to.'],
     ['A head knock pauses training', 'One tap pauses the plan. The return-to-play steps are explained, step 5 and up need a doctor, and the athletic trainer records the step.'],
     ['Pain changes the plan', 'Pain means stop and get checked. The plan keeps that area out. Pain that comes back says: show it to an athletic trainer, physio or doctor. That line can\'t be hidden.'],
     ['Fuel, don\'t diet', 'No calorie counting, no food log, no weight-loss goals, no body measurements.'],
@@ -415,7 +415,7 @@ const row = (label, free, pro) => `<tr><td>${label}</td>${free ? yes : no}${pro 
 export const pricing = {
   path: '/pricing/',
   title: 'Pricing',
-  description: 'AthleteOS is free to start: the daily check-in, your plan, every workout and Campus lessons. AthleteOS Pro is $2.99/month or $24.99/year.',
+  description: 'ATHLE is free to start: the daily check-in, your plan, every workout and Campus lessons. ATHLE Pro is $2.99/month or $24.99/year.',
   body: `
 <section class="page-hero center"><div class="wrap">
   <p class="kicker">Pricing</p>
@@ -490,7 +490,7 @@ ${cta()}`,
 export const sports = {
   path: '/sports/',
   title: 'All 60 sports',
-  description: 'AthleteOS supports 60 sports with their formats and positions, from soccer, basketball and football to fencing, rowing and skiing.',
+  description: 'ATHLE supports 60 sports with their formats and positions, from soccer, basketball and football to fencing, rowing and skiing.',
   body: `
 <section class="page-hero"><div class="wrap">
   <p class="kicker"><i class="dot game"></i>Sports</p>
@@ -516,7 +516,7 @@ export const venuePages = VENUES.map((v) => {
   return {
     path: v.path,
     title: `${v.short}: ${list.length === 1 ? list[0] : `${list.length} sports`}`,
-    description: `AthleteOS plans training for ${names}: drills of your own sport and position, built around your practice, games and school week.`,
+    description: `ATHLE plans training for ${names}: drills of your own sport and position, built around your practice, games and school week.`,
     body: `
 <section class="page-hero"><div class="wrap">
   <p class="kicker"><i class="dot game"></i><a class="textlink" href="/sports/">Sports</a> · ${v.short}</p>
@@ -552,18 +552,18 @@ export const notFound = {
 
 // ---------------------------------------------------------------- NFC / Universal Link
 // https://athleteos.lejacob.dev/open — the link on the NFC card. With the app
-// installed, iOS opens AthleteOS straight away (apple-app-site-association,
+// installed, iOS opens ATHLE straight away (apple-app-site-association,
 // applinks:athleteos.lejacob.dev). Without it, this page sends the visitor to
 // the TestFlight beta.
 export const open = {
   path: '/open/',
-  title: 'Open AthleteOS',
-  description: 'Open AthleteOS on your iPhone, or join the beta.',
+  title: 'Open ATHLE',
+  description: 'Open ATHLE on your iPhone, or join the beta.',
   noindex: true,
   head: `<meta http-equiv="refresh" content="2;url=${TESTFLIGHT}">\n`,
   body: `
 <section class="page-hero center" style="min-height:80vh;display:grid;align-items:center"><div class="wrap">
-  ${say('xl', '<b>AthleteOS</b> isn\'t on this phone yet.', 'h1')}
+  ${say('xl', '<b>ATHLE</b> isn\'t on this phone yet.', 'h1')}
   <p class="lede">Taking you to the beta on TestFlight. Install it, then tap the card again and the app opens.</p>
   <div class="ctas" style="justify-content:center"><a class="btn primary" href="${TESTFLIGHT}" rel="noopener">Join the beta <span class="arrow">→</span></a></div>
 </div></section>

@@ -19,7 +19,7 @@
 	<string>APPL</string>
 
 	<key>CFBundleDisplayName</key>
-	<string>AthleteOS</string>
+	<string>ATHLE</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
@@ -58,11 +58,11 @@
 
 	<!-- The jump test films at the camera's highest frame rate (no sound). -->
 	<key>NSMicrophoneUsageDescription</key>
-	<string>AthleteOS listens only while you tap the microphone during a workout, so you can say things like "that was heavy" or "two more". What you say is recognised on your phone and never recorded or sent anywhere.</string>
+	<string>ATHLE listens only while you tap the microphone during a workout, so you can say things like "that was heavy" or "two more". What you say is recognised on your phone and never recorded or sent anywhere.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>AthleteOS turns what you say during a workout into commands, like a lighter next set or skipping an exercise. Recognition happens on your phone only.</string>
+	<string>ATHLE turns what you say during a workout into commands, like a lighter next set or skipping an exercise. Recognition happens on your phone only.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>AthleteOS uses the camera only when you film your vertical jump test, to measure how long you were in the air. The video stays on your phone.</string>
+	<string>ATHLE uses the camera only when you film your vertical jump test, to measure how long you were in the air. The video stays on your phone.</string>
 
 	<!--
 	  §17: both strings are mandatory. An app with the HealthKit entitlement and
@@ -70,15 +70,15 @@
 	-->
 	<!-- A team or school calendar already on the phone can be picked instead of pasting its link (read only). -->
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>AthleteOS reads the team or school calendar you pick (games, practices, exams) so your plan fits your schedule. It never changes your calendars, and the events stay on your phone.</string>
+	<string>ATHLE reads the team or school calendar you pick (games, practices, exams) so your plan fits your schedule. It never changes your calendars, and the events stay on your phone.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>AthleteOS reads the team or school calendar you pick (games, practices, exams) so your plan fits your schedule. It never changes your calendars, and the events stay on your phone.</string>
+	<string>ATHLE reads the team or school calendar you pick (games, practices, exams) so your plan fits your schedule. It never changes your calendars, and the events stay on your phone.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>AthleteOS reads what your Apple Watch, other watch, band or apps write to Health (sleep and its stages, heart rate, resting heart rate, heart-rate variability, activity, workouts and their routes, VO2 max, blood oxygen, breathing rate, temperature and body weight) so your morning check-in fills itself in, a hard run makes the day's plan lighter, and your twin shows your health insights. It stays on your phone. You can use the whole app without granting this.</string>
+	<string>ATHLE reads what your Apple Watch, other watch, band or apps write to Health (sleep and its stages, heart rate, resting heart rate, heart-rate variability, activity, workouts and their routes, VO2 max, blood oxygen, breathing rate, temperature and body weight) so your morning check-in fills itself in, a hard run makes the day's plan lighter, and your twin shows your health insights. It stays on your phone. You can use the whole app without granting this.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>AthleteOS saves the sessions you log to Health so they appear alongside your other activity. You can use the whole app without granting this.</string>
+	<string>ATHLE saves the sessions you log to Health so they appear alongside your other activity. You can use the whole app without granting this.</string>
 
 	<!--
 	  §17: healthkit must NOT appear in UIRequiredDeviceCapabilities. Declaring it
@@ -94,6 +94,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>aos</string>
+				<string>athle</string>
 				<string>athleteos</string>
 			</array>
 		</dict>

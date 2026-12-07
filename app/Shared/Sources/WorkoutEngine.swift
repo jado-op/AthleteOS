@@ -146,7 +146,7 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// the games (owner, 2026-11-27; Part 2, A4: one strength session every
     /// 7 days in season, two when the schedule allows).
     case strengthAfterPractice = "WEEK_STRENGTH_AFTER_PRACTICE"
-    /// What the athlete told AthleteOS (the shared context, `AthleteContext`).
+    /// What the athlete told ATHLE (the shared context, `AthleteContext`).
     case highLowerBodyFatigue = "HIGH_LOWER_BODY_FATIGUE"
     case lowerBodyFatigue = "LOWER_BODY_FATIGUE"
     case highUpperBodyFatigue = "HIGH_UPPER_BODY_FATIGUE"
@@ -363,7 +363,7 @@ public struct TrainingDay: Sendable {
     public var evening: Bool
     /// What the twin has found that changes training.
     public var twin: Set<TwinSteer> = []
-    /// What the athlete said today holds (empty: "let AthleteOS decide").
+    /// What the athlete said today holds (empty: "let ATHLE decide").
     /// Practice and a game are already in `practice` / `gameToday`; gym,
     /// something light and rest steer the session type here.
     public var said: Set<DayChoice> = []
@@ -376,7 +376,7 @@ public struct TrainingDay: Sendable {
     /// Days until the next tournament or meet (not a weekly league game): the
     /// taper window (docs/GYM-ALGORITHM-RESEARCH.md Part 2, A9).
     public var daysToKeyEvent: Int? = nil
-    /// What the athlete told AthleteOS that matters today (tired regions,
+    /// What the athlete told ATHLE that matters today (tired regions,
     /// sprint-heavy practice, temporary equipment and time).
     public var context: ContextSignals = ContextSignals()
     /// One of the first two strength sessions for a new lifter or after 14+
@@ -546,7 +546,7 @@ public enum SessionPlanner {
             avoid.insert(.hardConditioning)
         }
         if let since = day.recent.daysSinceHeavyLower, since <= 1 { add(.lowerBodyTrainedRecently); avoid.insert(.heavyLowerBody) }
-        // What the athlete told AthleteOS (AthleteContext): tired regions and
+        // What the athlete told ATHLE (AthleteContext): tired regions and
         // what practice already gave. Words, never a number.
         let context = day.context
         if context.lowerFatigue >= 3 {

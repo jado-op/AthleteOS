@@ -75,10 +75,10 @@ export function createApp({
   // a short pointer instead of a 404.
   app.get('/', (req, res) => {
     if (req.accepts(['json', 'html']) === 'html') {
-      res.redirect(302, 'https://athleteos.lejacob.dev/');
+      res.redirect(302, 'https://athle.lejacob.dev/');
       return;
     }
-    res.json({ service: 'AthleteOS API', website: 'https://athleteos.lejacob.dev/', health: 'health' });
+    res.json({ service: 'ATHLE API', website: 'https://athle.lejacob.dev/', health: 'health' });
   });
 
   // Readiness: touches the database, so a redeploy against an unmigrated or

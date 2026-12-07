@@ -198,7 +198,7 @@ struct ReportPage: View {
                 }
             }
             Spacer()
-            Text("Made with AthleteOS. Self-reported training data; tests done by the athlete.")
+            Text("Made with ATHLE. Self-reported training data; tests done by the athlete.")
                 .font(.system(size: 9))
                 .foregroundStyle(.secondary)
         }

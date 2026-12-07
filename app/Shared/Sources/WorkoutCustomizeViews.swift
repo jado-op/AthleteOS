@@ -514,10 +514,10 @@ struct ShareWorkoutSheet: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Share “\(workout.title)”."), .soft(" Anyone with the code, link or QR code gets a copy — \(workout.items.count) exercises, about \(workout.estimatedMinutes) min.")], size: 30)
                     if let code {
-                        CodeShareView(link: .workout(code), message: "Try my workout “\(workout.title)” in AthleteOS")
+                        CodeShareView(link: .workout(code), message: "Try my workout “\(workout.title)” in ATHLE")
                     } else if !ProAccess.isPro {
                         VStack(alignment: .leading, spacing: Space.s) {
-                            Label("Sharing workouts is part of AthleteOS Pro", systemImage: "square.and.arrow.up")
+                            Label("Sharing workouts is part of ATHLE Pro", systemImage: "square.and.arrow.up")
                                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                                 .foregroundStyle(AppTheme.ink)
                             Text("Anyone can open a shared workout for free — sharing your own takes Pro.")
@@ -715,7 +715,7 @@ struct SharedWorkoutSheet: View {
         } catch APIClient.APIError.http(status: 404, _) {
             message = "No workout has that code. Check it and try again."
         } catch {
-            message = "Couldn't reach AthleteOS — check your connection."
+            message = "Couldn't reach ATHLE — check your connection."
         }
     }
 }
