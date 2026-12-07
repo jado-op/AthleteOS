@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 
 import { requireAuth } from '../lib/requireAuth.js';
 import { signSessionToken } from '../lib/sessionToken.js';
+import { shell } from '../lib/webPage.js';
 
 const TTL_MS = 5 * 60_000;
 const WEB_SESSION_S = 12 * 60 * 60;
@@ -153,11 +154,10 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
   // The QR link opened somewhere the app isn't (a computer, an Android phone).
   router.get('/login/:id', (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.type('html').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>ATHLE</title>
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#050608;color:#fff;font:16px/1.5 -apple-system,system-ui,sans-serif;padding:24px;box-sizing:border-box">
-<main style="max-width:420px"><p style="letter-spacing:.2em;font-size:12px;color:#A78BFA;font-weight:700">ATHLETEOS</p>
-<h1 style="font-size:32px;line-height:1.1">Scan this code with the iPhone that has ATHLE</h1>
-<p style="color:rgba(255,255,255,.6)">Open the Camera app on your iPhone and point it at the code on your computer. ATHLE opens and asks you to approve the sign-in.</p></main>`);
+    res.type('html').send(shell({
+      title: 'Scan this code with the iPhone that has ATHLE',
+      body: '<p class="muted" style="font-size:17px;margin-top:0">Open the Camera app on your iPhone and point it at the code on your computer. ATHLE opens and asks you to approve the sign-in.</p>',
+    }));
   });
 
   return router;

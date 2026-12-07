@@ -4,6 +4,7 @@ import path from 'node:path';
 import express from 'express';
 
 import { CODE } from '../lib/codes.js';
+import { shell } from '../lib/webPage.js';
 
 function escape(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -147,35 +148,5 @@ function page({ title, body, appStoreId, appArgument }) {
   const banner = appStoreId
     ? `<meta name="apple-itunes-app" content="app-id=${escape(appStoreId)}${appArgument ? `, app-argument=${escape(appArgument)}` : ''}">`
     : '';
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-${banner}
-<title>${title.replace(/<[^>]+>/g, '')} — ATHLE</title>
-<style>
-  :root { color-scheme: light dark; --bg: #fff; --card: #f5f5f5; --ink: #111; --muted: #6e6e73; --brand: #6D28D9; --red: #E5383B; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #141414; --ink: #fff; --muted: #9a9aa0; --brand: #A78BFA; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 28px 18px 60px; }
-  .brand { font-weight: 800; letter-spacing: -0.01em; } .brand span { color: var(--brand); }
-  h1 { font-size: 32px; margin: 8px 0 18px; letter-spacing: -0.02em; line-height: 1.15; }
-  section { background: var(--card); border-radius: 24px; padding: 18px 20px; margin: 0 0 14px; }
-  section.code { text-align: center; }
-  .big { font: 800 48px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; margin: 6px 0 16px; }
-  .button { display: block; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 700; padding: 16px; border-radius: 999px; }
-  h2 { font-size: 20px; margin: 0 0 10px; }
-  ol { margin: 0; padding-left: 22px; } li { margin: 4px 0; }
-  p { margin: 12px 0 0; color: var(--muted); }
-  a { color: inherit; }
-</style>
-</head>
-<body><main>
-<div class="brand">Athlete <span>OS</span></div>
-<h1>${title}</h1>
-${body}
-</main></body>
-</html>`;
+  return shell({ title, body, head: `<meta name="robots" content="noindex, nofollow">\n${banner}` });
 }

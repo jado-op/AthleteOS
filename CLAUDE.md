@@ -662,6 +662,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   server** — cloud sessions can't reach it (port 22 closed); say so instead. Rebuild after a lost folder:
   `sudo sh backend/deploy/restore-on-server.sh` (looks only) then `… run` (keeps the DB volume, takes passwords/keys
   from the old container, dumps the DB first).
+- Every page the API serves (coach dashboard `backend/web/dashboard`, parent page, consent, invite links, legal, support,
+  QR login) is V9 (owner, 2026-12-08): light mist, glass cards, charcoal pill, the wordmark — shared shell `backend/src/lib/webPage.js`.
 - Apache on that server: `systemctl restart apache2`, never reload/graceful. DB passwords
   in connection URLs: hex only. `ProxyPass` target must not end in `/` when the
   `<Location>` has none (see `backend/deploy/apache/`).

@@ -1,4 +1,4 @@
-// AthleteOS coach dashboard. No framework, no build step: the page talks to
+// ATHLE coach dashboard. No framework, no build step: the page talks to
 // the same API as the app, with a 12-hour session from the QR sign-in.
 
 const API = location.pathname.replace(/\/dashboard(\/.*)?$/, '');
@@ -11,7 +11,9 @@ const RTP_STEPS = [
   [5, 'Full-contact practice — only after a doctor clears them'],
   [6, 'Back to games'],
 ];
-const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="aos-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E1404"/><stop offset=".55" stop-color="#D9480F"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#aos-g)"/><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28.5 47.3 50 32.3l21.5 15"/><path d="M28.5 67.8 50 52.8l21.5 15" stroke-opacity=".55"/></g></svg>';
+// The app icon (Apple's render) and the ATHLE wordmark (website/logo.py), inline so it takes the ink colour.
+const LOGO = '<img src="icon.png" alt="" width="34" height="34">';
+const WORDMARK = '<svg class="wordmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 649.76 100"><path fill="currentColor" d="M0.00 100.00 L62.00 0.00 L124.00 100.00 L113.41 100.00 L62.00 17.08 L10.59 100.00 Z M24.71 100.00 L62.00 39.85 L99.29 100.00 L88.70 100.00 L62.00 56.93 L35.30 100.00 Z M186.11979166666669 100.0V10.416666666666657H136.11979166666666V0.0H248.61979166666669V10.416666666666657H198.61979166666669V100.0Z M278.1666666666667 100.0V0.0H290.6666666666667V43.74999999999999H382.33333333333337V0.0H394.83333333333337V100.0H382.33333333333337V54.166666666666664H290.6666666666667V100.0Z M430.76041666666663 100.0V0.0H443.26041666666663V89.58333333333333H522.4270833333333V100.0Z M549.7604166666666 100.0V0.0H647.9375V10.416666666666657H562.2604166666666V43.74999999999999H644.3567708333333V54.166666666666664H562.2604166666666V89.58333333333333H649.7604166666666V100.0Z"/></svg>';
 
 // ---------- Session ----------
 const session = {
@@ -112,8 +114,8 @@ const errorText = (err) => ({
   invalid_items: 'Pick at least one exercise (up to 20).',
   invalid_date: 'Pick a date.',
   too_many: 'Too many tries — wait a few minutes.',
-  one_a_week: 'You already sent this athlete a note this week. With AthleteOS Pro (in the app: Me → AthleteOS Pro) you can send as many as you like.',
-}[err?.code] ?? (err?.status ? 'Something went wrong — try again.' : "Couldn't reach AthleteOS — check your connection."));
+  one_a_week: 'You already sent this athlete a note this week. With ATHLE Pro (in the app: Me → ATHLE Pro) you can send as many as you like.',
+}[err?.code] ?? (err?.status ? 'Something went wrong — try again.' : "Couldn't reach ATHLE — check your connection."));
 
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const weekStart = (d = new Date()) => { const m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(m); };
@@ -165,7 +167,7 @@ function shell(active, content) {
   const hoursLeft = s ? Math.max(0, Math.round((s.expiresAt - Date.now()) / 3_600_000)) : 0;
   return h('div.shell', {},
     h('aside.side', {},
-      h('a.brand', { href: '#/teams', html: `${LOGO}<span><b>AthleteOS</b><small>Coach</small></span>` }),
+      h('a.brand', { href: '#/teams', html: `${LOGO}<span>${WORDMARK}<small>Coach</small></span>` }),
       h('nav.nav', {},
         h(`a${active === 'teams' ? '.on' : ''}`, { href: '#/teams' }, 'All teams'),
         teamLinks.length ? h('div.nav-label', {}, 'Teams') : null,
@@ -176,7 +178,7 @@ function shell(active, content) {
       h('div.grow'),
       h('div.who', {}, h('b', {}, 'Signed in'), hoursLeft < 1 ? 'For less than an hour more on this computer.' : `For about ${hoursLeft} more hour${hoursLeft === 1 ? '' : 's'} on this computer.`)),
     h('header.topbar', {},
-      h('a.brand', { href: '#/teams', html: `${LOGO}<span><b>AthleteOS</b><small>Coach</small></span>` }),
+      h('a.brand', { href: '#/teams', html: `${LOGO}<span>${WORDMARK}<small>Coach</small></span>` }),
       h('nav', {},
         h(`a${active === 'teams' ? '.on' : ''}`, { href: '#/teams' }, 'Teams'),
         h(`a${active === 'account' ? '.on' : ''}`, { href: '#/account' }, 'Account'))),
@@ -197,7 +199,7 @@ function loginPage() {
   const expiry = h('p.small.faint', {});
   const page = h('div.login', {},
     h('section', {},
-      h('a.brand', { href: '#/login', html: `${LOGO}<span><b>AthleteOS</b><small>Coach</small></span>` }),
+      h('a.brand', { href: '#/login', html: `${LOGO}<span>${WORDMARK}<small>Coach</small></span>` }),
       h('p.eyebrow', {}, 'Coach & athletic trainer dashboard'),
       h('h1.hero', {}, 'Your team, on the big screen.'),
       h('p.lede', {}, 'Readiness from morning check-ins, training this week, return-to-play steps, announcements and workouts — everything from coach mode, on a computer.'),
@@ -207,9 +209,9 @@ function loginPage() {
       h('h2', {}, 'Scan with your iPhone'),
       qrBox,
       h('ol.steps', { style: 'text-align:left' },
-        h('li', {}, 'Open the Camera on the iPhone with AthleteOS.'),
+        h('li', {}, 'Open the Camera on the iPhone with ATHLE.'),
         h('li', {}, 'Point it at this code and tap the link.'),
-        h('li', {}, 'Approve the sign-in in AthleteOS.')),
+        h('li', {}, 'Approve the sign-in in ATHLE.')),
       status, expiry));
   root.replaceChildren(page);
 
@@ -475,7 +477,7 @@ function rtpDialog(team, member, done) {
     const err = h('p.error');
     return [
       h('p.eyebrow', {}, 'Return to play'), h('h2', {}, member.nickname),
-      h('p.muted', {}, 'Which step are they on? You decide — AthleteOS only records it and shows it to them.'),
+      h('p.muted', {}, 'Which step are they on? You decide — ATHLE only records it and shows it to them.'),
       list, h('div.field', { style: 'margin-top:14px' }, note), warn, err,
       h('div.row.end', {}, h('button.btn.ghost', { onclick: close }, 'Cancel'),
         h('button.btn.primary', {
@@ -539,8 +541,8 @@ async function workoutsTab(body, team) {
   body.replaceChildren(
     h('div.section-head', {}, h('div', {}, h('h2', {}, 'Workouts you sent'), h('p.muted', {}, "They show on each athlete's Home on that day, ready to start.")),
       isPro ? h('button.btn.primary', { onclick: () => assignDialog(team, () => workoutsTab(body, team)) }, 'Send a workout') : null),
-    isPro ? null : h('div.glass.card', { style: 'margin-bottom:20px' }, h('h3', {}, 'Sending workouts is part of AthleteOS Pro'),
-      h('p.muted', { style: 'margin:0' }, 'The readiness board, health, announcements and notes stay free. Upgrade in the app (Me → AthleteOS Pro), then reload this page.')),
+    isPro ? null : h('div.glass.card', { style: 'margin-bottom:20px' }, h('h3', {}, 'Sending workouts is part of ATHLE Pro'),
+      h('p.muted', { style: 'margin:0' }, 'The readiness board, health, announcements and notes stay free. Upgrade in the app (Me → ATHLE Pro), then reload this page.')),
     assignments.length
       ? h('div.list', {}, assignments.map((a) => h('div.glass.item', {},
         h('div', { style: 'text-align:center;min-width:64px' }, h('div.small.faint', {}, new Date(`${a.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()),
@@ -714,9 +716,9 @@ async function accountPage() {
         h('p.muted', {}, `Signed in until ${s ? new Date(s.expiresAt).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '—'}. Sign out on shared computers.`),
         h('button.btn.primary', { onclick: () => { session.clear(); teamsCache = null; go('#/login'); } }, 'Sign out')),
       h('div.glass.card', {},
-        h('h3', {}, 'AthleteOS Pro'),
+        h('h3', {}, 'ATHLE Pro'),
         h('p.muted', {}, me ? (me.athlete.isPro ? `Active${me.athlete.proUntil ? ` until ${new Date(me.athlete.proUntil).toLocaleDateString()}` : ''}.` : 'Not active. Sending workouts to the team needs Pro; everything else here is free.') : "Couldn't load."),
-        h('p.small.faint', {}, 'Manage it in the app: Me → AthleteOS Pro.')),
+        h('p.small.faint', {}, 'Manage it in the app: Me → ATHLE Pro.')),
       h('div.glass.card', {},
         h('h3', {}, 'Your account'),
         h('p.muted', {}, 'It is the same account as in the app (Sign in with Apple). To delete it and everything in it, use the app: Me → Account → Delete account.')),
@@ -753,7 +755,7 @@ async function render() {
     case 'account': await accountPage(); break;
     default: notFound();
   }
-  document.title = `${document.querySelector('h1')?.textContent ?? 'AthleteOS'} · AthleteOS Coach`;
+  document.title = `${document.querySelector('h1')?.textContent ?? 'ATHLE'} · ATHLE Coach`;
 }
 
 window.addEventListener('hashchange', render);

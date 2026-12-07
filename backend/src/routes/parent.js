@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import express from 'express';
 
 import { requireAuth } from '../lib/requireAuth.js';
+import { shell } from '../lib/webPage.js';
 
 const TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
 const DAY_MS = 86_400_000;
@@ -207,36 +208,5 @@ export function renderSummary(s) {
 }
 
 export function page(title, body) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>${escape(title)} — ATHLE</title>
-<style>
-  :root { color-scheme: light dark; --bg: #fff; --card: #f5f5f5; --ink: #111; --muted: #6e6e73; --brand: #6D28D9; --red: #E5383B; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #141414; --ink: #fff; --muted: #9a9aa0; --brand: #A78BFA; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 28px 18px 60px; }
-  h1 { font-size: 36px; margin: 0; letter-spacing: -0.02em; }
-  h1 span { color: var(--brand); }
-  .updated { color: var(--muted); margin: 4px 0 20px; }
-  section { background: var(--card); border-radius: 24px; padding: 18px 20px; margin: 0 0 14px; }
-  section.warn { border: 2px solid var(--red); }
-  h2 { font-size: 20px; margin: 0 0 10px; }
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
-  .stat { flex: 1 1 120px; }
-  .stat b { display: block; font-size: 30px; }
-  .stat span { color: var(--muted); font-size: 15px; }
-  p { margin: 10px 0 0; }
-  ul { margin: 0; padding-left: 20px; }
-  .foot { color: var(--muted); font-size: 14px; margin-top: 24px; }
-</style>
-</head>
-<body><main>
-<h1>Athlete <span>OS</span> · ${escape(title)}</h1>
-${body}
-</main></body>
-</html>`;
+  return shell({ title: escape(title), body, head: '<meta name="robots" content="noindex, nofollow">' });
 }

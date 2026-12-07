@@ -1,4 +1,5 @@
 import express from 'express';
+import { shell } from '../lib/webPage.js';
 
 /**
  * §20/§21: the privacy policy, terms and support pages App Review requires
@@ -10,34 +11,11 @@ import express from 'express';
 export const UPDATED = '18 November 2026';
 
 function page(title, body) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} — ATHLE</title>
-<style>
-  :root { color-scheme: light dark; --bg: #f4f4f6; --card: #fff; --ink: #111; --muted: #6e6e73; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --ink: #fff; --muted: #9a9aa0; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 34px; margin: 0 0 4px; letter-spacing: -0.02em; }
-  .updated { color: var(--muted); margin: 0 0 24px; }
-  section { background: var(--card); border-radius: 24px; padding: 20px 22px; margin: 0 0 16px; box-shadow: 0 4px 12px rgba(0,0,0,.05); }
-  h2 { font-size: 19px; margin: 0 0 8px; }
-  p, li { color: var(--ink); opacity: .9; }
-  ul { padding-left: 20px; margin: 8px 0; }
-  a { color: var(--ink); }
-  nav { display: flex; gap: 16px; margin-bottom: 28px; font-weight: 600; }
-  nav a { text-decoration: none; color: var(--muted); }
-</style>
-</head>
-<body><main>
-<nav><a href="privacy">Privacy</a><a href="terms">Terms</a><a href="support">Support</a></nav>
-<h1>${title}</h1>
-<p class="updated">Last updated ${UPDATED}</p>
-${body}
-</main></body></html>`;
+  return shell({
+    title,
+    nav: '<a href="privacy">Privacy</a><a href="terms">Terms</a><a href="support">Support</a>',
+    body: `<p class="updated">Last updated ${UPDATED}</p>\n${body}`,
+  });
 }
 
 export const PRIVACY_BODY = `
