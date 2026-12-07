@@ -46,7 +46,7 @@ enum HealthTime {
 /// never a wash behind it). `tint` is kept for callers.
 struct HealthPlate<Content: View>: View {
     let tint: Color
-    var padding: CGFloat = 18
+    var padding: CGFloat = Layout.card
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -65,13 +65,13 @@ struct HealthLabel: View {
     var trailing: String? = nil
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.xs) {
             Label(title, systemImage: symbol)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Spacer(minLength: 6)
+            Spacer(minLength: Space.xs)
             if let trailing {
                 Text(trailing)
                     .font(.caption)
@@ -101,11 +101,11 @@ struct HealthMetricCard: View {
 
     var body: some View {
         HealthPlate(tint: metric.tint) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 HealthLabel(title: metric.title, symbol: metric.symbol, tint: metric.tint,
                             trailing: selectedDay.map { $0.date.formatted(.dateTime.weekday(.abbreviated).day()) }
                                 ?? HealthTime.updated(summary.currentDate))
-                HStack(alignment: .center, spacing: 14) {
+                HStack(alignment: .center, spacing: Space.s) {
                     if let value = selectedDay?.value ?? summary.shownValue {
                         BigFigure(metric.format(value), unit: metric.unit(), size: 46)
                             .animation(.snappy(duration: 0.2), value: selectedDay?.date)
@@ -139,8 +139,8 @@ struct HealthMetricTile: View {
 
     var body: some View {
         Button(action: open) {
-            HealthPlate(tint: metric.tint, padding: 16) {
-                VStack(alignment: .leading, spacing: 8) {
+            HealthPlate(tint: metric.tint, padding: Layout.tile) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Label(metric.title, systemImage: metric.symbol)
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(metric.tint)
@@ -149,6 +149,8 @@ struct HealthMetricTile: View {
                     if let value = summary.shownValue {
                         BigFigure((metric.showsDeviation && value > 0 ? "+" : "") + metric.format(value), unit: metric.unit(), size: 30)
                     }
+                    // Tiles side by side are one height: the line and its note sit at the foot of each.
+                    Spacer(minLength: 0)
                     Sparkline(points: Array(series.days.suffix(14)), tint: metric.tint, bars: metric.aggregation == .sum)
                         .frame(height: 30)
                     Text(HealthNotes.short(summary) ?? HealthTime.updated(summary.currentDate) ?? "")
@@ -157,6 +159,7 @@ struct HealthMetricTile: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
+                .frame(maxHeight: .infinity, alignment: .topLeading)
             }
         }
         .buttonStyle(.pressable)
@@ -302,7 +305,7 @@ struct HealthRecoveryWidget: View {
 
     var body: some View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.15), radius: 230) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("This morning")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -312,7 +315,7 @@ struct HealthRecoveryWidget: View {
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     ForEach(reading.lines, id: \.self) { line in
                         Text(line)
                             .font(.subheadline)
@@ -321,13 +324,13 @@ struct HealthRecoveryWidget: View {
                     }
                 }
                 if readinessDays.contains(where: { $0.band != nil }) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Space.xs) {
                         Text("How you felt this week")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(AppTheme.ink.opacity(0.7))
-                        HStack(spacing: 6) {
+                        HStack(spacing: Space.xs) {
                             ForEach(Array(readinessDays.enumerated()), id: \.offset) { _, day in
-                                VStack(spacing: 6) {
+                                VStack(spacing: Space.xs) {
                                     Capsule()
                                         .fill(day.band.map(TwinTrends.readinessColor) ?? AppTheme.ink.opacity(0.15))
                                         .frame(height: 6)
@@ -341,7 +344,7 @@ struct HealthRecoveryWidget: View {
                             }
                         }
                     }
-                    .padding(.top, 4)
+                    .padding(.top, Space.xxs)
                 }
                 Text("Against your own usual, not a medical score.")
                     .font(.caption)
@@ -367,18 +370,18 @@ struct HealthSleepWidget: View {
     }
 
     var body: some View {
-        AuraCard(.calm, padding: 20) {
-            VStack(alignment: .leading, spacing: 12) {
+        AuraCard(.calm) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 HealthLabel(title: "Sleep", symbol: "moon.zzz.fill", tint: AuraTone.body.mark,
                             trailing: lastNight == nil ? "Last measured" : "Last night")
                 if let shown = lastNight ?? nights.last {
                     let minutes = Int((shown.asleepHours * 60).rounded())
-                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                         BigFigure("\(minutes / 60)", unit: "h", size: 56)
                         BigFigure(String(format: "%02d", minutes % 60), unit: "min", size: 56)
                     }
                     if let stages = shown.stages {
-                        SleepStagesBar(stages: stages).padding(.bottom, 6)
+                        SleepStagesBar(stages: stages).padding(.bottom, Space.xs)
                     }
                 }
                 Chart {
@@ -428,9 +431,9 @@ struct HealthSleepScheduleWidget: View {
 
     var body: some View {
         HealthPlate(tint: AuraTone.body.mark) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 HealthLabel(title: "Sleep rhythm", symbol: "bed.double.fill", tint: AuraTone.body.mark, trailing: "\(summary.nights) nights")
-                HStack(alignment: .top, spacing: 26) {
+                HStack(alignment: .top, spacing: Space.xl) {
                     FigureStat(SleepSchedule.clock(summary.bedtime), label: "Asleep", size: 30)
                     FigureStat(SleepSchedule.clock(summary.wake), label: "Awake", size: 30)
                 }
@@ -495,7 +498,7 @@ struct SleepStagesBar: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             GeometryReader { proxy in
                 let shown = parts.filter { $0.minutes > 0 }
                 let total = max(1, shown.reduce(0) { $0 + $1.minutes })
@@ -511,9 +514,9 @@ struct SleepStagesBar: View {
             .frame(height: 10)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(parts.filter { $0.minutes > 0 }) { part in
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
-                            Circle().fill(part.color).frame(width: 7, height: 7)
+                    VStack(alignment: .leading, spacing: Space.xxs) {
+                        HStack(spacing: Space.xs) {
+                            Circle().fill(part.color).frame(width: 6, height: 6)
                             Text(part.label)
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -551,8 +554,8 @@ struct HealthWorkoutsWidget: View {
     }
 
     var body: some View {
-        AuraCard(.training, focus: UnitPoint(x: 0.15, y: 0.1), radius: 200, padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
+        AuraCard(.training, focus: UnitPoint(x: 0.15, y: 0.1), radius: 200) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("Workout minutes, last 7 days")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -573,8 +576,8 @@ struct HealthWorkoutsWidget: View {
         var details = [workout.start.formatted(.dateTime.weekday(.wide)), "\(workout.minutes) min"]
         if let km = workout.distanceKm { details.append("\(HealthMetric.distance.format(km)) \(HealthMetric.distance.unit())") }
         if let bpm = workout.averageHeartRate { details.append("\(Int(bpm.rounded())) bpm") }
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+        return HStack(spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(workout.activity)
                     .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
@@ -585,7 +588,7 @@ struct HealthWorkoutsWidget: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             if workout.hasRoute {
                 Button { openRoute(workout) } label: {
                     // V9: a round glass button, thin glyph, in a 44 pt target.
@@ -604,11 +607,11 @@ struct HealthWorkoutsWidget: View {
             Text(Self.effortWord(effort))
                 .font(.caption.weight(.medium))
                 .foregroundStyle(effort >= 7 ? AppTheme.onAccent : AppTheme.ink)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
+                .padding(.horizontal, Space.xs)
+                .padding(.vertical, Space.xxs)
                 .background(effort >= 7 ? AppTheme.ink : AppTheme.ink.opacity(0.16), in: Capsule())
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Space.s)
     }
 
     static func effortWord(_ effort: Int) -> String {
@@ -629,10 +632,10 @@ struct HealthRouteSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Space.l) {
                 Headline([.strong(workout.activity + "."),
-                          .soft(" " + workout.start.formatted(.dateTime.weekday(.wide).hour().minute()))], size: 28)
-                HStack(spacing: 26) {
+                          .soft(" " + workout.start.formatted(.dateTime.weekday(.wide).hour().minute()))], size: 34)
+                HStack(spacing: Space.xl) {
                     FigureStat("\(workout.minutes)", unit: "min", label: "Time", size: 30)
                     if let km = workout.distanceKm {
                         FigureStat(HealthMetric.distance.format(km), unit: HealthMetric.distance.unit(), label: "Distance", size: 30)
@@ -642,14 +645,14 @@ struct HealthRouteSheet: View {
                     }
                 }
                 ZStack {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous).fill(AppTheme.tile)
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(AppTheme.tile)
                     if let points, points.count > 1 {
                         Map(initialPosition: .automatic) {
                             MapPolyline(coordinates: points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) })
                                 .stroke(AuraTone.training.mark, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
                         }
                         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-                        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                         .transition(.opacity)
                     } else if points != nil {
                         EmptyNote(systemImage: "map", title: "No route could be read for this workout.")
@@ -663,7 +666,9 @@ struct HealthRouteSheet: View {
                     .font(.footnote)
                     .foregroundStyle(AppTheme.quietText)
             }
-            .padding(20)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Layout.actionBottom)
             .appScreen()
             .toolbar { CloseToolbarItem { dismiss() } }
             .task {
@@ -692,8 +697,8 @@ struct HealthMetricDetail: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    Headline([.icon(metric.symbol), .strong(" " + metric.title + ".")], size: 30)
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    Headline([.icon(metric.symbol), .strong(" " + metric.title + ".")], size: 34)
                     if let value = summary.shownValue {
                         BigFigure((metric.showsDeviation && value > 0 ? "+" : "") + metric.format(value), unit: metric.unit(), size: 64)
                     }
@@ -705,7 +710,7 @@ struct HealthMetricDetail: View {
                         .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
                         if metric.showsDeviation {
                             // Wrist temperature is only ever a difference from the usual.
                             if let week = summary.week, let usual = summary.usual { stat("This week", week - usual, signed: true) }
@@ -719,8 +724,10 @@ struct HealthMetricDetail: View {
                             if let highest, metric.aggregation == .average { stat("Highest, 4 weeks", highest) }
                         }
                     }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("What it is").font(.headline.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text("What it is")
+                            .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                            .foregroundStyle(AppTheme.ink)
                         Text(metric.meaning)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -733,8 +740,9 @@ struct HealthMetricDetail: View {
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xxxl)
             }
             .appScreen()
             .toolbar { CloseToolbarItem { dismiss() } }
@@ -742,11 +750,11 @@ struct HealthMetricDetail: View {
     }
 
     private func stat(_ label: String, _ value: Double, signed: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.xxs) {
                 Text((signed && metric.format(value) != metric.format(0) && value > 0 ? "+" : "") + metric.format(value))
                     .font(.title2.weight(.light).monospacedDigit())
                     .foregroundStyle(AppTheme.ink)
@@ -755,9 +763,9 @@ struct HealthMetricDetail: View {
                     .foregroundStyle(AppTheme.secondaryText)
             }
         }
-        .padding(14)
+        .padding(Layout.tile)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

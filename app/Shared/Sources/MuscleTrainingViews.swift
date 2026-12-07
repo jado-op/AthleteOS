@@ -36,13 +36,13 @@ struct MuscleTrainingSection: View {
 
     var body: some View {
         Button { if report != nil { showingDetail = true } } label: {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 SectionHeader("Your body")
                 TrainingBodyView(brightness: report?.brightness ?? [:], showsLabels: false)
                     .frame(maxWidth: 340)
                     .frame(height: 250)
                     .frame(maxWidth: .infinity)
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                     Text(report?.summary ?? " ")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -97,9 +97,9 @@ struct MuscleTrainingDetailView: View {
                 Group {
                     if let group { groupPage(group).id(group.group) } else { overview }
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
             footer
@@ -110,32 +110,19 @@ struct MuscleTrainingDetailView: View {
 
     // MARK: Header and footer
 
+    /// The app's popup bar: ✕ left (it always closes the walkthrough), the progress through the groups.
     private var header: some View {
-        HStack(spacing: 14) {
-            CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(AppTheme.ink.opacity(0.08))
-                    Capsule().fill(AppTheme.ink)
-                        .frame(width: proxy.size.width * CGFloat(page + 1) / CGFloat(pages))
-                }
-            }
-            .frame(height: 4)
-            .accessibilityElement()
-            .accessibilityLabel("Progress")
-            .accessibilityValue(group.map { "\($0.group.title), \(page) of \(report.groups.count)" } ?? "Overview")
-        }
-        .padding(.horizontal, 14)
-        .padding(.top, 8)
+        SheetTopBar(leading: .close, progress: Double(page + 1) / Double(max(pages, 1)), onLeading: { dismiss() })
     }
 
     private var footer: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s) {
             if page > 0 {
                 Button { page -= 1 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 17, weight: .regular))
-                        .frame(width: 52, height: 52)
+                        // As tall as the primary button beside it (54).
+                        .frame(width: 54, height: 54)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
@@ -148,8 +135,9 @@ struct MuscleTrainingDetailView: View {
             }
             .buttonStyle(.primary)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 16)
+        .padding(.horizontal, Layout.page)
+        .padding(.top, Space.s)
+        .padding(.bottom, Layout.actionBottom)
     }
 
     private var nextTitle: String {
@@ -160,7 +148,7 @@ struct MuscleTrainingDetailView: View {
     // MARK: Overview
 
     private var overview: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             Headline([.strong("Your training"), .soft(" over the last four weeks.")], size: 34)
             TrainingBodyView(brightness: report.brightness)
                 .frame(height: 300)
@@ -168,7 +156,7 @@ struct MuscleTrainingDetailView: View {
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: Space.s) {
                 FigureStat("\(report.workouts)", label: "workouts")
                 FigureStat("\(report.totalSets)", label: "sets")
                 FigureStat(String(format: "%.1f", report.weeks), label: "weeks")
@@ -180,10 +168,10 @@ struct MuscleTrainingDetailView: View {
 
     /// Every group as a bar, most trained first.
     private var ranking: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionLabel("By muscle group") { Text("share") }
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader("By muscle group") { quiet("share") }
             ForEach(report.groups) { stats in
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s) {
                     Text(stats.group.title)
                         .font(.subheadline)
                         .foregroundStyle(stats.sets > 0 ? AppTheme.ink : AppTheme.quietText)
@@ -207,7 +195,7 @@ struct MuscleTrainingDetailView: View {
     }
 
     private var howItsCounted: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text("How it's counted")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
@@ -221,32 +209,32 @@ struct MuscleTrainingDetailView: View {
     // MARK: One group
 
     private func groupPage(_ stats: MuscleTraining.GroupStats) -> some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             Text("\(stats.rank) of \(report.groups.count) · \(rankWord(stats))")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
-            Headline([.strong(stats.group.title)], size: 36)
+            Headline([.strong(stats.group.title)], size: 34)
             TrainingBodyView(brightness: report.brightness, focus: stats.group)
                 .frame(height: 300)
             Text(line(stats))
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], alignment: .leading, spacing: 16) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], alignment: .leading, spacing: Space.s) {
                 FigureStat(setsPerWeek(stats), label: "sets a week")
                 FigureStat(stats.daysTrained == 0 ? "0" : String(format: "%.1f×", stats.timesPerWeek), label: "a week")
                 FigureStat(stats.daysSince.map { $0 == 0 ? "Today" : "\($0) d" } ?? "—", label: "since last")
                 FigureStat(percent(stats.share), label: "of training")
             }
             if !stats.topExercises.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionLabel("Trained by") { Text("sets") }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    SectionHeader("Trained by") { quiet("sets") }
                     ForEach(stats.topExercises, id: \.name) { exercise in
                         HStack {
                             Text(exercise.name)
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.ink)
-                            Spacer(minLength: 12)
+                            Spacer(minLength: Space.s)
                             Text(String(format: "%.1f", exercise.sets))
                                 .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -256,6 +244,13 @@ struct MuscleTrainingDetailView: View {
                 }
             }
         }
+    }
+
+    /// A section's quiet unit beside its title ("share", "sets").
+    private func quiet(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(AppTheme.secondaryText)
     }
 
     // MARK: Wording

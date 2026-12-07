@@ -37,12 +37,14 @@ struct DecisionsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Headline([.strong("How AthleteOS decides."), .soft(" Written rules, safety first. You can always stop or say no.")], size: 30)
-                    Text("AthleteOS gives general training guidance, not medical advice. Its rules and exercises haven't been reviewed by sports-medicine, coaching or psychology experts yet, so every one is marked draft below. Missing information is shown as unknown, never as rest or as \"cleared\".")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: Layout.section) {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Headline([.strong("How AthleteOS decides."), .soft(" Written rules, safety first. You can always stop or say no.")], size: 34)
+                        Text("AthleteOS gives general training guidance, not medical advice. Its rules and exercises haven't been reviewed by sports-medicine, coaching or psychology experts yet, so every one is marked draft below. Missing information is shown as unknown, never as rest or as \"cleared\".")
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
                     decisionsSection
                     rulesSection
@@ -50,9 +52,11 @@ struct DecisionsView: View {
                     Text("Knowledge release \(release.release)")
                         .font(.caption2.monospaced())
                         .foregroundStyle(AppTheme.secondaryText)
+                        .padding(.top, Space.xxxl - Layout.section)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xxxl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
@@ -61,8 +65,8 @@ struct DecisionsView: View {
     }
 
     private var decisionsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel("Recent decisions")
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader("Recent decisions")
             if traces.isEmpty {
                 EmptyNote(systemImage: "list.bullet.rectangle", title: "Nothing recorded yet.", detail: "Open Home and it starts.")
             }
@@ -73,8 +77,8 @@ struct DecisionsView: View {
     }
 
     private var rulesSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel("The rules, in the order they win")
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader("The rules, in the order they win")
             ForEach(PlanningRules.all.sorted { $0.priority > $1.priority }) { rule in
                 RuleCard(rule: rule, switchedOff: release.disabledRules.contains(rule.id) && !rule.isSafety)
             }
@@ -82,13 +86,13 @@ struct DecisionsView: View {
     }
 
     private var sourcesSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionLabel("Sources")
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader("Sources")
             Text("What each source supports — and what it doesn't. A source never makes a plan certain to work.")
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
             ForEach(EvidenceRegistry.sources) { source in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("\(source.id)  \(source.citation)")
                         .font(.caption)
                         .foregroundStyle(AppTheme.ink)
@@ -116,10 +120,10 @@ private struct TraceCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             HStack(alignment: .firstTextBaseline) {
                 Text(HealthLine.day(trace.day).capitalized)
-                    .font(.headline.weight(.medium))
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
                 // V9: `red` is the mustard brand now; a held or changed day reads in the caution amber.
@@ -147,7 +151,7 @@ private struct TraceCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 14)
+        .cardStyle()
     }
 }
 
@@ -157,7 +161,7 @@ private struct RuleCard: View {
     let switchedOff: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             HStack {
                 Text(rule.id)
                     .font(.caption.monospaced().weight(.medium))
@@ -176,7 +180,7 @@ private struct RuleCard: View {
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 14)
+        .cardStyle()
     }
 }
 
@@ -193,6 +197,6 @@ struct ReviewNote: View {
             .foregroundStyle(AppTheme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 8)
+            .padding(.top, Space.xs)
     }
 }

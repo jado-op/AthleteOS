@@ -55,15 +55,16 @@ struct AcademyPageSwitcher: View {
     @ObservedObject private var navigation = AcademyNavigation.shared
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s) {
             ProfileButton(name: name)
             Spacer(minLength: 0)
             // V9: the app's one segmented switch (glass track, charcoal thumb that slides).
             SegmentSwitch(options: Array(AcademyPage.allCases), selection: $navigation.page) { $0.title }
             Spacer(minLength: 0)
-            Color.clear.frame(width: 40, height: 40)
+            // Balances the profile button (40 pt), so the switch sits in the middle.
+            Color.clear.frame(width: Layout.barButton, height: Layout.barButton)
         }
-        .padding(.top, 8)
+        .padding(.top, Space.xs)
     }
 }
 

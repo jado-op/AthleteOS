@@ -21,6 +21,8 @@ extension PerformanceRecord {
 /// One performance on the twin: the best, how it moved in six weeks, a line.
 struct PerformanceTile: View {
     let record: PerformanceRecord
+    /// Every tile in the performances grid is this tall (the "Add" tile too), so a row never steps.
+    static let height: CGFloat = 132
 
     private var change: String? {
         guard let since = Calendar.current.date(byAdding: .day, value: -42, to: .now),
@@ -31,7 +33,7 @@ struct PerformanceTile: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             Text(record.name)
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -40,7 +42,7 @@ struct PerformanceTile: View {
             Text(change ?? "Personal best")
                 .font(.caption)
                 .foregroundStyle(change == nil ? AppTheme.quietText : (change?.hasPrefix("+") == true ? AppTheme.green : AppTheme.secondaryText))
-            Spacer(minLength: 6)
+            Spacer(minLength: Space.xs)
             if record.history.count >= 2 {
                 // A word-sized line, straight segments, its newest result as a dot.
                 Chart(Array(record.history.enumerated()), id: \.offset) { index, point in
@@ -59,11 +61,11 @@ struct PerformanceTile: View {
                 .frame(height: 26)
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
+        .padding(Layout.tile)
+        .frame(maxWidth: .infinity, minHeight: Self.height, alignment: .topLeading)
         // V9: a tile you can press is frosted glass with its bright edge.
-        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")")
     }
@@ -79,7 +81,7 @@ struct PerformanceDetailSheet: View {
     /// V8: the best, big on the training (ember) card — the number the eye lands on.
     private var bestCard: some View {
         AuraCard(.training, focus: UnitPoint(x: 0.25, y: 0.55), radius: 200) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text("Your best")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -98,7 +100,7 @@ struct PerformanceDetailSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     bestCard
                     if record.history.count >= 2 {
                         Chart(Array(record.history.enumerated()), id: \.offset) { _, point in
@@ -135,7 +137,7 @@ struct PerformanceDetailSheet: View {
                                     .foregroundStyle(AppTheme.ink)
                             }
                             .font(.subheadline)
-                            .padding(.vertical, 10)
+                            .padding(.vertical, Space.s)
                             .overlay(alignment: .bottom) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                         }
                     }
@@ -156,7 +158,8 @@ struct PerformanceDetailSheet: View {
                             }
                     }
                 }
-                .padding(24)
+                .padding(.horizontal, Layout.page)
+                .padding(.vertical, Space.xl)
             }
             .appScreen()
             .navigationTitle(record.name)
@@ -205,12 +208,12 @@ struct AddPerformanceSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     if fixedName == nil {
                         field("What", TextField("Bench press, 5 km run, beep test…", text: $name))
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             Text("Measured in").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.xs), count: 4), spacing: Space.xs) {
                                 ForEach(units, id: \.id) { option in
                                     Button {
                                         unit = option.id
@@ -224,9 +227,9 @@ struct AddPerformanceSheet: View {
                             }
                             if unit == "other" { field("Unit", TextField("e.g. km/h", text: $customUnit)) }
                         }
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             Text("Better when it's").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.xs) {
                                 ForEach([true, false], id: \.self) { higher in
                                     Button { higherIsBetter = higher } label: {
                                         chip(higher ? "Higher" : "Lower", on: higherIsBetter == higher)
@@ -245,7 +248,8 @@ struct AddPerformanceSheet: View {
                         .buttonStyle(.primary)
                         .disabled(!canSave)
                 }
-                .padding(24)
+                .padding(.horizontal, Layout.page)
+                .padding(.vertical, Space.xl)
             }
             .appScreen()
             .navigationTitle(fixedName ?? "Add a performance")
@@ -267,7 +271,7 @@ struct AddPerformanceSheet: View {
         Text(title)
             .font(.subheadline.weight(.medium))
             .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: Layout.barButton)
             .background(Capsule().fill(on ? AppTheme.accent : AppTheme.glass))
             .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
             .contentShape(Capsule())
@@ -275,7 +279,7 @@ struct AddPerformanceSheet: View {
     }
 
     private func field(_ title: String, _ content: some View) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text(title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
             content
                 .font(.body)

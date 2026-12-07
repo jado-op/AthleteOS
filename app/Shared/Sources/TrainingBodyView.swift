@@ -23,7 +23,7 @@ struct TrainingBodyView: View {
     var onTapMuscle: ((String) -> Void)? = nil
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Space.xs) {
             if let facing {
                 figure(facing, label: facing == .front ? "Front" : "Back")
             } else {
@@ -36,7 +36,7 @@ struct TrainingBodyView: View {
     }
 
     private func figure(_ facing: BodyAnatomy.Facing, label: String) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Space.xs) {
             BodyFigureCanvas(facing: facing, brightness: brightness, focus: focus?.drawableMuscles, heat: heat)
                 .aspectRatio(muscleMapCanonicalWidth / muscleMapCanonicalHeight, contentMode: .fit)
                 .overlay {

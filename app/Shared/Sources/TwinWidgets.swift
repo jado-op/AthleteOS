@@ -134,14 +134,15 @@ struct TwinWidget<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            // The same label as the Health cards beside it on the page (`HealthLabel`): one look for every card here.
             Text(title)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(tint)
                 .accessibilityAddTraits(.isHeader)
             content
         }
-        .padding(20)
+        .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         // V9: a calm frosted plate on the mist; the colour stays in the title and the chart, never a wash.
         .glassSurface()
@@ -154,10 +155,10 @@ struct TwinQuestion: View {
     let answer: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text(question)
-                .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
-                .tracking(-0.6)
+                .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
+                .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
             if let answer {
@@ -187,8 +188,7 @@ struct LiftTrendWidget: View {
                           title: "Log a few sets with weight and your main lifts draw their line here.")
             } else {
                 Text(headline)
-                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
-                    .tracking(-0.4)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Chart {
@@ -212,14 +212,14 @@ struct LiftTrendWidget: View {
                 VStack(spacing: 0) {
                     ForEach(Array(trends.enumerated()), id: \.element.id) { index, trend in
                         Button { onOpen(trend) } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Space.s) {
                                 Circle().fill(Self.colors[index % Self.colors.count]).frame(width: 8, height: 8)
                                     .accessibilityHidden(true)
                                 Text(name(trend.slug))
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(AppTheme.ink)
                                     .lineLimit(1)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: Space.xs)
                                 Text(Self.kg(trend.last))
                                     .font(.body.monospacedDigit())
                                     .foregroundStyle(AppTheme.ink)
@@ -232,7 +232,7 @@ struct LiftTrendWidget: View {
                                     .foregroundStyle(AppTheme.secondaryText)
                                     .accessibilityHidden(true)
                             }
-                            .frame(minHeight: 44)
+                            .frame(minHeight: Layout.barButton)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
@@ -289,8 +289,7 @@ struct BodyStatusWidget: View {
         TwinWidget("Your body", tint: AuraTone.body.mark) {
             if let report, report.workouts > 0 {
                 Text(sentence)
-                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
-                    .tracking(-0.4)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 TrainingBodyView(brightness: report.brightness, showsLabels: false)
@@ -431,9 +430,9 @@ struct SleepReadinessWidget: View {
                           title: "Tell the morning check-in how long you slept — or connect Apple Health — and your nights show up here.")
             }
             if days.contains(where: { $0.band != nil }) {
-                HStack(spacing: 6) {
+                HStack(spacing: Space.xs) {
                     ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                        VStack(spacing: 6) {
+                        VStack(spacing: Space.xs) {
                             Capsule()
                                 .fill(day.band.map(TwinTrends.readinessColor) ?? AppTheme.ink.opacity(0.1))
                                 .frame(height: 6)
@@ -446,7 +445,7 @@ struct SleepReadinessWidget: View {
                         .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(day.band.map(TwinTrends.readinessWord) ?? "no check-in")")
                     }
                 }
-                .padding(.top, 4)
+                .padding(.top, Space.xxs)
                 if let today = days.last?.band {
                     Text("This morning: \(TwinTrends.readinessWord(today).lowercased()).")
                         .font(.footnote.weight(.medium))
@@ -473,8 +472,7 @@ struct MindWidget: View {
     var body: some View {
         TwinWidget("Mindset", tint: AuraTone.mind.mark) {
             Text(sentence)
-                .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
-                .tracking(-0.4)
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if calm.count >= 2 || felt.count >= 2 {
@@ -498,7 +496,7 @@ struct MindWidget: View {
                 .chartYScale(domain: 0.5...5.5)
                 .frame(height: 90)
                 .accessibilityHidden(true)
-                HStack(spacing: 16) {
+                HStack(spacing: Space.m) {
                     legend(AuraTone.mind.mark, "How calm you felt")
                     if felt.count >= 2 { legend(AppTheme.ink.opacity(0.7), "How training felt") }
                 }
@@ -507,7 +505,7 @@ struct MindWidget: View {
     }
 
     private func legend(_ color: Color, _ text: String) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.xs) {
             Capsule().fill(color).frame(width: 14, height: 4)
             Text(text).font(.footnote).foregroundStyle(AppTheme.secondaryText)
         }

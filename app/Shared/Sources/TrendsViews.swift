@@ -35,14 +35,14 @@ struct TrendsSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 34) {
+                VStack(alignment: .leading, spacing: Layout.section) {
                     thirtyDaysSection
-                    VStack(alignment: .leading, spacing: 14) {
-                        SectionLabel("Sleep") { Text("14 days") }
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionHeader("Sleep") { span("14 days") }
                         SleepTrendCard(checkIns: athlete.checkIns)
                     }
-                    VStack(alignment: .leading, spacing: 14) {
-                        SectionLabel("How hard you've trained") { Text("28 days") }
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionHeader("How hard you've trained") { span("28 days") }
                         LoadTrendCard(summary: LoadCalculator.summarize(sessions.map {
                             LoadSample(date: $0.startedAt, minutes: $0.minutes, rpe: $0.sessionRPE)
                         }))
@@ -55,8 +55,9 @@ struct TrendsSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xxxl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -65,6 +66,13 @@ struct TrendsSheet: View {
                 CloseToolbarItem { dismiss() }
             }
         }
+    }
+
+    /// A section's span ("14 days"), quiet beside its title.
+    private func span(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(AppTheme.secondaryText)
     }
 
     private func headline(_ summary: ThirtyDays) -> [Headline.Part] {
@@ -84,9 +92,9 @@ struct TrendsSheet: View {
 
     private var thirtyDaysSection: some View {
         let summary = thirtyDays
-        return VStack(alignment: .leading, spacing: 14) {
-            // V8: the 30 days in one sentence — the numbers in white, the words between them dimmed.
-            Headline(headline(summary), size: 32)
+        return VStack(alignment: .leading, spacing: Space.s) {
+            // V8: the 30 days in one sentence — the numbers in white, the words between them dimmed (the page's title).
+            Headline(headline(summary), size: 34)
         }
     }
 }
@@ -106,7 +114,7 @@ struct SleepTrendCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.m) {
             if let average {
                 FigureStat(average.formatted(.number.precision(.fractionLength(1))), unit: "/ 5", label: "average sleep quality", size: 44)
             }
@@ -140,7 +148,7 @@ struct SleepTrendCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(Layout.card)
         .glassSurface()
     }
 }
@@ -152,7 +160,7 @@ struct LoadTrendCard: View {
     private var hasData: Bool { summary.daily.contains { $0.load > 0 } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.m) {
             FigureStat("\(summary.acute)", label: "load this week", size: 44)
             Text("Each dot is a day: how hard it felt × how long. Dashed line = your usual day.")
                 .font(.caption)
@@ -187,7 +195,7 @@ struct LoadTrendCard: View {
                 .frame(height: 150)
             }
             if let message = summary.message {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                     Image(systemName: summary.isSharpJump ? "exclamationmark.circle" : "checkmark.circle")
                         .foregroundStyle(summary.isSharpJump ? AppTheme.amber : AppTheme.green)
                         .accessibilityHidden(true)
@@ -202,7 +210,7 @@ struct LoadTrendCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(Layout.card)
         .glassSurface()
     }
 }

@@ -116,7 +116,7 @@ struct TwinWeekView: View {
             }
             .frame(height: 470)
             controls
-                .padding(.top, 6)
+                .padding(.top, Space.xs)
             footer(stats)
         }
         // V9: the plain mist; the colour lives in the body's heat, not a wash behind it.
@@ -133,23 +133,14 @@ struct TwinWeekView: View {
 
     // MARK: Header
 
+    /// The app's popup bar (✕ left, the title centred), the week's dates under it: the body keeps the room.
     private var header: some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Your last 7 days")
-                    .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
-                    .accessibilityAddTraits(.isHeader)
-                    .tracking(-0.6)
-                    .foregroundStyle(AppTheme.ink)
-                Text(range)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(AppTheme.secondaryText)
-            }
-            Spacer(minLength: 0)
-            CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
+        VStack(spacing: Space.xxs) {
+            SheetTopBar(leading: .close, title: "Your last 7 days", onLeading: { dismiss() })
+            Text(range)
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(.horizontal, 22)
-        .padding(.top, 14)
     }
 
     // MARK: The body and its callouts
@@ -159,10 +150,10 @@ struct TwinWeekView: View {
         let slots: [CGFloat] = [0.1, 0.43, 0.76]
         var result: [Placed] = []
         for (index, stat) in columns.left.prefix(3).enumerated() {
-            result.append(Placed(stat: stat, point: CGPoint(x: 22, y: size.height * slots[index]), left: true))
+            result.append(Placed(stat: stat, point: CGPoint(x: Layout.page, y: size.height * slots[index]), left: true))
         }
         for (index, stat) in columns.right.prefix(3).enumerated() {
-            result.append(Placed(stat: stat, point: CGPoint(x: size.width - 22, y: size.height * slots[index]), left: false))
+            result.append(Placed(stat: stat, point: CGPoint(x: size.width - Layout.page, y: size.height * slots[index]), left: false))
         }
         return result
     }
@@ -238,12 +229,12 @@ struct TwinWeekView: View {
                 selectedStat = isSelected ? nil : stat.id
             }
         } label: {
-            VStack(alignment: left ? .leading : .trailing, spacing: 2) {
+            VStack(alignment: left ? .leading : .trailing, spacing: Space.xxs) {
                 Text(stat.title)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(stat.value)
                         .font(.system(size: 30, weight: .light).monospacedDigit())
                         .tracking(-0.8)
@@ -277,7 +268,7 @@ struct TwinWeekView: View {
     // MARK: Front / back and the scale
 
     private var controls: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Space.s) {
             // The app's one pill track; picking a side turns the body.
             SegmentSwitch(options: [BodyAnatomy.Facing.front, .back],
                           selection: Binding(get: { facing }, set: { turn(to: $0) })) { side in
@@ -285,9 +276,9 @@ struct TwinWeekView: View {
             }
             .fixedSize()
 
-            HStack(spacing: 10) {
+            HStack(spacing: Space.xs) {
                 ForEach(Array(Self.scale.enumerated()), id: \.offset) { _, band in
-                    VStack(spacing: 6) {
+                    VStack(spacing: Space.xs) {
                         Capsule().fill(HeatScale.color(band)).frame(height: 5)
                         Text(HeatScale.word(band))
                             .font(.caption2.weight(.medium))
@@ -295,7 +286,7 @@ struct TwinWeekView: View {
                     }
                 }
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, Layout.page)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Colour scale: rested, light, solid, very hard")
         }
@@ -326,15 +317,14 @@ struct TwinWeekView: View {
 
     @ViewBuilder private func footer(_ stats: [TwinWeek.Stat]) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 if let group = selectedGroup {
                     groupPanel(group)
                 } else if let stat = stats.first(where: { $0.id == selectedStat }) {
                     chart(stat)
                 } else {
                     Text(TwinHeat.sentence(weeks))
-                        .scaledFont(size: 21, weight: .regular, relativeTo: .title3)
-                        .tracking(-0.3)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let ready = BodyStatusWidget.readyAgain(recovering) {
@@ -355,9 +345,9 @@ struct TwinWeekView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 22)
-            .padding(.top, 20)
-            .padding(.bottom, 24)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.l)
+            .padding(.bottom, Space.xl)
         }
     }
 
@@ -365,15 +355,15 @@ struct TwinWeekView: View {
         let week = weeks.first { $0.group == group }
         let region = TwinHeat.region(of: group)
         let ready = recovering.first { $0.region == region }
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: Space.m) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(group.title)
-                        .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
-                        .tracking(-0.5)
+                        .scaledFont(size: 22, weight: .medium, relativeTo: .title2)
+                        .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
-                    HStack(spacing: 8) {
-                        Circle().fill(HeatScale.color(week?.band)).frame(width: 9, height: 9).accessibilityHidden(true)
+                    HStack(spacing: Space.xs) {
+                        Circle().fill(HeatScale.color(week?.band)).frame(width: 8, height: 8).accessibilityHidden(true)
                         Text(week.map { $0.band.title + " this week" } ?? "Rested this week")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink.opacity(0.85))
@@ -383,8 +373,8 @@ struct TwinWeekView: View {
                 Text(ready.map { readyText($0.days) } ?? "Ready now")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
-                    .padding(.horizontal, 12)
-                    .frame(height: 30)
+                    .padding(.horizontal, Space.s)
+                    .frame(height: Space.xxl)
                     .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(0.18), lineWidth: 1) }
             }
             if let week {
@@ -397,7 +387,7 @@ struct TwinWeekView: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(week.items.prefix(5).enumerated()), id: \.offset) { _, item in
-                        HStack(spacing: 12) {
+                        HStack(spacing: Space.s) {
                             Circle()
                                 .fill(HeatScale.color(WorkoutTagging.band(forRating: Int(item.effort.rounded()))))
                                 .frame(width: 7, height: 7)
@@ -405,12 +395,12 @@ struct TwinWeekView: View {
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .lineLimit(1)
-                            Spacer(minLength: 8)
+                            Spacer(minLength: Space.xs)
                             Text(item.day.formatted(.dateTime.weekday(.abbreviated)) + " · effort " + HealthFormat.number(item.effort, decimals: 0))
                                 .font(.footnote.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
-                        .frame(minHeight: 40)
+                        .frame(minHeight: Layout.barButton)
                         Rectangle().fill(AppTheme.hairline).frame(height: 0.5)
                     }
                 }
@@ -427,7 +417,7 @@ struct TwinWeekView: View {
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: Space.xxs) {
             Text(value)
                 .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
@@ -447,10 +437,10 @@ struct TwinWeekView: View {
     private func chart(_ stat: TwinWeek.Stat) -> some View {
         let days = TwinWeek.days(now: .now)
         let points = zip(days, stat.days).compactMap { day, value in value.map { (day: day, value: $0) } }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             HStack(alignment: .firstTextBaseline) {
                 Text(stat.title)
-                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .medium, relativeTo: .title2)
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                 Spacer()

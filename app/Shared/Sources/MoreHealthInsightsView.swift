@@ -29,22 +29,41 @@ struct HealthSectionView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             ForEach(full) { kind in
                 HealthWidgetView(kind: kind, snapshot: snapshot, age: age, readinessDays: readinessDays,
                                  openMetric: openMetric, openRoute: openRoute)
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
             }
-            if !tiles.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    ForEach(tiles) { metric in
-                        if let series = snapshot.series[metric], let summary = snapshot.summary(metric) {
-                            HealthMetricTile(summary: summary, series: series) { openMetric(metric) }
-                                .transition(.opacity)
+            if !shownTiles.isEmpty {
+                // Two equal columns, 12 apart; each pair of tiles is one height (the taller sets it).
+                VStack(spacing: Space.s) {
+                    ForEach(Array(stride(from: 0, to: shownTiles.count, by: 2)), id: \.self) { start in
+                        HStack(alignment: .top, spacing: Space.s) {
+                            tile(shownTiles[start])
+                            if start + 1 < shownTiles.count {
+                                tile(shownTiles[start + 1])
+                            } else {
+                                Color.clear.frame(maxWidth: .infinity)
+                            }
                         }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
+        }
+    }
+
+    /// The tiles that have something to show (so a pair never holds an empty place).
+    private var shownTiles: [HealthMetric] {
+        tiles.filter { snapshot.series[$0] != nil && snapshot.summary($0) != nil }
+    }
+
+    @ViewBuilder
+    private func tile(_ metric: HealthMetric) -> some View {
+        if let series = snapshot.series[metric], let summary = snapshot.summary(metric) {
+            HealthMetricTile(summary: summary, series: series) { openMetric(metric) }
+                .transition(.opacity)
         }
     }
 }
@@ -100,17 +119,18 @@ struct MoreHealthInsightsView: View {
                     Text("From Apple Health · " + measured)
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
-                        .padding(.top, 10)
+                        .padding(.top, Space.xs)
                 }
-                content.padding(.top, 28)
+                content.padding(.top, Space.xl)
                 Text("Only what your watch, band, phone or apps write to Apple Health. Each number is compared with your own usual, never with anyone else, and never a diagnosis. Health data stays on your phone.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 36)
+                    .padding(.top, Space.xxxl)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xxxl)
             .animation(.smooth(duration: 0.35), value: model.sections)
         }
         .scrollIndicators(.hidden)
@@ -138,17 +158,17 @@ struct MoreHealthInsightsView: View {
                 ProgressView().tint(AppTheme.ink)
                 Spacer()
             }
-            .padding(.vertical, 60)
+            .padding(.vertical, Space.xxxl)
         case .unavailable:
             HealthEmptyState(available: false) {}
         case .empty:
             HealthEmptyState(available: true) { await model.connect() }
         case .ready:
-            VStack(alignment: .leading, spacing: 40) {
+            VStack(alignment: .leading, spacing: Layout.section) {
                 ForEach(model.sections) { section in
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         // The recovery card says "This morning" itself.
-                        if section.category != .recovery { SectionLabel(section.category.title) }
+                        if section.category != .recovery { SectionHeader(section.category.title) }
                         HealthSectionView(section: section, snapshot: model.snapshot, age: age, readinessDays: readinessDays,
                                           openMetric: { openMetric = $0 }, openRoute: { openRoute = $0 })
                     }
@@ -194,31 +214,33 @@ struct HealthInsightsSection: View {
         case .loading, .unavailable:
             EmptyView()
         case .empty:
-            VStack(alignment: .leading, spacing: 14) {
-                Headline([.soft("More insights into "), .strong("your health.")], size: 30)
+            VStack(alignment: .leading, spacing: Space.s) {
+                Headline([.soft("More insights into "), .strong("your health.")], size: 24)
                 HealthEmptyState(available: true, compact: true) { await model.connect() }
             }
         case .ready:
-            VStack(alignment: .leading, spacing: 14) {
-                Headline([.soft("More insights into "), .strong("your health.")], size: 30)
-                    .padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: Space.s) {
+                // A section of "How are you changing?": a section-sized title, the cards 12 under it.
+                Headline([.soft("More insights into "), .strong("your health.")], size: 24)
                 ForEach(preview) { kind in
                     HealthWidgetView(kind: kind, snapshot: model.snapshot, age: age, readinessDays: readinessDays,
                                      openMetric: { openMetric = $0 }, openRoute: { openRoute = $0 })
                 }
                 if !previewTiles.isEmpty {
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Space.s) {
                         ForEach(previewTiles) { metric in
                             if let series = model.snapshot.series[metric], let summary = model.snapshot.summary(metric) {
                                 HealthMetricTile(summary: summary, series: series) { openMetric = metric }
                             }
                         }
                     }
+                    // Side by side, one height.
+                    .fixedSize(horizontal: false, vertical: true)
                     .id("health-tiles")
                 }
                 Button(action: openAll) {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: Space.s) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text("All your health insights")
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -232,11 +254,12 @@ struct HealthInsightsSection: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .accessibilityHidden(true)
                     }
-                    .padding(18)
+                    .padding(Layout.tile)
+                    .frame(minHeight: 56)
                     // V9: pressable = frosted glass with its bright edge.
-                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                 }
                 .buttonStyle(.pressable)
             }
@@ -275,18 +298,18 @@ struct HealthEmptyState: View {
     @State private var working = false
 
     var body: some View {
-        AuraCard(.calm, padding: 22) {
-            VStack(alignment: .leading, spacing: 14) {
+        AuraCard(.calm) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 Image(systemName: "heart.text.square")
                     .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle)
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
                 Text(available ? "Nothing from Apple Health yet." : "Apple Health isn't on this device.")
-                    .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if available {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         step(1, "Allow AthleteOS to read your Health data.")
                         step(2, "Let your watch or band's app write to Apple Health: Apple Watch does it by itself; Garmin Connect, Suunto, Fitbit, Polar Flow, COROS, Oura or WHOOP in their own settings.")
                         if !compact {
@@ -318,7 +341,7 @@ struct HealthEmptyState: View {
     }
 
     private func step(_ number: Int, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             Text("\(number)")
                 .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
