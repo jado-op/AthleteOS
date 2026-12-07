@@ -49,7 +49,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   "athleteos" stay. Logo: the A is two chevrons on one baseline (inner = outer moved in by weight + gap, edges
   parallel), "THLE" in Michroma (OFL, `website/art/fonts/`), A weight 9 % of cap height — `website/logo.py` writes
   `src/assets/logo/athle.svg`; the app icon draws the same A (`tools/make-app-icon.py`, 10.5 %).
-  **Winter edition** (owner, 2026-12-07): snow (white, fine outline) on the A's outer peak only, uneven snow line, white dots
+  **Winter edition** (owner, 2026-12-07): snow (always plain white, no outline) on the A's outer peak only, uneven snow line, white dots
   on the icon; shown December–February only, the usual logo the rest of the year — website `html[data-season=winter]`
   (`athle-winter-web.svg`), app `WinterIcon` (alternate icon `AppIconWinter.icon`, Me → "Winter icon in winter" turns it off).
 - Addresses (2026-12-07): website **athle.lejacob.dev** (athleteos.lejacob.dev keeps `/open` — the NFC card — and the
