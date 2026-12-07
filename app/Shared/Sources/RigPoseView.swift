@@ -79,7 +79,7 @@ public struct RigPoseView: View {
                         HStack(spacing: 4) {
                             ForEach(0..<stills.count, id: \.self) { i in
                                 Capsule()
-                                    .fill(Color.white.opacity(i == visible ? 0.9 : 0.25))
+                                    .fill(AppTheme.ink.opacity(i == visible ? 0.9 : 0.25))
                                     .frame(width: i == visible ? 14 : 5, height: 5)
                             }
                         }

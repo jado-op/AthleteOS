@@ -323,7 +323,7 @@ struct CampusView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -372,9 +372,9 @@ struct CampusView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "play.fill")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.black)
+                            .foregroundStyle(AppTheme.onAccent)
                             .frame(width: 44, height: 44)
-                            .background(Circle().fill(Color.white))
+                            .background(Circle().fill(AppTheme.ink))
                             .accessibilityHidden(true)
                     }
                 }
@@ -769,6 +769,7 @@ private struct TeachCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(forYou || example ? 20 : 0)
+                .environment(\.colorScheme, forYou || example ? .dark : .light)
                 .background {
                     if forYou || example {
                         AuraBackground(.mind, focus: UnitPoint(x: 0.1, y: 0), radius: 260)
@@ -982,6 +983,7 @@ private struct FeedbackPanel: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.colorScheme, correct ? .dark : .light)
         // V8: the answer's own colour — green when right, the calm plate when not.
         .background(AuraBackground(correct ? .game : .calm, focus: UnitPoint(x: 0.1, y: 0), radius: 260).ignoresSafeArea(edges: .bottom))
         .transition(.moving(.move(edge: .bottom)))

@@ -75,68 +75,23 @@ private struct BodyFigureCanvas: View {
     var heat: [String: WorkoutTagging.Band]? = nil
 
     var body: some View {
-        let muscles = BodyAnatomy.muscles(facing)
-        let details = BodyAnatomy.details(facing)
-        let outline = BodyAnatomy.outline
-        let head = BodyAnatomy.head
-        // V8: trained muscles glow in the training (ember) colour.
-        let ember = AuraTone.training.mark
+        // V9 (owner, 2026-12-07): the body is a halftone — the reference's dotted footprints, as a whole athlete.
+        // Each dot takes its muscle's training: bigger and stronger the harder it worked, the hardest in the lemon
+        // spark. Ink follows the surface (dark dots on the mist, white on a dark card).
+        let ink = AppTheme.ink
+        let spark = AuraTone.training.mark
+        let dots = HalftoneAnatomy.dots(facing)
+        let silhouette = HalftoneAnatomy.silhouette
+        let focus = focus, heat = heat, brightness = brightness
         Canvas { context, size in
-            let scale = min(size.width / muscleMapCanonicalWidth, size.height / muscleMapCanonicalHeight)
-            let x0 = (size.width - muscleMapCanonicalWidth * scale) / 2
-            let y0 = (size.height - muscleMapCanonicalHeight * scale) / 2
-            let t = CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: x0, ty: y0)
-            let lavender = Color(hex: "#FFD9C2")
-            var whole = outline.applying(t)
-            whole.addPath(head.applying(t))
-
-            // The heat body: every muscle filled on one warm scale that only
-            // gets brighter with effort (rested graphite → deep ember → ember →
-            // bright peach), hairline seams between them.
-            if let heat {
-                context.fill(whole, with: .color(HeatScale.body))
-                for muscle in muscles {
-                    let path = muscle.path.applying(t)
-                    let inFocus = focus.map { $0.contains(muscle.slug) } ?? true
-                    let band = heat[muscle.slug]
-                    context.fill(path, with: .color(HeatScale.color(band).opacity(inFocus ? 1 : 0.28)))
-                    context.stroke(path, with: .color(Color.black.opacity(0.55)), lineWidth: 0.22 * scale)
-                    if inFocus, focus != nil {
-                        context.stroke(path, with: .color(Color.white.opacity(0.9)), lineWidth: 0.35 * scale)
-                    }
+            HalftoneFigure.draw(&context, size: size, dots: dots, silhouette: silhouette, ink: ink, spark: spark) { slug in
+                guard let slug else { return (.skin, dimmed: focus != nil) }
+                let inFocus = focus.map { $0.contains(slug) } ?? true
+                if let heat {
+                    return (HalftoneInk.heat(heat[slug]), dimmed: !inFocus)
                 }
-                context.stroke(whole, with: .color(Color.white.opacity(0.22)), lineWidth: 0.25 * scale)
-                return
+                return (HalftoneInk.level(brightness[slug] ?? 0), dimmed: !inFocus)
             }
-
-            // A faint body of light.
-            context.fill(whole, with: .color(ember.opacity(0.05)))
-
-            // Every muscle: a hairline; trained ones filled by how much.
-            for muscle in muscles {
-                let path = muscle.path.applying(t)
-                let level = brightness[muscle.slug] ?? 0
-                let inFocus = focus.map { $0.contains(muscle.slug) } ?? true
-                if level > 0 {
-                    // 0.18 … 0.95: the least trained muscle still reads as trained.
-                    let alpha = (0.18 + 0.77 * level) * (inFocus ? 1 : 0.22)
-                    context.fill(path, with: .color(ember.opacity(alpha)))
-                    context.stroke(path, with: .color(lavender.opacity(inFocus ? 0.2 + 0.35 * level : 0.08)), lineWidth: 0.2 * scale)
-                } else {
-                    // Untrained: an outline, a little brighter when it is the group in focus.
-                    let strong = focus != nil && inFocus
-                    context.stroke(path, with: .color(lavender.opacity(strong ? 0.6 : 0.09)),
-                                   style: StrokeStyle(lineWidth: (strong ? 0.35 : 0.2) * scale, dash: strong ? [1.2 * scale, 0.9 * scale] : []))
-                }
-            }
-            // Anatomy detail lines only where the eye is meant to look (a group in focus).
-            if focus != nil {
-                for detail in details {
-                    context.stroke(detail.applying(t), with: .color(lavender.opacity(0.08)), lineWidth: 0.16 * scale)
-                }
-            }
-            // The silhouette's hairline.
-            context.stroke(whole, with: .color(lavender.opacity(0.4)), lineWidth: 0.3 * scale)
         }
     }
 }
@@ -146,15 +101,16 @@ private struct BodyFigureCanvas: View {
 /// sequential data should be drawn: readable for colour-blind athletes and in
 /// grey, never a rainbow (docs/TWIN-WEEK-DESIGN.md).
 enum HeatScale {
-    static let body = Color(rgb: 0x101013)
-    static let rested = Color(rgb: 0x2A2A30)
+    // V9: one hue (lemon to mustard) on the light canvas, deepening with effort; on a dark card it lightens.
+    static let body = AppTheme.fill
+    static let rested = Color.dynamic(light: 0x1A1820, lightAlpha: 0.12, dark: 0xFFFFFF, darkAlpha: 0.16)
 
     static func color(_ band: WorkoutTagging.Band?) -> Color {
         switch band {
         case nil: rested
-        case .light?: Color(rgb: 0x7C2D12)
-        case .solid?: Color(rgb: 0xEA6A1F)
-        case .veryHard?: Color(rgb: 0xFFC08A)
+        case .light?: Color.dynamic(light: 0xEDE48A, dark: 0x8A7A2A)
+        case .solid?: Color.dynamic(light: 0xD9B92A, dark: 0xD9C94A)
+        case .veryHard?: Color.dynamic(light: 0xA8820A, dark: 0xF6F08A)
         }
     }
 

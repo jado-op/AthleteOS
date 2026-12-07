@@ -1237,7 +1237,7 @@ struct HomeView: View {
         let workout = todaysWorkout
         let because = workout?.session.decision.flatMap { PlanExplanation.because($0.reasons, event: eventWord) }
         return VStack(alignment: .leading, spacing: 14) {
-            NextStepEyebrow("Already planned for you", accent: .white)
+            NextStepEyebrow("Already planned for you", accent: AppTheme.ink)
             heroTitle(workout.map { "\($0.session.estimatedMinutes) min · \($0.session.title)" } ?? "Rest day")
             if let because { heroMeta("Because: \(because)") }
             Button {
@@ -1260,7 +1260,7 @@ struct HomeView: View {
 
     private var fullCheckInHero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            NextStepEyebrow("Start here · check-in", accent: .white)
+            NextStepEyebrow("Start here · check-in", accent: AppTheme.ink)
             heroTitle("How do you feel?")
             bigNumber("30", unit: "sec")
                 .accessibilityLabel("30 seconds")
@@ -1298,7 +1298,7 @@ struct HomeView: View {
     private var gameHero: some View {
         if let game = gameToday {
             VStack(alignment: .leading, spacing: 14) {
-                NextStepEyebrow("\(eventWord) day", accent: .white)
+                NextStepEyebrow("\(eventWord) day", accent: AppTheme.ink)
                 heroTitle(gameTitle(game))
                 clockNumber(game.date)
                 heroMeta(game.isHome ? "Home" : "Away")
@@ -1312,7 +1312,7 @@ struct HomeView: View {
         if let workout = todaysWorkout {
             let session = workout.session
             VStack(alignment: .leading, spacing: 14) {
-                NextStepEyebrow("Next step · training", accent: .white)
+                NextStepEyebrow("Next step · training", accent: AppTheme.ink)
                 Button { preview = PreviewBox(session: session, kind: workoutKind(workout.mode)) } label: {
                     heroTitle(focusTitle(session, mode: workout.mode))
                 }
@@ -1354,7 +1354,7 @@ struct HomeView: View {
     private var lessonHero: some View {
         if twinInterviewDue {
             VStack(alignment: .leading, spacing: 14) {
-                NextStepEyebrow("Next step · your twin", accent: .white)
+                NextStepEyebrow("Next step · your twin", accent: AppTheme.ink)
                 Button { openLesson() } label: { heroTitle("Meet your twin") }
                     .buttonStyle(.pressable)
                 bigNumber("5", unit: "min")
@@ -1366,7 +1366,7 @@ struct HomeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else if let briefing = twinBriefing {
             VStack(alignment: .leading, spacing: 14) {
-                NextStepEyebrow("Next step · read", accent: .white)
+                NextStepEyebrow("Next step · read", accent: AppTheme.ink)
                 Button { openLesson() } label: { heroTitle(briefing.title) }
                     .buttonStyle(.pressable)
                 bigNumber("\(briefing.minutes)", unit: "min")
@@ -1378,7 +1378,7 @@ struct HomeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else if let next = nextLesson {
             VStack(alignment: .leading, spacing: 14) {
-                NextStepEyebrow("Next step · learn", accent: .white)
+                NextStepEyebrow("Next step · learn", accent: AppTheme.ink)
                 Button { openLesson() } label: { heroTitle(next.lesson.title) }
                     .buttonStyle(.pressable)
                 bigNumber("\(next.lesson.minutes)", unit: "min")
@@ -1411,7 +1411,7 @@ struct HomeView: View {
 
     private var reflectionHero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            NextStepEyebrow("Next step · reflect", accent: .white)
+            NextStepEyebrow("Next step · reflect", accent: AppTheme.ink)
             heroTitle("How did today actually feel?")
             bigNumber("45", unit: "sec")
                 .accessibilityLabel("45 seconds")
@@ -1427,24 +1427,24 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 14) {
             switch reason {
             case .practice:
-                NextStepEyebrow((fixedPoint?.hasBegun(at: minuteNow) ?? false) ? "Now" : "Up next", accent: .white)
+                NextStepEyebrow((fixedPoint?.hasBegun(at: minuteNow) ?? false) ? "Now" : "Up next", accent: AppTheme.ink)
                 heroTitle("Team practice")
                 if let start = practiceStart { clockNumber(start) }
                 heroMeta(todaysWorkout != nil && !workoutDoneToday ? "Your training comes after practice." : "Your sport's training")
             case .restDay:
-                NextStepEyebrow("Today", accent: .white)
+                NextStepEyebrow("Today", accent: AppTheme.ink)
                 heroTitle("Rest day")
                 heroMeta("Recovery is part of the plan.")
             case .recover:
-                NextStepEyebrow("Today", accent: .white)
+                NextStepEyebrow("Today", accent: AppTheme.ink)
                 heroTitle("Rest and recover")
                 heroMeta("No training today. Rest well.")
             case .reflectTonight:
-                NextStepEyebrow("Today", accent: .white)
+                NextStepEyebrow("Today", accent: AppTheme.ink)
                 heroTitle(workoutDoneToday ? "Training done" : "Done for now")
                 heroMeta("Reflect tonight. It takes 45 seconds.")
             case .clear:
-                NextStepEyebrow("Today", accent: .white)
+                NextStepEyebrow("Today", accent: AppTheme.ink)
                 heroTitle("You're set")
                 heroMeta("Nothing else is planned today.")
             }
@@ -1572,7 +1572,7 @@ struct HomeView: View {
             PlanStepRow(row: row, title: text.title, detail: text.detail, accent: phase.red, showsChevron: false)
         } else {
             Button { open(row.step) } label: {
-                PlanStepRow(row: row, title: text.title, detail: text.detail, accent: .white)
+                PlanStepRow(row: row, title: text.title, detail: text.detail, accent: AppTheme.ink)
             }
             .buttonStyle(.pressable)
         }
@@ -1776,7 +1776,7 @@ struct HomeView: View {
                             // Once, as the day completes (symbol effects follow Reduce Motion themselves).
                             .symbolEffect(.bounce, value: dayCompleteBounce)
                             .frame(width: 46, height: 46)
-                            .background(Color.white, in: Circle())
+                            .background(AppTheme.ink, in: Circle())
                             .task {
                                 // Once a day, a beat after the card shows (so the effect sees the change).
                                 let today = DayKey.of(.now)

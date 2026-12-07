@@ -171,8 +171,8 @@ struct BriefingReaderView: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white.opacity(0.035), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.08), lineWidth: 1) }
+            .background(AppTheme.ink.opacity(0.035), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.08), lineWidth: 1) }
         case .yourData:
             if let evidence = insight?.evidence {
                 VStack(alignment: .leading, spacing: 10) {
@@ -182,8 +182,8 @@ struct BriefingReaderView: View {
                     TwinEvidenceChart(evidence: evidence).frame(height: 110)
                 }
                 .padding(16)
-                .background(Color.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 1) }
+                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
             }
         case .protocol:
             VStack(alignment: .leading, spacing: 14) {

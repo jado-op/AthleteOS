@@ -166,7 +166,7 @@ public struct LibraryView: View {
                     if activeFilterCount > 0 {
                         Text("\(activeFilterCount)")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.ink)
                             .frame(width: 18, height: 18)
                             .background(AppTheme.brand, in: Circle())
                             .offset(x: 5, y: -5)

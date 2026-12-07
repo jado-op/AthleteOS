@@ -695,7 +695,7 @@ private func bigButton(_ title: String, color: Color, action: @escaping () -> Vo
     Button(action: action) {
         Text(title)
             .font(.title.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(AppTheme.ink)
             .frame(maxWidth: .infinity, minHeight: 88)
             .background(color, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }

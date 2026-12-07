@@ -311,16 +311,16 @@ struct WorkoutCheckSheet: View {
                 HStack(spacing: 14) {
                     Image(systemName: WorkoutTagging.symbol(forActivity: activity))
                         .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(AppTheme.ink)
                         .frame(width: 52, height: 52)
-                        .background(Color.white.opacity(0.16), in: Circle())
+                        .background(AppTheme.ink.opacity(0.16), in: Circle())
                     VStack(alignment: .leading, spacing: 3) {
                         Text(activity)
                             .font(.title3.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.ink)
                         Text("\(when) · \(device)")
                             .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.75))
+                            .foregroundStyle(AppTheme.ink.opacity(0.75))
                     }
                     Spacer(minLength: 0)
                 }
@@ -339,10 +339,10 @@ struct WorkoutCheckSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(value)
                 .font(.system(size: 34, weight: .light).monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(AppTheme.ink)
             Text(unit)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(AppTheme.ink.opacity(0.7))
         }
     }
 
@@ -443,9 +443,9 @@ struct WorkoutCheckSheet: View {
                     Button { bands[region] = band } label: {
                         Text(band.title)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(selected ? Color.black : AppTheme.ink)
+                            .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(selected ? Color.white : Color.white.opacity(0.06),
+                            .background(selected ? AppTheme.ink : AppTheme.ink.opacity(0.06),
                                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -453,7 +453,7 @@ struct WorkoutCheckSheet: View {
                 }
             }
             .padding(4)
-            .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .animation(.snappy(duration: 0.18), value: chosen)
         }
     }
@@ -472,14 +472,14 @@ struct WorkoutCheckSheet: View {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(rating.map(String.init) ?? "–")
                             .font(.system(size: 60, weight: .light).monospacedDigit())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.ink)
                         Text(rating.map(WorkoutTagging.word) ?? "Not rated")
                             .font(.title3.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(AppTheme.ink.opacity(0.85))
                     }
                     Text("\(minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout.")
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(AppTheme.ink.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -503,14 +503,14 @@ struct WorkoutCheckSheet: View {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(rating.map(String.init) ?? "–")
                             .font(.system(size: 60, weight: .light).monospacedDigit())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(AppTheme.ink)
                         Text(rating.map(WorkoutTagging.word) ?? "Not rated")
                             .font(.title3.weight(.semibold))
-                            .foregroundStyle(.white.opacity(0.85))
+                            .foregroundStyle(AppTheme.ink.opacity(0.85))
                     }
                     Text("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training.")
                         .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(AppTheme.ink.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -528,7 +528,7 @@ struct WorkoutCheckSheet: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(Color.white.opacity(0.08), in: Capsule())
+                                .background(AppTheme.ink.opacity(0.08), in: Capsule())
                         }
                     }
                 }
@@ -650,7 +650,7 @@ struct WorkoutCheckSheet: View {
             Spacer(minLength: 0)
         }
         .padding(18)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     /// "5:30 min per km" (or per mi) for runs and walks, "24 km/h" (or mph) for rides, "2:05 per 100 m" for swims.
@@ -719,7 +719,7 @@ struct IconTile: View {
             HStack(alignment: .top) {
                 Image(systemName: symbol)
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(isSelected ? Color.white : tint)
+                    .foregroundStyle(isSelected ? AppTheme.ink : tint)
                     .frame(width: 48, height: 48)
                     .background(isSelected ? tint : tint.opacity(0.16), in: Circle())
                 Spacer(minLength: 0)
@@ -740,10 +740,10 @@ struct IconTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
-        .background(isSelected ? tint.opacity(0.18) : Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(isSelected ? tint.opacity(0.18) : AppTheme.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(isSelected ? tint : Color.white.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
+                .strokeBorder(isSelected ? tint : AppTheme.ink.opacity(0.08), lineWidth: isSelected ? 1.5 : 1)
         }
         .contentShape(Rectangle())
         .animation(.easeOut(duration: 0.18), value: isSelected)
@@ -801,16 +801,16 @@ struct EffortScale: View {
         return Button { rating = value } label: {
             Text("\(value)")
                 .font(.title3.weight(.semibold).monospacedDigit())
-                .foregroundStyle(selected ? Color.black : AppTheme.ink)
+                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(selected ? Color.white : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(selected ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.white.opacity(selected ? 0 : 0.08), lineWidth: 1)
+                        .strokeBorder(AppTheme.ink.opacity(selected ? 0 : 0.08), lineWidth: 1)
                 }
                 .overlay(alignment: .topTrailing) {
                     if estimate == value {
-                        Circle().fill(selected ? Color.black : AuraTone.training.mark).frame(width: 6, height: 6).padding(8)
+                        Circle().fill(selected ? AppTheme.onAccent : AuraTone.training.mark).frame(width: 6, height: 6).padding(8)
                     }
                 }
                 .animation(.easeOut(duration: 0.15), value: selected)

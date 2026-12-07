@@ -152,7 +152,7 @@ struct ReadinessScale: View {
             ForEach(Self.order, id: \.rawValue) { step in
                 let lit = step == level
                 Capsule()
-                    .fill(lit ? AppTheme.color(for: step.band) : Color.white.opacity(0.10))
+                    .fill(lit ? AppTheme.color(for: step.band) : AppTheme.ink.opacity(0.10))
                     .frame(height: lit ? 4 : 2)
             }
         }
@@ -285,11 +285,11 @@ struct GlanceTile: View {
             }
             .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
             .padding(16)
-            .background(Color.white.opacity(0.05))
+            .background(AppTheme.tile)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.08), lineWidth: 1)
+                    .strokeBorder(AppTheme.ink.opacity(0.08), lineWidth: 1)
             }
         }
         .buttonStyle(.pressable)

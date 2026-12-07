@@ -53,13 +53,13 @@ struct HealthPlate<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 ZStack {
-                    LinearGradient(colors: [Color(rgb: 0x111114), Color(rgb: 0x17171B)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    AppTheme.card
                     RadialGradient(colors: [tint.opacity(0.26), tint.opacity(0.05), .clear], center: UnitPoint(x: 0.12, y: 0.2),
                                    startRadius: 0, endRadius: 220)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 1) }
+            .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
     }
 }
 
@@ -205,7 +205,7 @@ struct HealthChart: View {
         Chart {
             if let reference = goal ?? usual {
                 RuleMark(y: .value("Usual", reference))
-                    .foregroundStyle(Color.white.opacity(0.28))
+                    .foregroundStyle(AppTheme.ink.opacity(0.28))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
             }
             ForEach(Array(days.enumerated()), id: \.offset) { index, day in
@@ -228,16 +228,16 @@ struct HealthChart: View {
             if let selected, let day = days.min(by: { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }) {
                 if metric.aggregation == .sum {
                     RuleMark(x: .value("Day", day.date, unit: .day))
-                        .foregroundStyle(Color.white.opacity(0.35))
+                        .foregroundStyle(AppTheme.ink.opacity(0.35))
                         .lineStyle(StrokeStyle(lineWidth: 1))
                 } else {
                     RuleMark(x: .value("Day", day.date))
-                        .foregroundStyle(Color.white.opacity(0.35))
+                        .foregroundStyle(AppTheme.ink.opacity(0.35))
                         .lineStyle(StrokeStyle(lineWidth: 1))
                 }
             } else if metric.aggregation == .average, let last = days.last {
                 PointMark(x: .value("Day", last.date), y: .value(metric.title, last.value))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(AppTheme.ink)
                     .symbolSize(28)
             }
         }
@@ -335,7 +335,7 @@ struct HealthRecoveryWidget: View {
                             ForEach(Array(readinessDays.enumerated()), id: \.offset) { _, day in
                                 VStack(spacing: 6) {
                                     Capsule()
-                                        .fill(day.band.map(TwinTrends.readinessColor) ?? Color.white.opacity(0.15))
+                                        .fill(day.band.map(TwinTrends.readinessColor) ?? AppTheme.ink.opacity(0.15))
                                         .frame(height: 6)
                                     Text(day.date.formatted(.dateTime.weekday(.narrow)))
                                         .font(.caption2.weight(.semibold))
@@ -447,7 +447,7 @@ struct HealthSleepScheduleWidget: View {
                             .cornerRadius(3)
                     }
                     RuleMark(x: .value("Average", summary.bedtime))
-                        .foregroundStyle(Color.white.opacity(0.3))
+                        .foregroundStyle(AppTheme.ink.opacity(0.3))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                 }
                 .chartXAxis {
@@ -487,7 +487,7 @@ struct SleepStagesBar: View {
         [Part(label: "Deep", minutes: stages.deep, color: Color(rgb: 0x3D6BFF)),
          Part(label: "Core", minutes: stages.core, color: AuraTone.body.mark.opacity(0.55)),
          Part(label: "REM", minutes: stages.rem, color: Color(rgb: 0x9CC3FF)),
-         Part(label: "Awake", minutes: stages.awake, color: Color.white.opacity(0.28))]
+         Part(label: "Awake", minutes: stages.awake, color: AppTheme.ink.opacity(0.28))]
     }
 
     var body: some View {
@@ -555,7 +555,7 @@ struct HealthWorkoutsWidget: View {
                 BigFigure("\(weekMinutes)", unit: "min", size: 52)
                 VStack(spacing: 0) {
                     ForEach(Array(recent.prefix(6).enumerated()), id: \.element.id) { index, workout in
-                        if index > 0 { Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1) }
+                        if index > 0 { Rectangle().fill(AppTheme.ink.opacity(0.12)).frame(height: 1) }
                         row(workout)
                     }
                 }
@@ -588,17 +588,17 @@ struct HealthWorkoutsWidget: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                         .frame(width: 34, height: 34)
-                        .background(Color.white.opacity(0.16), in: Circle())
+                        .background(AppTheme.ink.opacity(0.16), in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Route of the \(workout.activity.lowercased())")
             }
             Text(Self.effortWord(effort))
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(effort >= 7 ? Color.black : AppTheme.ink)
+                .foregroundStyle(effort >= 7 ? AppTheme.onAccent : AppTheme.ink)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .background(effort >= 7 ? Color.white : Color.white.opacity(0.16), in: Capsule())
+                .background(effort >= 7 ? AppTheme.ink : AppTheme.ink.opacity(0.16), in: Capsule())
         }
         .padding(.vertical, 10)
     }
@@ -634,7 +634,7 @@ struct HealthRouteSheet: View {
                     }
                 }
                 ZStack {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.white.opacity(0.05))
+                    RoundedRectangle(cornerRadius: 28, style: .continuous).fill(AppTheme.tile)
                     if let points, points.count > 1 {
                         Map(initialPosition: .automatic) {
                             MapPolyline(coordinates: points.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) })
@@ -751,7 +751,7 @@ struct HealthMetricDetail: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

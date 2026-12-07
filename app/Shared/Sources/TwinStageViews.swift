@@ -49,7 +49,7 @@ struct BandGlyph: View {
         Canvas { context, size in
             let mid = size.height / 2
             context.fill(Path(roundedRect: CGRect(x: 0, y: mid - 0.5, width: size.width, height: 1), cornerRadius: 0.5),
-                         with: .color(.white.opacity(0.14)))
+                         with: .color(AppTheme.ink.opacity(0.14)))
             guard let band else { return }
             let domain: ClosedRange<Double> = {
                 if let span, span > 0 { return (band.usual - span)...(band.usual + span) }
@@ -63,22 +63,22 @@ struct BandGlyph: View {
                 return min(max(raw, 3), size.width - 3)
             }
             let bandRect = CGRect(x: x(band.low), y: mid - 2.5, width: max(x(band.high) - x(band.low), 4), height: 5)
-            context.fill(Path(roundedRect: bandRect, cornerRadius: 2.5), with: .color(.white.opacity(0.2)))
+            context.fill(Path(roundedRect: bandRect, cornerRadius: 2.5), with: .color(AppTheme.ink.opacity(0.2)))
             // Ticks at real values: the edges of the middle half and the usual (a ruler, not decoration).
             for (tick, tall) in [(band.low, false), (band.usual, true), (band.high, false)] {
                 let h: CGFloat = tall ? size.height : 5
-                context.fill(Path(CGRect(x: x(tick) - 0.5, y: mid - h / 2, width: 1, height: h)), with: .color(.white.opacity(0.4)))
+                context.fill(Path(CGRect(x: x(tick) - 0.5, y: mid - h / 2, width: 1, height: h)), with: .color(AppTheme.ink.opacity(0.4)))
             }
             if let value {
                 let dot = CGRect(x: x(value) - 3, y: mid - 3, width: 6, height: 6)
                 if hollow {
-                    context.fill(Path(ellipseIn: dot), with: .color(Color(rgb: 0x050608)))
-                    context.stroke(Path(ellipseIn: dot.insetBy(dx: 0.6, dy: 0.6)), with: .color(.white), lineWidth: 1.25)
+                    context.fill(Path(ellipseIn: dot), with: .color(AppTheme.background))
+                    context.stroke(Path(ellipseIn: dot.insetBy(dx: 0.6, dy: 0.6)), with: .color(AppTheme.ink), lineWidth: 1.25)
                 } else {
                     if lit {
                         context.stroke(Path(ellipseIn: dot.insetBy(dx: -2.5, dy: -2.5)), with: .color(tone.opacity(0.35)), lineWidth: 1)
                     }
-                    context.fill(Path(ellipseIn: dot), with: .color(lit ? tone : .white))
+                    context.fill(Path(ellipseIn: dot), with: .color(lit ? tone : AppTheme.ink))
                 }
             }
         }
@@ -103,7 +103,7 @@ struct DayRuler: View {
             for index in 0..<count {
                 let rect = CGRect(x: start + CGFloat(index) * (cell + gap), y: size.height / 2 - 2, width: cell, height: 4)
                 context.fill(Path(roundedRect: rect, cornerRadius: 1),
-                             with: .color(.white.opacity(index < progress.have ? 0.75 : 0.15)))
+                             with: .color(AppTheme.ink.opacity(index < progress.have ? 0.75 : 0.15)))
             }
         }
         .frame(width: 56, height: 10)
@@ -112,16 +112,6 @@ struct DayRuler: View {
 }
 
 // MARK: - Depth 0: the stage
-
-/// A straight leader line from a reading to its body part, drawn on by trimming.
-private struct LeaderLine: Shape {
-    let from: CGPoint
-    let to: CGPoint
-
-    func path(in rect: CGRect) -> Path {
-        Path { $0.move(to: from); $0.addLine(to: to) }
-    }
-}
 
 /// The body, lit by this week's training, with the four readings pinned to it by thin lines. Tap a reading for its
 /// chart; tap the body for this week's training (the This week reading, never the old week page).
@@ -177,8 +167,16 @@ struct TwinStage: View {
                 pinnedLayout
             }
         }
+        // V9: the stage is a lilac aura card (the reference's footprint card); its content reads in white.
+        .environment(\.colorScheme, .dark)
         .background { stageBackground }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 34, style: .continuous)
+                .strokeBorder(LinearGradient(colors: [AppTheme.ink.opacity(0.4), AppTheme.ink.opacity(0.06)], startPoint: .top, endPoint: .bottom),
+                              lineWidth: 1)
+        }
+        .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 14)
         .onAppear {
             guard !drawn else { return }
             if reduceMotion || revealed == revealKey {
@@ -194,17 +192,9 @@ struct TwinStage: View {
 
     private var stageBackground: some View {
         ZStack {
-            Color(rgb: 0x050608)
-            // One aura, behind the body: an upright ellipse like the figure.
-            GeometryReader { proxy in
-                RadialGradient(stops: [.init(color: Color(rgb: 0x4F7DFF).opacity(0.26), location: 0),
-                                       .init(color: Color(rgb: 0x1E40AF).opacity(0.08), location: 0.5),
-                                       .init(color: .clear, location: 1)],
-                               center: .center, startRadius: 0, endRadius: proxy.size.width * 0.5)
-                    .frame(width: proxy.size.width, height: proxy.size.width)
-                    .scaleEffect(x: 1.1, y: 1.15)
-                    .position(x: proxy.size.width / 2, y: proxy.size.height * 0.46)
-            }
+            AuraBackground(.body, focus: UnitPoint(x: 0.5, y: 0.42), radius: 260)
+            // A warm light high on the card, like the reference's gold-to-lilac footprint card.
+            LinearGradient(colors: [Color(rgb: 0xE8DDB0).opacity(0.35), .clear], startPoint: .topLeading, endPoint: .center)
         }
         .accessibilityHidden(true)
     }
@@ -216,12 +206,13 @@ struct TwinStage: View {
     private func bodyFigure(_ size: CGSize) -> some View {
         Button(action: onBody) {
             ZStack {
-                // The outline is there first; the week's heat arrives on it.
+                // The resting halftone is there first; the week's heat arrives on it.
                 TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: [:])
+                    .opacity(drawn ? 0 : 1)
                 TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
                     .opacity(drawn ? 1 : 0)
-                    .animation(motion(0.2, 0.9), value: drawn)
             }
+            .animation(motion(0.2, 0.9), value: drawn)
             .frame(width: size.width, height: size.height)
         }
         .buttonStyle(.plain)
@@ -234,6 +225,7 @@ struct TwinStage: View {
             let size = bodySize(proxy.size.width)
             let origin = CGPoint(x: (proxy.size.width - size.width) / 2, y: bodyTop)
             ZStack(alignment: .topLeading) {
+                guides(width: proxy.size.width, origin: origin, size: size)
                 bodyFigure(size).offset(x: origin.x, y: origin.y)
                 ForEach(Array(pins.enumerated()), id: \.element.kind) { index, pin in
                     if let reading = readings.first(where: { $0.kind == pin.kind }) {
@@ -265,31 +257,38 @@ struct TwinStage: View {
         }
     }
 
-    /// A dashed hairline from the slot to the body: a tick where it leaves the reading, a dot where it meets the body
-    /// (and a still ring when the reading is lit). It draws itself once, slot to body.
+    /// The reference's dotted crosshair: a vertical guide down the body's middle and a level one across the hips,
+    /// each ending in a small node. Pure orientation, drawn faint.
+    private func guides(width: CGFloat, origin: CGPoint, size: CGSize) -> some View {
+        let midX = origin.x + size.width / 2
+        let hipY = origin.y + size.height * 0.5
+        return ZStack {
+            DottedGuide(from: CGPoint(x: midX, y: origin.y - 14), to: CGPoint(x: midX, y: origin.y + size.height + 6),
+                        color: AppTheme.ink.opacity(0.3), pitch: 6, dot: 1.2, progress: drawn ? 1 : 0)
+            DottedGuide(from: CGPoint(x: slotInset + 18, y: hipY), to: CGPoint(x: width - slotInset - 18, y: hipY),
+                        color: AppTheme.ink.opacity(0.22), pitch: 6, dot: 1.2, progress: drawn ? 1 : 0)
+        }
+        .animation(motion(0.1, 0.8), value: drawn)
+        .frame(width: width, height: origin.y + size.height + 20, alignment: .topLeading)
+    }
+
+    /// A dotted guide from the slot to the body: a node where it leaves the reading, a glass puck where it meets the
+    /// body (lemon-centred, with a still ring, when the reading is lit). It draws itself once, slot to body.
     private func leader(_ reading: TwinReading, from: CGPoint, to: CGPoint, order: Int) -> some View {
-        let color: Color = reading.lit ? AuraTone.body.mark.opacity(0.9) : .white.opacity(0.32)
+        let color: Color = reading.lit ? AppTheme.spark.opacity(0.9) : AppTheme.ink.opacity(0.55)
         return ZStack(alignment: .topLeading) {
-            LeaderLine(from: from, to: to)
-                .trim(from: 0, to: drawn ? 1 : 0)
-                .stroke(color, style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+            DottedGuide(from: from, to: to, color: color, pitch: 4.5, dot: 1.5, nodes: false, progress: drawn ? 1 : 0)
                 .animation(motion(0.3 + 0.08 * Double(order)), value: drawn)
-            Rectangle().fill(Color.white.opacity(0.4))
-                .frame(width: 1, height: 5)
+            Circle().fill(color)
+                .frame(width: 4, height: 4)
                 .position(x: from.x, y: from.y)
                 .opacity(drawn ? 1 : 0)
                 .animation(motion(0.3 + 0.08 * Double(order), 0.2), value: drawn)
-            ZStack {
-                if reading.lit {
-                    Circle().strokeBorder(AuraTone.body.mark.opacity(0.35), lineWidth: 0.75)
-                        .frame(width: 9, height: 9)
-                        .scaleEffect(drawn ? 1 : 1.4)
-                }
-                Circle().fill(reading.lit ? AuraTone.body.mark : .white).frame(width: 4, height: 4)
-            }
-            .position(x: to.x, y: to.y)
-            .opacity(drawn ? 1 : 0)
-            .animation(motion(0.75 + 0.08 * Double(order), 0.35), value: drawn)
+            GlassPuck(size: 22, lit: reading.lit)
+                .position(x: to.x, y: to.y)
+                .scaleEffect(drawn ? 1 : 0.6)
+                .opacity(drawn ? 1 : 0)
+                .animation(motion(0.75 + 0.08 * Double(order), 0.35), value: drawn)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -310,15 +309,15 @@ struct TwinStage: View {
         return Button { onReading(reading.kind) } label: {
             VStack(alignment: leading ? .leading : .trailing, spacing: 3) {
                 (Text(reading.kind.label).foregroundColor(AppTheme.secondaryText)
-                 + Text(reading.slotState.map { " · \($0)" } ?? "").foregroundColor(reading.lit ? AuraTone.body.mark : AppTheme.ink.opacity(0.85)))
+                 + Text(reading.slotState.map { " · \($0)" } ?? "").foregroundColor(reading.lit ? AppTheme.spark : AppTheme.ink.opacity(0.85)))
                     .font(.footnote)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Text(waiting ? "Learning" : reading.slotValue)
-                    .font(.system(size: 22, weight: .light))
+                    .font(.system(size: 26, weight: .thin))
                     .monospacedDigit()
                     .tracking(-0.4)
-                    .foregroundStyle(reading.lit ? AuraTone.body.mark : waiting ? AppTheme.ink.opacity(0.6) : AppTheme.ink)
+                    .foregroundStyle(reading.lit ? AppTheme.spark : waiting ? AppTheme.ink.opacity(0.6) : AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .contentTransition(.numericText())
@@ -406,11 +405,12 @@ struct TwinDoors: View {
         }
     }
 
-    private func tone(_ area: TwinChange.Area) -> Color {
+    /// V9: each box is a small aura tile in its area's tone (the reference's HRV and body tiles).
+    private func tone(_ area: TwinChange.Area) -> AuraTone {
         switch area {
-        case .performing: AuraTone.training.mark
-        case .changing: AuraTone.body.mark
-        case .mind: AuraTone.mind.mark
+        case .performing: .training
+        case .changing: .body
+        case .mind: .mind
         }
     }
 
@@ -419,8 +419,6 @@ struct TwinDoors: View {
         let current = items.isEmpty ? nil : items[tick % items.count]
         return Button { onOpen(area) } label: {
             VStack(alignment: .leading, spacing: 6) {
-                // The box's one colour: a short mark in its area's tone, the same as its list.
-                Capsule().fill(tone(area).opacity(0.8)).frame(width: 24, height: 2).accessibilityHidden(true)
                 Text(area.title)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -459,9 +457,9 @@ struct TwinDoors: View {
                 HStack(spacing: 4) {
                     ForEach(0..<4, id: \.self) { index in
                         if index < items.count {
-                            Circle().fill(index == tick % items.count ? Color.white : Color.white.opacity(0.3)).frame(width: 4, height: 4)
+                            Circle().fill(index == tick % items.count ? AppTheme.ink : AppTheme.ink.opacity(0.3)).frame(width: 4, height: 4)
                         } else {
-                            Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1).frame(width: 4, height: 4)
+                            Circle().strokeBorder(AppTheme.ink.opacity(0.25), lineWidth: 1).frame(width: 4, height: 4)
                         }
                     }
                 }
@@ -469,7 +467,14 @@ struct TwinDoors: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .environment(\.colorScheme, tone(area).isDark ? .dark : .light)
+            .background(AuraBackground(tone(area), focus: UnitPoint(x: 0.3, y: 0.8), radius: 120))
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(Color.white.opacity(tone(area).isDark ? 0.3 : 0.85), lineWidth: 1)
+            }
+            .shadow(color: Color.black.opacity(0.08), radius: 14, x: 0, y: 8)
         }
         .buttonStyle(.pressable)
         .accessibilityElement(children: .ignore)
@@ -527,7 +532,7 @@ struct TwinChangesView: View {
                     .foregroundStyle(AppTheme.ink)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 52)
-                    .background(Color.white.opacity(0.04), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
                 .buttonStyle(.pressable)
                 .padding(.top, 6)
@@ -591,7 +596,7 @@ struct TwinChangesView: View {
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 44)
-                            .background(Color.white.opacity(0.1), in: Capsule())
+                            .background(AppTheme.ink.opacity(0.1), in: Capsule())
                             .buttonStyle(.pressable)
                     }
                 }
@@ -600,7 +605,7 @@ struct TwinChangesView: View {
                 .transition(.opacity)
             }
         }
-        .background(Color.white.opacity(isOpen ? 0.08 : 0.04), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AppTheme.ink.opacity(isOpen ? 0.08 : 0.04), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     /// Every step the value changed, newest first, back to the start.
@@ -624,7 +629,7 @@ struct TwinChangesView: View {
                 .font(.subheadline)
                 .monospacedDigit()
                 .padding(.vertical, 9)
-                .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
             }
         }
     }
@@ -647,7 +652,7 @@ struct TwinSparkline: View {
             var path = Path()
             path.move(to: point(0))
             for index in 1..<values.count { path.addLine(to: point(index)) }
-            context.stroke(path, with: .color(.white.opacity(0.55)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            context.stroke(path, with: .color(AppTheme.ink.opacity(0.55)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
             let last = point(values.count - 1)
             context.fill(Path(ellipseIn: CGRect(x: last.x - 2.5, y: last.y - 2.5, width: 5, height: 5)), with: .color(tone))
         }
@@ -732,9 +737,9 @@ struct SeriesChart: View {
             if let band, let first = plotted.first?.date, let last = plotted.last?.date, first < last {
                 RectangleMark(xStart: .value("From", first), xEnd: .value("To", last),
                               yStart: .value("Low", band.low), yEnd: .value("High", band.high))
-                    .foregroundStyle(Color.white.opacity(0.07))
+                    .foregroundStyle(AppTheme.ink.opacity(0.07))
                 RuleMark(y: .value("Usual", band.usual))
-                    .foregroundStyle(Color.white.opacity(0.45))
+                    .foregroundStyle(AppTheme.ink.opacity(0.45))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     .annotation(position: .top, alignment: .leading, spacing: 3) {
                         Text("usual").font(.caption2).foregroundStyle(AppTheme.secondaryText.opacity(selectedPoint == nil ? 1 : 0.3))
@@ -752,7 +757,7 @@ struct SeriesChart: View {
             // segments: a smoothed curve makes real data look tidier than it is.
             ForEach(Array(runs.enumerated()), id: \.offset) { _, entry in
                 LineMark(x: .value("Day", entry.point.date), y: .value("Value", entry.point.value), series: .value("Run", entry.id))
-                    .foregroundStyle(Color.white.opacity(0.55))
+                    .foregroundStyle(AppTheme.ink.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.linear)
             }
@@ -766,13 +771,13 @@ struct SeriesChart: View {
                         .symbolSize(32)
                 } else {
                     PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
-                        .foregroundStyle(Color.white.opacity(0.85))
+                        .foregroundStyle(AppTheme.ink.opacity(0.85))
                         .symbolSize(plotted.count > 40 ? 8 : 18)
                 }
             }
             if let point = selectedPoint {
                 RuleMark(x: .value("Day", point.date))
-                    .foregroundStyle(Color.white.opacity(0.6))
+                    .foregroundStyle(AppTheme.ink.opacity(0.6))
                     .annotation(position: .top, spacing: 8, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         Text("\(TwinFormat.day(point.date)) · \(TwinFormat.value(point.value, unit))")
                             .font(.footnote)
@@ -780,10 +785,10 @@ struct SeriesChart: View {
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .background(Color(rgb: 0x1A1B20), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .background(AppTheme.solid, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                 PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(AppTheme.ink)
                     .symbolSize(60)
             }
         }
@@ -793,7 +798,7 @@ struct SeriesChart: View {
         // The top and bottom of the scale in a right gutter, short ("8 h", "48"); three quiet grid lines.
         .chartYAxis {
             AxisMarks(position: .trailing, values: axisValues) { value in
-                AxisGridLine().foregroundStyle(Color.white.opacity(0.06))
+                AxisGridLine().foregroundStyle(AppTheme.ink.opacity(0.06))
                 AxisValueLabel {
                     if let v = value.as(Double.self), v == yDomain.lowerBound || v == yDomain.upperBound {
                         Text(TwinFormat.short(v, unit)).font(.caption2).monospacedDigit().foregroundStyle(AppTheme.mutedText)
@@ -926,7 +931,7 @@ struct TwinReadingView: View {
                             }
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                     }
                 }
@@ -960,7 +965,7 @@ struct TwinReadingView: View {
                         .frame(minHeight: 36)
                         .background {
                             if range == days {
-                                Capsule().fill(Color.white.opacity(0.16)).matchedGeometryEffect(id: "range", in: rangeSpace)
+                                Capsule().fill(AppTheme.ink.opacity(0.16)).matchedGeometryEffect(id: "range", in: rangeSpace)
                             }
                         }
                         .contentShape(Capsule())
@@ -970,14 +975,13 @@ struct TwinReadingView: View {
             }
         }
         .padding(3)
-        .background(Color.white.opacity(0.06), in: Capsule())
+        .background(AppTheme.tile, in: Capsule())
         .sensoryFeedback(Haptics.pick, trigger: range)
     }
 
     private var bodyZoom: some View {
         ZStack {
-            RadialGradient(colors: [Color(rgb: 0x4F7DFF).opacity(0.24), Color(rgb: 0x1E40AF).opacity(0.07), .clear],
-                           center: .center, startRadius: 0, endRadius: 180)
+            AuraBackground(.body, focus: .center, radius: 220)
             TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
                 .frame(width: 170, height: 340)
                 .scaleEffect(zoomed ? zoom.scale : 1)
@@ -985,7 +989,7 @@ struct TwinReadingView: View {
         }
         .frame(height: 230)
         .frame(maxWidth: .infinity)
-        .background(Color(rgb: 0x050608))
+        .environment(\.colorScheme, .dark)
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityHidden(true)
     }
@@ -1000,7 +1004,7 @@ struct TwinReadingView: View {
                 HStack(spacing: 12) {
                     ZStack {
                         if factor.outside { Circle().strokeBorder(tone.opacity(0.4), lineWidth: 1).frame(width: 12, height: 12) }
-                        Circle().fill(factor.outside ? tone : Color.white.opacity(0.25)).frame(width: 6, height: 6)
+                        Circle().fill(factor.outside ? tone : AppTheme.ink.opacity(0.25)).frame(width: 6, height: 6)
                     }
                     .frame(width: 12)
                     Text(factor.name).font(.body).foregroundStyle(AppTheme.ink)
@@ -1008,7 +1012,7 @@ struct TwinReadingView: View {
                     Text(factor.value).font(.subheadline).monospacedDigit().foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(minHeight: 44)
-                .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                 .accessibilityElement(children: .combine)
             }
         }
@@ -1036,7 +1040,7 @@ struct TwinReadingView: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(hasEvidence ? 0.07 : 0.03), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(AppTheme.ink.opacity(hasEvidence ? 0.07 : 0.03), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
                 .buttonStyle(.pressable)
                 .disabled(!hasEvidence)
@@ -1074,7 +1078,7 @@ struct TwinEvidenceView: View {
                         }
                     }
                     .padding(14)
-                    .background(Color(rgb: 0x0B0C10), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     basis(evidence)
                 }
                 Text(line.basis)
@@ -1113,7 +1117,7 @@ struct TwinEvidenceView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
         }
     }
@@ -1135,7 +1139,7 @@ struct TwinEvidenceView: View {
                     .font(.subheadline)
                     .monospacedDigit()
                     .padding(.vertical, 10)
-                    .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                    .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                 }
             } else {
                 ForEach(Array(evidence.points.reversed().prefix(40).enumerated()), id: \.offset) { _, point in
@@ -1147,7 +1151,7 @@ struct TwinEvidenceView: View {
                     .font(.subheadline)
                     .monospacedDigit()
                     .padding(.vertical, 10)
-                    .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.07)).frame(height: 1) }
+                    .overlay(alignment: .top) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                 }
             }
         }
@@ -1173,7 +1177,7 @@ struct PairedDots: View {
                 for k in 0..<4 {
                     let gy = 8 + CGFloat(k) * (size.height - 16) / 3
                     context.stroke(Path { $0.move(to: CGPoint(x: 0, y: gy)); $0.addLine(to: CGPoint(x: size.width, y: gy)) },
-                                   with: .color(.white.opacity(0.06)), lineWidth: 1)
+                                   with: .color(AppTheme.ink.opacity(0.06)), lineWidth: 1)
                 }
                 for (index, group) in groups.enumerated() {
                     let center = size.width * (index == 0 ? 0.27 : 0.73)
@@ -1184,13 +1188,13 @@ struct PairedDots: View {
                         seen[key] = count
                         let offset = CGFloat(count % 2 == 1 ? 1 : -1) * CGFloat(count / 2) * 9
                         let dot = CGRect(x: center + offset - 3.6, y: y(value) - 3.6, width: 7.2, height: 7.2)
-                        context.fill(Path(ellipseIn: dot), with: .color(index == 0 ? tone : .white.opacity(0.55)))
+                        context.fill(Path(ellipseIn: dot), with: .color(index == 0 ? tone : AppTheme.ink.opacity(0.55)))
                     }
                     if let median = TwinKnowledgeEngine.median(group.values) {
                         let my = y(median)
                         context.stroke(Path { $0.move(to: CGPoint(x: center - 40, y: my)); $0.addLine(to: CGPoint(x: center + 40, y: my)) },
-                                       with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                        context.draw(Text(TwinFormat.value(median, unit)).font(.caption2).foregroundColor(.white),
+                                       with: .color(AppTheme.ink), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        context.draw(Text(TwinFormat.value(median, unit)).font(.caption2).foregroundColor(AppTheme.ink),
                                      at: CGPoint(x: center + 46, y: my), anchor: .leading)
                     }
                 }

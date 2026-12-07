@@ -65,7 +65,7 @@ struct AcademyPageSwitcher: View {
                     } label: {
                         Text(page.title)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(navigation.page == page ? Color(rgb: 0x0B0B14) : AppTheme.ink.opacity(0.8))
+                            .foregroundStyle(navigation.page == page ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .padding(.horizontal, 12)

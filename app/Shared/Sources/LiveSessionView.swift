@@ -207,11 +207,10 @@ public struct LiveSessionView: View {
             if let voiceNote {
                 Label(voiceNote, systemImage: "waveform")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
+                    .foregroundStyle(AppTheme.onAccent)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 40)
-                    .background(Color.black.opacity(0.85), in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+                    .background(AppTheme.accent.opacity(0.92), in: Capsule())
                     .padding(.top, 64)
                     .transition(.moving(.move(edge: .top).combined(with: .opacity)))
                     .accessibilityAddTraits(.isStaticText)
@@ -313,7 +312,7 @@ public struct LiveSessionView: View {
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 32)
-                            .background(Color.white.opacity(0.1), in: Capsule())
+                            .background(AppTheme.ink.opacity(0.1), in: Capsule())
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -350,9 +349,9 @@ public struct LiveSessionView: View {
                 let fraction = Double(min(setsLogged[position, default: 0], max(item.dose.sets, 1))) / Double(max(item.dose.sets, 1))
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(position == index ? 0.28 : 0.14))
+                        Capsule().fill(AppTheme.ink.opacity(position == index ? 0.28 : 0.14))
                         Capsule()
-                            .fill(skipped.contains(position) && fraction < 1 ? Color.white.opacity(0.3) : AuraTone.training.mark)
+                            .fill(skipped.contains(position) && fraction < 1 ? AppTheme.ink.opacity(0.3) : AuraTone.training.mark)
                             .frame(width: geo.size.width * (skipped.contains(position) && fraction < 1 ? 1 : fraction))
                     }
                 }
@@ -438,7 +437,7 @@ public struct LiveSessionView: View {
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 44, height: 44)
-                .background(Color.white.opacity(0.08), in: Circle())
+                .background(AppTheme.ink.opacity(0.08), in: Circle())
         }
         .accessibilityLabel("Exercise options")
         #else
@@ -463,7 +462,7 @@ public struct LiveSessionView: View {
         Button { showingCues = true } label: {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
-                    .fill(Color.white.opacity(0.05))
+                    .fill(AppTheme.tile)
                 Group {
                     if let pattern = currentItem?.posePattern {
                         RigPoseView(pattern: pattern, muscles: currentItem?.muscles ?? [:])
@@ -509,7 +508,7 @@ public struct LiveSessionView: View {
                         .font(.system(size: 34, weight: .semibold))
                         .foregroundStyle(AppTheme.ink)
                         .frame(width: 76, height: 76)
-                        .background(Color.white.opacity(0.18), in: Circle())
+                        .background(AppTheme.ink.opacity(0.18), in: Circle())
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Every set done.")
                             .font(.title2.weight(.semibold))
@@ -726,7 +725,8 @@ public struct LiveSessionView: View {
                 .foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, 14)
                 .frame(minWidth: 64, minHeight: 44)
-                .background(Color.black.opacity(0.24), in: Capsule())
+                .background(AppTheme.glass, in: Capsule())
+                .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(delta < 0 ? "15 seconds less rest" : "15 seconds more rest")
@@ -799,7 +799,7 @@ public struct LiveSessionView: View {
                         }
                         .padding(.horizontal, 16)
                         .frame(minHeight: 52)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -877,9 +877,9 @@ public struct LiveSessionView: View {
                         HStack(spacing: 14) {
                             ZStack {
                                 Circle()
-                                    .fill(finished ? AppTheme.green : (position == index ? AuraTone.training.mark : Color.white.opacity(0.1)))
+                                    .fill(finished ? AppTheme.green : (position == index ? AuraTone.training.mark : AppTheme.ink.opacity(0.1)))
                                 if finished {
-                                    Image(systemName: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(Color.black)
+                                    Image(systemName: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(AppTheme.onAccent)
                                 } else {
                                     Text("\(position + 1)").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.ink)
                                 }
@@ -930,7 +930,7 @@ public struct LiveSessionView: View {
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 36)
-                            .background(Color.white.opacity(0.1), in: Capsule())
+                            .background(AppTheme.ink.opacity(0.1), in: Capsule())
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -1579,9 +1579,9 @@ struct DoseStepper: View {
                 Button(action: onPlus) {
                     Image(systemName: "plus")
                         .font(.headline)
-                        .foregroundStyle(Color.black)
+                        .foregroundStyle(AppTheme.onAccent)
                         .frame(width: 44, height: 44)
-                        .background(Color.white, in: Circle())
+                        .background(AppTheme.ink, in: Circle())
                         .frame(width: 52, height: 52)
                         .contentShape(Rectangle())
                 }
@@ -1589,7 +1589,7 @@ struct DoseStepper: View {
                 .accessibilityLabel("Increase \(label.lowercased())")
             }
             .foregroundStyle(AppTheme.ink)
-            .background(Color.white.opacity(0.08), in: Capsule())
+            .background(AppTheme.ink.opacity(0.08), in: Capsule())
             .animation(.snappy(duration: 0.2), value: value)
         }
         .frame(maxWidth: .infinity)
@@ -1747,10 +1747,10 @@ struct RPEPromptView: View {
                             if let change = line.change {
                                 Text(change)
                                     .font(.caption.weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(line.up ? Color.black : AppTheme.secondaryText)
+                                    .foregroundStyle(line.up ? AppTheme.onAccent : AppTheme.secondaryText)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
-                                    .background(line.up ? Color.white : Color.white.opacity(0.08), in: Capsule())
+                                    .background(line.up ? AppTheme.ink : AppTheme.ink.opacity(0.08), in: Capsule())
                             }
                         }
                         .accessibilityElement(children: .combine)
@@ -1789,9 +1789,9 @@ struct RPEPromptView: View {
                         } label: {
                             Text("\(value)")
                                 .font(.headline)
-                                .foregroundStyle(rpe == value ? Color.black : AppTheme.ink)
+                                .foregroundStyle(rpe == value ? AppTheme.onAccent : AppTheme.ink)
                                 .frame(maxWidth: .infinity, minHeight: 54)
-                                .background(rpe == value ? Color.white : Color.white.opacity(0.08), in: Capsule())
+                                .background(rpe == value ? AppTheme.ink : AppTheme.ink.opacity(0.08), in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Effort \(value) of 10: \(description(value))")

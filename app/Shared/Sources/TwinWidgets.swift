@@ -150,7 +150,7 @@ struct TwinWidget<Content: View>: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 1) }
+        .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
     }
 }
 
@@ -434,7 +434,7 @@ struct SleepReadinessWidget: View {
                     ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                         VStack(spacing: 6) {
                             Capsule()
-                                .fill(day.band.map(TwinTrends.readinessColor) ?? Color.white.opacity(0.1))
+                                .fill(day.band.map(TwinTrends.readinessColor) ?? AppTheme.ink.opacity(0.1))
                                 .frame(height: 6)
                             Text(day.date.formatted(.dateTime.weekday(.narrow)))
                                 .font(.caption2.weight(.semibold))
@@ -486,7 +486,7 @@ struct MindWidget: View {
                     }
                     ForEach(Array(felt.enumerated()), id: \.offset) { _, point in
                         LineMark(x: .value("Week", point.date), y: .value("Felt", point.value), series: .value("Line", "felt"))
-                            .foregroundStyle(Color.white.opacity(0.7))
+                            .foregroundStyle(AppTheme.ink.opacity(0.7))
                             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
                             .interpolationMethod(.monotone)
                     }
@@ -498,7 +498,7 @@ struct MindWidget: View {
                 .accessibilityHidden(true)
                 HStack(spacing: 16) {
                     legend(AuraTone.mind.mark, "How calm you felt")
-                    if felt.count >= 2 { legend(Color.white.opacity(0.7), "How training felt") }
+                    if felt.count >= 2 { legend(AppTheme.ink.opacity(0.7), "How training felt") }
                 }
             }
         }

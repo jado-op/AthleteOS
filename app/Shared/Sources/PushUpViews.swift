@@ -124,8 +124,8 @@ struct PushUpCard: View {
                         .foregroundStyle(AppTheme.ink)
                         .frame(minWidth: 72, minHeight: 54)
                         .padding(.horizontal, 2)
-                        .background(Color.white.opacity(0.08), in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+                        .background(AppTheme.ink.opacity(0.08), in: Capsule())
+                        .overlay(Capsule().strokeBorder(AppTheme.ink.opacity(0.1), lineWidth: 1))
                 }
                 .buttonStyle(.pressable)
                 .opacity(count > 0 ? 1 : 0.35)
@@ -140,9 +140,9 @@ struct PushUpCard: View {
                     Text("10 push-ups")
                         .font(.headline)
                 }
-                .foregroundStyle(Color.black)
+                .foregroundStyle(AppTheme.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(Color.white, in: Capsule())
+                .background(AppTheme.ink, in: Capsule())
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Add 10 push-ups")
@@ -216,7 +216,7 @@ struct PushUpCard: View {
         }
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
-                AxisGridLine().foregroundStyle(Color.white.opacity(0.07))
+                AxisGridLine().foregroundStyle(AppTheme.ink.opacity(0.07))
                 AxisValueLabel().foregroundStyle(AppTheme.mutedText)
             }
         }

@@ -8,59 +8,73 @@ import UIKit
 /// behaves like light (glows, reflections, selected marks), not like paint.
 /// Always dark (the app forces the dark appearance).
 public enum AppTheme {
-    public static let background = Color(rgb: 0x030304)
-    public static let backgroundSecondary = Color(rgb: 0x080A0D)
-    /// A glass surface's tint (the blur comes from `glassSurface`).
-    public static let card = Color(red: 18 / 255, green: 18 / 255, blue: 22 / 255).opacity(0.45)
-    /// Unselected chips/options, ring tracks, thumbnail wells: a whisper of white.
-    public static let fill = Color.white.opacity(0.08)
+    // V9 (owner, 2026-12-07: "redesign the whole app after these pictures"): a light, misty canvas, dark ink,
+    // pastel aura cards. Every ink token is dynamic: a dark aura card sets the dark scheme on its content
+    // (`AuraCard`), so the same token reads white there and near-black on the canvas. The Watch stays dark.
+    public static let background = Color.dynamic(light: 0xECEBF1, dark: 0x030304)
+    public static let backgroundSecondary = Color.dynamic(light: 0xE4E2EA, dark: 0x080A0D)
+    /// A glass surface's tint.
+    public static let card = Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.62, dark: 0x121216, darkAlpha: 0.45)
+    /// Unselected chips/options, ring tracks, thumbnail wells: a whisper of ink.
+    public static let fill = Color.dynamic(light: 0x1A1820, lightAlpha: 0.06, dark: 0xFFFFFF, darkAlpha: 0.1)
     /// Primary text.
-    public static let ink = Color.white
-    /// Light surfaces and marks on dark: "starlight" (V7), the same plate as the
-    /// primary button and every selected chip (kept opaque: it's also used as a tint).
-    // V8: plain white — the primary button, selected marks, the one thing to press.
-    public static let accent = Color(rgb: 0xFFFFFF)
-    public static let starlight = Color(rgb: 0xFFFFFF)
+    public static let ink = Color.dynamic(light: 0x1A1820, dark: 0xFFFFFF)
+    /// The primary button, selected marks, the one thing to press: charcoal on the light canvas
+    /// (white on a dark card).
+    public static let accent = Color.dynamic(light: 0x1C1B22, dark: 0xFFFFFF)
+    public static let starlight = accent
     /// Text and glyphs drawn on `accent`.
-    public static let onAccent = Color(rgb: 0x050608)
-    public static let secondaryText = Color.white.opacity(0.58)
-    public static let mutedText = Color.white.opacity(0.34)
+    public static let onAccent = Color.dynamic(light: 0xFFFFFF, dark: 0x111014)
+    public static let secondaryText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.6, dark: 0xFFFFFF, darkAlpha: 0.7)
+    public static let mutedText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.38, dark: 0xFFFFFF, darkAlpha: 0.45)
     /// Meta text that should step back further than secondary text: where a reading comes from, footers.
-    public static let quietText = Color.white.opacity(0.42)
+    public static let quietText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.46, dark: 0xFFFFFF, darkAlpha: 0.55)
     /// Glass borders and dividers.
-    public static let hairline = Color.white.opacity(0.08)
+    public static let hairline = Color.dynamic(light: 0x1A1820, lightAlpha: 0.09, dark: 0xFFFFFF, darkAlpha: 0.14)
+    /// Glass on the canvas or on a card: frosted white on the mist, a smoky veil on a dark card.
+    public static let glass = Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.5, dark: 0xFFFFFF, darkAlpha: 0.14)
+    /// A glass edge catching the light.
+    public static let glassEdge = Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.85, dark: 0xFFFFFF, darkAlpha: 0.28)
+    /// A quiet tile (Home's glance tiles, list wells): a white plate on the mist, a whisper on a dark card.
+    public static let tile = Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.58, dark: 0xFFFFFF, darkAlpha: 0.07)
+    /// A selected choice's plate.
+    public static let selectedPlate = Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.95, dark: 0xFFFFFF, darkAlpha: 0.24)
+    /// The one highlight colour of V9: a lemon spark for a lit marker (a puck's centre, a slider's tick).
+    public static let spark = Color(rgb: 0xF2EC6B)
 
     // The signature violet, as light (the names are from the red era).
     // V8 (owner, 2026-11-19: "only the new design language"): no violet left.
     // The old names now carry the V8 colours: the accent is training ember.
-    public static let brand = Color(rgb: 0xFB7A35)
-    public static let brightRed = Color(rgb: 0xFB7A35)
-    public static let crimson = Color(rgb: 0xD9480F)
-    public static let atmosphere = Color(rgb: 0x111114)
+    // V9: training is the lemon card; on the canvas its mark is a deep mustard so it stays visible.
+    public static let brand = Color.dynamic(light: 0xC9A70A, dark: 0xF2EC6B)
+    public static let brightRed = brand
+    public static let crimson = Color(rgb: 0xA88708)
+    public static let atmosphere = Color.dynamic(light: 0xE4E2EA, dark: 0x111114)
     /// The second accent (rings, highlights): a light ember.
-    public static let coral = Color(rgb: 0xFDBA8C)
-    /// Team practice in the activity colours: the body blue (gym is ember).
-    public static let orange = Color(rgb: 0x6E9BFF)
-    public static let yellow = Color(hex: "#FACC15")
-    public static let cyan = Color(hex: "#22D3EE")
-    /// Was the old cobalt blue; a light grey mark on the dark canvas.
-    public static let blue = Color(rgb: 0xE5E5E5)
+    public static let coral = Color(rgb: 0xF0A27A)
+    /// Team practice in the activity colours: the body lilac (gym is lemon/mustard).
+    public static let orange = Color.dynamic(light: 0x6A58D6, dark: 0xB7ACFF)
+    /// After-practice strength in the activity colours (V9: coral, since gym took the yellow).
+    public static let yellow = Color(rgb: 0xEE8A3A)
+    public static let cyan = Color.dynamic(light: 0x1797B8, dark: 0x22D3EE)
+    /// A neutral mark: ink grey on the canvas.
+    public static let blue = Color.dynamic(light: 0x1A1820, lightAlpha: 0.55, dark: 0xE5E5E5)
     /// The one real blue — water, calm breathing, a Campus unit. Never a background.
     public static let water = Color(hex: "#1CB0F6")
     public static let waterDeep = Color(hex: "#1899D6")
     /// A solid dark surface with white on it.
-    public static let solid = Color(rgb: 0x1A1B1F)
+    public static let solid = Color.dynamic(light: 0xFFFFFF, dark: 0x1A1B1F)
     /// Mind, sleep and reflection: indigo, so it never reads as the brand violet.
-    public static let purple = Color(rgb: 0xE879C0)
-    public static let green = Color(hex: "#22C55E")
+    public static let purple = Color.dynamic(light: 0xC9468A, dark: 0xF09AD0)
+    public static let green = Color.dynamic(light: 0x1F9D55, dark: 0x4ADE80)
     public static let amber = Color(hex: "#F59E0B")
     /// Gym in the activity colours, and the brand mark on data.
-    public static let red = Color(rgb: 0xFB7A35)
+    public static let red = brand
     /// Real warnings only: pain, head injury, emergency, stop.
-    public static let danger = Color(hex: "#EF4444")
+    public static let danger = Color.dynamic(light: 0xD92D2D, dark: 0xF87171)
 
     /// Glass panels are rounder; controls stay compact.
-    public static let cardCornerRadius: CGFloat = 24
+    public static let cardCornerRadius: CGFloat = 28
     public static let controlCornerRadius: CGFloat = 14
 
     public static func color(for band: ReadinessBand?) -> Color {
@@ -74,13 +88,15 @@ public enum AppTheme {
 }
 
 extension Color {
-    static func dynamic(light: UInt32, dark: UInt32) -> Color {
+    /// One colour for the light canvas and one for a dark surface (a dark aura card, the Watch).
+    static func dynamic(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) -> Color {
         #if os(iOS)
         Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light)
+            traits.userInterfaceStyle == .dark ? UIColor(rgb: dark).withAlphaComponent(darkAlpha)
+                : UIColor(rgb: light).withAlphaComponent(lightAlpha)
         })
         #else
-        Color(rgb: dark)
+        Color(rgb: dark).opacity(Double(darkAlpha))
         #endif
     }
 
@@ -129,9 +145,9 @@ public struct AppBackground: View {
     }
 
     public var body: some View {
-        // V8 (owner, 2026-11-18): a black canvas — colour lives in the cards,
-        // where it has a job. The starfield (`sky`) is kept but no longer drawn.
-        AppTheme.background
+        // V9 (owner, 2026-12-07): a light, misty canvas — a white bloom high up, a breath of lilac low down,
+        // like light falling on a studio wall. Colour still lives in the cards. The starfield (`sky`) is not drawn.
+        MistBackground()
             .ignoresSafeArea()
             .accessibilityHidden(true)
     }
@@ -338,15 +354,16 @@ public extension View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return background {
             ZStack {
-                // V8: the calm AuraCard plate on black (colour is for AuraCards).
-                shape.fill(LinearGradient(colors: AuraTone.calm.base, startPoint: .topLeading, endPoint: .bottomTrailing))
+                // V9: frosted white glass on the mist (colour is for AuraCards).
+                shape.fill(AppTheme.card)
                 if let tint {
-                    shape.fill(LinearGradient(colors: [tint.opacity(0.13), tint.opacity(0)], startPoint: .top, endPoint: .center))
+                    shape.fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0)], startPoint: .top, endPoint: .center))
                 }
             }
+            .shadow(color: Color.black.opacity(0.05), radius: 18, x: 0, y: 10)
         }
         .overlay {
-            shape.strokeBorder(LinearGradient(colors: [(tint ?? .white).opacity(tint == nil ? 0.07 : 0.35), .white.opacity(0.04)],
+            shape.strokeBorder(LinearGradient(colors: [tint.map { $0.opacity(0.5) } ?? AppTheme.glassEdge, AppTheme.glassEdge.opacity(0.3)],
                                               startPoint: .top, endPoint: .bottom), lineWidth: 1)
         }
     }
@@ -354,12 +371,10 @@ public extension View {
     /// A small floating glass capsule (top controls, chips on the hero).
     func glassCapsule() -> some View {
         background {
-            ZStack {
-                Capsule().fill(Color(rgb: 0x0A0B14).opacity(0.8))
-                Capsule().fill(Color.white.opacity(0.03))
-            }
+            Capsule().fill(AppTheme.card)
+                .shadow(color: Color.black.opacity(0.06), radius: 10, x: 0, y: 5)
         }
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1) }
+        .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
     }
 
     /// The standard screen canvas, full-bleed. The status bar gets its own
@@ -433,13 +448,13 @@ public struct PrimaryButtonStyle: ButtonStyle {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .padding(.horizontal, 18)
-                // Starlight: a bright plate with dark type — the one thing on
-                // the screen to press. Violet stays light, never a fill.
-                .foregroundStyle(Color.black)
+                // V9: a charcoal pill with white type ("Next step →" in the reference) — the one thing on
+                // the screen to press; white with dark type on a dark card.
+                .foregroundStyle(AppTheme.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(Capsule().fill(Color.white))
-                .overlay { Capsule().strokeBorder(Color.white.opacity(0.6), lineWidth: 0.5) }
-                .shadow(color: Color.white.opacity(isEnabled ? 0.12 : 0), radius: 14, x: 0, y: 4)
+                .background(Capsule().fill(AppTheme.accent))
+                .overlay { Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5) }
+                .shadow(color: Color.black.opacity(isEnabled ? 0.16 : 0), radius: 14, x: 0, y: 6)
                 .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.3)
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
                 .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
@@ -457,12 +472,12 @@ public struct SecondaryButtonStyle: ButtonStyle {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 18)
-            .foregroundStyle(Color.white)
-            .tint(.white)
+            .foregroundStyle(AppTheme.ink)
+            .tint(AppTheme.ink)
             .frame(maxWidth: .infinity, minHeight: 54)
-            // A dark glass capsule: readable on black and on a coloured card.
-            .background(Color.black.opacity(0.24), in: Capsule())
-            .overlay { Capsule().strokeBorder(Color.white.opacity(0.22), lineWidth: 1) }
+            // V9: a frosted glass capsule, readable on the mist and on a coloured card.
+            .background(AppTheme.glass, in: Capsule())
+            .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             .opacity(configuration.isPressed ? 0.75 : 1)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
@@ -480,8 +495,8 @@ public struct QuietButtonStyle: ButtonStyle {
             .foregroundStyle(AppTheme.ink.opacity(0.88))
             .padding(.horizontal, 16)
             .frame(minHeight: 40)
-            .background(Color.white.opacity(configuration.isPressed ? 0.14 : 0.08), in: Capsule())
-            .overlay { Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1) }
+            .background(AppTheme.glass.opacity(configuration.isPressed ? 0.6 : 1), in: Capsule())
+            .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             .contentShape(Capsule())
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
@@ -694,11 +709,13 @@ public struct CircleIconButton: View {
 
     public var body: some View {
         Button(action: action) {
+            // V9: a round glass button with a thin glyph (the reference's side rail).
             Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 16, weight: .regular))
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 46, height: 46)
-                .background(AppTheme.fill, in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
@@ -713,8 +730,9 @@ public extension View {
     func selectableSurface<S: InsettableShape>(_ selected: Bool, shape: S) -> some View {
         // V8: selected is a bright white edge on a lifted plate — no coloured
         // glow; unselected is the calm dark plate.
-        background(selected ? Color.white.opacity(0.16) : Color.white.opacity(0.05), in: shape)
-            .overlay { shape.strokeBorder(selected ? Color.white.opacity(0.9) : Color.white.opacity(0.08), lineWidth: selected ? 1.5 : 1) }
+        // V9: unselected is frosted glass; selected is the brighter plate with an ink edge.
+        background(selected ? AppTheme.selectedPlate : AppTheme.glass, in: shape)
+            .overlay { shape.strokeBorder(selected ? AppTheme.ink.opacity(0.85) : AppTheme.glassEdge, lineWidth: selected ? 1.5 : 1) }
             .animation(.easeOut(duration: 0.18), value: selected)
     }
 }
@@ -739,7 +757,7 @@ public struct OptionRow: View {
                 Image(systemName: systemImage)
                     .font(.system(size: 20, weight: .semibold))
                     .frame(width: 44, height: 44)
-                    .background(isSelected ? Color.white.opacity(0.18) : AppTheme.fill, in: Circle())
+                    .background(isSelected ? AppTheme.selectedPlate : AppTheme.fill, in: Circle())
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

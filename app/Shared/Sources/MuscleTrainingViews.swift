@@ -123,7 +123,7 @@ struct MuscleTrainingDetailView: View {
             .accessibilityLabel("Close")
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(AppTheme.ink.opacity(0.08))
                     Capsule().fill(AppTheme.ink)
                         .frame(width: proxy.size.width * CGFloat(page + 1) / CGFloat(pages))
                 }
@@ -198,7 +198,7 @@ struct MuscleTrainingDetailView: View {
                         .frame(width: 118, alignment: .leading)
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.06))
+                            Capsule().fill(AppTheme.fill)
                             Capsule().fill(AuraTone.training.mark.opacity(0.35 + 0.6 * relative(stats)))
                                 .frame(width: max(stats.sets > 0 ? 4 : 0, proxy.size.width * relative(stats)))
                         }

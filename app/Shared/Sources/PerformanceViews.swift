@@ -57,7 +57,7 @@ struct PerformanceTile: View {
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
         .background(AuraBackground(.calm, focus: UnitPoint(x: 0.2, y: 0.4), radius: 120))
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.white.opacity(0.07), lineWidth: 1) }
+        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")")
     }
@@ -118,7 +118,7 @@ struct PerformanceDetailSheet: View {
                             }
                             .font(.subheadline)
                             .padding(.vertical, 10)
-                            .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1) }
+                            .overlay(alignment: .bottom) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                         }
                     }
                     Text(record.sourceLine)
@@ -204,8 +204,8 @@ struct AddPerformanceSheet: View {
                                             .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(AppTheme.ink)
                                             .frame(maxWidth: .infinity, minHeight: 38)
-                                            .background(Capsule().fill(unit == option.id ? AuraTone.training.mark.opacity(0.35) : Color.white.opacity(0.05)))
-                                            .overlay { Capsule().strokeBorder(Color.white.opacity(unit == option.id ? 0.3 : 0.1), lineWidth: 1) }
+                                            .background(Capsule().fill(unit == option.id ? AuraTone.training.mark.opacity(0.35) : AppTheme.ink.opacity(0.05)))
+                                            .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(unit == option.id ? 0.3 : 0.1), lineWidth: 1) }
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -221,8 +221,8 @@ struct AddPerformanceSheet: View {
                                             .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(AppTheme.ink)
                                             .frame(maxWidth: .infinity, minHeight: 38)
-                                            .background(Capsule().fill(higherIsBetter == higher ? AuraTone.training.mark.opacity(0.35) : Color.white.opacity(0.05)))
-                                            .overlay { Capsule().strokeBorder(Color.white.opacity(higherIsBetter == higher ? 0.3 : 0.1), lineWidth: 1) }
+                                            .background(Capsule().fill(higherIsBetter == higher ? AuraTone.training.mark.opacity(0.35) : AppTheme.ink.opacity(0.05)))
+                                            .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(higherIsBetter == higher ? 0.3 : 0.1), lineWidth: 1) }
                                     }
                                     .buttonStyle(.plain)
                                 }

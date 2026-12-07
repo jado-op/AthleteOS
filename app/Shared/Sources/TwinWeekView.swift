@@ -121,13 +121,13 @@ struct TwinWeekView: View {
         }
         .background {
             ZStack {
-                Color.black
+                MistBackground()
                 RadialGradient(colors: [AuraTone.training.mark.opacity(0.09), .clear], center: UnitPoint(x: 0.5, y: 0.32),
                                startRadius: 0, endRadius: 260)
             }
             .ignoresSafeArea()
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .sensoryFeedback(Haptics.pick, trigger: selectedGroup)
         .sensoryFeedback(Haptics.pick, trigger: selectedStat)
         .onAppear {
@@ -186,10 +186,10 @@ struct TwinWeekView: View {
                 let isSelected = selectedStat == entry.stat.id
                 let active = selectedStat == nil || isSelected
                 LeaderLine(start: start, end: anchor, progress: drawn)
-                    .stroke(Color.white.opacity(isSelected ? 0.85 : (active ? 0.28 : 0.1)), lineWidth: 0.75)
+                    .stroke(AppTheme.ink.opacity(isSelected ? 0.85 : (active ? 0.28 : 0.1)), lineWidth: 0.75)
                 Circle()
-                    .strokeBorder(Color.white.opacity(active ? 0.8 : 0.2), lineWidth: 1)
-                    .background(Circle().fill(Color.black))
+                    .strokeBorder(AppTheme.ink.opacity(active ? 0.8 : 0.2), lineWidth: 1)
+                    .background(Circle().fill(AppTheme.background))
                     .frame(width: 7, height: 7)
                     .position(anchor)
                     .opacity(Double(drawn))
@@ -289,16 +289,16 @@ struct TwinWeekView: View {
                     Button { turn(to: side) } label: {
                         Text(side == .front ? "Front" : "Back")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(on ? Color.black : AppTheme.ink.opacity(0.8))
+                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
                             .frame(width: 72, height: 30)
-                            .background(on ? Color.white : Color.clear, in: Capsule())
+                            .background(on ? AppTheme.ink : Color.clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             .padding(3)
-            .background(Color.white.opacity(0.08), in: Capsule())
+            .background(AppTheme.ink.opacity(0.08), in: Capsule())
             .animation(.snappy(duration: 0.2), value: facing)
 
             HStack(spacing: 10) {
@@ -401,7 +401,7 @@ struct TwinWeekView: View {
                     .foregroundStyle(AppTheme.ink)
                     .padding(.horizontal, 12)
                     .frame(height: 30)
-                    .overlay { Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1) }
+                    .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(0.18), lineWidth: 1) }
             }
             if let week {
                 HStack(spacing: 0) {
@@ -427,7 +427,7 @@ struct TwinWeekView: View {
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
                         .frame(minHeight: 40)
-                        Rectangle().fill(Color.white.opacity(0.06)).frame(height: 0.5)
+                        Rectangle().fill(AppTheme.hairline).frame(height: 0.5)
                     }
                 }
             } else {
@@ -439,7 +439,7 @@ struct TwinWeekView: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(Color.white.opacity(0.1)).frame(width: 0.5, height: 40)
+        Rectangle().fill(AppTheme.ink.opacity(0.1)).frame(width: 0.5, height: 40)
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
@@ -477,7 +477,7 @@ struct TwinWeekView: View {
             Chart {
                 ForEach(points, id: \.day) { point in
                     BarMark(x: .value("Day", point.day, unit: .day), y: .value(stat.title, point.value), width: .ratio(0.42))
-                        .foregroundStyle(Color.white.opacity(0.85))
+                        .foregroundStyle(AppTheme.ink.opacity(0.85))
                         .cornerRadius(3)
                 }
             }
@@ -489,7 +489,7 @@ struct TwinWeekView: View {
             }
             .chartYAxis {
                 AxisMarks(position: .trailing) { _ in
-                    AxisGridLine().foregroundStyle(Color.white.opacity(0.07))
+                    AxisGridLine().foregroundStyle(AppTheme.ink.opacity(0.07))
                     AxisValueLabel()
                 }
             }

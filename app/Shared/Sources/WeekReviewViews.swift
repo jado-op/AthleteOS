@@ -215,7 +215,7 @@ struct WeekReviewSheet: View {
                 }
             }
             .padding(.vertical, 12)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             if content.done.mobility > 0 {
                 Text("Plus \(countedNoun(content.done.mobility, "mobility session")).")
                     .font(.subheadline)

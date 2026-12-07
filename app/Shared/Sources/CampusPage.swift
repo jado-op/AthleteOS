@@ -116,7 +116,7 @@ struct CampusAsksSection: View {
                         .font(.body)
                         .foregroundStyle(AppTheme.ink)
                         .padding(14)
-                        .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     Button("Save") { answer(question, String(text.prefix(AcademyStore.freeTextLimit))) }
                         .buttonStyle(.primary)
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -131,7 +131,7 @@ struct CampusAsksSection: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 12)
-                                    .background(Color.black.opacity(0.24), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                             }
                             .buttonStyle(.pressable)
                         }

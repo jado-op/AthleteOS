@@ -112,7 +112,7 @@ struct KnowledgeRow: View {
         .padding(.top, 14)
         .padding(.bottom, line.safety ? 14 : 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var footerRow: some View {
@@ -288,7 +288,7 @@ struct LearningRow: View {
             if let fraction {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.08))
+                        Capsule().fill(AppTheme.ink.opacity(0.08))
                         Capsule().fill(AuraTone.mind.mark).frame(width: max(4, geo.size.width * min(1, max(0, fraction))))
                     }
                 }

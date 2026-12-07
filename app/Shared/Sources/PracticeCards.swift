@@ -123,9 +123,9 @@ struct ReminderOfferCard: View {
                 Button { answer(true) } label: {
                     Text("Yes, at \(time)")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color.black)
+                        .foregroundStyle(AppTheme.onAccent)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Color.white, in: Capsule())
+                        .background(AppTheme.ink, in: Capsule())
                 }
                 .buttonStyle(.pressable)
                 Button { answer(false) } label: {
@@ -133,7 +133,7 @@ struct ReminderOfferCard: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Color.white.opacity(0.08), in: Capsule())
+                        .background(AppTheme.ink.opacity(0.08), in: Capsule())
                 }
                 .buttonStyle(.pressable)
             }

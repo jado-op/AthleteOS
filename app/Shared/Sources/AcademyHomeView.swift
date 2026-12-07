@@ -473,7 +473,7 @@ struct AcademyHomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             // One aura per screen, and it is the body's: the hero is the lit sentence, not a card (rework D3).
-            if line.kind == .safety { Color(rgb: 0x0C0C0F) }
+            if line.kind == .safety { AppTheme.tile }
         }
         .clipShape(RoundedRectangle(cornerRadius: line.kind == .safety ? 32 : 0, style: .continuous))
         .overlay {
@@ -511,7 +511,7 @@ struct AcademyHomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
                 .frame(minHeight: 44)
-                .background(Color.white.opacity(0.08), in: Capsule())
+                .background(AppTheme.ink.opacity(0.08), in: Capsule())
         }
         .buttonStyle(.pressable)
     }
@@ -794,7 +794,7 @@ struct AcademyHomeView: View {
                     .frame(maxWidth: .infinity, minHeight: 124)
                     .overlay {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.14), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                            .strokeBorder(AppTheme.ink.opacity(0.14), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
                     }
                 }
                 .buttonStyle(.pressable)
@@ -885,7 +885,7 @@ struct TwinEvidenceChart: View {
                     }
                     ForEach(Array((evidence.comparison ?? []).enumerated()), id: \.offset) { _, point in
                         LineMark(x: .value("Day", point.date), y: .value("Change", point.value), series: .value("Series", "comparison"))
-                            .foregroundStyle(Color.white.opacity(0.7))
+                            .foregroundStyle(AppTheme.ink.opacity(0.7))
                     }
                 }
             }

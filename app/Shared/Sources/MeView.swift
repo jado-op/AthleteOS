@@ -418,7 +418,7 @@ struct MeView: View {
             .font(.system(size: 15, weight: .regular))
             .foregroundStyle(color)
             .frame(width: 32, height: 32)
-            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     private func menuRow(_ title: String, icon: String, tint: Color, detail: String, action: @escaping () -> Void) -> some View {

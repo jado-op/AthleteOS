@@ -34,7 +34,7 @@ struct StudentAthleteApp: App {
                 }
                 .tint(AppTheme.accent)
                 // V5: always the dark, cinematic look.
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 // The system's standard text size and up (V3: calmer type; the
                 // athlete's own larger sizes still work).
                 .dynamicTypeSize(.large ... .accessibility3)

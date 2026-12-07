@@ -76,7 +76,7 @@ struct GymSetupView: View {
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .strokeBorder(Color.white.opacity(focus == .auto ? 0.8 : 0), lineWidth: 2)
+                        .strokeBorder(AppTheme.ink.opacity(focus == .auto ? 0.8 : 0), lineWidth: 2)
                 }
             }
             .buttonStyle(.pressable)
@@ -106,23 +106,23 @@ struct GymSetupView: View {
         return VStack(alignment: .leading, spacing: 8) {
             Image(systemName: option.symbol)
                 .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
-                .foregroundStyle(selected ? Color.black : AppTheme.secondaryText)
+                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
             Spacer(minLength: 0)
             Text(option.title)
                 .font(.headline)
-                .foregroundStyle(selected ? Color.black : AppTheme.ink)
+                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
             Text(warning ?? anchorsLine(option))
                 .font(.caption)
-                .foregroundStyle(selected ? Color.black.opacity(0.65) : (warning == nil ? AppTheme.secondaryText : AppTheme.ink.opacity(0.85)))
+                .foregroundStyle(selected ? AppTheme.onAccent.opacity(0.65) : (warning == nil ? AppTheme.secondaryText : AppTheme.ink.opacity(0.85)))
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .padding(16)
-        .background(selected ? Color.white : Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(selected ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(Color.white.opacity(selected ? 0 : 0.08), lineWidth: 1)
+                .strokeBorder(AppTheme.ink.opacity(selected ? 0 : 0.08), lineWidth: 1)
         }
         .accessibilityElement(children: .combine)
     }
@@ -149,9 +149,9 @@ struct GymSetupView: View {
                             Text(option.title)
                                 .font(.caption.weight(.semibold))
                         }
-                        .foregroundStyle(length == option ? Color.black : AppTheme.ink)
+                        .foregroundStyle(length == option ? AppTheme.onAccent : AppTheme.ink)
                         .frame(maxWidth: .infinity, minHeight: 72)
-                        .background(length == option ? Color.white : Color.white.opacity(0.06),
+                        .background(length == option ? AppTheme.ink : AppTheme.ink.opacity(0.06),
                                     in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     .buttonStyle(.pressable)
@@ -186,7 +186,7 @@ struct GymSetupView: View {
                         let anchor = item.rationale.hasPrefix("Anchor")
                         HStack(spacing: 12) {
                             Circle()
-                                .fill(anchor ? AuraTone.training.mark : Color.white.opacity(0.25))
+                                .fill(anchor ? AuraTone.training.mark : AppTheme.ink.opacity(0.25))
                                 .frame(width: 8, height: 8)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))

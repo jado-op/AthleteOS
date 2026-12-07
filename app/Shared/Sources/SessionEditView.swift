@@ -111,7 +111,7 @@ struct SessionEditSheet: View {
             Stepper("Minutes", value: $minutes, in: 0...max(300, session.minutes), step: 5).labelsHidden()
         }
         .padding(16)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func exercise(_ slug: String, _ indices: [Int]) -> some View {
@@ -127,7 +127,7 @@ struct SessionEditSheet: View {
             }
         }
         .padding(16)
-        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func setRow(_ number: Int, _ index: Int) -> some View {
@@ -185,7 +185,7 @@ struct SessionEditSheet: View {
         }
         .padding(.horizontal, 10)
         .frame(minHeight: 40)
-        .background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func save() {

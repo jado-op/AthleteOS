@@ -71,20 +71,40 @@ public extension View {
 // without a function. Black canvas, white type, one bright action per screen.
 
 /// What a card is about — its colour says it before the words do.
+/// V9 (owner, 2026-12-07, from the reference shots): pastel aura cards on a light mist. Lemon for training (the
+/// run card), lilac-violet for the body (the GCT balance and HRV cards), coral-magenta for the mind (the vertical
+/// oscillation card), slate-to-green for games (the contact-time disc), frosted glass for everything else.
 public enum AuraTone: String, Sendable, CaseIterable {
-    /// Training, workouts, load: ember orange.
+    /// Training, workouts, load: lemon.
     case training
-    /// Body: check-in, readiness, sleep, recovery: deep blue.
+    /// Body: check-in, readiness, sleep, recovery: lilac to violet.
     case body
-    /// Mind and the twin: reflection, Academy, briefings, lessons: magenta.
+    /// Mind and the twin: reflection, Academy, briefings, lessons: coral to magenta.
     case mind
-    /// Competitions and games: sage green.
+    /// Competitions and games: slate blue to green.
     case game
-    /// Everything else: a quiet dark plate.
+    /// Everything else: frosted glass.
     case calm
 
-    /// The card's own gradient, top-leading to bottom-trailing.
+    /// A dark card: its content reads in white (the card sets the dark scheme on it, so every ink token follows).
+    public var isDark: Bool {
+        switch self {
+        case .training, .calm: false
+        case .body, .mind, .game: true
+        }
+    }
+
+    /// The card's own gradient, top to bottom.
     var base: [Color] {
+        #if os(watchOS)
+        // The Watch is on hold and stays dark (V8 colours, white type).
+        return watchBase
+        #else
+        return lightBase
+        #endif
+    }
+
+    private var watchBase: [Color] {
         switch self {
         case .training: [Color(rgb: 0x6E1404), Color(rgb: 0xD9480F), Color(rgb: 0xF97316)]
         case .body: [Color(rgb: 0x081A5C), Color(rgb: 0x1E40AF), Color(rgb: 0x3B6FE0)]
@@ -94,30 +114,98 @@ public enum AuraTone: String, Sendable, CaseIterable {
         }
     }
 
-    /// The aura behind the focal point: brightest in the middle, fading out.
-    var aura: [Color] {
+    private var lightBase: [Color] {
         switch self {
-        case .training: [Color(rgb: 0xFFB45C).opacity(0.85), Color(rgb: 0xFF7A1A).opacity(0.35), .clear]
-        case .body: [Color(rgb: 0x9CC3FF).opacity(0.75), Color(rgb: 0x4F7DFF).opacity(0.3), .clear]
-        case .mind: [Color(rgb: 0xFF8AC8).opacity(0.7), Color(rgb: 0xE11D74).opacity(0.35), .clear]
-        case .game: [Color(rgb: 0xD9F99D).opacity(0.6), Color(rgb: 0x84CC16).opacity(0.22), .clear]
-        case .calm: [Color.white.opacity(0.05), .clear]
+        case .training: [Color(rgb: 0xE9E6B8), Color(rgb: 0xF5F08C), Color(rgb: 0xF7F2C6), Color(rgb: 0xEEDDE3)]
+        case .body: [Color(rgb: 0x77738F), Color(rgb: 0x7E6DCB), Color(rgb: 0x5C4BC4)]
+        case .mind: [Color(rgb: 0xD9693D), Color(rgb: 0xC94B86), Color(rgb: 0x9C3FB8)]
+        case .game: [Color(rgb: 0x34506A), Color(rgb: 0x2D5E57), Color(rgb: 0x2F8A5C)]
+        case .calm: [Color.white.opacity(0.7), Color.white.opacity(0.52)]
         }
     }
 
-    /// The colour used for a small mark (a dot, a bar) of this kind on black.
+    /// The aura behind the focal point: a bright, soft bloom, fading out.
+    var aura: [Color] {
+        #if os(watchOS)
+        if self == .training { return [Color(rgb: 0xFFB45C).opacity(0.85), Color(rgb: 0xFF7A1A).opacity(0.35), .clear] }
+        #endif
+        switch self {
+        case .training: [Color(rgb: 0xFBF77A).opacity(0.95), Color(rgb: 0xF6F08A).opacity(0.4), .clear]
+        case .body: [Color(rgb: 0xD9CCFF).opacity(0.55), Color(rgb: 0x9B8CF0).opacity(0.25), .clear]
+        case .mind: [Color(rgb: 0xFFB08A).opacity(0.6), Color(rgb: 0xF472B6).opacity(0.25), .clear]
+        case .game: [Color(rgb: 0x86EFAC).opacity(0.55), Color(rgb: 0x4ADE80).opacity(0.2), .clear]
+        case .calm: [Color.white.opacity(0.6), .clear]
+        }
+    }
+
+    /// The smoky edge at the top of a card (the reference's dark haze over the lemon card).
+    var haze: Color {
+        switch self {
+        case .training: Color(rgb: 0x5E5A52).opacity(0.42)
+        case .body: Color(rgb: 0x3C3A33).opacity(0.35)
+        case .mind: Color(rgb: 0x5A2A1A).opacity(0.25)
+        case .game: Color(rgb: 0x1B2433).opacity(0.35)
+        case .calm: .clear
+        }
+    }
+
+    /// The colour of a small mark (a dot, a line) of this kind — on the canvas, and on a dark card.
     public var mark: Color {
         switch self {
-        case .training: Color(rgb: 0xFB7A35)
-        case .body: Color(rgb: 0x6E9BFF)
-        case .mind: Color(rgb: 0xE879C0)
-        case .game: Color(rgb: 0xA3D9A5)
-        case .calm: Color.white.opacity(0.6)
+        case .training: Color.dynamic(light: 0xC9A70A, dark: 0xF2EC6B)
+        case .body: Color.dynamic(light: 0x6A58D6, dark: 0xCFC6FF)
+        case .mind: Color.dynamic(light: 0xC9468A, dark: 0xFFB3DA)
+        case .game: Color.dynamic(light: 0x1F9D55, dark: 0x86EFAC)
+        case .calm: AppTheme.secondaryText
         }
     }
 }
 
-/// The card background: the tone's gradient with the aura on the focal point.
+/// The light canvas (V9): a pale lilac-grey with a white bloom high up and a breath of lilac low down.
+public struct MistBackground: View {
+    public init() {}
+
+    public var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width, h = proxy.size.height
+            ZStack {
+                AppTheme.background
+                RadialGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0)], center: UnitPoint(x: 0.5, y: 0.08),
+                               startRadius: 0, endRadius: max(w, 1) * 0.95)
+                RadialGradient(colors: [Color(rgb: 0xD8D0F0).opacity(0.55), .clear], center: UnitPoint(x: 0.1, y: 0.92),
+                               startRadius: 0, endRadius: max(w, 1) * 0.9)
+                RadialGradient(colors: [Color(rgb: 0xF3EFD2).opacity(0.5), .clear], center: UnitPoint(x: 0.95, y: 0.55),
+                               startRadius: 0, endRadius: max(w, 1) * 0.6)
+            }
+            .frame(width: w, height: h)
+        }
+    }
+}
+
+/// Film grain over a card, drawn once: the reference cards have a fine, soft noise.
+struct GrainOverlay: View {
+    var body: some View {
+        Canvas { context, size in
+            var state: UInt64 = 0x9E3779B97F4A7C15
+            func next() -> Double {
+                state = state &* 6364136223846793005 &+ 1442695040888963407
+                return Double(state >> 33) / Double(UInt32.max >> 1)
+            }
+            let count = Int(min(1400, size.width * size.height / 70))
+            for _ in 0..<count {
+                let x = next() * size.width, y = next() * size.height
+                let light = next() > 0.5
+                context.fill(Path(CGRect(x: x, y: y, width: 1, height: 1)),
+                             with: .color(light ? Color.white.opacity(0.18) : Color.black.opacity(0.07)))
+            }
+        }
+        .drawingGroup()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The card background: the tone's gradient, the haze along the top, the aura on the focal point, fine grain.
 public struct AuraBackground: View {
     let tone: AuraTone
     let focus: UnitPoint
@@ -131,14 +219,25 @@ public struct AuraBackground: View {
 
     public var body: some View {
         ZStack {
-            LinearGradient(colors: tone.base, startPoint: .topLeading, endPoint: .bottomTrailing)
+            #if os(iOS)
+            if tone == .calm {
+                Rectangle().fill(.ultraThinMaterial)
+            }
+            #endif
+            LinearGradient(colors: tone.base, startPoint: .top, endPoint: .bottom)
             RadialGradient(colors: tone.aura, center: focus, startRadius: 0, endRadius: radius)
+            LinearGradient(stops: [.init(color: tone.haze, location: 0), .init(color: .clear, location: 0.32)],
+                           startPoint: .top, endPoint: .bottom)
+            if tone != .calm {
+                GrainOverlay()
+            }
         }
         .accessibilityHidden(true)
     }
 }
 
-/// A coloured card: one job, one focal point, tap for more.
+/// A coloured card: one job, one focal point, tap for more. A dark tone sets the dark scheme on its content, so
+/// every ink token reads white on it; a light tone keeps the canvas's dark ink.
 public struct AuraCard<Content: View>: View {
     let tone: AuraTone
     let focus: UnitPoint
@@ -159,12 +258,15 @@ public struct AuraCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity)
+            .environment(\.colorScheme, tone.isDark ? .dark : .light)
             .background(AuraBackground(tone, focus: focus, radius: radius))
-            .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 32, style: .continuous)
-                    .strokeBorder(Color.white.opacity(tone == .calm ? 0.06 : 0.12), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 34, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [Color.white.opacity(tone.isDark ? 0.35 : 0.9), Color.white.opacity(0.08)],
+                                                 startPoint: .top, endPoint: .bottom), lineWidth: 1)
             }
+            .shadow(color: Color.black.opacity(tone == .calm ? 0.05 : 0.1), radius: 22, x: 0, y: 12)
     }
 }
 
@@ -187,7 +289,7 @@ public struct Headline: View {
 
     public var body: some View {
         text
-            .scaledFont(size: size, weight: .semibold, relativeTo: .largeTitle)
+            .scaledFont(size: size, weight: .regular, relativeTo: .largeTitle)
             .tracking(-0.7)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -223,7 +325,7 @@ public struct BigFigure: View {
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(value)
-                .font(.system(size: size, weight: .light))
+                .font(.system(size: size, weight: size >= 48 ? .thin : .light))
                 .monospacedDigit()
                 .tracking(-1.5)
                 .foregroundStyle(AppTheme.ink)
@@ -232,7 +334,7 @@ public struct BigFigure: View {
                 .minimumScaleFactor(0.5)
             if !unit.isEmpty {
                 Text(unit)
-                    .font(.system(size: max(15, size * 0.24), weight: .semibold))
+                    .font(.system(size: max(15, size * 0.24), weight: .regular))
                     .foregroundStyle(AppTheme.ink.opacity(0.7))
             }
         }
@@ -253,7 +355,7 @@ public struct SectionLabel<Trailing: View>: View {
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .scaledFont(size: 24, weight: .semibold, relativeTo: .title2)
+                .scaledFont(size: 24, weight: .medium, relativeTo: .title2)
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -342,7 +444,7 @@ public struct QuestionStep<Content: View>: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(question)
-                            .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
+                            .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                             .tracking(-0.7)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
@@ -395,10 +497,10 @@ public struct RingTimer: View {
         let lineWidth = max(8, size * 0.055)
         ZStack {
             Circle()
-                .stroke(Color.white.opacity(0.16), lineWidth: lineWidth)
+                .stroke(AppTheme.ink.opacity(0.14), lineWidth: lineWidth)
             Circle()
                 .trim(from: 0, to: max(0, min(1, progress)))
-                .stroke(Color.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(AppTheme.ink, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(countdown ? .linear(duration: 1) : .easeOut(duration: 0.5), value: progress)
             VStack(spacing: 2) {
@@ -430,12 +532,12 @@ struct PillTabBar: View {
                     withAnimation(Motion.reduced ? nil : .snappy(duration: 0.3)) { selection = item.tab }
                 } label: {
                     Image(systemName: item.symbol)
-                        .font(.system(size: 19, weight: .semibold))
-                        .foregroundStyle(selected ? Color.black : Color.white.opacity(0.62))
+                        .font(.system(size: 19, weight: .regular))
+                        .foregroundStyle(selected ? Color.white : Color(rgb: 0x1A1820).opacity(0.55))
                         .frame(width: 58, height: 52)
                         .background {
                             if selected {
-                                Capsule().fill(Color.white).matchedGeometryEffect(id: "selected", in: pill)
+                                Capsule().fill(Color(rgb: 0x1C1B22)).matchedGeometryEffect(id: "selected", in: pill)
                             }
                         }
                         .contentShape(Capsule())
@@ -446,9 +548,16 @@ struct PillTabBar: View {
             }
         }
         .padding(6)
-        .background(Capsule().fill(Color(rgb: 0x141417).opacity(0.94)))
-        .overlay { Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 1) }
-        .shadow(color: .black.opacity(0.5), radius: 18, x: 0, y: 8)
+        // V9: a frosted glass pill on the mist; the open tab a charcoal capsule (the reference's glass rail).
+        .background {
+            ZStack {
+                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(Color.white.opacity(0.55))
+            }
+        }
+        .overlay { Capsule().strokeBorder(Color.white.opacity(0.9), lineWidth: 1) }
+        .shadow(color: .black.opacity(0.12), radius: 20, x: 0, y: 10)
+        .environment(\.colorScheme, .light)
         .modifier(TabTick(selection: selection))
     }
 }

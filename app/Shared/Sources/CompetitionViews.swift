@@ -435,7 +435,7 @@ struct CompetitionHubView: View {
                             .foregroundStyle(AppTheme.ink)
                         if let rating = CompetitionStore.rating(for: result.id) { HStack(spacing: 6) {
                             ForEach(1...5, id: \.self) { n in
-                                Circle().fill(n <= rating ? AppTheme.brightRed : Color.white.opacity(0.12)).frame(width: 8, height: 8)
+                                Circle().fill(n <= rating ? AppTheme.brightRed : AppTheme.ink.opacity(0.12)).frame(width: 8, height: 8)
                             }
                             Text("how you played").font(.caption).foregroundStyle(AppTheme.secondaryText)
                         } }
@@ -648,12 +648,12 @@ struct AddGameForm: View {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(1)
-                .foregroundStyle(on ? Color(rgb: 0x0B0B14) : AppTheme.ink)
+                .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
                 .frame(maxWidth: .infinity)
-                .background(Capsule().fill(on ? AppTheme.accent : Color.white.opacity(0.04)))
-                .overlay { Capsule().strokeBorder(Color.white.opacity(on ? 0 : 0.12), lineWidth: 1) }
+                .background(Capsule().fill(on ? AppTheme.accent : AppTheme.ink.opacity(0.04)))
+                .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(on ? 0 : 0.12), lineWidth: 1) }
         }
         .buttonStyle(.pressable)
     }
@@ -737,10 +737,10 @@ struct CompetitionResultForm: View {
                                 Button { rating = n } label: {
                                     Text("\(n)")
                                         .font(.telemetry(16, weight: .medium))
-                                        .foregroundStyle(n == rating ? Color(rgb: 0x0B0B14) : AppTheme.ink)
+                                        .foregroundStyle(n == rating ? AppTheme.onAccent : AppTheme.ink)
                                         .frame(width: 44, height: 44)
-                                        .background(Circle().fill(n == rating ? AppTheme.accent : Color.white.opacity(0.05)))
-                                        .overlay { Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 1) }
+                                        .background(Circle().fill(n == rating ? AppTheme.accent : AppTheme.ink.opacity(0.05)))
+                                        .overlay { Circle().strokeBorder(AppTheme.ink.opacity(0.12), lineWidth: 1) }
                                 }
                                 .buttonStyle(.pressable)
                             }
@@ -872,12 +872,12 @@ struct CompetitionResultForm: View {
         Button(action: action) {
             Text(title)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(on ? Color(rgb: 0x0B0B14) : AppTheme.ink)
+                .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
                 .frame(maxWidth: .infinity)
-                .background(Capsule().fill(on ? AppTheme.accent : Color.white.opacity(0.04)))
-                .overlay { Capsule().strokeBorder(Color.white.opacity(on ? 0 : 0.12), lineWidth: 1) }
+                .background(Capsule().fill(on ? AppTheme.accent : AppTheme.ink.opacity(0.04)))
+                .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(on ? 0 : 0.12), lineWidth: 1) }
         }
         .buttonStyle(.pressable)
     }

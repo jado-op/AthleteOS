@@ -682,11 +682,11 @@ struct WorkoutTabView: View {
             .frame(minHeight: 140, alignment: .topLeading)
             .padding(16)
             // Unslop (2026-12-01): today's card above carries the ember; today's tile is one surface step up.
-            .background(Color.white.opacity(isToday ? 0.10 : 0.05))
+            .background(AppTheme.ink.opacity(isToday ? 0.10 : 0.05))
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(Color.white.opacity(isToday ? 0.16 : 0.06), lineWidth: 1)
+                    .strokeBorder(AppTheme.ink.opacity(isToday ? 0.16 : 0.06), lineWidth: 1)
             }
             .opacity(isPast ? 0.7 : 1)
         }
@@ -821,7 +821,7 @@ struct WorkoutTabView: View {
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
+                .strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1)
         }
         .opacity(session == nil ? 0.5 : 1)
         .accessibilityElement(children: .combine)

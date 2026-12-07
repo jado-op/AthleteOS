@@ -817,26 +817,26 @@ struct ScaleList: View {
                 let isSelected = option == selected
                 Button { pick(option) } label: {
                     HStack(spacing: 14) {
-                        LevelBars(level: index + 1, of: options.count, lit: isSelected ? Color.black : tone.mark)
+                        LevelBars(level: index + 1, of: options.count, lit: isSelected ? AppTheme.onAccent : tone.mark)
                         Text(option.title)
                             .font(.title3.weight(.semibold))
-                            .foregroundStyle(isSelected ? Color.black : AppTheme.ink)
+                            .foregroundStyle(isSelected ? AppTheme.onAccent : AppTheme.ink)
                         Spacer(minLength: 8)
                         if option == usual {
                             Text("your usual")
                                 .font(.footnote)
-                                .foregroundStyle(isSelected ? Color.black.opacity(0.6) : AppTheme.secondaryText)
+                                .foregroundStyle(isSelected ? AppTheme.onAccent.opacity(0.6) : AppTheme.secondaryText)
                         }
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: 60)
                     .background {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(isSelected ? Color.white : Color.white.opacity(0.07))
+                            .fill(isSelected ? AppTheme.ink : AppTheme.ink.opacity(0.07))
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .strokeBorder(Color.white.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
+                            .strokeBorder(AppTheme.ink.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
                     }
                     .animation(.easeOut(duration: 0.15), value: isSelected)
                 }

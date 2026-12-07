@@ -272,10 +272,10 @@ struct ScheduleSheet: View {
                                     } label: {
                                         Text(kind.name)
                                             .font(.subheadline.weight(on ? .semibold : .regular))
-                                            .foregroundStyle(on ? Color.black : AppTheme.ink)
+                                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                                             .padding(.horizontal, 12)
                                             .frame(minHeight: 36)
-                                            .background(on ? Color.white : Color.white.opacity(0.06), in: Capsule())
+                                            .background(on ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: Capsule())
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("\(symbols[weekday - 1]): \(kind.name)")

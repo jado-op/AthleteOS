@@ -86,7 +86,7 @@ struct WeekBendView: View {
             }
             .frame(width: 44)
             Capsule()
-                .fill(main.map { ProgressColors.color($0.kind) } ?? Color.white.opacity(0.15))
+                .fill(main.map { ProgressColors.color($0.kind) } ?? AppTheme.ink.opacity(0.15))
                 .frame(width: 5)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 4) {
@@ -116,11 +116,11 @@ struct WeekBendView: View {
         .padding(.vertical, 12)
         .padding(.horizontal, 14)
         .frame(minHeight: 64)
-        .background(change != nil ? AuraTone.training.mark.opacity(0.10) : Color.white.opacity(0.04),
+        .background(change != nil ? AuraTone.training.mark.opacity(0.10) : AppTheme.ink.opacity(0.04),
                     in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(change != nil ? AuraTone.training.mark.opacity(0.5) : Color.white.opacity(0.06), lineWidth: 1)
+                .strokeBorder(change != nil ? AuraTone.training.mark.opacity(0.5) : AppTheme.ink.opacity(0.06), lineWidth: 1)
         }
         .opacity(calendar.startOfDay(for: day.date) < calendar.startOfDay(for: .now) ? 0.45 : 1)
         .accessibilityElement(children: .combine)

@@ -128,7 +128,7 @@ struct IntakeInterviewView: View {
             .accessibilityLabel(editing ? "Close" : "Close — your answers so far are kept")
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(AppTheme.ink.opacity(0.08))
                     Capsule().fill(AppTheme.ink)
                         .frame(width: proxy.size.width * progress)
                 }
@@ -248,7 +248,7 @@ struct IntakeInterviewView: View {
                     .glassSurface(cornerRadius: 16)
                     .overlay {
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(picked ? AuraTone.mind.mark.opacity(0.85) : Color.white.opacity(0.08), lineWidth: 1)
+                            .strokeBorder(picked ? AuraTone.mind.mark.opacity(0.85) : AppTheme.ink.opacity(0.08), lineWidth: 1)
                     }
                     .contentShape(Rectangle())
                 }

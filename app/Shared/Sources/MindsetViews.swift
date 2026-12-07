@@ -397,10 +397,10 @@ struct ReflectionSheet: View {
                     Button { practiceKindName = kind.name } label: {
                         Text(kind.name)
                             .font(.subheadline.weight(on ? .semibold : .regular))
-                            .foregroundStyle(on ? Color.black : AppTheme.ink)
+                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                             .padding(.horizontal, 16)
                             .frame(minHeight: 40)
-                            .background(on ? Color.white : Color.white.opacity(0.06), in: Capsule())
+                            .background(on ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -460,7 +460,7 @@ struct ReflectionSheet: View {
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(Color.white.opacity(0.08)))
+                .background(Circle().fill(AppTheme.ink.opacity(0.08)))
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(change > 0 ? "15 minutes longer" : "15 minutes shorter")
@@ -775,7 +775,7 @@ struct BreathingView: View {
                                 .scaleEffect(scale)
                             Text(phase.label)
                                 .font(.title.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.center)
                                 .padding(40)
                         }

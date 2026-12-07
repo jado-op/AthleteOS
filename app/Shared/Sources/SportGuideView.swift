@@ -343,7 +343,7 @@ struct SportGuideView: View {
             HStack(spacing: 12) {
                 Image(systemName: done ? "checkmark.seal.fill" : "questionmark.bubble.fill")
                     .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppTheme.ink)
                     .frame(width: 52, height: 52)
                     .background(done ? Duo.gold : AuraTone.mind.mark, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {

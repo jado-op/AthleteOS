@@ -259,12 +259,13 @@ struct SportsManagerSheet: View {
             }
         }
         .padding(16)
+        .environment(\.colorScheme, isActive ? .dark : .light)
         // V8: the active sport on the games (green) card; the others quiet plates.
         .background(AuraBackground(isActive ? .game : .calm, focus: UnitPoint(x: 0.15, y: 0.3), radius: 180))
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                .strokeBorder(Color.white.opacity(isActive ? 0.12 : 0.07), lineWidth: 1)
+                .strokeBorder(AppTheme.ink.opacity(isActive ? 0.12 : 0.07), lineWidth: 1)
         }
     }
 

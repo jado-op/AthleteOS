@@ -525,7 +525,7 @@ struct SkillBlockView: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
-                                .background(Color.white.opacity(0.16), in: Capsule())
+                                .background(AppTheme.ink.opacity(0.16), in: Capsule())
                         }
                     }
                 }

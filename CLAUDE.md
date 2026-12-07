@@ -323,6 +323,23 @@ Reading files, CI logs or the GitHub API needs no lock.
   Coach notes: free coaches one private note per athlete a week, Pro unlimited (owner, 2026-10-10;
   enforced server-side from `proUntil`).
 
+## Design (V9, owner 2026-12-07 — supersedes V8 where they differ; `docs/DESIGN-V9.md`)
+- From the owner's 14 reference shots ("redesign the whole app after these pictures"; the twin "in the exact same style"
+  as the dotted footprints): a **light misty canvas** (`MistBackground`), dark ink, pastel aura cards — training lemon
+  (light card, dark ink), body lilac→violet, mind coral→magenta, games slate→green (dark cards, white ink), calm frosted
+  glass — with a smoky top haze and fine grain; thin big numbers, small units; glass for everything pressable, a charcoal
+  primary pill; one accent, the lemon spark (`AppTheme.spark`), only for a lit point.
+- **Ink tokens are dynamic** (`Color.dynamic(light:dark:)`): the app runs light; a dark card sets the dark scheme on its
+  content (`AuraCard`, or `.environment(\.colorScheme, .dark)` on a custom dark surface) so the same token reads white
+  there. Never `Color.white`/`.black` for text, lines or fills (exceptions: glass edges, the jump-test camera overlay,
+  the printable report, QR codes). Quiet tiles = `AppTheme.tile`, glass = `AppTheme.glass`/`glassEdge`.
+- **Dot language** (`DesignV9.swift`): the body is a halftone (`HalftoneAnatomy`/`HalftoneFigure`, drawn by
+  `TrainingBodyView` everywhere — heat = dot size and strength, hardest work in the spark), glass pucks (`GlassPuck`) on
+  points that matter, dotted guides with end nodes (`DottedPath`/`DottedGuide`). The twin stage is the footprint card:
+  lilac aura card, halftone body, dotted crosshair, readings pinned by dotted guides to pucks; the three boxes are small
+  aura tiles in their area's tone. The Watch stays dark with its V8 card colours.
+- Where V8 below says black canvas, white type, white primary button or "one aura per screen", V9 wins.
+
 ## Design (V8, owner 2026-11-18 — supersedes V7 and V5 where they differ)
 - Reference: big, short sentences with impact that carry the whole message, tap to dig
   deeper (`Headline`: key words white, connecting words dimmed, inline SF Symbols);

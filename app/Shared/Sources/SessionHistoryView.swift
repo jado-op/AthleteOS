@@ -257,7 +257,7 @@ struct EditPencil: View {
                 .font(.body)
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .frame(width: 44, height: 44)
-                .background(Color.white.opacity(0.07), in: Circle())
+                .background(AppTheme.tile, in: Circle())
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("Edit this workout")
