@@ -2201,14 +2201,13 @@ struct SessionPreviewSheet: View {
     /// Starts the workout as shown (with the athlete's edits, when they made any).
     let onStart: (GeneratedSession) -> Void
     /// Offered when the workout can be changed / shared. Without it the exercises are edited right here
-    /// (owner, 2026-12-08: "edit the individual exercises in an ATHLE workout… a Pro feature"): the edit
-    /// counts for this start.
+    /// (owner, 2026-12-08: "edit the individual exercises in an ATHLE workout"): the edit
+    /// counts for this start. Free (owner, 2026-12-08: "free, forever").
     var onEdit: (() -> Void)? = nil
     var onShare: (() -> Void)? = nil
     @State private var session: GeneratedSession
     @State private var detailItem: CatalogueItem?
     @State private var editingDraft: CustomWorkout?
-    @State private var showingEditorPaywall = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.workoutContext) private var context
 
@@ -2221,9 +2220,8 @@ struct SessionPreviewSheet: View {
         self.onStart = onStart
     }
 
-    /// Editing an ATHLE workout's exercises is Pro.
+    /// Editing a workout's exercises is free, for good (owner, 2026-12-08).
     private func edit() {
-        guard ProAccess.isPro else { showingEditorPaywall = true; return }
         if let onEdit { onEdit() } else { editingDraft = CustomWorkout(session: session) }
     }
 
@@ -2277,7 +2275,6 @@ struct SessionPreviewSheet: View {
                                             rationale: "You changed this workout.")
                 }
             }
-            .proFeature(isPresented: $showingEditorPaywall, athlete: context?.athlete, feature: .workoutEditor)
         }
     }
 

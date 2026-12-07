@@ -210,9 +210,9 @@ struct WorkoutTabView: View {
                 )
             }
             .sheet(item: $editing) { target in
-                // Plan workouts: editing is Pro (owner, 2026-12-08; the preview checks before opening). Own workouts: all of it.
+                // Editing any workout is free, for good (owner, 2026-12-08).
                 WorkoutEditorView(heading: target.heading, workout: target.workout, sportSlug: athlete.activeSport?.sportSlug,
-                                  fullAccess: target.slot == nil || ProAccess.isPro,
+                                  fullAccess: true,
                                   onReset: resetAction(for: target)) { saved in
                     save(saved, for: target)
                 }

@@ -114,7 +114,7 @@ export const home = {
 <section class="band tight"><div class="narrow">
   <div class="head reveal">${say('m', '<b>Good to know.</b>')}</div>
   ${faq([
-    ['Is ATHLE free?', 'Yes. The check-in, your plan, every workout, logging, safety, three new Campus lessons a day, sport guides and teams are free. The Academy is free during the beta. <a href="/pricing/">ATHLE Pro</a> adds the workout editor, unlimited lessons, your whole history and more.'],
+    ['Is ATHLE free?', 'Yes. The check-in, your plan, every workout, logging, safety, three new Campus lessons a day, sport guides, teams, the Academy and changing any workout are free. <a href="/pricing/">ATHLE Pro</a> adds your own shareable workouts, unlimited lessons, your whole history and more.'],
     ['Who is it for?', 'Middle school, high school and college athletes from 13 up, in any of 60 sports, with a full gym or nothing but a park.'],
     ['Which watches work?', 'Any watch or band that writes to Apple Health: Apple Watch, Garmin, Polar, Suunto, Fitbit, Oura, WHOOP and others. ATHLE reads Health; it never sends that data to a server.'],
     ['Does it replace my coach?', 'No. It works with your coach and fills the gap between practices. If you join your coach\'s team, you see exactly what they will see before you say yes.'],
@@ -428,13 +428,13 @@ export const pricing = {
     <div class="tile plan reveal">
       <h3>Free</h3><p class="muted">Everything you need every day.</p>
       <div class="price"><b class="num">$0</b></div><p class="note">Forever</p>
-      ${list(['Check-in and the daily plan', 'Every kind of workout and logging', 'Apple Health from any watch', '3 new Campus lessons a day', 'The Academy (free in the beta)', 'Sport guides, competitions and teams', 'Safety and the parent summary'])}
+      ${list(['Check-in and the daily plan', 'Every kind of workout and logging', 'Apple Health from any watch', '3 new Campus lessons a day', 'The Academy, your digital twin', 'Sport guides, competitions and teams', 'Safety and the parent summary'])}
       ${appStoreButton()}
     </div>
     <div class="tile plan selected reveal">
       <h3>Pro Monthly</h3><p class="muted">Everything, month to month.</p>
       <div class="price"><b class="num">$2.99</b><small>/ month</small></div><p class="note">New subscribers: $0.99/month for the first 3 months</p>
-      ${list(['Everything in Free', 'Change every exercise, set and rep', 'As many own workouts as you like, shareable', 'Unlimited lessons and skill plans', 'Your whole history and every trend', 'Every team, club and school calendar'])}
+      ${list(['Everything in Free', 'As many own workouts as you like, shareable', 'Unlimited lessons and skill plans', 'Your whole history and every trend', 'Every team, club and school calendar'])}
       <a class="btn primary" href="${APP_STORE}" rel="noopener">Start in the app <span class="arrow">→</span></a>
     </div>
     <div class="tile plan reveal">
@@ -454,15 +454,14 @@ export const pricing = {
     <tbody>
       ${row('Morning check-in and the daily plan', 1, 1)}
       ${row('After practice, gym and mobility workouts', 1, 1)}
-      ${row('Swap exercises, edit the week', 1, 1)}
+      ${row('Change every exercise, set and rep; edit the week', 1, 1)}
       ${row('Logging, Apple Health, the live workout', 1, 1)}
       ${row('One team or school calendar', 1, 1)}
       ${row('Campus: 3 new lessons a day, review always', 1, 1)}
-      ${row('Academy: the digital twin (free in the beta)', 1, 1)}
+      ${row('Academy: the digital twin', 1, 1)}
       ${row('Sport guides, competitions and teams', 1, 1)}
       ${row('Safety Center and the parent summary', 1, 1)}
       ${row('Coach readiness board and athletic-trainer log', 1, 1)}
-      ${row('Change every exercise, set and rep', 0, 1)}
       ${row('Build, keep and share your own workouts', 0, 1)}
       ${row('Unlimited lessons and skill plans', 0, 1)}
       ${row('Your whole history, every trend and exercise chart', 0, 1)}
