@@ -38,7 +38,7 @@ struct GymSetupView: View {
             .scrollIndicators(.hidden)
             .safeAreaInset(edge: .bottom) { startBar }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
             .onAppear(perform: load)
             .onChange(of: focus) { _, _ in rebuild() }
             .onChange(of: length) { _, _ in rebuild() }

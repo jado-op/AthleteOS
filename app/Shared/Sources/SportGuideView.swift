@@ -70,9 +70,7 @@ struct SportGuideView: View {
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
             .sheet(item: $detailItem) { item in
                 NavigationStack { ItemDetailView(item: item, closes: true) }

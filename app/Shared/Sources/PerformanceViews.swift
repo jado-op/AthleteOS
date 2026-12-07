@@ -163,7 +163,7 @@ struct PerformanceDetailSheet: View {
             }
             .appScreen()
             .navigationTitle(record.name)
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(record.name, onClose: { dismiss() })
             .sheet(isPresented: $addingResult, onDismiss: { dismiss() }) {
                 AddPerformanceSheet(fixedName: record.name, fixedUnit: record.unit, fixedHigherIsBetter: record.higherIsBetter)
             }
@@ -253,7 +253,7 @@ struct AddPerformanceSheet: View {
             }
             .appScreen()
             .navigationTitle(fixedName ?? "Add a performance")
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(fixedName ?? "Add a performance", onClose: { dismiss() })
         }
     }
 

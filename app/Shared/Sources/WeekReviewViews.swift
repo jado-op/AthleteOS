@@ -173,7 +173,7 @@ struct WeekReviewSheet: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
         }
         .presentationDetents([.large])
     }

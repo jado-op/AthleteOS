@@ -53,9 +53,7 @@ struct BenchmarksView: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .sheet(item: $running, onDismiss: { results = BenchmarkStore.results }) { test in
                 BenchmarkRunView(test: test)
             }
@@ -320,9 +318,7 @@ struct BenchmarkHistoryView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .task {
                 results = BenchmarkStore.results.filter { $0.testID == test.id }
                 goal = BenchmarkGoals.goal(for: test.id)
@@ -428,9 +424,7 @@ struct BenchmarkRunView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 

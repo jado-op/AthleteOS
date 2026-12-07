@@ -170,7 +170,7 @@ struct MentalSkillsView: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
             .sheet(item: $open, onDismiss: { revision += 1 }) { skill in
                 MentalSkillSheet(skill: skill)
             }
@@ -250,7 +250,7 @@ struct MentalSkillSheet: View {
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 }
@@ -307,7 +307,7 @@ struct ConversationDraftsView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 }

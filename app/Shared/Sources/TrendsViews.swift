@@ -62,9 +62,7 @@ struct TrendsSheet: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 

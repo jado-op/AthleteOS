@@ -412,9 +412,7 @@ struct HelpCenterView: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .fullScreenCover(isPresented: $showingTour) {
                 AppTourView { showingTour = false }
             }

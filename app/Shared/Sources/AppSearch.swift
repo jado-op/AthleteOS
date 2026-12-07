@@ -263,9 +263,7 @@ struct AppSearchSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .onAppear { focused = true }
         }
     }

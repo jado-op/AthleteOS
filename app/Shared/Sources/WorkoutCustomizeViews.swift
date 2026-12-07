@@ -142,9 +142,8 @@ struct WorkoutEditorView: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem(enabled: !draft.items.isEmpty) {
+            .sheetBar(heading, onClose: { dismiss() }) {
+                ConfirmCircleButton(enabled: !draft.items.isEmpty) {
                     var saved = draft
                     saved.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "My workout" : draft.title
                     onSave(saved)
@@ -291,9 +290,8 @@ struct DoseEditorSheet: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem {
+            .sheetBar(name, onClose: { dismiss() }) {
+                ConfirmCircleButton {
                     onDone(item)
                     dismiss()
                 }
@@ -463,9 +461,8 @@ struct PlanSettingsSheet: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem(enabled: !(chooseDays && settings.weekdays.isEmpty)) {
+            .sheetBar(onClose: { dismiss() }) {
+                ConfirmCircleButton(enabled: !(chooseDays && settings.weekdays.isEmpty)) {
                     var saved = settings
                     if !chooseDays { saved.weekdays = [] } else { saved.sessionsPerWeek = nil }
                     PlanCustomizationStore.setSettings(saved)
@@ -549,9 +546,7 @@ struct ShareWorkoutSheet: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .onAppear { code = workout.shareCode }
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .shareWorkouts)
         }
@@ -629,9 +624,7 @@ struct SharedWorkoutSheet: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .task {
                 catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
                 if let initialCode, shared == nil {

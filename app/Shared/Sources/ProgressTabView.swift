@@ -220,7 +220,7 @@ struct ProgressTabView: View {
             .appScreen(.hero)
             .navigationTitle("Training calendar")
             .navigationBarTitleDisplayModeInline()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar("Training calendar", onClose: { dismiss() })
             .onAppear {
                 revision += 1
                 if IntentRoute.take([.logPractice]) != nil { loggingPractice = DayBox(date: .now) }
@@ -670,7 +670,7 @@ struct DayDetailSheet: View {
                 .padding(.vertical, Space.l)
             }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
         }
         .presentationDetents([.medium, .large])
     }

@@ -2178,9 +2178,7 @@ struct SessionPreviewSheet: View {
             .appScreen()
             .navigationTitle(session.title)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(session.title, onClose: { dismiss() })
             .sheet(item: $detailItem) { item in
                 NavigationStack { ItemDetailView(item: item, closes: true) }
             }

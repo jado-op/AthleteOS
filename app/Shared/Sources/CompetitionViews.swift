@@ -171,9 +171,7 @@ struct CompetitionHubView: View {
                     .background(AppBackground(.hero).ignoresSafeArea())
                     .navigationTitle("Edit \(family.event)")
                     .navigationBarTitleDisplayModeInline()
-                    .toolbar {
-                        CloseToolbarItem { editingGame = nil }
-                    }
+                    .sheetBar("Edit \(family.event)", onClose: { editingGame = nil })
                 }
             }
             .sheet(isPresented: $editingResult, onDismiss: { results = CompetitionStore.results() }) {
@@ -800,9 +798,7 @@ struct CompetitionResultForm: View {
             .background(AppBackground(.subtle).ignoresSafeArea())
             .navigationTitle("Your \(family.event)")
             .navigationBarTitleDisplayModeInline()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar("Your \(family.event)", onClose: { dismiss() })
             .onAppear {
                 guard let existing else {
                     // Said the evening after: shown here, not asked again.

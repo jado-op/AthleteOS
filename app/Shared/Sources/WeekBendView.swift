@@ -59,7 +59,7 @@ struct WeekBendView: View {
             .appScreen()
             .navigationTitle("Edit week")
             .navigationBarTitleDisplayModeInline()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar("Edit week", onClose: { dismiss() })
             .onAppear {
                 catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory())
                 days = current()

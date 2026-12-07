@@ -52,10 +52,7 @@ struct TellView: View {
             .background(AppBackground(.subtle).ignoresSafeArea())
             .navigationTitle("Tell AthleteOS")
             .navigationBarTitleDisplayModeInline()
-            .toolbar {
-                // V9 popup rule: the glass ✕ closes, no "Cancel"/"Done" text.
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar("Tell AthleteOS", onClose: { dismiss() })
             .onAppear {
                 // Said to Siri ("Tell AthleteOS my legs are dead"): the words are already here to confirm.
                 if text.isEmpty, let said = IntentRoute.takeTellText() { text = said }

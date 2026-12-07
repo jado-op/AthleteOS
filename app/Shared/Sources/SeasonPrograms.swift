@@ -158,7 +158,7 @@ struct TournamentModeView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 

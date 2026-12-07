@@ -92,9 +92,7 @@ struct ExerciseProgressListView: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 }

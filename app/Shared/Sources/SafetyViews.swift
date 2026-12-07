@@ -362,9 +362,7 @@ struct SafetyCenterView: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .onAppear {
                 status = DayStatusStore.status()
                 pain = PainStore.report()

@@ -670,7 +670,7 @@ struct HealthRouteSheet: View {
             .padding(.top, Space.xs)
             .padding(.bottom, Layout.actionBottom)
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
             .task {
                 if DemoData.isEnabled {
                     points = HealthDemo.route()
@@ -745,7 +745,7 @@ struct HealthMetricDetail: View {
                 .padding(.bottom, Space.xxxl)
             }
             .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 

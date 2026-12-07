@@ -384,9 +384,10 @@ struct AcademyHomeView: View {
         let checkIns = athlete.checkIns.filter { $0.date >= weekStart }.count
         let watch = HeartStore.resting.contains { $0.date >= calendar.date(byAdding: .day, value: -2, to: now) ?? now }
         var sources: [String] = []
-        if watch { sources.append("your watch") }
-        if checkIns > 0 { sources.append(countedNoun(checkIns, "check-in") + " this week") }
-        provenance = "Read \(now.formatted(date: .omitted, time: .shortened))" + (sources.isEmpty ? "" : " · " + sources.joined(separator: " and "))
+        if watch { sources.append("Watch") }
+        if checkIns > 0 { sources.append(countedNoun(checkIns, "check-in")) }
+        // Two short lines in the stage's narrow column: when, then from what.
+        provenance = "Read \(now.formatted(date: .omitted, time: .shortened))" + (sources.isEmpty ? "" : "\n" + sources.joined(separator: " · "))
         let today = calendar.startOfDay(for: now)
         readinessDays = (0..<7).reversed().compactMap { back -> (date: Date, band: ReadinessBand?)? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
@@ -959,7 +960,7 @@ struct SupportSheet: View {
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationTitle("Need to talk?")
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .sheetBar("Need to talk?", onClose: { dismiss() })
         }
     }
 }

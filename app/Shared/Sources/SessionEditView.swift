@@ -99,9 +99,10 @@ struct SessionEditSheet: View {
                     Button("Done") { focused = false }
                 }
                 #endif
-                // The popup rule: ✕ closes without saving, ✓ saves.
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem { save() }
+            }
+            // The popup rule: ✕ closes without saving, ✓ saves.
+            .sheetBar("Edit workout", onClose: { dismiss() }) {
+                ConfirmCircleButton { save() }
             }
         }
     }

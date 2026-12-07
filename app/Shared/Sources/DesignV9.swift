@@ -460,3 +460,38 @@ extension View {
     /// The page's side margin.
     func pageMargins() -> some View { padding(.horizontal, Layout.page) }
 }
+
+extension View {
+    /// A popup's top bar in place of the navigation bar: the same 44 pt ✕ in the same place as every `SheetTopBar`
+    /// popup (the system bar put its ✕ lower and larger). Content scrolls under a frosted fade. Pages pushed
+    /// inside the popup keep their own navigation bar with its back button.
+    func sheetBar(_ title: String? = nil, onClose: @escaping () -> Void) -> some View {
+        sheetBar(title, onClose: onClose) { EmptyView() }
+    }
+
+    /// The same, with one trailing round button (a ✓ that saves).
+    func sheetBar<Trailing: View>(_ title: String? = nil, onClose: @escaping () -> Void,
+                                  @ViewBuilder trailing: @escaping () -> Trailing) -> some View {
+        #if os(iOS)
+        return self
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                SheetTopBar(leading: .close, title: title, onLeading: onClose, trailing: trailing)
+                    .padding(.bottom, Space.xs)
+                    .background {
+                        // Frosted like a system bar, fading out at its foot so no hard edge shows on the mist.
+                        Rectangle()
+                            .fill(.ultraThinMaterial)
+                            .mask {
+                                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7),
+                                                       .init(color: .clear, location: 1)],
+                                               startPoint: .top, endPoint: .bottom)
+                            }
+                            .ignoresSafeArea(edges: .top)
+                    }
+            }
+        #else
+        return self
+        #endif
+    }
+}

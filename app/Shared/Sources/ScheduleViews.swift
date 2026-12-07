@@ -54,9 +54,7 @@ struct ScheduleSheet: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .moreCalendars)
             .sheet(isPresented: $addingCalendar) {
                 AddCalendarSheet(sportName: AthleteStats.sportName(athlete)) { feed, events in

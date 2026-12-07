@@ -185,9 +185,7 @@ struct SportsManagerSheet: View {
             }
             .scrollIndicators(.hidden)
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
             .sheet(isPresented: $showingAdd) {
                 AddSportSheet(athlete: athlete, onSaved: onChanged)
             }

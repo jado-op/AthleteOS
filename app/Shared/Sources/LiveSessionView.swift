@@ -1655,9 +1655,7 @@ struct ExercisePickerSheet: View {
                 .padding(.bottom, Space.xxl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 }

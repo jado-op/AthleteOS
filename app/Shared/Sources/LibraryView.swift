@@ -312,12 +312,12 @@ struct MusclePickerSheet: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem(accessibilityLabel: "Show results") {
+            .sheetBar(onClose: { dismiss() }) {
+                ConfirmCircleButton {
                     selection = pending
                     dismiss()
                 }
+                .accessibilityLabel("Show results")
             }
             .onAppear { pending = selection }
         }
@@ -372,9 +372,9 @@ struct LibraryFilterSheet: View {
                 .padding(.bottom, Space.xl)
             }
             .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem(accessibilityLabel: "Show results") { dismiss() }
+            .sheetBar(onClose: { dismiss() }) {
+                ConfirmCircleButton { dismiss() }
+                    .accessibilityLabel("Show results")
             }
         }
     }

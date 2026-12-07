@@ -71,9 +71,7 @@ public struct SessionHistoryView: View {
             .appScreen()
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
             .sheet(item: $editing) { session in SessionEditSheet(session: session, catalogue: catalogue) }
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
+            .sheetBar(onClose: { dismiss() })
         }
     }
 }
