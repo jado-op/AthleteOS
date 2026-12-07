@@ -257,6 +257,7 @@ struct MyTeamView: View {
     }
 
     private func load() async {
+        if DemoTeams.isOn { teams = DemoTeams.joined; return }
         guard let token = try? KeychainTokenStore().read() else {
             message = "Teams need an account — sign in with Apple in Me → Account."
             return
@@ -387,6 +388,7 @@ struct CoachView: View {
     }
 
     private func load() async {
+        if DemoTeams.isOn { teams = DemoTeams.teams; return }
         guard let token = try? KeychainTokenStore().read() else {
             message = "Sign in to use coach mode."
             return
@@ -707,6 +709,7 @@ struct TeamBoardView: View {
     }
 
     private func load() async {
+        if DemoTeams.isOn { board = DemoTeams.board; return }
         guard let token = try? KeychainTokenStore().read() else { return }
         if trainerCode == nil { trainerCode = team.trainerCode }
         let calendar = Calendar.current
@@ -976,6 +979,7 @@ struct ParentSummaryView: View {
 
     private func load() async {
         defer { loading = false }
+        if DemoTeams.isOn { link = DemoTeams.parentLink; email = DemoTeams.parentEmail; return }
         guard let token = try? KeychainTokenStore().read() else { signedOut = true; return }
         do { link = try await apiClient.parentLink(sessionToken: token) } catch { failed = true }
         email = try? await apiClient.parentEmail(sessionToken: token)

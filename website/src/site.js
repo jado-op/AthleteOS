@@ -197,3 +197,23 @@
     ScrollTrigger.refresh();
   }
 })();
+
+// App recordings: load and play only while on screen, pause when scrolled away.
+// Reduce Motion (or no IntersectionObserver): the poster frame stays as a still.
+(() => {
+  const videos = [...document.querySelectorAll('video.screen-video')];
+  if (!videos.length || !('IntersectionObserver' in window)) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const seen = new IntersectionObserver((entries) => {
+    for (const { target: v, isIntersecting } of entries) {
+      if (isIntersecting && !still.matches) {
+        if (!v.src) { v.src = v.dataset.src; }
+        v.play().catch(() => {});
+      } else if (!v.paused) {
+        v.pause();
+      }
+    }
+  }, { rootMargin: '120px 0px', threshold: 0.2 });
+  videos.forEach((v) => seen.observe(v));
+  still.addEventListener('change', () => { if (still.matches) videos.forEach((v) => v.pause()); });
+})();

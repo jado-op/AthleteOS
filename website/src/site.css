@@ -234,7 +234,7 @@ main { display: block; }
   border-radius: 50px; padding: 9px; background: #1c1b22;
   box-shadow: 0 0 0 1px rgba(26, 24, 32, 0.2), 0 2px 4px rgba(40, 32, 70, 0.08), 0 44px 80px -36px rgba(40, 32, 70, 0.55);
 }
-.phone img { border-radius: 42px; width: 100%; aspect-ratio: 660 / 1434; object-fit: cover; background: var(--bg); }
+.phone :is(img, video) { display: block; border-radius: 42px; width: 100%; aspect-ratio: 660 / 1434; object-fit: cover; background: var(--bg); }
 .stage { position: relative; display: flex; justify-content: center; align-items: center; isolation: isolate; }
 .stage::before { /* the one aura behind the phone */
   content: ""; position: absolute; inset: 8% 4%; z-index: -1; border-radius: 50%;
@@ -248,7 +248,7 @@ main { display: block; }
 .stage.duo .phone + .phone { margin-left: -70px; margin-top: 90px; }
 .shot-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .shot-row .phone { width: 100%; border-radius: 38px; padding: 7px; }
-.shot-row .phone img { border-radius: 32px; }
+.shot-row .phone :is(img, video) { border-radius: 32px; }
 .shot-row figcaption { margin-top: 16px; font-size: 15px; color: var(--muted); text-align: center; }
 .shot-row figure { margin: 0; }
 
