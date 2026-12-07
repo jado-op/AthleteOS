@@ -141,8 +141,8 @@
       gsap.from($$('.kicker, .lede, .ctas, .hero-note', hero), { y: 24, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', delay: 0.35 });
       const ph = $('.stage .phone', hero);
       if (ph) {
-        gsap.set($('.stage', hero), { perspective: 1400 });
-        gsap.fromTo(ph, { rotateX: 38, y: 120, scale: 0.86, opacity: 0 }, { rotateX: 0, y: 0, scale: 1, opacity: 1, duration: 1.6, ease: 'expo.out', delay: 0.2 });
+        // 2D only: Safari draws a <video> inside a 3D-tilted box (perspective + rotateX) blown up and out of place.
+        gsap.fromTo(ph, { y: 120, scale: 0.9, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 1.4, ease: 'expo.out', delay: 0.2 });
         gsap.to(ph, { y: -80, rotate: phone() ? 0 : -3, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 } });
       }
     }
