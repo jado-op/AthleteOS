@@ -32,9 +32,11 @@ doc = repo / "app/StudentAthlete/Resources/AppIcon.icon"
 
 CANVAS = 1024            # Icon Composer's design canvas, in points
 SS = 4                   # draw large, downsample once
-STROKE = 92              # the old mark's 9/100 stroke on the 1024 canvas
-UPPER = [(292, 484), (512, 331), (732, 484)]
-LOWER = [(292, 694), (512, 541), (732, 694)]
+STROKE = 118             # bolder than the old 9/100 stroke: the glass needs body to catch the light
+# The old mark's chevrons, scaled 1.3× about the centre so the mark fills the icon grid's inner circle.
+_K = 1.3
+UPPER = [(512 + (x - 512) * _K, 512 + (y - 512) * _K) for x, y in [(292, 484), (512, 331), (732, 484)]]
+LOWER = [(512 + (x - 512) * _K, 512 + (y - 512) * _K) for x, y in [(292, 694), (512, 541), (732, 694)]]
 
 
 def color(hex_rgb: str, alpha: float = 1.0) -> str:
