@@ -333,6 +333,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   lists only features that really are gated. The daily habit stays free (check-in, plan,
   all workout modes, logging, Watch, safety, Campus 3 lessons/day, sport guides, teams).
   Academy: free in the beta behind a flag (`AcademyAccess`), never counts toward Campus's limit.
+  Editing an ATHLE-made workout's exercises (swap, add, remove, reorder, sets/reps/rest) is Pro (owner, 2026-12-08): every
+  workout preview has "Edit exercises" (`SessionPreviewSheet`; plan slots save, other previews edit that start). Mid-workout
+  swap/skip in the live screen stays free.
   Coach notes: free coaches one private note per athlete a week, Pro unlimited (owner, 2026-10-10;
   enforced server-side from `proUntil`).
 

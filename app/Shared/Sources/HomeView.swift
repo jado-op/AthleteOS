@@ -527,9 +527,9 @@ struct HomeView: View {
                              })
             }
             .sheet(item: $preview) { box in
-                SessionPreviewSheet(session: box.session, catalogue: catalogue) {
+                SessionPreviewSheet(session: box.session, catalogue: catalogue) { session in
                     preview = nil
-                    liveLaunch = LiveSessionLaunch(planned: box.session, kind: box.kind)
+                    liveLaunch = LiveSessionLaunch(planned: session, kind: box.kind)
                 }
                 .zoomDestination("today.card", in: box.fromTodayCard ? glanceZoom : nil)
             }
@@ -2197,14 +2197,35 @@ struct PracticeDaysSheet: View {
 
 /// A workout's exercises in order, with the Start button.
 struct SessionPreviewSheet: View {
-    let session: GeneratedSession
     let catalogue: Catalogue
-    let onStart: () -> Void
-    /// Offered when the workout can be changed / shared.
+    /// Starts the workout as shown (with the athlete's edits, when they made any).
+    let onStart: (GeneratedSession) -> Void
+    /// Offered when the workout can be changed / shared. Without it the exercises are edited right here
+    /// (owner, 2026-12-08: "edit the individual exercises in an ATHLE workout… a Pro feature"): the edit
+    /// counts for this start.
     var onEdit: (() -> Void)? = nil
     var onShare: (() -> Void)? = nil
+    @State private var session: GeneratedSession
     @State private var detailItem: CatalogueItem?
+    @State private var editingDraft: CustomWorkout?
+    @State private var showingEditorPaywall = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.workoutContext) private var context
+
+    init(session: GeneratedSession, catalogue: Catalogue, onEdit: (() -> Void)? = nil, onShare: (() -> Void)? = nil,
+         onStart: @escaping (GeneratedSession) -> Void) {
+        _session = State(initialValue: session)
+        self.catalogue = catalogue
+        self.onEdit = onEdit
+        self.onShare = onShare
+        self.onStart = onStart
+    }
+
+    /// Editing an ATHLE workout's exercises is Pro.
+    private func edit() {
+        guard ProAccess.isPro else { showingEditorPaywall = true; return }
+        if let onEdit { onEdit() } else { editingDraft = CustomWorkout(session: session) }
+    }
 
     var body: some View {
         NavigationStack {
@@ -2229,19 +2250,15 @@ struct SessionPreviewSheet: View {
                             row(item, number: index + 1)
                         }
                     }
-                    Button { onStart() } label: { Label("Start", systemImage: "play.fill") }
+                    Button { onStart(session) } label: { Label("Start", systemImage: "play.fill") }
                         .buttonStyle(.primary)
                         .padding(.top, Space.s)
-                    if onEdit != nil || onShare != nil {
-                        ButtonRow {
-                            if let onEdit {
-                                Button { onEdit() } label: { Label("Change it", systemImage: "slider.horizontal.3") }
-                                    .buttonStyle(.secondary)
-                            }
-                            if let onShare {
-                                Button { onShare() } label: { Label("Share", systemImage: "qrcode") }
-                                    .buttonStyle(.secondary)
-                            }
+                    ButtonRow {
+                        Button { edit() } label: { Label("Edit exercises", systemImage: "pencil") }
+                            .buttonStyle(.secondary)
+                        if let onShare {
+                            Button { onShare() } label: { Label("Share", systemImage: "qrcode") }
+                                .buttonStyle(.secondary)
                         }
                     }
                 }
@@ -2254,6 +2271,13 @@ struct SessionPreviewSheet: View {
             .sheet(item: $detailItem) { item in
                 NavigationStack { ItemDetailView(item: item, closes: true) }
             }
+            .sheet(item: $editingDraft) { draft in
+                WorkoutEditorView(heading: "Edit exercises", workout: draft, sportSlug: context?.athlete.activeSport?.sportSlug) { saved in
+                    session = saved.session(date: session.date, catalogue: catalogue, slot: session.slot,
+                                            rationale: "You changed this workout.")
+                }
+            }
+            .proFeature(isPresented: $showingEditorPaywall, athlete: context?.athlete, feature: .workoutEditor)
         }
     }
 

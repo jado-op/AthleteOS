@@ -198,19 +198,19 @@ struct WorkoutTabView: View {
             .sheet(item: $preview, onDismiss: { runAfterPreview() }) { box in
                 SessionPreviewSheet(
                     session: box.session, catalogue: catalogue,
-                    onStart: {
-                        preview = nil
-                        liveLaunch = LiveSessionLaunch(planned: box.session, kind: box.kind)
-                    },
                     onEdit: editAction(for: box),
                     onShare: {
                         afterPreview = .share(box)
                         preview = nil
+                    },
+                    onStart: { session in
+                        preview = nil
+                        liveLaunch = LiveSessionLaunch(planned: session, kind: box.kind)
                     }
                 )
             }
             .sheet(item: $editing) { target in
-                // Plan workouts: swapping is free, the rest is Pro. Own workouts: all of it.
+                // Plan workouts: editing is Pro (owner, 2026-12-08; the preview checks before opening). Own workouts: all of it.
                 WorkoutEditorView(heading: target.heading, workout: target.workout, sportSlug: athlete.activeSport?.sportSlug,
                                   fullAccess: target.slot == nil || ProAccess.isPro,
                                   onReset: resetAction(for: target)) { saved in
