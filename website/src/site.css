@@ -460,6 +460,7 @@ dl.rows { margin: 0; }
 
 .still .sports-track > div[aria-hidden] { display: none; }
 .say span.w, .quote span.w { color: inherit; }
+.motion .hero .stage { perspective: 1400px; }
 .motion .phone { will-change: transform; }
 .motion .shot-row figure.reveal { opacity: 1; transform: none; transition: none; }
 main { overflow-x: clip; }

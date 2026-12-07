@@ -168,15 +168,6 @@ ${body}
 // Taken from the app itself (the screenshots workflow, demo data); regenerate
 // with website/screens.py after UI changes.
 
-// Where the app-videos workflow recorded the place (website/videos.py), the phone plays
-// that recording instead: muted, looping, only while on screen (site.js), never with
-// Reduce Motion — then the first frame stays as a still.
 export function phoneShot(name, alt, eager = false) {
-  const video = fileURLToPath(new URL(`./assets/screens/${name}.mp4`, import.meta.url));
-  if (fs.existsSync(video)) {
-    const v = assetVersion(`screens/${name}.mp4`);
-    const p = assetVersion(`screens/${name}.poster.webp`);
-    return `<div class="phone"><video class="screen-video" data-src="/assets/screens/${name}.mp4?v=${v}" poster="/assets/screens/${name}.poster.webp?v=${p}" muted loop playsinline preload="none" width="660" height="1434" aria-label="${alt}"></video></div>`;
-  }
   return `<div class="phone"><img src="/assets/screens/${name}.webp?v=${assetVersion(`screens/${name}.webp`)}" alt="${alt}" width="660" height="1434" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }
