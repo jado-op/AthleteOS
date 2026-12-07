@@ -150,7 +150,7 @@ struct CampusView: View {
                                 VStack(alignment: .leading, spacing: 0) {
                                     ForEach(Array(campusTopics.enumerated()), id: \.element.id) { index, topic in
                                         NavigationLink(value: topic) { areaRow(topic, index: index) }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(.pressable)
                                     }
                                 }
                             }
@@ -367,7 +367,7 @@ struct CampusView: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
         } else {
             EmptyNote(systemImage: "checkmark", title: "Every lesson learned",
                       detail: "Reviews keep it fresh; replay any lesson from its area.")
@@ -526,7 +526,7 @@ struct LearningAreaView: View {
             .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 }
 
@@ -813,7 +813,7 @@ private struct QuestionView: View {
                         AnswerTile(text: word, state: fillWord == word ? (phase == .answering ? .done : (word == answer ? .correct : .wrong)) : .idle)
                             .fixedSize()
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             case .match(let prompt, let pairs):
                 QuestionTitle(prompt)
@@ -841,7 +841,7 @@ private struct QuestionView: View {
         } label: {
             AnswerTile(text: text, state: state)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     private func sentence(before: String, after: String) -> some View {
@@ -893,7 +893,7 @@ private struct QuestionView: View {
         } label: {
             AnswerTile(text: text, state: state)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .disabled(match.matched.contains(pair))
     }
 }

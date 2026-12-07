@@ -112,7 +112,7 @@ public struct LibraryView: View {
                             } label: {
                                 LibraryRow(item: item)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                 }
@@ -161,7 +161,7 @@ public struct LibraryView: View {
                             .strokeBorder(region == nil ? AppTheme.glassEdge : Color.clear, lineWidth: 1)
                     }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Filter by muscle")
             .accessibilityAddTraits(region == nil ? [] : .isSelected)
 
@@ -189,7 +189,7 @@ public struct LibraryView: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("More filters")
             .accessibilityValue(activeFilterCount == 0 ? "" : "\(activeFilterCount) on")
         }
@@ -199,16 +199,16 @@ public struct LibraryView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.xs) {
                 Button { group = nil; mySportOnly = false } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 if let sportName {
                     Button { mySportOnly.toggle() } label: { Chip("\(sportName) drills", isSelected: mySportOnly) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                 }
                 ForEach(QualityGroup.allCases, id: \.self) { value in
                     Button { group = group == value ? nil : value } label: {
                         Chip(value.displayName, isSelected: group == value)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
         }
@@ -303,7 +303,7 @@ struct MusclePickerSheet: View {
                             } label: {
                                 Chip(region.displayName, isSelected: pending == region)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                 }
@@ -339,23 +339,23 @@ struct LibraryFilterSheet: View {
                     filterGroup("Equipment") {
                         ForEach(EquipmentFilter.allCases) { value in
                             Button { equipment = value } label: { Chip(value.title, isSelected: equipment == value) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                         }
                     }
                     filterGroup("Type") {
                         Button { kind = nil } label: { Chip("All", isSelected: kind == nil) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         Button { kind = "exercise" } label: { Chip("Exercises", isSelected: kind == "exercise") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         Button { kind = "drill" } label: { Chip("Sport drills", isSelected: kind == "drill") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                     }
                     filterGroup("Surface") {
                         Button { surface = nil } label: { Chip("All", isSelected: surface == nil) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         ForEach(surfaces, id: \.self) { value in
                             Button { surface = value } label: { Chip(value.capitalized, isSelected: surface == value) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                         }
                     }
                     ButtonRow {

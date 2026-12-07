@@ -283,7 +283,7 @@ struct ConversationDraftsView: View {
                                 situation = index
                                 text = Self.drafts[index].draft
                             } label: { Chip(Self.drafts[index].title, isSelected: situation == index) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                     TextField("Your message", text: $text, axis: .vertical)

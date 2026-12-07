@@ -203,7 +203,7 @@ struct SeasonReviewSheet: View {
                     Button {
                         if selection.wrappedValue.contains(option) { selection.wrappedValue.remove(option) } else { selection.wrappedValue.insert(option) }
                     } label: { Chip(option, isSelected: selection.wrappedValue.contains(option)) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
         }

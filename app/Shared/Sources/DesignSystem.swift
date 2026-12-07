@@ -587,10 +587,21 @@ struct PressHaptic: ViewModifier {
 public struct PressableStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.9 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 1), value: configuration.isPressed)
+        PressableBody(configuration: configuration)
+    }
+
+    private struct PressableBody: View {
+        let configuration: Configuration
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            // Motion rule (docs/MOTION-RESEARCH.md): feedback that the tap landed, 0.97 under the finger, a spring
+            // without bounce; with Reduce Motion only the dim stays.
+            configuration.label
+                .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+                .opacity(configuration.isPressed ? 0.88 : 1)
+                .animation(.spring(duration: 0.22, bounce: 0), value: configuration.isPressed)
+        }
     }
 }
 
@@ -647,7 +658,7 @@ public struct CloseToolbarItem: ToolbarContent {
             Button(action: action) {
                 ToolbarGlyph(systemImage: "xmark")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Close")
         }
     }
@@ -671,7 +682,7 @@ public struct ConfirmToolbarItem: ToolbarContent {
             Button(action: action) {
                 ToolbarGlyph(systemImage: "checkmark", prominent: true, enabled: enabled)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .disabled(!enabled)
             .accessibilityLabel(accessibilityLabel)
         }
@@ -726,7 +737,7 @@ public struct ConfirmCircleButton: View {
                 .frame(width: Layout.barButton, height: Layout.barButton)
                 .background(enabled ? AppTheme.accent : AppTheme.fill, in: Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .disabled(!enabled)
         .accessibilityLabel("Save")
     }
@@ -748,7 +759,7 @@ public struct CircleIconButton: View {
         Button(action: action) {
             CircleIconFace(systemImage: systemImage)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel(accessibilityLabel)
     }
 }
@@ -913,7 +924,7 @@ public struct ChoiceGrid<Option: Hashable>: View {
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }

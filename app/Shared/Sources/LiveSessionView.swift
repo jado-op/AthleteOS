@@ -311,7 +311,7 @@ public struct LiveSessionView: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel("Stop listening")
                     .transition(.opacity)
                 }
@@ -338,7 +338,7 @@ public struct LiveSessionView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel("All exercises")
                 .accessibilityValue("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done")
                 .pageMargins()
@@ -496,7 +496,7 @@ public struct LiveSessionView: View {
             .id(current?.itemSlug)
             .transition(.opacity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel("How to do it")
     }
 
@@ -573,7 +573,7 @@ public struct LiveSessionView: View {
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .animation(.snappy(duration: 0.2), value: text)
         .accessibilityLabel(text)
         .accessibilityHint(editingDose ? "Hides the controls" : "Change it")
@@ -760,7 +760,7 @@ public struct LiveSessionView: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     // On the steppers' label edge.
                     .padding(.leading, Space.xs)
                 }
@@ -808,7 +808,7 @@ public struct LiveSessionView: View {
                             .overlay { RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 .pageMargins()
@@ -923,7 +923,7 @@ public struct LiveSessionView: View {
                             .frame(minHeight: 56)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                     Button {
                         showingList = false
@@ -961,7 +961,7 @@ public struct LiveSessionView: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel("Undo the last set")
                     .transition(.opacity)
                 }
@@ -974,7 +974,7 @@ public struct LiveSessionView: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: undoable != nil)
@@ -1631,10 +1631,10 @@ struct ExercisePickerSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Space.xs) {
                             Button { group = nil } label: { Chip("All", isSelected: group == nil) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             ForEach(QualityGroup.allCases, id: \.self) { value in
                                 Button { group = value } label: { Chip(value.displayName, isSelected: group == value) }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                             }
                         }
                         .pageMargins()
@@ -1647,7 +1647,7 @@ struct ExercisePickerSheet: View {
                         } label: {
                             LibraryRow(item: item)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 .pageMargins()
@@ -1799,7 +1799,7 @@ struct RPEPromptView: View {
                                 .background(rpe == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
                                 .overlay { Capsule().strokeBorder(rpe == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .accessibilityLabel("Effort \(value) of 10: \(description(value))")
                         .accessibilityAddTraits(rpe == value ? .isSelected : [])
                     }

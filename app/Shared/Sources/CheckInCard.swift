@@ -327,7 +327,7 @@ struct CheckInSheet: View {
                         Button { answerContext(question, option.answer) } label: {
                             Chip(option.title, isSelected: contextAnswers[question.id] == option.answer)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
             }
@@ -503,7 +503,7 @@ struct CheckInSheet: View {
                             title: healthHours.map { "Sleep · \(SleepMath.label($0))" } ?? "Sleep · not recorded",
                             detail: sleepQuality.map { "Quality: \($0.title.lowercased())" + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.
                 Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                 Button { edit(from: .energy) } label: {
@@ -511,7 +511,7 @@ struct CheckInSheet: View {
                             title: energy.map { "Energy · \($0.title)" } ?? "Energy",
                             detail: heart?.note != nil ? "Tap to answer" : (energyFromWatch ? energyDetail : "Tap to answer")) { editMark }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
             .cardStyle(padding: Layout.tile)
             }
@@ -525,7 +525,7 @@ struct CheckInSheet: View {
                             hasPain = answer
                             if !answer { painAreas = []; painLevel = nil }
                         } label: { Chip(answer ? "Yes" : "No", isSelected: hasPain == answer) }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
             }
@@ -534,7 +534,7 @@ struct CheckInSheet: View {
                 WrapLayout(spacing: Space.xs) {
                     ForEach(IllnessAnswer.allCases, id: \.self) { answer in
                         Button { illness = answer } label: { Chip(answer.title, isSelected: illness == answer) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                     }
                 }
             }
@@ -546,7 +546,7 @@ struct CheckInSheet: View {
                         Button { dayAnswer = dayAnswer.toggling(choice) } label: {
                             Chip(choice == .game ? gameWord : choice.title, isSelected: dayAnswer.choices.contains(choice))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                 }
                 if dayAnswer.choices.contains(.practice) {
@@ -555,7 +555,7 @@ struct CheckInSheet: View {
                             Button { dayAnswer = DayAnswer(choices: dayAnswer.choices, practice: level) } label: {
                                 Chip("Practice: \(level.choiceTitle.lowercased())", isSelected: dayAnswer.practice == level)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                 }
@@ -603,7 +603,7 @@ struct CheckInSheet: View {
                     Button { selection.wrappedValue = option } label: {
                         Chip(option.title, isSelected: selection.wrappedValue == option)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
         }

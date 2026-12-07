@@ -395,7 +395,7 @@ struct HelpCenterView: View {
                                     .frame(minHeight: 56)
                                     .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                                 .accessibilityAddTraits(expanded == faq.q ? .isSelected : [])
                                 if index < faqs.count - 1 {
                                     Rectangle().fill(AppTheme.hairline).frame(height: 1)

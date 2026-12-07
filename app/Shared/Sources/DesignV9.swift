@@ -255,7 +255,7 @@ struct SegmentSwitch<Option: Hashable>: View {
                         }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
             }
         }
@@ -494,4 +494,28 @@ extension View {
         return self
         #endif
     }
+}
+
+/// Motion rule (docs/MOTION-RESEARCH.md): a chart draws once in time's direction, left to right, the first time it
+/// shows — data arriving, read like a timeline. Never again on redraws; Reduce Motion shows it at once.
+private struct DrawIn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .mask(alignment: .leading) {
+                GeometryReader { proxy in
+                    Rectangle().frame(width: shown || reduceMotion ? proxy.size.width + 16 : 0)
+                }
+            }
+            .onAppear {
+                guard !shown else { return }
+                if reduceMotion { shown = true } else { withAnimation(.easeOut(duration: 0.7)) { shown = true } }
+            }
+    }
+}
+
+extension View {
+    func drawIn() -> some View { modifier(DrawIn()) }
 }

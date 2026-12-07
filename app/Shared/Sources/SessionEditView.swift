@@ -173,7 +173,7 @@ struct SessionEditSheet: View {
                     .foregroundStyle(AppTheme.secondaryText)
                     .frame(width: 44, height: 44)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Remove set \(number)")
         }
     }

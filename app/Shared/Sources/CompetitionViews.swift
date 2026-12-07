@@ -142,7 +142,7 @@ struct CompetitionHubView: View {
                     } label: {
                         ToolbarGlyph(systemImage: backToOverview ? "chevron.left" : "xmark")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel(backToOverview ? "Back" : "Close")
                 }
             }

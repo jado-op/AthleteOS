@@ -280,6 +280,7 @@ struct Sparkline: View {
                 }
             }
         }
+        .drawIn()
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
         .chartYScale(domain: domain)

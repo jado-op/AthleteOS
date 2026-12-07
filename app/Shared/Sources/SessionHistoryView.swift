@@ -224,7 +224,7 @@ struct SessionDetailView: View {
                         .foregroundStyle(AppTheme.danger)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .padding(.top, Space.xxxl - Space.s)
                 .confirmationDialog("Delete this workout?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                     Button("Delete", role: .destructive, action: deleteSession)

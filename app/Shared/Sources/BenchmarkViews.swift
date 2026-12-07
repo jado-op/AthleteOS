@@ -301,7 +301,7 @@ struct BenchmarkHistoryView: View {
                                         .foregroundStyle(AppTheme.secondaryText)
                                         .frame(width: 44, height: 44)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                                 .accessibilityLabel("Delete this result")
                             }
                             .frame(minHeight: 56)
@@ -680,7 +680,7 @@ struct TestCounter: View {
                     .frame(maxWidth: .infinity, minHeight: 200)
                     .background(timeUp ? AppTheme.secondaryText : AppTheme.accent, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Count: \(count). Tap to add one.")
             ButtonRow {
                 Button { count = max(0, count - 1) } label: { Label("One less", systemImage: "minus") }

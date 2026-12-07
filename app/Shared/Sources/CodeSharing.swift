@@ -162,7 +162,7 @@ struct CodeField: View {
                                 .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
                         }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Scan a QR code")
             }
             #endif

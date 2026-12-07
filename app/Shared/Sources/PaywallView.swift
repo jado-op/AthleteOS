@@ -448,7 +448,7 @@ public struct SubscriptionRow: View {
                 .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
 
             if store.isInBillingRetry {
                 Label("Payment problem: Pro stays on while Apple retries. Update it in Settings.", systemImage: "exclamationmark.circle.fill")

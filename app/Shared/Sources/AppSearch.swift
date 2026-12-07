@@ -250,7 +250,7 @@ struct AppSearchSheet: View {
                                     } label: {
                                         LibraryRow(item: item)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     if index < exerciseHits.count - 1 { rule }
                                 }
                             }
@@ -285,7 +285,7 @@ struct AppSearchSheet: View {
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Clear search")
             }
         }

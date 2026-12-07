@@ -44,7 +44,7 @@ struct ProfileButton: View {
                 .glassCapsule()
                 .overlay { Circle().strokeBorder(AppTheme.brightRed.opacity(0.35), lineWidth: 1) }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Me: profile and settings")
         }
     }

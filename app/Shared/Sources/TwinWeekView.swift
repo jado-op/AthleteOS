@@ -459,6 +459,7 @@ struct TwinWeekView: View {
                         .symbolSize(22)
                 }
             }
+            .drawIn()
             .chartXScale(domain: (days.first ?? .now)...(Calendar.current.date(byAdding: .day, value: 1, to: days.last ?? .now) ?? .now))
             .chartXAxis {
                 AxisMarks(values: days) { _ in

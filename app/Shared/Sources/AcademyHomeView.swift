@@ -163,7 +163,7 @@ struct AcademyHomeView: View {
                               onReading: { path.append(.reading($0)) }, onBody: { path.append(.reading(.week)) })
                         .padding(.top, Space.xl)
                     // Three boxes rotating through the biggest changes; a tap lists every change.
-                    TwinDoors(changes: changes) { path.append(.changes($0)) }
+                    TwinDoors(changes: changes, zoom: twinZoom) { path.append(.changes($0)) }
                         .padding(.top, Space.s)
                         .id("evidence")
                     if let letter {
@@ -704,6 +704,7 @@ struct AcademyHomeView: View {
                             openEvidence: { path.append(.evidence($0)) },
                             moreTitle: area == .performing ? "Performances and tests" : area == .changing ? "Your body, load, sleep and Health" : "Calm and how training felt",
                             openMore: { path.append(area == .performing ? .performing : area == .changing ? .body : .mind) })
+                .zoomDestination(area, in: twinZoom)
         case .evidence(let id):
             if let line = knowledge.lines.first(where: { $0.id == id }) { TwinEvidenceView(line: line) }
         }

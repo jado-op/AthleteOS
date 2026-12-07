@@ -190,7 +190,7 @@ struct TellView: View {
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel("Forget: \(event.reported.first ?? "")")
                 }
             }

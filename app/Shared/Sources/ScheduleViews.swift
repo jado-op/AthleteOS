@@ -196,7 +196,7 @@ struct ScheduleSheet: View {
                     .background(AppTheme.glass, in: Circle())
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("Disconnect \(feed.name)")
         }
         .cardStyle(padding: Layout.tile)
@@ -270,7 +270,7 @@ struct ScheduleSheet: View {
                                             .frame(minHeight: 44)
                                             .contentShape(Capsule())
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     .accessibilityLabel("\(symbols[weekday - 1]): \(kind.name)")
                                     .accessibilityAddTraits(on ? .isSelected : [])
                                 }
@@ -316,7 +316,7 @@ struct ScheduleSheet: View {
                                     .foregroundStyle(AppTheme.secondaryText)
                                     .frame(width: 44, height: 44)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                             .accessibilityLabel("Remove \(extra.title)")
                         }
                         .frame(minHeight: 56)
@@ -590,11 +590,11 @@ struct AddCalendarSheet: View {
                 Button { role = .team; found = nil } label: {
                     OptionRow(title: "Team calendar", subtitle: "Games, away trips and practices", systemImage: "sportscourt.fill", isSelected: role == .team)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 Button { role = .school; found = nil } label: {
                     OptionRow(title: "School calendar", subtitle: "Exams and tests", systemImage: "graduationcap.fill", isSelected: role == .school)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
 
             phoneSection
@@ -660,7 +660,7 @@ struct AddCalendarSheet: View {
                         OptionRow(title: choice.title, subtitle: choice.account.isEmpty ? "On this phone" : choice.account,
                                   systemImage: "calendar", isSelected: checkedFeed?.url == PhoneCalendars.prefix + choice.id)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             } else {
                 Button { lookOnPhone() } label: {
@@ -668,7 +668,7 @@ struct AddCalendarSheet: View {
                               subtitle: "TeamSnap, GameChanger, your school or Google often sync here already — no link needed",
                               systemImage: "iphone", isSelected: false)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
         }
         #endif
@@ -739,7 +739,7 @@ struct AddCalendarSheet: View {
                 .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityValue(openGuide == guide ? "Shown" : "Hidden")
             if openGuide == guide {
                 ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in

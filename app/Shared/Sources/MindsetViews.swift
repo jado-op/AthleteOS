@@ -389,7 +389,7 @@ struct ReflectionSheet: View {
                             .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
                             .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
@@ -818,7 +818,7 @@ struct BreathingView: View {
                                 Button { pattern = value } label: {
                                     OptionRow(title: value.title, subtitle: value.explanation, systemImage: value == .calm ? "wind" : "square", isSelected: pattern == value)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.pressable)
                             }
                         }
                         VStack(alignment: .leading, spacing: Space.s) {
@@ -834,7 +834,7 @@ struct BreathingView: View {
                                             .background(minutes == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
                                             .overlay { Capsule().strokeBorder(minutes == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     .accessibilityAddTraits(minutes == value ? .isSelected : [])
                                 }
                             }
@@ -960,7 +960,7 @@ struct VisualizationView: View {
                                         // V9: charcoal for the pick, glass for the rest.
                                         .background(cueWord == word ? AppTheme.accent : AppTheme.glass, in: Capsule())
                                         .overlay { Capsule().strokeBorder(cueWord == word ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.pressable)
                                         .accessibilityAddTraits(cueWord == word ? .isSelected : [])
                                 }
                             }

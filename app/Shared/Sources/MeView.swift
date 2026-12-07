@@ -330,7 +330,7 @@ struct MeView: View {
                         .minimumScaleFactor(0.6)
                         .multilineTextAlignment(.leading)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityHint("Edit your first name")
                 Headline(profileLine, size: 22)
             }
@@ -379,7 +379,7 @@ struct MeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     // MARK: - Menu rows
@@ -463,7 +463,7 @@ struct MeView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 
     private func linkRow(_ title: String, icon: String, url: URL) -> some View {
@@ -757,7 +757,7 @@ struct ExperienceEditorSheet: View {
                     Button { selection = level } label: {
                         OptionRow(title: level.title, subtitle: level.detail, isSelected: selection == level)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                 }
             }
         }

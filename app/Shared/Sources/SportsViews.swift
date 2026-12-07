@@ -81,7 +81,7 @@ struct SportSwitcher: View {
             }
             #else
             Button { showingManage = true } label: { label }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             #endif
         }
         .accessibilityLabel("Sport: \(activeName). Double tap to switch or add a sport.")

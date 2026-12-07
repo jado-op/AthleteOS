@@ -409,7 +409,7 @@ struct WorkoutCheckSheet: View {
                             // V9: a picked chip is the selected plate with an ink edge (no tone wash).
                             .selectableSurface(true, shape: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                         .accessibilityLabel("Remove \(item.name)")
                     }
                 }
@@ -442,7 +442,7 @@ struct WorkoutCheckSheet: View {
                             .background(selected ? AppTheme.accent : AppTheme.glass,
                                         in: RoundedRectangle(cornerRadius: Radius.control - Space.xxs, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
@@ -815,7 +815,7 @@ struct EffortScale: View {
                 }
                 .animation(.easeOut(duration: 0.15), value: selected)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel("\(value), \(WorkoutTagging.word(value))")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

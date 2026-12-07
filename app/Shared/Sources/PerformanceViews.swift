@@ -221,7 +221,7 @@ struct AddPerformanceSheet: View {
                                     } label: {
                                         chip(option.title, on: unit == option.id)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     .accessibilityAddTraits(unit == option.id ? .isSelected : [])
                                 }
                             }
@@ -234,7 +234,7 @@ struct AddPerformanceSheet: View {
                                     Button { higherIsBetter = higher } label: {
                                         chip(higher ? "Higher" : "Lower", on: higherIsBetter == higher)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.pressable)
                                     .accessibilityAddTraits(higherIsBetter == higher ? .isSelected : [])
                                 }
                             }

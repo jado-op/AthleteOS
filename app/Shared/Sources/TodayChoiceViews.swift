@@ -27,7 +27,7 @@ struct DayChoicePicker: View {
                             } label: {
                                 Chip(level.choiceTitle, isSelected: answer.practice == level)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.pressable)
                         }
                     }
                 }
@@ -59,7 +59,7 @@ struct DayChoicePicker: View {
             .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -117,7 +117,7 @@ struct TodayChoiceSheet: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
         }
     }
 }

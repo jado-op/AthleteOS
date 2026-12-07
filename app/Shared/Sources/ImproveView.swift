@@ -439,7 +439,7 @@ struct SkillSetupView: View {
         } label: {
             Chip(title, isSelected: Calendar.current.isDate(date, inSameDayAs: gameDate))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 }
 

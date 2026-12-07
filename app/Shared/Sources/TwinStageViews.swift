@@ -219,7 +219,7 @@ struct TwinStage: View {
             .animation(motion(0.2, 0.9), value: drawn)
             .frame(width: size.width, height: size.height)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel("Your body this week")
         .accessibilityHint("Opens this week's training")
     }
@@ -364,8 +364,9 @@ struct TwinStage: View {
 // MARK: - The zoom from a slot into its reading (iOS 18; a plain push before)
 
 extension View {
+    /// Motion rule (docs/MOTION-RESEARCH.md): a card opens into what it is — the detail grows out of the card.
     @ViewBuilder
-    func zoomSource(_ kind: TwinReading.Kind, in namespace: Namespace.ID?) -> some View {
+    func zoomSource<ID: Hashable>(_ kind: ID, in namespace: Namespace.ID?) -> some View {
         #if os(iOS)
         if #available(iOS 18.0, *), let namespace {
             matchedTransitionSource(id: kind, in: namespace)
@@ -378,7 +379,7 @@ extension View {
     }
 
     @ViewBuilder
-    func zoomDestination(_ kind: TwinReading.Kind, in namespace: Namespace.ID?) -> some View {
+    func zoomDestination<ID: Hashable>(_ kind: ID, in namespace: Namespace.ID?) -> some View {
         #if os(iOS)
         if #available(iOS 18.0, *), let namespace {
             navigationTransition(.zoom(sourceID: kind, in: namespace))
@@ -395,6 +396,8 @@ extension View {
 
 struct TwinDoors: View {
     let changes: [TwinChange]
+    /// The box grows into its list of changes (iOS 18 zoom): the list is the box, opened.
+    var zoom: Namespace.ID? = nil
     let onOpen: (TwinChange.Area) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -492,6 +495,7 @@ struct TwinDoors: View {
             .shadow(color: Color.black.opacity(0.08), radius: 14, x: 0, y: 8)
         }
         .buttonStyle(.pressable)
+        .zoomSource(area, in: zoom)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(current.map { "\(area.title): \($0.name) \($0.change)" } ?? "\(area.title): still learning")
         .accessibilityHint("Lists every change in \(area.title.lowercased())")
@@ -596,7 +600,7 @@ struct TwinChangesView: View {
                 .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel("\(change.name), \(change.fromTo), \(change.change)")
             .accessibilityHint(isOpen ? "Hides the steps" : "Shows every step")
             if isOpen {
@@ -805,6 +809,7 @@ struct SeriesChart: View {
                     .symbolSize(60)
             }
         }
+        .drawIn()
         .chartXSelection(value: $selected)
         .sensoryFeedback(Haptics.pick, trigger: selectedPoint?.date)
         .chartYScale(domain: yDomain)
