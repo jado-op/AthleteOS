@@ -356,51 +356,51 @@ struct StepCircle: View {
 // from here; a number outside the scale needs a reason in a comment. Rules: docs/DESIGN-V9.md, "Rhythm".
 
 /// The spacing scale: 4, 8, 12, 16, 20, 24, 32, 40.
-enum Space {
+public enum Space {
     /// Inside a text pair (title → its one-line detail, a number → its label).
-    static let xxs: CGFloat = 4
+    public static let xxs: CGFloat = 4
     /// Between small related things (chips, an icon and its label, lines of a meta row).
-    static let xs: CGFloat = 8
+    public static let xs: CGFloat = 8
     /// Between rows, tiles and cards that belong together; a section title → its content.
-    static let s: CGFloat = 12
+    public static let s: CGFloat = 12
     /// Inside compact tiles and rows; between groups inside a card.
-    static let m: CGFloat = 16
+    public static let m: CGFloat = 16
     /// The page margin and the inside of every card.
-    static let l: CGFloat = 20
+    public static let l: CGFloat = 20
     /// Between a page's title block and its first section.
-    static let xl: CGFloat = 24
+    public static let xl: CGFloat = 24
     /// Between sections of a page.
-    static let xxl: CGFloat = 32
+    public static let xxl: CGFloat = 32
     /// Above a page's footer (help text, privacy notes, delete links).
-    static let xxxl: CGFloat = 40
+    public static let xxxl: CGFloat = 40
 }
 
 /// Fixed measures every screen shares.
-enum Layout {
+public enum Layout {
     /// The side margin of every screen, sheet and flow.
-    static let page: CGFloat = Space.l
+    public static let page: CGFloat = Space.l
     /// The inside of every card (glass or aura).
-    static let card: CGFloat = Space.l
+    public static let card: CGFloat = Space.l
     /// The inside of a compact tile or a row inside a card.
-    static let tile: CGFloat = Space.m
+    public static let tile: CGFloat = Space.m
     /// Between the sections of a page.
-    static let section: CGFloat = Space.xxl
+    public static let section: CGFloat = Space.xxl
     /// Top of a popup's bar (✕, ‹, progress, ✓) below the sheet's edge.
-    static let barTop: CGFloat = Space.s
+    public static let barTop: CGFloat = Space.s
     /// Every round top-bar button (✕, ‹, ✓, ⋯, ✎): one size everywhere.
-    static let barButton: CGFloat = 44
+    public static let barButton: CGFloat = 44
     /// From the bar to the page's title.
-    static let titleTop: CGFloat = Space.xl
+    public static let titleTop: CGFloat = Space.xl
     /// Under the bottom action button.
-    static let actionBottom: CGFloat = Space.m
+    public static let actionBottom: CGFloat = Space.m
 }
 
 /// The corner radii: cards, tiles inside a card or in a grid, controls, small marks.
-enum Radius {
-    static let card: CGFloat = AppTheme.cardCornerRadius   // 28
-    static let tile: CGFloat = 20
-    static let control: CGFloat = AppTheme.controlCornerRadius   // 14
-    static let small: CGFloat = 8
+public enum Radius {
+    public static let card: CGFloat = AppTheme.cardCornerRadius   // 28
+    public static let tile: CGFloat = 20
+    public static let control: CGFloat = AppTheme.controlCornerRadius   // 14
+    public static let small: CGFloat = 8
 }
 
 /// The bar at the top of every custom popup and flow: one leading round button (✕ closes, ‹ goes back), then either
