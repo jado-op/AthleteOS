@@ -64,7 +64,8 @@ struct AcademyPageSwitcher: View {
             // Balances the profile button (40 pt), so the switch sits in the middle.
             Color.clear.frame(width: Layout.barButton, height: Layout.barButton)
         }
-        .padding(.top, Space.xs)
+        // No extra top padding (owner, 2026-12-08: "the profile button on all pages on the exact same pixel"):
+        // every tab's scroll content starts Space.xs down, the bar is 44 pt on each.
     }
 }
 

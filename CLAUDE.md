@@ -173,7 +173,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   only by the engine's own rule (sleep an hour under the usual, two body signs); training and legs never light. Tap a reading →
   `TwinReadingView` (the body zooms to the part, a chart against the athlete's own band `TwinBand`: median + middle half, plus
   the engine's line where one exists; 7 d / 4 wk / 3 mo; scrub with a selection haptic; recovery lists its four signs; "What the
-  twin reads here"). Tap the body → the This week reading (owner, 2026-12-02: not the old `TwinWeekView`). The readings always sit
+  twin reads here"). Tap the body → the reading of that part (owner, 2026-12-08: head Sleep, chest Recovery, arms/core This week, hips down Legs;
+  the pucks are buttons too; was: always This week, 2026-12-02 — never the old `TwinWeekView`). The profile button sits on the same
+  pixel on every tab (every scroll content starts `Space.xs` down, every bar 44 pt; no extra padding in a tab's bar). The readings always sit
   beside the body (a narrow phone shrinks the body, never stacks them); every chart is a line with dots, never bars (owner). **Look pass** (owner, 2026-12-03: "still doesn't
   look super great"; review against the mockup + WHOOP/Oura/HIG research): the body is the one hero — the hero sentence is 22
   regular in two tones (`TwinPage.keyRanges`: numbers and days white, the rest dimmed; no eyebrow except safety and plan), its

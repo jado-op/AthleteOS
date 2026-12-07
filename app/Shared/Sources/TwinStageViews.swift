@@ -212,21 +212,45 @@ struct TwinStage: View {
         reduceMotion ? nil : .easeOut(duration: duration).delay(delay)
     }
 
+    /// Which reading a tap on the body opens (owner, 2026-12-08: "tap on the body parts… to open the corresponding
+    /// pop-up"): head → Sleep, chest and shoulders → Recovery, arms and core → This week, hips down → Legs, in the
+    /// 100 × 200 anatomy space. A part whose reading isn't on the stage opens the week, as before.
+    private func kind(atBodyY y: CGFloat) -> TwinReading.Kind? {
+        let wanted: TwinReading.Kind = y < 26 ? .sleep : y < 58 ? .recovery : y < 98 ? .week : .legs
+        return readings.contains { $0.kind == wanted } ? wanted : nil
+    }
+
     private func bodyFigure(_ size: CGSize) -> some View {
-        Button(action: onBody) {
-            ZStack {
-                // The resting halftone is there first; the week's heat arrives on it.
-                TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: [:])
-                    .opacity(drawn ? 0 : 1)
-                TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
-                    .opacity(drawn ? 1 : 0)
-            }
-            .animation(motion(0.2, 0.9), value: drawn)
-            .frame(width: size.width, height: size.height)
+        ZStack {
+            // The resting halftone is there first; the week's heat arrives on it.
+            TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: [:])
+                .opacity(drawn ? 0 : 1)
+            TrainingBodyView(brightness: [:], showsLabels: false, facing: .front, heat: heat)
+                .opacity(drawn ? 1 : 0)
         }
-        .buttonStyle(.pressable)
+        .animation(motion(0.2, 0.9), value: drawn)
+        .frame(width: size.width, height: size.height)
+        .contentShape(Rectangle())
+        .onTapGesture(coordinateSpace: .local) { location in
+            if let kind = kind(atBodyY: location.y / size.height * 200) { onReading(kind) } else { onBody() }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
         .accessibilityLabel("Your body this week")
         .accessibilityHint("Opens this week's training")
+        .accessibilityAction { onBody() }
+    }
+
+    /// The glass puck where a reading's line meets the body is a button too: it opens that reading.
+    private func puckButton(_ reading: TwinReading, at point: CGPoint) -> some View {
+        Button { onReading(reading.kind) } label: {
+            Color.clear
+                .frame(width: Layout.barButton, height: Layout.barButton)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .position(x: point.x, y: point.y)
+        .accessibilityHidden(true) // the reading's own slot is the accessible button
     }
 
     private var pinnedLayout: some View {
@@ -241,6 +265,7 @@ struct TwinStage: View {
                         let end = CGPoint(x: origin.x + pin.anchor.x / 100 * size.width, y: origin.y + pin.anchor.y / 200 * size.height)
                         let start = CGPoint(x: pin.leading ? slotInset + slotWidth : proxy.size.width - slotInset - slotWidth, y: end.y)
                         leader(reading, from: start, to: end, order: index)
+                        puckButton(reading, at: end)
                         slot(reading, leading: pin.leading)
                             .frame(width: slotWidth, alignment: pin.leading ? .leading : .trailing)
                             .offset(x: pin.leading ? slotInset : proxy.size.width - slotInset - slotWidth, y: end.y - valueMid)
