@@ -49,13 +49,13 @@ This is not a gym logger that happens to know about sports. The organising fact 
 
 ## 2. Your users are minors — read before designing anything
 
-Most of this app's users will be **13 to 18 years old**. That single fact constrains more of the design than the sport selection does, and it is the part a naive build gets wrong. Everything in this section is a requirement, not a recommendation.
+The app is for athletes **13 and up, with no upper age limit** (owner, 2026-12-08); most of its users will be 13 to 18, many of them minors. That single fact constrains more of the design than the sport selection does, and it is the part a naive build gets wrong. Everything in this section is a requirement, not a recommendation.
 
 **Age gate at first launch, before anything else.** Ask date of birth (a date picker, not a yes/no — a yes/no gate is trivially lied past and Apple knows it). Branch:
 
 - **Under 13:** do not create an account. Explain plainly that the app is for 13 and over and stop. Supporting under-13s means COPPA verifiable parental consent, the Kids Category, and a materially different app; it is out of scope and §23 records that decision.
 - **13–17:** full app, with the minor-specific rules below applied and a one-screen explanation, written for a teenager, of exactly what the app stores and that it never leaves their phone.
-- **18+:** same app, same rules. The protections below are good defaults for everyone, so nothing branches on age after this point except the fuelling rules in §13.
+- **18+:** same app, same rules, no upper age limit (college, club and adult athletes are welcome). The protections below are good defaults for everyone, so nothing branches on age after this point except the fuelling rules in §13.
 
 **Hard rules, enforced in code**
 

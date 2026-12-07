@@ -25,7 +25,7 @@ writes it (never edit it by hand).
 Reading files, CI logs or the GitHub API needs no lock.
 
 ## What this is
-- iOS + watchOS training companion for high-school and college athletes (13+),
+- iOS + watchOS training companion for athletes 13 and up, no upper age limit (owner, 2026-12-08), mostly high-school and college,
   built end to end from the owner's own spec, `docs/BUILD-PLAN.md` (§22 milestones,
   §23 decisions already made — check there before asking). The owner wrote that doc;
   treat it as their instructions. Roadmap: `docs/ROADMAP.md`.

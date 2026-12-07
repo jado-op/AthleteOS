@@ -1,6 +1,6 @@
 # ATHLE
 
-A training companion for student athletes 13+. Picks up the athlete's sport,
+A training companion for athletes 13 and up (no upper age limit). Picks up the athlete's sport,
 generates season-aware daily and weekly training, runs a morning readiness check-in,
 and coaches toward a specific named skill.
 

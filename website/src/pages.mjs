@@ -115,7 +115,7 @@ export const home = {
   <div class="head reveal">${say('m', '<b>Good to know.</b>')}</div>
   ${faq([
     ['Is ATHLE free?', 'Yes. The check-in, your plan, every workout, logging, safety, three new Campus lessons a day, sport guides, teams, the Academy and changing any workout are free. <a href="/pricing/">ATHLE Pro</a> adds your own shareable workouts, unlimited lessons, your whole history and more.'],
-    ['Who is it for?', 'Middle school, high school and college athletes from 13 up, in any of 60 sports, with a full gym or nothing but a park.'],
+    ['Who is it for?', 'Athletes from 13 up, with no upper age limit: middle school, high school, college and club, in any of 60 sports, with a full gym or nothing but a park.'],
     ['Which watches work?', 'Any watch or band that writes to Apple Health: Apple Watch, Garmin, Polar, Suunto, Fitbit, Oura, WHOOP and others. ATHLE reads Health; it never sends that data to a server.'],
     ['Does it replace my coach?', 'No. It works with your coach and fills the gap between practices. If you join your coach\'s team, you see exactly what they will see before you say yes.'],
     ['Do I need an account?', 'No. Everything works on your phone. Sign in with Apple when you want a backup, a team or the parent summary.'],
@@ -372,7 +372,7 @@ export const safety = {
   <div>
     <p class="kicker"><i class="dot danger"></i>Safety &amp; privacy</p>
     ${say('xl', '<b>The rules</b> we don\'t break.', 'h1')}
-    <p class="lede">An app for teenagers has to earn trust. These are built into how ATHLE works, not settings you have to find.</p>
+    <p class="lede">An app used by athletes from 13 up has to earn trust. These are built into how ATHLE works, not settings you have to find.</p>
   </div>
   ${shot('safety', 'The ATHLE Safety Center: pain, head injury, when to stop, heat, returning after illness', 'calm', true)}
 </div></section>
