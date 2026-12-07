@@ -817,27 +817,22 @@ struct ScaleList: View {
                 let isSelected = option == selected
                 Button { pick(option) } label: {
                     HStack(spacing: 14) {
-                        LevelBars(level: index + 1, of: options.count, lit: isSelected ? AppTheme.onAccent : tone.mark)
+                        LevelBars(level: index + 1, of: options.count, lit: tone.mark)
                         Text(option.title)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(isSelected ? AppTheme.onAccent : AppTheme.ink)
+                            .font(.title3.weight(isSelected ? .semibold : .medium))
+                            .foregroundStyle(AppTheme.ink)
                         Spacer(minLength: 8)
                         if option == usual {
                             Text("your usual")
                                 .font(.footnote)
-                                .foregroundStyle(isSelected ? AppTheme.onAccent.opacity(0.6) : AppTheme.secondaryText)
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
+                        // V9: an answer is glass; the chosen one gets the brighter plate, an ink edge and a check puck.
+                        CheckPuck(on: isSelected)
                     }
                     .padding(.horizontal, 16)
                     .frame(maxWidth: .infinity, minHeight: 60)
-                    .background {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(isSelected ? AppTheme.ink : AppTheme.ink.opacity(0.07))
-                    }
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .strokeBorder(AppTheme.ink.opacity(isSelected ? 0 : 0.08), lineWidth: 1)
-                    }
+                    .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .animation(.easeOut(duration: 0.15), value: isSelected)
                 }
                 .buttonStyle(.pressable)

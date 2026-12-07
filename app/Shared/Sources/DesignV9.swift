@@ -201,3 +201,65 @@ enum HalftoneFigure {
         }
     }
 }
+
+/// The reference's day-pill check: a small charcoal disc with a tick when chosen, an empty glass ring when not.
+/// Readable on the mist (a GlassPuck is white on white there).
+struct CheckPuck: View {
+    var on: Bool
+    var size: CGFloat = 22
+
+    var body: some View {
+        ZStack {
+            Circle().fill(on ? AppTheme.accent : AppTheme.glass)
+            Circle().strokeBorder(on ? Color.clear : AppTheme.ink.opacity(0.2), lineWidth: 1)
+            if on {
+                Image(systemName: "checkmark")
+                    .font(.system(size: size * 0.45, weight: .semibold))
+                    .foregroundStyle(AppTheme.onAccent)
+            }
+        }
+        .frame(width: size, height: size)
+        .animation(.easeOut(duration: 0.15), value: on)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One segmented switch for the whole app: a glass track, a charcoal thumb that slides to the picked segment.
+struct SegmentSwitch<Option: Hashable>: View {
+    let options: [Option]
+    @Binding var selection: Option
+    let title: (Option) -> String
+
+    @Namespace private var thumb
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.self) { option in
+                let picked = option == selection
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { selection = option }
+                } label: {
+                    Text(title(option))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(picked ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 38)
+                        .background {
+                            if picked {
+                                Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "thumb", in: thumb)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(3)
+        .glassCapsule()
+        .sensoryFeedback(Haptics.pick, trigger: selection)
+    }
+}

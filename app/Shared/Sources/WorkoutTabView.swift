@@ -645,9 +645,9 @@ struct WorkoutTabView: View {
                 HStack(spacing: 6) {
                     Text(isToday ? "Today" : day.formatted(.dateTime.weekday(.abbreviated).day()))
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(isToday ? 0.92 : 0.6))
+                        .foregroundStyle(isToday ? AppTheme.ink : AppTheme.secondaryText)
                     if workout?.yours == true {
-                        Text("· yours").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink.opacity(0.6))
+                        Text("· yours").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
                     }
                 }
                 HStack(spacing: 3) {
@@ -658,7 +658,7 @@ struct WorkoutTabView: View {
                 Text(main?.title ?? "Rest")
                     .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
                     .tracking(-0.3)
-                    .foregroundStyle(main == nil ? AppTheme.secondaryText : AppTheme.ink)
+                    .foregroundStyle(main == nil || isPast ? AppTheme.secondaryText : AppTheme.ink)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 if let workout, main?.kind == .workout, main?.state == .planned {
@@ -667,13 +667,13 @@ struct WorkoutTabView: View {
                             .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                         Text("min · \(workout.session.items.count) exercises")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink.opacity(0.65))
+                            .foregroundStyle(AppTheme.secondaryText)
                     }
                     .foregroundStyle(AppTheme.ink)
                 } else {
                     Text(items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : (main?.detail ?? (isPast ? "Nothing logged" : "Recovery is part of the plan")))
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.65))
+                        .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
@@ -681,14 +681,14 @@ struct WorkoutTabView: View {
             .frame(width: 152, alignment: .topLeading)
             .frame(minHeight: 140, alignment: .topLeading)
             .padding(16)
-            // Unslop (2026-12-01): today's card above carries the ember; today's tile is one surface step up.
-            .background(AppTheme.ink.opacity(isToday ? 0.10 : 0.05))
+            // V9: glass tiles; today is the selected plate with an ink edge (the past keeps full contrast,
+            // its title just steps back).
+            .background(isToday ? AppTheme.selectedPlate : AppTheme.tile)
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(AppTheme.ink.opacity(isToday ? 0.16 : 0.06), lineWidth: 1)
+                    .strokeBorder(isToday ? AppTheme.ink.opacity(0.85) : AppTheme.glassEdge, lineWidth: isToday ? 1.5 : 1)
             }
-            .opacity(isPast ? 0.7 : 1)
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("\(isToday ? "Today" : day.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(items))")

@@ -528,7 +528,8 @@ struct WorkoutCheckSheet: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(AppTheme.ink.opacity(0.08), in: Capsule())
+                                .background(AppTheme.glass, in: Capsule())
+                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                         }
                     }
                 }

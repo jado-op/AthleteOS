@@ -25,10 +25,10 @@ public enum AppTheme {
     public static let starlight = accent
     /// Text and glyphs drawn on `accent`.
     public static let onAccent = Color.dynamic(light: 0xFFFFFF, dark: 0x111014)
-    public static let secondaryText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.6, dark: 0xFFFFFF, darkAlpha: 0.7)
+    public static let secondaryText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.68, dark: 0xFFFFFF, darkAlpha: 0.85)
     public static let mutedText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.38, dark: 0xFFFFFF, darkAlpha: 0.45)
     /// Meta text that should step back further than secondary text: where a reading comes from, footers.
-    public static let quietText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.46, dark: 0xFFFFFF, darkAlpha: 0.55)
+    public static let quietText = Color.dynamic(light: 0x1A1820, lightAlpha: 0.62, dark: 0xFFFFFF, darkAlpha: 0.75)
     /// Glass borders and dividers.
     public static let hairline = Color.dynamic(light: 0x1A1820, lightAlpha: 0.09, dark: 0xFFFFFF, darkAlpha: 0.14)
     /// Glass on the canvas or on a card: frosted white on the mist, a smoky veil on a dark card.
@@ -45,18 +45,19 @@ public enum AppTheme {
     // The signature violet, as light (the names are from the red era).
     // V8 (owner, 2026-11-19: "only the new design language"): no violet left.
     // The old names now carry the V8 colours: the accent is training ember.
-    // V9: training is the lemon card; on the canvas its mark is a deep mustard so it stays visible.
-    public static let brand = Color.dynamic(light: 0xC9A70A, dark: 0xF2EC6B)
+    // V9: training is the lemon card. Every tone colour below may be used as text, so its light value is
+    // the text-safe shade (≥ 4.5:1 on the mist); the dark value is for a dark card.
+    public static let brand = Color.dynamic(light: 0x7A6200, dark: 0xF2EC6B)
     public static let brightRed = brand
-    public static let crimson = Color(rgb: 0xA88708)
+    public static let crimson = Color(rgb: 0x6A5500)
     public static let atmosphere = Color.dynamic(light: 0xE4E2EA, dark: 0x111114)
     /// The second accent (rings, highlights): a light ember.
     public static let coral = Color(rgb: 0xF0A27A)
     /// Team practice in the activity colours: the body lilac (gym is lemon/mustard).
     public static let orange = Color.dynamic(light: 0x6A58D6, dark: 0xB7ACFF)
     /// After-practice strength in the activity colours (V9: coral, since gym took the yellow).
-    public static let yellow = Color(rgb: 0xEE8A3A)
-    public static let cyan = Color.dynamic(light: 0x1797B8, dark: 0x22D3EE)
+    public static let yellow = Color.dynamic(light: 0xA4501A, dark: 0xF5A66A)
+    public static let cyan = Color.dynamic(light: 0x0E6F88, dark: 0x22D3EE)
     /// A neutral mark: ink grey on the canvas.
     public static let blue = Color.dynamic(light: 0x1A1820, lightAlpha: 0.55, dark: 0xE5E5E5)
     /// The one real blue — water, calm breathing, a Campus unit. Never a background.
@@ -65,13 +66,13 @@ public enum AppTheme {
     /// A solid dark surface with white on it.
     public static let solid = Color.dynamic(light: 0xFFFFFF, dark: 0x1A1B1F)
     /// Mind, sleep and reflection: indigo, so it never reads as the brand violet.
-    public static let purple = Color.dynamic(light: 0xC9468A, dark: 0xF09AD0)
-    public static let green = Color.dynamic(light: 0x1F9D55, dark: 0x4ADE80)
-    public static let amber = Color(hex: "#F59E0B")
+    public static let purple = Color.dynamic(light: 0xA8336F, dark: 0xF09AD0)
+    public static let green = Color.dynamic(light: 0x177A42, dark: 0x4ADE80)
+    public static let amber = Color.dynamic(light: 0x8A5A00, dark: 0xFBBF24)
     /// Gym in the activity colours, and the brand mark on data.
     public static let red = brand
     /// Real warnings only: pain, head injury, emergency, stop.
-    public static let danger = Color.dynamic(light: 0xD92D2D, dark: 0xF87171)
+    public static let danger = Color.dynamic(light: 0xC02626, dark: 0xF87171)
 
     /// Glass panels are rounder; controls stay compact.
     public static let cardCornerRadius: CGFloat = 28
@@ -431,14 +432,18 @@ struct ReadableWidth: ViewModifier {
 /// The primary action: a glass capsule lit red from behind — calm, tactile,
 /// never a flat red block.
 public struct PrimaryButtonStyle: ButtonStyle {
-    public init() {}
+    /// A compact pill sized to its label (44 pt high), for an action inside a card or row.
+    var compact = false
+    public init(compact: Bool = false) { self.compact = compact }
     public func makeBody(configuration: Configuration) -> some View {
-        PrimaryButtonBody(configuration: configuration)
+        PrimaryButtonBody(configuration: configuration, compact: compact)
     }
 
     private struct PrimaryButtonBody: View {
         let configuration: Configuration
+        let compact: Bool
         @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {
             configuration.label
@@ -451,12 +456,12 @@ public struct PrimaryButtonStyle: ButtonStyle {
                 // V9: a charcoal pill with white type ("Next step →" in the reference) — the one thing on
                 // the screen to press; white with dark type on a dark card.
                 .foregroundStyle(AppTheme.onAccent)
-                .frame(maxWidth: .infinity, minHeight: 54)
+                .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 54)
                 .background(Capsule().fill(AppTheme.accent))
                 .overlay { Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.5) }
                 .shadow(color: Color.black.opacity(isEnabled ? 0.16 : 0), radius: 14, x: 0, y: 6)
                 .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.3)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
+                .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
                 .animation(.spring(response: 0.28, dampingFraction: 1), value: configuration.isPressed)
                 .modifier(PressHaptic(pressed: configuration.isPressed))
         }
@@ -465,7 +470,8 @@ public struct PrimaryButtonStyle: ButtonStyle {
 
 /// The quieter secondary action: transparent with a thin light edge.
 public struct SecondaryButtonStyle: ButtonStyle {
-    public init() {}
+    var compact = false
+    public init(compact: Bool = false) { self.compact = compact }
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
@@ -474,7 +480,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .foregroundStyle(AppTheme.ink)
             .tint(AppTheme.ink)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 54)
             // V9: a frosted glass capsule, readable on the mist and on a coloured card.
             .background(AppTheme.glass, in: Capsule())
             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
@@ -494,7 +500,7 @@ public struct QuietButtonStyle: ButtonStyle {
             .lineLimit(1)
             .foregroundStyle(AppTheme.ink.opacity(0.88))
             .padding(.horizontal, 16)
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             .background(AppTheme.glass.opacity(configuration.isPressed ? 0.6 : 1), in: Capsule())
             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             .contentShape(Capsule())
@@ -614,10 +620,12 @@ public struct ButtonRow<Content: View>: View {
 
 public extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: PrimaryButtonStyle { PrimaryButtonStyle() }
+    static var primaryCompact: PrimaryButtonStyle { PrimaryButtonStyle(compact: true) }
 }
 
 public extension ButtonStyle where Self == SecondaryButtonStyle {
     static var secondary: SecondaryButtonStyle { SecondaryButtonStyle() }
+    static var secondaryCompact: SecondaryButtonStyle { SecondaryButtonStyle(compact: true) }
 }
 
 // MARK: - Popup buttons
@@ -636,11 +644,18 @@ public struct CloseToolbarItem: ToolbarContent {
 
     public var body: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
+            // V9: the same glass circle as every other ✕ in the app.
             Button(action: action) {
                 Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(AppTheme.ink)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel("Close")
         }
     }
@@ -660,11 +675,17 @@ public struct ConfirmToolbarItem: ToolbarContent {
 
     public var body: some ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
+            // V9: a charcoal circle when it can save, a quiet one when not.
             Button(action: action) {
                 Image(systemName: "checkmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(enabled ? AppTheme.ink : AppTheme.secondaryText)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(enabled ? AppTheme.onAccent : AppTheme.mutedText)
+                    .frame(width: 36, height: 36)
+                    .background(enabled ? AppTheme.accent : AppTheme.fill, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
+            .buttonStyle(.plain)
             .disabled(!enabled)
             .accessibilityLabel(accessibilityLabel)
         }
@@ -716,6 +737,7 @@ public struct CircleIconButton: View {
                 .frame(width: 46, height: 46)
                 .background(AppTheme.glass, in: Circle())
                 .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 4)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
@@ -761,14 +783,16 @@ public struct OptionRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(isSelected ? .semibold : .medium))
                 if let subtitle {
                     Text(subtitle)
                         .font(.subheadline)
-                        .opacity(0.75)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
             }
             Spacer(minLength: 0)
+            // V9: the reference's check puck — the choice shows by more than colour.
+            CheckPuck(on: isSelected)
         }
         .foregroundStyle(AppTheme.ink)
         .padding(.horizontal, 18)
@@ -803,12 +827,12 @@ public struct ListRow<Trailing: View>: View {
         // and the title carries the row.
         HStack(spacing: 14) {
             Image(systemName: systemImage)
-                .font(.system(size: 19, weight: .semibold))
+                .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
+                    .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                 if let detail {
@@ -1001,12 +1025,16 @@ public struct Tag: View {
     }
 
     public var body: some View {
-        Text(title)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(color)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(color.opacity(0.12), in: Capsule())
+        // V9: text is always ink (a tone colour as small text fails on the mist); the colour is a dot and a wash.
+        HStack(spacing: 5) {
+            Circle().fill(color).frame(width: 5, height: 5)
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AppTheme.ink)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(color.opacity(0.14), in: Capsule())
     }
 }
 
@@ -1111,9 +1139,10 @@ public struct StepProgressBar: View {
     public var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(AppTheme.fill)
+                // V9: a visible track, the bar always charcoal (a tone colour on the mist is too faint).
+                Capsule().fill(AppTheme.ink.opacity(0.12))
                 Capsule()
-                    .fill(tint ?? AppTheme.accent)
+                    .fill(AppTheme.accent)
                     .frame(width: proxy.size.width * max(0, min(1, progress)))
                     .animation(.easeOut(duration: 0.3), value: progress)
             }
@@ -1179,7 +1208,7 @@ public struct StepScaffold<Content: View>: View {
                     ConfirmCircleButton(enabled: buttonEnabled, action: onConfirm)
                 }
             }
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             .padding(.horizontal, 24)
             .padding(.top, 8)
 

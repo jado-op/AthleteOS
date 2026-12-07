@@ -124,8 +124,8 @@ struct PushUpCard: View {
                         .foregroundStyle(AppTheme.ink)
                         .frame(minWidth: 72, minHeight: 54)
                         .padding(.horizontal, 2)
-                        .background(AppTheme.ink.opacity(0.08), in: Capsule())
-                        .overlay(Capsule().strokeBorder(AppTheme.ink.opacity(0.1), lineWidth: 1))
+                        .background(AppTheme.glass, in: Capsule())
+                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                 }
                 .buttonStyle(.pressable)
                 .opacity(count > 0 ? 1 : 0.35)

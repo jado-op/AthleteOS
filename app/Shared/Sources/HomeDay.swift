@@ -267,9 +267,10 @@ struct GlanceTile: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(1)
                 }
+                // V9: the thin big number of the reference.
                 Text(value)
-                    .font(.system(size: 24, weight: .semibold))
-                    .monospacedDigit()
+                    .scaledFont(size: 28, weight: .light, relativeTo: .title2, monospacedDigit: true)
+                    .tracking(-0.5)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -289,7 +290,7 @@ struct GlanceTile: View {
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(AppTheme.ink.opacity(0.08), lineWidth: 1)
+                    .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
             }
         }
         .buttonStyle(.pressable)

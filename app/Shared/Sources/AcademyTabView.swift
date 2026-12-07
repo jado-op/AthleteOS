@@ -58,28 +58,8 @@ struct AcademyPageSwitcher: View {
         HStack(spacing: 12) {
             ProfileButton(name: name)
             Spacer(minLength: 0)
-            HStack(spacing: 2) {
-                ForEach(AcademyPage.allCases, id: \.self) { page in
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) { navigation.page = page }
-                    } label: {
-                        Text(page.title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(navigation.page == page ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 12)
-                            .frame(height: 32)
-                            .background(Capsule().fill(navigation.page == page ? AppTheme.starlight : .clear))
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(navigation.page == page ? .isSelected : [])
-                }
-            }
-            .padding(3)
-            .glassCapsule()
+            // V9: the app's one segmented switch (glass track, charcoal thumb that slides).
+            SegmentSwitch(options: Array(AcademyPage.allCases), selection: $navigation.page) { $0.title }
             Spacer(minLength: 0)
             Color.clear.frame(width: 40, height: 40)
         }

@@ -1141,7 +1141,7 @@ struct ShareHealthToggle: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
             }
-            .tint(AppTheme.green)
+            .tint(AppTheme.accent)
             Text(failed ? "Couldn't save — check your connection." : "With \(team.name)'s coach and athletic trainer: where it hurts and when training was paused after a head injury. Never what you write.")
                 .font(.caption)
                 .foregroundStyle(failed ? AppTheme.red : AppTheme.secondaryText)

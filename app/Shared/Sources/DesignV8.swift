@@ -117,8 +117,8 @@ public enum AuraTone: String, Sendable, CaseIterable {
     private var lightBase: [Color] {
         switch self {
         case .training: [Color(rgb: 0xE9E6B8), Color(rgb: 0xF5F08C), Color(rgb: 0xF7F2C6), Color(rgb: 0xEEDDE3)]
-        case .body: [Color(rgb: 0x77738F), Color(rgb: 0x7E6DCB), Color(rgb: 0x5C4BC4)]
-        case .mind: [Color(rgb: 0xD9693D), Color(rgb: 0xC94B86), Color(rgb: 0x9C3FB8)]
+        case .body: [Color(rgb: 0x6A6684), Color(rgb: 0x6C5BC0), Color(rgb: 0x5243B8)]
+        case .mind: [Color(rgb: 0xB8502C), Color(rgb: 0xB23E78), Color(rgb: 0x8E36AA)]
         case .game: [Color(rgb: 0x34506A), Color(rgb: 0x2D5E57), Color(rgb: 0x2F8A5C)]
         case .calm: [Color.white.opacity(0.7), Color.white.opacity(0.52)]
         }
@@ -152,10 +152,10 @@ public enum AuraTone: String, Sendable, CaseIterable {
     /// The colour of a small mark (a dot, a line) of this kind — on the canvas, and on a dark card.
     public var mark: Color {
         switch self {
-        case .training: Color.dynamic(light: 0xC9A70A, dark: 0xF2EC6B)
+        case .training: Color.dynamic(light: 0x7A6200, dark: 0xF2EC6B)
         case .body: Color.dynamic(light: 0x6A58D6, dark: 0xCFC6FF)
-        case .mind: Color.dynamic(light: 0xC9468A, dark: 0xFFB3DA)
-        case .game: Color.dynamic(light: 0x1F9D55, dark: 0x86EFAC)
+        case .mind: Color.dynamic(light: 0xA8336F, dark: 0xFFB3DA)
+        case .game: Color.dynamic(light: 0x177A42, dark: 0x86EFAC)
         case .calm: AppTheme.secondaryText
         }
     }
@@ -302,7 +302,7 @@ public struct Headline: View {
         for part in parts {
             switch part {
             case .strong(let words): result = result + Text(words).foregroundColor(AppTheme.ink)
-            case .soft(let words): result = result + Text(words).foregroundColor(AppTheme.ink.opacity(0.42))
+            case .soft(let words): result = result + Text(words).foregroundColor(AppTheme.ink.opacity(0.52))
             case .icon(let name): result = result + Text(Image(systemName: name)).foregroundColor(AppTheme.ink.opacity(0.85))
             }
         }
@@ -325,8 +325,8 @@ public struct BigFigure: View {
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(value)
-                .font(.system(size: size, weight: size >= 48 ? .thin : .light))
-                .monospacedDigit()
+                // Hero numbers follow Dynamic Type too, capped at twice the size and shrinking to fit the width.
+                .scaledFont(size: size, weight: size >= 48 ? .thin : .light, relativeTo: .largeTitle, monospacedDigit: true)
                 .tracking(-1.5)
                 .foregroundStyle(AppTheme.ink)
                 .contentTransition(.numericText())
@@ -496,8 +496,10 @@ public struct RingTimer: View {
     public var body: some View {
         let lineWidth = max(8, size * 0.055)
         ZStack {
+            // V9: the track is a ring of dots (the reference's dotted arcs); the solid arc runs over it.
             Circle()
-                .stroke(AppTheme.ink.opacity(0.14), lineWidth: lineWidth)
+                .stroke(AppTheme.ink.opacity(0.28),
+                        style: StrokeStyle(lineWidth: lineWidth * 0.4, lineCap: .round, dash: [0.1, lineWidth * 0.95]))
             Circle()
                 .trim(from: 0, to: max(0, min(1, progress)))
                 .stroke(AppTheme.ink, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -533,11 +535,11 @@ struct PillTabBar: View {
                 } label: {
                     Image(systemName: item.symbol)
                         .font(.system(size: 19, weight: .regular))
-                        .foregroundStyle(selected ? Color.white : Color(rgb: 0x1A1820).opacity(0.55))
+                        .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
                         .frame(width: 58, height: 52)
                         .background {
                             if selected {
-                                Capsule().fill(Color(rgb: 0x1C1B22)).matchedGeometryEffect(id: "selected", in: pill)
+                                Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "selected", in: pill)
                             }
                         }
                         .contentShape(Capsule())

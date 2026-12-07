@@ -23,7 +23,7 @@ struct RemindersSheet: View {
                         Toggle(isOn: $settings.checkInEnabled) {
                             row("Morning check-in", "Four taps to start the day", "sun.max.fill", AuraTone.body.mark)
                         }
-                        .tint(AppTheme.green)
+                        .tint(AppTheme.accent)
                         .padding(.vertical, 8)
                         if settings.checkInEnabled {
                             Divider().overlay(AppTheme.hairline)
@@ -36,7 +36,7 @@ struct RemindersSheet: View {
                         Toggle(isOn: $settings.reflectionEnabled) {
                             row("Evening reflection", "Tomorrow's plan and 45 seconds on today", "moon.stars.fill", AuraTone.mind.mark)
                         }
-                        .tint(AppTheme.green)
+                        .tint(AppTheme.accent)
                         .padding(.vertical, 8)
                         if settings.reflectionEnabled {
                             Divider().overlay(AppTheme.hairline)
@@ -49,19 +49,19 @@ struct RemindersSheet: View {
                         Toggle(isOn: $settings.gameRemindersEnabled) {
                             row("Game eve", "The evening before each game", "sportscourt.fill", AuraTone.game.mark)
                         }
-                        .tint(AppTheme.green)
+                        .tint(AppTheme.accent)
                         .padding(.vertical, 8)
                         Divider().overlay(AppTheme.hairline)
                         Toggle(isOn: $settings.bedtimeEnabled) {
                             row("Bedtime", "In the evening message, or a silent nudge before bed", "bed.double.fill", AuraTone.body.mark)
                         }
-                        .tint(AppTheme.green)
+                        .tint(AppTheme.accent)
                         .padding(.vertical, 8)
                         Divider().overlay(AppTheme.hairline)
                         Toggle(isOn: $settings.smartTiming) {
                             row("Smart timing", "Check-in near when you usually do it, reflection after practice", "wand.and.stars", AppTheme.ink)
                         }
-                        .tint(AppTheme.green)
+                        .tint(AppTheme.accent)
                         .padding(.vertical, 8)
                     }
                     .cardStyle(padding: 16)
@@ -71,14 +71,14 @@ struct RemindersSheet: View {
                             Toggle(isOn: $teamUpdates) {
                                 row("Team updates", "A new workout, a note or a return-to-play step", "person.3.fill", AuraTone.game.mark)
                             }
-                            .tint(AppTheme.green)
+                            .tint(AppTheme.accent)
                             .padding(.vertical, 8)
                             if PushSettings.isStaff {
                                 Divider().overlay(AppTheme.hairline)
                                 Toggle(isOn: $healthNotes) {
                                     row("Pain reports", "When an athlete shares a new one — no names on the lock screen", "cross.case.fill", AppTheme.danger)
                                 }
-                                .tint(AppTheme.green)
+                                .tint(AppTheme.accent)
                                 .padding(.vertical, 8)
                             }
                         }
@@ -113,11 +113,12 @@ struct RemindersSheet: View {
 
     private func row(_ title: String, _ detail: String, _ icon: String, _ tint: Color) -> some View {
         HStack(spacing: 14) {
+            // V9 / unslop: one quiet icon colour on a glass tile; only a warning keeps its red.
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(tint)
+                .font(.system(size: 15, weight: .regular))
+                .foregroundStyle(tint == AppTheme.danger ? AppTheme.danger : AppTheme.secondaryText)
                 .frame(width: 34, height: 34)
-                .background(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .foregroundStyle(AppTheme.ink)

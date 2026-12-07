@@ -190,7 +190,8 @@ struct MeView: View {
                             .font(.headline)
                             .foregroundStyle(AppTheme.ink)
                             .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(AppTheme.fill, in: Capsule())
+                            .background(AppTheme.glass, in: Capsule())
+                            .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                     .disabled(isLoggingOut || isDeleting)
@@ -480,7 +481,7 @@ struct MeView: View {
                 }
             }
         }
-        .tint(AppTheme.green)
+        .tint(AppTheme.accent)
         .padding(.vertical, 8)
     }
 

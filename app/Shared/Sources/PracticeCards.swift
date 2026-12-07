@@ -133,7 +133,8 @@ struct ReminderOfferCard: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.ink)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(AppTheme.ink.opacity(0.08), in: Capsule())
+                        .background(AppTheme.glass, in: Capsule())
+                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                 }
                 .buttonStyle(.pressable)
             }

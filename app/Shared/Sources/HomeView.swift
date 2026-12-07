@@ -1987,8 +1987,8 @@ struct HomeView: View {
             Text("Start")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.onAccent)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 40)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 44)
                 .background(AppTheme.accent, in: Capsule())
         }
         .buttonStyle(.pressable)

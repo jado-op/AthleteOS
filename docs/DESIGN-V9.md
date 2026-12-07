@@ -70,3 +70,30 @@ drift apart. Instead, V9 changes what every screen already reads:
 - Dots are for data (halftone, guides, sparkline points). Never decorative dot patterns.
 - Nothing loops (the twin boxes' rotation stays the owner's one exception). The stage builds once per new reading:
   the heat fades onto the halftone, the guides draw, the pucks settle. Reduce Motion skips all of it.
+
+## Component pass (design audit, 2026-12-07)
+
+- Contrast on the mist:
+  - `secondaryText` is ink at 0.68 and `quietText` ink at 0.62. Headline soft words are ink at 0.52.
+  - On a dark card, `secondaryText` is white at 0.85 and `quietText` white at 0.75.
+  - Every tone colour's light value is text-safe (4.5:1 or better): mustard #7A6200, green #177A42, cyan #0E6F88,
+    magenta #A8336F, amber #8A5A00, danger #C02626.
+  - `mutedText` is only for disabled controls and decoration.
+- The app tint is charcoal (`AppTheme.accent`), so system controls (toggles, date pickers, links, the cursor) are
+  charcoal, never mustard or green.
+- Chosen answers:
+  - Rows and answers (`OptionRow`, the check-in `ScaleList`, chips) are glass. The chosen one gets the brighter plate,
+    an ink edge and a check puck (`CheckPuck`).
+  - Compact value grids (effort 0–10, weekday circles, ratings) keep the charcoal fill: one tap, one glyph, no room for
+    a puck.
+- Buttons and controls:
+  - Charcoal is for the action, the tab bar's open tab, the segment thumb and those compact grids.
+  - One segmented switch, `SegmentSwitch`: a glass track and a charcoal thumb that slides.
+  - Toolbar ✕ is a 36 pt glass circle; toolbar ✓ is a charcoal circle. Both sit in a 44 pt target.
+  - Compact pills (`.primaryCompact`, `.secondaryCompact`) for actions inside cards. Quiet buttons are 44 pt high.
+- Tiles:
+  - The Workout week tiles and Home's glance tiles are glass. Today's week tile is the selected plate.
+  - The past keeps full contrast; only its words step back.
+  - Glance values are thin 28 pt numbers.
+- `Tag`: ink text, with a dot and a wash in its colour.
+- The rest ring's track is a ring of dots.

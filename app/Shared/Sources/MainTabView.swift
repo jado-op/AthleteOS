@@ -82,7 +82,7 @@ public struct MainTabView: View {
         #endif
         .environment(\.openMe, OpenMeAction { showingMe = true })
         // V5: the selected tab is lit red; each screen keeps the white tint.
-        .tint(AppTheme.brightRed)
+        .tint(AppTheme.accent)
         // Counted after the switch, never inside the tab bar's own binding
         // (a hand-made binding there sent lesson taps to the Me tab).
         .onChange(of: selectedTab) { previous, tab in

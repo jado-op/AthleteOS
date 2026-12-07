@@ -511,7 +511,8 @@ struct AcademyHomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
                 .frame(minHeight: 44)
-                .background(AppTheme.ink.opacity(0.08), in: Capsule())
+                .background(AppTheme.glass, in: Capsule())
+                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
         }
         .buttonStyle(.pressable)
     }

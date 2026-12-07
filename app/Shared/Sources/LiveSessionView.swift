@@ -1589,7 +1589,8 @@ struct DoseStepper: View {
                 .accessibilityLabel("Increase \(label.lowercased())")
             }
             .foregroundStyle(AppTheme.ink)
-            .background(AppTheme.ink.opacity(0.08), in: Capsule())
+            .background(AppTheme.glass, in: Capsule())
+                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
             .animation(.snappy(duration: 0.2), value: value)
         }
         .frame(maxWidth: .infinity)
