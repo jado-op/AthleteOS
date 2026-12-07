@@ -89,3 +89,12 @@ action to take).
   draws the current step's; the progress bar grows with the step). Other one-page flows keep their own bar.
 - Plan 6 already holds: a saved set's segment fills (0.4 s), the set ring steps, the values roll (`numericText`) and a
   new best gives the done haptic between sets.
+- Plan 1 (rest): Home's body tile zooms into the check-in and its game tile into the games hub (only when opened from
+  the tile — the zoom source is the thing tapped); the today card's workout preview grows out of the card; Campus's
+  Continue card grows into the lesson. The body and week tiles that switch tabs keep the tab switch (a tab can't zoom).
+- Plan 2: after a sheet closes (check-in, Tell, day status, hub…), if today's workout changed, the plan's rows that
+  went fade out, new ones rise in (8 pt), the minutes roll, and one quiet line says "Changed: Legs → Upper body" /
+  "Changed: 45 → 30 min" (VoiceOver announces it). Only within 10 s of an input — engine reshuffles stay silent.
+- Plan 7: the twin stage replays its reveal when the week's heat changed (a logged workout), so the trained regions
+  arrive on the resting body; the week view fades the heat onto the resting halftone as its lines draw.
+

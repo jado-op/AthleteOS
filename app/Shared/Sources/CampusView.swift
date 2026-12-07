@@ -103,6 +103,9 @@ struct CampusView: View {
     var middle: AnyView? = nil
     @AppStorage(CampusProgress.learnedKey) private var learnedRaw = ""
     @State private var playing: CampusLesson?
+    /// Motion plan 1: the lesson grows out of the Continue card it was started from.
+    @Namespace private var lessonZoom
+    @State private var playingFromContinue = false
     @State private var reviewing: ReviewSession?
     @State private var showingGuide = false
     @State private var showingPaywall = false
@@ -171,8 +174,9 @@ struct CampusView: View {
                 LearningAreaView(topic: topic, color: Self.color(for: topic)) { lesson in start(lesson) }
             }
         }
-        .fullScreenCover(item: $playing) { lesson in
+        .fullScreenCover(item: $playing, onDismiss: { playingFromContinue = false }) { lesson in
             CampusLessonPlayer(lesson: lesson) { finish(lesson) }
+                .zoomDestination("campus.continue", in: playingFromContinue ? lessonZoom : nil)
         }
         .fullScreenCover(item: $reviewing) { session in
             CampusLessonPlayer(
@@ -340,7 +344,7 @@ struct CampusView: View {
     @ViewBuilder
     private var continueRow: some View {
         if let next {
-            Button { start(next.lesson) } label: {
+            Button { playingFromContinue = true; start(next.lesson); if playing == nil { playingFromContinue = false } } label: {
                 // V8: the one place to look — the next lesson on the mind card.
                 AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.4), radius: 200) {
                     HStack(spacing: Space.m) {
@@ -368,6 +372,7 @@ struct CampusView: View {
                 }
             }
             .buttonStyle(.pressable)
+            .zoomSource("campus.continue", in: lessonZoom)
         } else {
             EmptyNote(systemImage: "checkmark", title: "Every lesson learned",
                       detail: "Reviews keep it fresh; replay any lesson from its area.")

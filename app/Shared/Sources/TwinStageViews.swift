@@ -160,7 +160,11 @@ struct TwinStage: View {
         return CGSize(width: w, height: w * 2)
     }
 
-    private var revealKey: String { provenance + "|" + readings.map { "\($0.kind.rawValue)=\($0.slotValue)" }.joined(separator: ",") }
+    /// A logged workout changes the heat: the next visit replays the reveal, so the trained regions visibly arrive (motion plan 7).
+    private var revealKey: String {
+        provenance + "|" + readings.map { "\($0.kind.rawValue)=\($0.slotValue)" }.joined(separator: ",")
+            + "|" + heat.sorted { $0.key < $1.key }.map { "\($0.key)=\(String(describing: $0.value))" }.joined(separator: ",")
+    }
 
     var body: some View {
         Group {

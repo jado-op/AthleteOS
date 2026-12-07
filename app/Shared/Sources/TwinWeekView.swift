@@ -182,8 +182,16 @@ struct TwinWeekView: View {
             }
             .allowsHitTesting(false)
 
-            TrainingBodyView(brightness: [:], focus: selectedGroup, showsLabels: false, facing: facing, heat: heat) { slug in
-                tapped(slug)
+            ZStack {
+                // Motion plan 7: the resting halftone first; the week's training arrives on it as the lines draw.
+                TrainingBodyView(brightness: [:], showsLabels: false, facing: facing, heat: [:])
+                    .opacity(1 - Double(drawn))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                TrainingBodyView(brightness: [:], focus: selectedGroup, showsLabels: false, facing: facing, heat: heat) { slug in
+                    tapped(slug)
+                }
+                .opacity(Double(drawn))
             }
             .frame(width: figureWidth, height: figureHeight)
             .rotation3DEffect(.degrees(rotation), axis: (x: 0, y: 1, z: 0), perspective: 0.35)

@@ -378,6 +378,8 @@ struct PlanStepRow: View {
                     .font(.subheadline.weight(.medium).monospacedDigit())
                     .foregroundStyle(row.state == .now ? AppTheme.ink : AppTheme.secondaryText)
                     .lineLimit(1)
+                    // "45 min" → "30 min": the minutes roll when the plan changes (motion plan 2).
+                    .contentTransition(.numericText())
             }
             if showsChevron {
                 Image(systemName: "chevron.right")

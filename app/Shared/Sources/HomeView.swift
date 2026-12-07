@@ -38,6 +38,13 @@ struct HomeView: View {
     }
     @State private var liveLaunch: LiveSessionLaunch?
     @State private var activeSheet: HomeSheet?
+    /// Motion plan 1: a glance tile opens into what it is — the sheet grows out of the tile it was opened from.
+    @Namespace private var glanceZoom
+    @State private var zoomFromTile: String?
+    /// Motion plan 2: the plan visibly reacts to what the athlete said. Armed when an input sheet closes;
+    /// if today's workout then changes, "Changed: …" says how, once.
+    @State private var planReactionArmed: Date?
+    @State private var planChange: String?
     @State private var showingCompetitions = false
     /// Where the Competitions hub opens (overview, add a game, game prep).
     @State private var hubOpening: CompetitionHubFocus = .overview
@@ -274,6 +281,7 @@ struct HomeView: View {
     /// After Tell AthleteOS or the Competitions hub: the day status, the plan
     /// and the reading may all have changed.
     private func refreshAfterChange() {
+        planReactionArmed = .now
         status = DayStatusStore.status()
         revision += 1
         refreshTwinBriefing()
@@ -394,8 +402,9 @@ struct HomeView: View {
                 announcement = TeamAnnouncements.current
             }
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showingCompetitions, onDismiss: refreshAfterChange) {
+            .sheet(isPresented: $showingCompetitions, onDismiss: { zoomFromTile = nil; refreshAfterChange() }) {
                 CompetitionHubView(athlete: athlete, onChanged: onPlanInputsChanged, opening: hubOpening)
+                    .zoomDestination("glance.game", in: zoomFromTile == "glance.game" ? glanceZoom : nil)
             }
             .sheet(isPresented: $showingTell, onDismiss: refreshAfterChange) {
                 TellView(athlete: athlete, catalogue: catalogue,
@@ -434,6 +443,8 @@ struct HomeView: View {
                 askAboutHealthWorkout()
             }
             .sheet(item: $activeSheet, onDismiss: {
+                zoomFromTile = nil
+                planReactionArmed = .now
                 status = DayStatusStore.status()
                 revision += 1
                 if openDayStatusNext {
@@ -446,6 +457,7 @@ struct HomeView: View {
                 switch sheet {
                 case .checkIn:
                     CheckInSheet(athlete: athlete)
+                        .zoomDestination("glance.body", in: zoomFromTile == "glance.body" ? glanceZoom : nil)
                 case .history:
                     SessionHistoryView()
                 case .dayStatus:
@@ -517,6 +529,7 @@ struct HomeView: View {
                     preview = nil
                     liveLaunch = LiveSessionLaunch(planned: box.session, kind: box.kind)
                 }
+                .zoomDestination("today.card", in: box.fromTodayCard ? glanceZoom : nil)
             }
             .fullScreenCover(item: $liveLaunch) { launch in
                 LiveSessionView(athlete: athlete, apiClient: apiClient, planned: launch.planned, kind: launch.kind, resuming: launch.resuming)
@@ -1027,6 +1040,8 @@ struct HomeView: View {
                 AuraCard(tone(plan.next), focus: UnitPoint(x: 0.3, y: 0.5), radius: 220) {
                     nextStepHero(plan.next)
                 }
+                // The workout's preview grows out of this card (motion plan 1).
+                .zoomSource("today.card", in: glanceZoom)
             }
         }
     }
@@ -1037,6 +1052,13 @@ struct HomeView: View {
         if loaded, status != .concussion, todayPlan.next != .dayComplete, todayPlan.next != .sleep {
             VStack(alignment: .leading, spacing: Space.m) {
                 planPanel(todayPlan)
+                if let planChange {
+                    Label(planChange, systemImage: "arrow.triangle.2.circlepath")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .transition(.opacity)
+                        .accessibilityLabel(planChange)
+                }
                 if let tomorrow = tomorrowLine {
                     HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                         Text("Tomorrow")
@@ -1050,7 +1072,33 @@ struct HomeView: View {
                 }
                 whySection
             }
+            .onChange(of: workoutSignature) { old, new in
+                guard let armed = planReactionArmed, Date.now.timeIntervalSince(armed) < 10, old != new,
+                      let line = Self.changeLine(from: old, to: new) else { return }
+                planReactionArmed = nil
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = line }
+                AccessibilityNotification.Announcement(line).post()
+            }
         }
+    }
+
+    /// Today's workout as "title|minutes" ("|" alone without one): what the plan reaction compares.
+    private var workoutSignature: String {
+        guard let workout = todaysWorkout else { return "|" }
+        return "\(focusTitle(workout.session, mode: workout.mode))|\(workout.session.estimatedMinutes)"
+    }
+
+    /// "Changed: Legs → Upper body", "Changed: 45 → 30 min", "Changed: no workout today" — nil when nothing a person would see.
+    static func changeLine(from old: String, to new: String) -> String? {
+        let a = old.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        let b = new.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        guard a.count == 2, b.count == 2 else { return nil }
+        if a[0].isEmpty, b[0].isEmpty { return nil }
+        if b[0].isEmpty { return "Changed: no workout today" }
+        if a[0].isEmpty { return "Changed: \(b[0]) added" }
+        if a[0] != b[0] { return "Changed: \(a[0]) → \(b[0])" }
+        if a[1] != b[1] { return "Changed: \(a[1]) → \(b[1]) min" }
+        return nil
     }
 
     /// Slot 4: anything that needs a word today, always here, never above the
@@ -1162,16 +1210,20 @@ struct HomeView: View {
         HStack(spacing: Space.s) {
             GlanceTile(tone: .body, label: "Body today", value: bodyGlance.value, detail: bodyGlance.detail) {
                 if todaysCheckIn == nil, status == .active {
+                    zoomFromTile = "glance.body"
                     activeSheet = .checkIn
                 } else {
                     AcademyNavigation.shared.page = .twin
                     selectedTab = .academy
                 }
             }
+            .zoomSource("glance.body", in: glanceZoom)
             .riseIn(0)
             GlanceTile(tone: .game, label: "Next \(eventWord.lowercased())", value: gameGlance.value, detail: gameGlance.detail) {
+                zoomFromTile = "glance.game"
                 openHub(.overview)
             }
+            .zoomSource("glance.game", in: glanceZoom)
             .riseIn(1)
             GlanceTile(tone: .training, label: "This week", value: weekGlance.value, detail: weekGlance.detail) {
                 // The week lives once: the Workout tab's strip, with Edit week under it.
@@ -1337,7 +1389,7 @@ struct HomeView: View {
             let session = workout.session
             VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · training", accent: AppTheme.ink)
-                Button { preview = PreviewBox(session: session, kind: workoutKind(workout.mode)) } label: {
+                Button { preview = PreviewBox(session: session, kind: workoutKind(workout.mode), fromTodayCard: true) } label: {
                     heroTitle(focusTitle(session, mode: workout.mode))
                 }
                 .buttonStyle(.pressable)
@@ -1578,13 +1630,19 @@ struct HomeView: View {
             .padding(.bottom, Space.s)
             VStack(spacing: 0) {
                 ForEach(Array(plan.rows.enumerated()), id: \.element.id) { position, row in
-                    if position > 0 {
-                        // Starts at the row's text: the 28 pt marker column + its gap.
-                        Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.s)
+                    VStack(spacing: 0) {
+                        if position > 0 {
+                            // Starts at the row's text: the 28 pt marker column + its gap.
+                            Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.s)
+                        }
+                        planRow(row)
                     }
-                    planRow(row)
+                    // Motion plan 2: a step the answer removed fades out, a new one rises in.
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))
                 }
             }
+            .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: plan.rows.map(\.id))
+            .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: workoutSignature)
             .padding(.horizontal, Layout.tile)
             .padding(.vertical, Space.xxs)
             // V9: calm is frosted glass with its bright edge, the card radius.
@@ -1647,7 +1705,7 @@ struct HomeView: View {
             }
         case .workout:
             if workoutDoneToday { activeSheet = .history } else if let workout = todaysWorkout {
-                preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode))
+                preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode), fromTodayCard: true)
             }
         case .lesson: openLesson()
         case .reflection: activeSheet = .reflection
@@ -2052,6 +2110,8 @@ struct PreviewBox: Identifiable {
     var slot: PlanSlot? = nil
     /// …or one of the athlete's own.
     var myWorkoutID: UUID? = nil
+    /// Opened from Home's today card: the preview grows out of that card (motion plan 1).
+    var fromTodayCard = false
 }
 
 
