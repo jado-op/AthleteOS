@@ -51,6 +51,8 @@ services:
       PORT: 8080
       APP_VERSION: ${APP_VERSION:-dev}
       APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-com.studentathlete.app}
+      # Universal Links: <TeamID>.com.studentathlete.app, set in backend/.env on the server (never in the repo).
+      APPLE_APP_IDS: ${APPLE_APP_IDS:-}
       SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
       # Sign in with Apple token revocation on account deletion (guideline
       # 5.1.1(v)); optional — without them deletion works, minus the revoke.

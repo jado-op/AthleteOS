@@ -58,7 +58,8 @@ function nameLookup(packsDir) {
 export function linksRouter({
   prisma,
   packsDir = process.env.PACKS_DIR,
-  appIDs = (process.env.APPLE_APP_IDS ?? 'Y6QW849HK2.com.studentathlete.app').split(',').map((s) => s.trim()).filter(Boolean),
+  // <TeamID>.<bundle id>, from the server's environment only (the Team ID never sits in this public repo).
+  appIDs = (process.env.APPLE_APP_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
   appStoreId = process.env.APP_STORE_ID ?? '6814844837',
 }) {
   const router = express.Router();

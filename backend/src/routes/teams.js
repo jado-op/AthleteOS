@@ -95,7 +95,16 @@ function assignmentJSON(a, teamName) {
  */
 export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () => new Date() }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret }));
+  router.use(requireAuth({ sessionSecret, allowDashboard: true }));
+
+  /** When an athlete shares health with no team any more, the server forgets the notes it kept for them
+   *  (leaving, being removed or a deleted team end sharing the same as switching it off). */
+  const forgetHealthIfUnshared = async (athleteIds) => {
+    for (const athleteId of new Set(athleteIds)) {
+      const stillSharing = await prisma.teamMember.count({ where: { athleteId, shareHealth: true } });
+      if (stillSharing === 0) await prisma.healthNote.deleteMany({ where: { athleteId } });
+    }
+  };
 
   const notify = (ids, message) => notifier?.notify(ids, message);
 
@@ -332,6 +341,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       return;
     }
     await prisma.teamMember.delete({ where });
+    await forgetHealthIfUnshared([req.athleteId]);
     res.status(204).end();
   });
 
@@ -342,7 +352,9 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       return;
     }
     if (team.coachId === req.athleteId) {
+      const members = await prisma.teamMember.findMany({ where: { teamId: team.id } });
       await prisma.team.delete({ where: { id: team.id } });
+      await forgetHealthIfUnshared(members.map((m) => m.athleteId));
       res.status(204).end();
       return;
     }
@@ -352,6 +364,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       return;
     }
     await prisma.teamMember.delete({ where });
+    await forgetHealthIfUnshared([req.athleteId]);
     res.status(204).end();
   });
 
@@ -439,6 +452,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       return;
     }
     await prisma.teamMember.delete({ where });
+    await forgetHealthIfUnshared([String(req.params.memberId)]);
     res.status(204).end();
   });
 
@@ -545,7 +559,8 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
     const checkIns = ids.length
       ? await prisma.checkIn.findMany({ where: { athleteId: { in: ids }, date: { gte: trendStart } } })
       : [];
-    const health = new Map((await healthBoard(team.id)).map((h) => [h.nickname, h]));
+    // By member id: nicknames aren't unique, and a look-alike must never carry someone else's pause or pain.
+    const health = new Map((await healthBoard(team.id)).map((h) => [h.memberId, h]));
     const trendDays = Array.from({ length: 14 }, (_, i) => new Date(today.getTime() - (13 - i) * DAY_MS).toISOString().slice(0, 10));
     const daysSoFar = Math.max(1, Math.round((today - weekStart) / DAY_MS) + 1);
     const sessions = ids.length
@@ -569,7 +584,7 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
           trend: trendDays.map((d) => byDay.get(d) ?? null),
           missedThisWeek: Math.max(0, Math.min(7, daysSoFar) - mine.length),
           sharesHealth: Boolean(m.shareHealth),
-          health: m.shareHealth ? health.get(m.nickname) ?? null : null,
+          health: m.shareHealth ? health.get(m.athleteId) ?? null : null,
           checkInsThisWeek: mine.length,
           sessionsThisWeek: trained.length,
           minutesThisWeek: trained.reduce((sum, s) => sum + (s.minutes ?? 0), 0),

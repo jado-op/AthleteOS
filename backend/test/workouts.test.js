@@ -10,7 +10,9 @@ const SESSION_SECRET = 'test-session-secret';
 
 /** Just the tables shared workouts and codes touch. */
 function fakePrisma() {
-  const db = { sharedWorkout: [], team: [] };
+  // Sharing is Pro (checked on the server): these test athletes have it; 'free1' doesn't.
+  const pro = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+  const db = { sharedWorkout: [], team: [], athlete: ['a1', 'a2', 'a3', 'b1', 'b2'].map((id) => ({ id, proUntil: pro })).concat([{ id: 'free1', proUntil: null }]) };
   const matches = (row, where = {}) => Object.entries(where).every(([k, v]) => row[k] === v);
   const client = { _db: db };
   for (const model of Object.keys(db)) {
@@ -52,6 +54,18 @@ const legDay = {
     { itemSlug: 'copenhagen-plank', dose: { kind: 'time', sets: 2, seconds: 20, perSide: true }, restSec: 45 },
   ],
 };
+
+test('shared workouts: a free account can\'t share (Pro, checked on the server)', async () => {
+  const prisma = fakePrisma();
+  const { call, close } = await serve(prisma);
+  try {
+    const refused = await call('free1', 'POST', '/workouts/shared', legDay);
+    assert.equal(refused.status, 402);
+    assert.equal((await refused.json()).error, 'pro_required');
+  } finally {
+    await close();
+  }
+});
 
 test('shared workouts: share under a code, anyone opens it, only the owner stops sharing', async () => {
   const prisma = fakePrisma();
@@ -123,6 +137,7 @@ test('codes: one lookup for teams and workouts (leagues are gone)', async () => 
 });
 
 test('links: the page a link opens, and Apple\'s app-links file', async () => {
+  process.env.APPLE_APP_IDS = 'TEAMID1234.com.studentathlete.app';
   const prisma = fakePrisma();
   prisma._db.team.push({ id: 't1', code: 'TEAM22', name: 'Varsity <b>' });
   const { call, close } = await serve(prisma);
@@ -149,7 +164,7 @@ test('links: the page a link opens, and Apple\'s app-links file', async () => {
     assert.equal(aasa.status, 200);
     assert.match(aasa.headers.get('content-type'), /application\/json/);
     const body = await aasa.json();
-    assert.deepEqual(body.applinks.details[0].appIDs, ['Y6QW849HK2.com.studentathlete.app']);
+    assert.deepEqual(body.applinks.details[0].appIDs, ['TEAMID1234.com.studentathlete.app']);
     assert.deepEqual(body.applinks.details[0].components.map((c) => c['/']),
       ['/athleteos/team/*', '/athleteos/workout/*', '/athleteos/c/*', '/athleteos/login/*',
         '/fitness/team/*', '/fitness/workout/*', '/fitness/c/*', '/fitness/login/*']);

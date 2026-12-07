@@ -20,6 +20,11 @@ on:
         type: boolean
         default: false
 
+# Dispatch inputs reach the shell only as environment variables, never pasted into the script.
+env:
+  IN_BUNDLE_ID: ${{ inputs.bundle_id }}
+  IN_NOTIFICATION_URL: ${{ inputs.notification_url }}
+
 jobs:
   subscriptions:
     runs-on: ubuntu-latest
@@ -44,14 +49,14 @@ jobs:
 
       - name: Before
         continue-on-error: true
-        run: node tools/asc.mjs subscriptions '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs subscriptions "$IN_BUNDLE_ID"
 
       - name: Create subscription group and products
-        run: node tools/asc.mjs setup-subscriptions '${{ inputs.bundle_id }}' ${{ inputs.texts_only && '--texts-only' || '' }}
+        run: node tools/asc.mjs setup-subscriptions "$IN_BUNDLE_ID" ${{ inputs.texts_only && '--texts-only' || '' }}
 
       - name: Point App Store Server Notifications V2 at the backend
         if: ${{ !inputs.texts_only }}
-        run: node tools/asc.mjs set-notification-url '${{ inputs.bundle_id }}' '${{ inputs.notification_url }}'
+        run: node tools/asc.mjs set-notification-url "$IN_BUNDLE_ID" "$IN_NOTIFICATION_URL"
 
       - name: After
-        run: node tools/asc.mjs subscriptions '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs subscriptions "$IN_BUNDLE_ID"

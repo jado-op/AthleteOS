@@ -37,7 +37,12 @@ def main():
         msg.set_content(m["text"])
         if m.get("html"):
             msg.add_alternative(m["html"], subtype="html")
-        subprocess.run(["/usr/sbin/sendmail", "-t", "-f", "noreply@lejacob.dev"], input=msg.as_bytes(), check=True)
+        try:
+            subprocess.run(["/usr/sbin/sendmail", "-t", "-f", "noreply@lejacob.dev"], input=msg.as_bytes(), check=True)
+        except subprocess.CalledProcessError as err:
+            # One failed message never stops the rest of the batch.
+            print(f"sendmail failed for one message: {err}", file=sys.stderr)
+            continue
         script("sent", m["kind"], m.get("ref", m["athleteId"]))
         print(f"{datetime.now(timezone.utc).isoformat()} sent {m['kind']} for {m['athleteId']}", flush=True)
 

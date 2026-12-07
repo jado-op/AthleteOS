@@ -29,7 +29,8 @@ function authorized(req) {
 
 function runEngine(args, input, timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
-    const child = spawn(ENGINE, args, { env: process.env });
+    // The engine gets no secrets (the portal password stays in this process).
+    const child = spawn(ENGINE, args, { env: { PATH: process.env.PATH } });
     const out = [], err = [];
     const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('engine timed out')); }, timeoutMs);
     child.stdout.on('data', (d) => out.push(d));
@@ -50,8 +51,11 @@ function meta() {
   return metaCache;
 }
 
+/** Scripts only from this server (the markdown library is vendored, not loaded from a CDN). */
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 function send(res, status, body, type = 'application/json') {
-  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': CSP });
   res.end(body);
 }
 
@@ -98,7 +102,7 @@ const server = createServer(async (req, res) => {
     if (!file.startsWith(PUBLIC)) return send(res, 404, 'not found', 'text/plain');
     const data = await readFile(file).catch(() => null);
     if (!data) return send(res, 404, 'not found', 'text/plain');
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'content-security-policy': CSP });
     res.end(data);
   } catch (error) {
     send(res, 500, JSON.stringify({ error: String(error.message || error) }));

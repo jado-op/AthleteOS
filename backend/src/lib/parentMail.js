@@ -46,7 +46,14 @@ export async function dueParentEmails(prisma, now = new Date()) {
     const confirmed = await prisma.parentEmail.findMany({ where: { confirmed: true } });
     for (const row of confirmed) {
       if (row.lastSentAt && now - row.lastSentAt < 6 * DAY_MS) continue;
-      const summary = await weeklySummary(prisma, row.athleteId, now);
+      // One athlete's odd data never stops everyone else's emails.
+      let summary;
+      try {
+        summary = await weeklySummary(prisma, row.athleteId, now);
+      } catch (err) {
+        console.error(`weekly summary skipped for one athlete: ${err?.message ?? err}`);
+        continue;
+      }
       const stop = `${BASE}/parent-email/stop/${row.token}`;
       out.push({
         kind: 'weekly',

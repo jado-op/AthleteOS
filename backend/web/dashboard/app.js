@@ -375,7 +375,9 @@ async function athletesTab(body, team) {
   const csv = () => {
     const rows = [['Athlete', 'Today', 'Check-ins this week', 'Missed this week', 'Workouts this week', 'Minutes this week', 'Shares health']]
       .concat(members.map((m) => [m.nickname, bandOf(m) ?? 'No check-in', m.checkInsThisWeek, m.missedThisWeek ?? '', m.sessionsThisWeek, m.minutesThisWeek, m.sharesHealth ? 'yes' : 'no']));
-    const text = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    // A cell an athlete typed (a nickname) never runs as a spreadsheet formula: a leading = + - @ gets a quote.
+    const cell = (c) => String(c).replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""');
+    const text = rows.map((r) => r.map((c) => `"${cell(c)}"`).join(',')).join('\n');
     const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: `${team.name} ${dayKey()}.csv` });
     document.body.append(a); a.click(); a.remove();
   };

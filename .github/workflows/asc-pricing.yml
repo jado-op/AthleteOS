@@ -39,6 +39,17 @@ on:
         required: false
         default: ''
 
+# Dispatch inputs reach the shell only as environment variables, never pasted into the script.
+env:
+  IN_BUNDLE_ID: ${{ inputs.bundle_id }}
+  IN_INTRO_MONTHS: ${{ inputs.intro_months }}
+  IN_INTRO_PRODUCT: ${{ inputs.intro_product }}
+  IN_INTRO_USD: ${{ inputs.intro_usd }}
+  IN_PRICE_PRODUCT: ${{ inputs.price_product }}
+  IN_PRICE_USD: ${{ inputs.price_usd }}
+  IN_TRIAL_DURATION: ${{ inputs.trial_duration }}
+  IN_TRIAL_PRODUCT: ${{ inputs.trial_product }}
+
 jobs:
   pricing:
     runs-on: ubuntu-latest
@@ -53,13 +64,13 @@ jobs:
           node-version: '20'
       - name: Set the introductory offer
         if: inputs.intro_product != ''
-        run: node tools/asc.mjs set-intro-offer '${{ inputs.bundle_id }}' '${{ inputs.intro_product }}' '${{ inputs.intro_usd }}' '${{ inputs.intro_months }}'
+        run: node tools/asc.mjs set-intro-offer "$IN_BUNDLE_ID" "$IN_INTRO_PRODUCT" "$IN_INTRO_USD" "$IN_INTRO_MONTHS"
       - name: Set the free trial
         if: inputs.trial_product != ''
-        run: node tools/asc.mjs set-free-trial '${{ inputs.bundle_id }}' '${{ inputs.trial_product }}' '${{ inputs.trial_duration }}'
+        run: node tools/asc.mjs set-free-trial "$IN_BUNDLE_ID" "$IN_TRIAL_PRODUCT" "$IN_TRIAL_DURATION"
       # After the offer, so the offer is always below the regular price.
       - name: Set the regular price
         if: inputs.price_product != '' && inputs.price_usd != ''
-        run: node tools/asc.mjs set-price '${{ inputs.bundle_id }}' '${{ inputs.price_product }}' '${{ inputs.price_usd }}'
+        run: node tools/asc.mjs set-price "$IN_BUNDLE_ID" "$IN_PRICE_PRODUCT" "$IN_PRICE_USD"
       - name: Prices customers see
-        run: node tools/asc.mjs subscription-prices '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs subscription-prices "$IN_BUNDLE_ID"

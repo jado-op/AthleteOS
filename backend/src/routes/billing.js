@@ -77,7 +77,8 @@ export function billingRouter({ prisma, verifier, bundleId, log = console }) {
     }
 
     const data = notification.data ?? {};
-    if (bundleId && data.bundleId && data.bundleId !== bundleId) {
+    // Only this app's notifications, and only transactions for this app (never another app's purchase).
+    if (bundleId && (data.bundleId !== bundleId || (transaction && transaction.bundleId && transaction.bundleId !== bundleId))) {
       res.status(200).json({ ok: true, ignored: 'other_bundle' });
       return;
     }

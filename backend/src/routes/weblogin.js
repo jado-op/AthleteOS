@@ -49,7 +49,7 @@ export function deviceName(userAgent = '') {
  */
 export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athleteos' }) {
   const router = express.Router();
-  const auth = requireAuth({ sessionSecret });
+  const auth = requireAuth({ sessionSecret, allowDashboard: true });
   const created = new Map();
 
   function limited(ip) {
@@ -108,7 +108,7 @@ export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), 
       res.json({ status: 'used' });
       return;
     }
-    const token = signSessionToken(row.athleteId, { secret: sessionSecret, ttlSeconds: WEB_SESSION_S });
+    const token = signSessionToken(row.athleteId, { secret: sessionSecret, ttlSeconds: WEB_SESSION_S, scope: 'dashboard' });
     res.json({ status: 'approved', token, expiresIn: WEB_SESSION_S });
   });
 

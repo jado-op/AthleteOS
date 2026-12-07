@@ -69,6 +69,12 @@ export function workoutsRouter({ prisma, sessionSecret, publicBaseURL = process.
       res.status(400).json({ error: !title ? 'invalid_title' : 'invalid_items' });
       return;
     }
+    // Sharing workouts is Pro: checked here, not only in the app.
+    const owner = await prisma.athlete.findUnique({ where: { id: req.athleteId } });
+    if (!(owner?.proUntil && owner.proUntil > new Date())) {
+      res.status(402).json({ error: 'pro_required' });
+      return;
+    }
     if (await prisma.sharedWorkout.count({ where: { ownerId: req.athleteId } }) >= MAX_SHARED_PER_ATHLETE) {
       res.status(409).json({ error: 'too_many_shared' });
       return;

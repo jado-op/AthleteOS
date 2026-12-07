@@ -271,11 +271,13 @@ jobs:
 
       - name: Summary
         if: always()
+        env:
+          NOTES: ${{ inputs.notes }}
         run: |
           {
             echo "### TestFlight upload"
             echo ""
-            echo "- Notes: ${{ inputs.notes || 'Scheduled daily safety-net build — whatever was on master at 06:00 UTC.' }}"
+            echo "- Notes: ${NOTES:-Scheduled daily safety-net build — whatever was on master at 06:00 UTC.}"
             echo "- Build number: \`$BUILD_NUMBER\`"
             echo "- Bundle: \`$BUNDLE_ID\`"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -284,9 +286,11 @@ jobs:
         if: always()
         with:
           name: testflight-evidence
+          # Never the signed .ipa (the repo is public): the upload result and the distribution summary only.
           path: |
-            ${{ runner.temp }}/export
+            ${{ runner.temp }}/export/DistributionSummary.plist
             ${{ runner.temp }}/upload.json
+          retention-days: 14
           if-no-files-found: warn
 
       - name: Clean up signing material

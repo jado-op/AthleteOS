@@ -47,6 +47,13 @@ export function createApp({
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
+  // Every response: no MIME sniffing, never framed (the consent and parent pages can't be clickjacked), no referrer.
+  app.use((_req, res, next) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('X-Frame-Options', 'DENY');
+    res.set('Referrer-Policy', 'no-referrer');
+    next();
+  });
 
   // Flood control per client (CF-Connecting-IP): a generous ceiling for
   // everything, tighter ones where a request guesses a code or signs in.
@@ -143,7 +150,7 @@ export function createApp({
         res.set('Cache-Control', 'no-cache');
         res.set('X-Frame-Options', 'DENY');
         res.set('Referrer-Policy', 'no-referrer');
-        res.set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+        res.set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
       },
     }));
   }

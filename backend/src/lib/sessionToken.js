@@ -15,9 +15,10 @@ function hmac(secret, data) {
   return crypto.createHmac('sha256', secret).update(data, 'utf8').digest('base64url');
 }
 
-export function signSessionToken(athleteId, { secret, now = () => Math.floor(Date.now() / 1000), ttlSeconds = DEFAULT_TTL_S } = {}) {
+export function signSessionToken(athleteId, { secret, now = () => Math.floor(Date.now() / 1000), ttlSeconds = DEFAULT_TTL_S, scope } = {}) {
   if (!secret) throw new Error('signSessionToken requires a secret');
-  const payload = { sub: athleteId, iat: now(), exp: now() + ttlSeconds };
+  // `scope: 'dashboard'` marks a coach-dashboard sign-in: it opens the team routes only, never the athlete's own data.
+  const payload = { sub: athleteId, iat: now(), exp: now() + ttlSeconds, ...(scope ? { scope } : {}) };
   const payloadB64 = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = hmac(secret, payloadB64);
   return `${payloadB64}.${signature}`;
@@ -57,5 +58,5 @@ export function verifySessionToken(token, { secret, now = () => Math.floor(Date.
   if (typeof payload.exp !== 'number' || payload.exp <= now()) {
     throw new SessionTokenError('expired', 'session token has expired');
   }
-  return { athleteId: payload.sub };
+  return { athleteId: payload.sub, scope: typeof payload.scope === 'string' ? payload.scope : null, issuedAt: typeof payload.iat === 'number' ? payload.iat : null };
 }

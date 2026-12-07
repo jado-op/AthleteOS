@@ -152,6 +152,8 @@ export async function weeklySummary(prisma, athleteId, today) {
   const state = Object.fromEntries(states.map((s) => [s.key, s.value]));
   const sleep = checkIns.map((c) => c.sleepHours).filter((h) => typeof h === 'number');
   const games = (Array.isArray(state.competitions) ? state.competitions : [])
+    // The list is the athlete's own synced data: anything that isn't a game object is skipped, never a crash.
+    .filter((g) => g && typeof g === 'object' && (g.date == null || Number.isFinite(g.date)))
     .map((g) => ({ date: new Date((g.date ?? 0) * 1000), kind: g.kind, isHome: g.isHome }))  // never the athlete's own notes
     .filter((g) => g.date >= today)
     .sort((a, b) => a.date - b.date)

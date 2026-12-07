@@ -39,6 +39,10 @@ export function syncRouter({ prisma, sessionSecret }) {
       return;
     }
     const setList = Array.isArray(sets) ? sets : [];
+    if (setList.length > MAX_SETS_PER_SESSION) {
+      res.status(400).json({ error: 'too_many_sets' });
+      return;
+    }
     for (const set of setList) {
       const setError = validateSet(set);
       if (setError) {
@@ -132,7 +136,7 @@ export function syncRouter({ prisma, sessionSecret }) {
       sleepQuality: checkIn.sleepQuality,
       sleepHours: checkIn.sleepHours ?? null,
       soreness: checkIn.soreness,
-      sorenessAreas: Array.isArray(checkIn.sorenessAreas) ? checkIn.sorenessAreas.filter((a) => typeof a === 'string') : [],
+      sorenessAreas: Array.isArray(checkIn.sorenessAreas) ? checkIn.sorenessAreas.filter((a) => typeof a === 'string' && a.length <= 40).slice(0, 30) : [],
       energy: checkIn.energy,
       stress: checkIn.stress,
       readinessBand: checkIn.readinessBand ?? null,
@@ -184,17 +188,42 @@ function validateSession(session) {
       return 'invalid_session_rpe';
     }
   }
-  if (session.minutes !== undefined && (!Number.isInteger(session.minutes) || session.minutes < 0)) {
+  if (session.minutes !== undefined && (!Number.isInteger(session.minutes) || session.minutes < 0 || session.minutes > 1440)) {
     return 'invalid_minutes';
   }
   if (!SOURCES.has(session.source)) return 'invalid_source';
+  if (session.clientId.length > 64) return 'missing_client_id';
+  if (!optionalString(session.notes, 4000)) return 'invalid_notes';
+  if (!optionalString(session.healthKitWorkoutId, 64)) return 'invalid_health_kit_workout_id';
   return null;
+}
+
+/** A logged session holds at most this many sets (a long day of training is well under 200). */
+const MAX_SETS_PER_SESSION = 400;
+
+function optionalString(value, max) {
+  return value === undefined || value === null || (typeof value === 'string' && value.length <= max);
+}
+
+/** Absent/null, or a finite number of the right kind inside a plausible range (never negative, never absurd). */
+function inRange(value, max, { integer = true } = {}) {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return false;
+  if (integer && !Number.isInteger(value)) return false;
+  return value >= 0 && value <= max;
 }
 
 function validateSet(set) {
   if (!set || typeof set !== 'object') return 'missing_set';
   if (typeof set.clientId !== 'string' || set.clientId.length === 0) return 'missing_set_client_id';
   if (typeof set.itemSlug !== 'string' || set.itemSlug.length === 0) return 'missing_item_slug';
-  if (!Number.isInteger(set.setIndex) || set.setIndex < 0) return 'invalid_set_index';
+  if (!Number.isInteger(set.setIndex) || set.setIndex < 0 || set.setIndex > 1000) return 'invalid_set_index';
+  if (set.clientId.length > 64 || set.itemSlug.length > 120) return 'invalid_set';
+  if (!inRange(set.reps, 10000)) return 'invalid_reps';
+  if (!inRange(set.weightKg, 1000, { integer: false })) return 'invalid_weight';
+  if (!inRange(set.seconds, 86400)) return 'invalid_seconds';
+  if (!inRange(set.distanceM, 1000000, { integer: false })) return 'invalid_distance';
+  if (!inRange(set.contacts, 10000)) return 'invalid_contacts';
+  if (!optionalString(set.side, 16)) return 'invalid_side';
   return null;
 }

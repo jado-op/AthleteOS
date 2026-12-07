@@ -14,6 +14,11 @@ on:
         required: false
         default: ''
 
+# Dispatch inputs reach the shell only as environment variables, never pasted into the script.
+env:
+  IN_BUILD_ID: ${{ inputs.build_id }}
+  IN_BUNDLE_ID: ${{ inputs.bundle_id }}
+
 jobs:
   inspect:
     runs-on: ubuntu-latest
@@ -45,28 +50,28 @@ jobs:
       - name: App ID capabilities
         # Exits non-zero when any of the five §19 capabilities is absent, so this
         # workflow is the gate before the first archive rather than a report.
-        run: node tools/asc.mjs capabilities '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs capabilities "$IN_BUNDLE_ID"
 
       - name: App Store versions
         continue-on-error: true
-        run: node tools/asc.mjs versions '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs versions "$IN_BUNDLE_ID"
 
       - name: Recent builds
         continue-on-error: true
-        run: node tools/asc.mjs builds '${{ inputs.bundle_id }}' 10
+        run: node tools/asc.mjs builds "$IN_BUNDLE_ID" 10
 
       - name: Ready to submit for review?
         continue-on-error: true
-        run: node tools/asc.mjs readiness '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs readiness "$IN_BUNDLE_ID"
 
       - name: Recent uploads (with Apple's processing errors)
         continue-on-error: true
-        run: node tools/asc.mjs uploads '${{ inputs.bundle_id }}' 10
+        run: node tools/asc.mjs uploads "$IN_BUNDLE_ID" 10
 
       - name: Subscriptions (read-only)
         continue-on-error: true
-        run: node tools/asc.mjs subscriptions '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs subscriptions "$IN_BUNDLE_ID"
 
       - name: What App Store Connect recorded inside the build
         if: inputs.build_id != ''
-        run: node tools/asc.mjs build-bundles '${{ inputs.build_id }}'
+        run: node tools/asc.mjs build-bundles "$IN_BUILD_ID"

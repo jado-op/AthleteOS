@@ -23,6 +23,10 @@ on:
 permissions:
   contents: write
 
+# Dispatch inputs reach the shell only as environment variables, never pasted into the script.
+env:
+  IN_TAG: ${{ inputs.tag }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -90,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag='${{ inputs.tag }}'
+          tag="$IN_TAG"
           [ -n "$tag" ] || tag="packs-$(date -u +%Y.%m.%d-%H%M)"
           gh release create "$tag" \
             --title "Content packs $tag" \

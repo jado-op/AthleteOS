@@ -142,6 +142,8 @@ function sinceDate(value) {
 
 function validateDoc(key, doc) {
   if (!KEY.test(key)) return 'invalid_key';
+  // Health data never goes to the server (product rule): the app keeps `health.` keys on the phone, and the server refuses them.
+  if (key.startsWith('health.')) return 'invalid_key';
   if (!doc || typeof doc !== 'object') return 'invalid_document';
   if (typeof doc.updatedAt !== 'string' || Number.isNaN(Date.parse(doc.updatedAt))) return 'invalid_updated_at';
   if (!('value' in doc)) return 'missing_value';

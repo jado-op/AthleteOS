@@ -15,6 +15,11 @@ on:
         required: false
         default: ''
 
+# Dispatch inputs reach the shell only as environment variables, never pasted into the script.
+env:
+  IN_BUNDLE_ID: ${{ inputs.bundle_id }}
+  IN_FILE: ${{ inputs.file }}
+
 jobs:
   metadata:
     runs-on: ubuntu-latest
@@ -29,6 +34,6 @@ jobs:
           node-version: '20'
       - name: Apply
         if: inputs.file != ''
-        run: node tools/asc.mjs metadata-set '${{ inputs.bundle_id }}' '${{ inputs.file }}'
+        run: node tools/asc.mjs metadata-set "$IN_BUNDLE_ID" "$IN_FILE"
       - name: Current
-        run: node tools/asc.mjs metadata-get '${{ inputs.bundle_id }}'
+        run: node tools/asc.mjs metadata-get "$IN_BUNDLE_ID"

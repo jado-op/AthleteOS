@@ -12,7 +12,15 @@ import { requireAuth } from '../lib/requireAuth.js';
  */
 export function athleteRouter({ prisma, sessionSecret, appleRevoker = null }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret }));
+  router.use(requireAuth({ sessionSecret, allowDashboard: true }));
+  // The coach dashboard may read who is signed in (GET /athlete/me), nothing else here (never delete or change the account).
+  router.use((req, res, next) => {
+    if (req.tokenScope === 'dashboard' && req.method !== 'GET') {
+      res.status(403).json({ error: 'dashboard_token' });
+      return;
+    }
+    next();
+  });
 
   // §18: the app pulls its entitlement from here — the server is the
   // authority; the client never reports or writes its own proUntil.
