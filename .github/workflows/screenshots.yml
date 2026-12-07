@@ -1,7 +1,7 @@
 name: screenshots
 
 # M14: App Store screenshots of every tab, on the two sizes App Store Connect
-# requires (6.9" iPhone, 13" iPad). The app is always dark, so one set.
+# requires (6.9" iPhone, 13" iPad). V9: the app runs light by default, so one light set.
 # Dispatch-only — it is slow
 # and never gates anything. The app runs with `-demoData` (DemoData.swift), a
 # seeded soccer midfielder with a lived-in history; the real content packs are
@@ -123,7 +123,7 @@ jobs:
             mkdir -p "$DATA/Library/Application Support/packs"
             cp content/dist/*.json "$DATA/Library/Application Support/packs/"
             xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-            xcrun simctl ui "$UDID" appearance dark
+            xcrun simctl ui "$UDID" appearance light
             for tab in today campus academy workout progress me; do
               xcrun simctl launch "$UDID" "$BUNDLE" -demoData -tab "$tab" >/dev/null
               sleep 7
@@ -187,12 +187,16 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
         run: |
-          # In tab order: Home, Campus, Workout, Progress, Me.
+          # The store order (owner, 2026-12-08, V9): Home, the twin, Workout, the live workout, the
+          # check-in, the gym by focus, Campus. Tabs are top-level shots, the rest come from all/.
           mkdir -p upload
           i=1
-          for tab in today campus workout progress me; do
-            for f in screenshots/iP*-$tab.png; do
-              [ -e "$f" ] && cp "$f" "upload/$(basename "$f" .png | sed "s/-$tab\$//")-$i-$tab.png"
+          for shot in today academy workout all/*-workout-live all/*-home-checkIn all/*-workout-gym campus; do
+            for f in screenshots/iP*-$shot.png screenshots/$shot.png; do
+              [ -e "$f" ] || continue
+              base=$(basename "$f" .png)
+              device=${base%%-*}
+              cp "$f" "upload/${device}-$i-${base#*-}.png"
             done
             i=$((i+1))
           done
