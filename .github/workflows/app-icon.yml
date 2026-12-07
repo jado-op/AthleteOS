@@ -1,0 +1,43 @@
+name: app-icon
+
+# Renders the Icon Composer document (app/StudentAthlete/Resources/AppIcon.icon)
+# with Apple's own renderer, ictool from Icon Composer inside Xcode, so the
+# Liquid Glass in every picture of the icon (website, in-app logo, Watch) is
+# Apple's, never a copy. Also checks the document opens: ictool fails on a bad one.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['app/StudentAthlete/Resources/AppIcon.icon/**']
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$newest" ]; then sudo xcode-select -s "$newest/Contents/Developer"; fi
+          xcodebuild -version
+      - name: Render with ictool
+        run: |
+          ICTOOL="$(dirname "$(xcode-select -p)")/Applications/Icon Composer.app/Contents/Executables/ictool"
+          [ -x "$ICTOOL" ] || { echo "::error::ictool not found in this Xcode"; exit 1; }
+          "$ICTOOL" --version
+          mkdir -p renders
+          ICON=app/StudentAthlete/Resources/AppIcon.icon
+          for r in Default Dark TintedLight TintedDark ClearLight ClearDark; do
+            "$ICTOOL" "$ICON" --export-image --output-file "renders/ios-$r.png" --platform iOS --rendition "$r" --width 1024 --height 1024 --scale 1
+          done
+          "$ICTOOL" "$ICON" --export-image --output-file renders/watchos-Default.png --platform watchOS --rendition Default --width 1024 --height 1024 --scale 1
+          ls -la renders
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-icon-renders
+          path: renders/
+          retention-days: 30
