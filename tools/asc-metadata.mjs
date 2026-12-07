@@ -29,8 +29,8 @@ export const NAMES = ['ATHLE: Train & Learn', 'ATHLE – Train & Learn', 'ATHLE 
 export const LISTING = {
   name: NAMES[0],
   subtitle: 'Your sport, schedule & mindset',
-  privacyPolicyUrl: 'https://api.lejacob.dev/fitness/privacy',
-  supportUrl: 'https://api.lejacob.dev/fitness/support',
+  privacyPolicyUrl: 'https://athle.lejacob.dev/privacy/',
+  supportUrl: 'https://athle.lejacob.dev/support/',
   keywords: 'student athlete,high school,college,training,workout,sports,coach,team,mindset,soccer,basketball',
   promotionalText: 'Workouts built around your practices, games and exams — changeable exercise by exercise. Two-tap check-in, bite-size lessons, sport guides and a coach view.',
   description: `ATHLE is the operating system for student athletes: training built around your real schedule, plus the knowledge and mindset that take you to the next level.

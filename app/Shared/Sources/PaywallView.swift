@@ -138,7 +138,7 @@ public struct PaywallView: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 16, alignment: .leading)
                 .accessibilityHidden(true)
-            Text("Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy in the beta, teams.")
+            Text("Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy, teams.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
