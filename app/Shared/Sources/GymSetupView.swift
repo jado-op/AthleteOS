@@ -32,7 +32,7 @@ struct GymSetupView: View {
                     }
                 }
                 .pageMargins()
-                .padding(.top, Space.xs)
+                .padding(.top, Layout.titleTop)
                 .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
