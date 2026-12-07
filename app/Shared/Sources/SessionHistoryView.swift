@@ -32,21 +32,8 @@ public struct SessionHistoryView: View {
                               .strong("\(sessions.reduce(0) { $0 + $1.minutes }) minutes"), .soft(" of training.")], size: 32)
                         .padding(.bottom, 4)
                     if sessions.isEmpty {
-                        VStack(spacing: 12) {
-                            Image(systemName: "figure.strengthtraining.traditional")
-                                .scaledFont(size: 30, relativeTo: .largeTitle)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .accessibilityHidden(true)
-                            Text("No sessions yet")
-                                .font(.headline)
-                                .foregroundStyle(AppTheme.ink)
-                            Text("Start today's session and it lands here the moment you finish.")
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .multilineTextAlignment(.center)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .cardStyle(padding: 28)
+                        EmptyNote(systemImage: "figure.strengthtraining.traditional", title: "No sessions yet.",
+                                  detail: "Start today's session and it lands here the moment you finish.")
                     }
                     ForEach(weeks, id: \.start) { week in
                         Text("Week of \(week.start.formatted(.dateTime.month(.abbreviated).day()))")
@@ -158,11 +145,11 @@ struct SessionDetailView: View {
     private func summaryLine(_ value: String, _ label: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(value)
-                .scaledFont(size: 22, weight: .semibold, relativeTo: .title2, monospacedDigit: true)
+                .scaledFont(size: 22, weight: .light, relativeTo: .title2, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
             Text(label)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.75))
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.secondaryText)
         }
     }
 
@@ -184,6 +171,7 @@ struct SessionDetailView: View {
                             .foregroundStyle(AppTheme.ink)
                         HStack(spacing: 8) {
                             Image(systemName: HealthWorkoutInbox.isTold(session) ? "text.bubble" : "heart.text.square")
+                                .accessibilityHidden(true)
                             Text(HealthWorkoutInbox.isTold(session)
                                  ? (session.healthKitWorkoutId != nil ? "Told AthleteOS · times from Apple Health" : "Told AthleteOS · stays on this phone")
                                  : "From Apple Health · stays on this phone")
@@ -193,7 +181,8 @@ struct SessionDetailView: View {
                     }
                 } else {
                     HStack(spacing: 8) {
-                        Image(systemName: session.syncedAt != nil ? "checkmark.icloud.fill" : "icloud.slash")
+                        Image(systemName: session.syncedAt != nil ? "checkmark.icloud" : "icloud.slash")
+                            .accessibilityHidden(true)
                         Text(session.syncedAt != nil ? "Backed up" : "Saved on this phone — backs up next time you're online")
                     }
                     .font(.caption.weight(.medium))
@@ -253,11 +242,13 @@ struct EditPencil: View {
 
     var body: some View {
         Button(action: action) {
+            // V9: a round glass button with a thin glyph.
             Image(systemName: "pencil")
-                .font(.body)
-                .foregroundStyle(AppTheme.ink.opacity(0.8))
+                .font(.system(size: 16, weight: .regular))
+                .foregroundStyle(AppTheme.ink)
                 .frame(width: 44, height: 44)
-                .background(AppTheme.tile, in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("Edit this workout")

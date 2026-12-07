@@ -691,18 +691,23 @@ struct HomeView: View {
             Button { activeSheet = status == .active ? .todayPlan : .dayStatus } label: {
                 HStack(spacing: 7) {
                     Image(systemName: dayChipImage)
-                        .foregroundStyle(status == .active ? AppTheme.secondaryText : phase.red)
+                        // V9: the hour's pastels don't read on the mist; a changed day shows in the text-safe mark.
+                        .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
+                        .accessibilityHidden(true)
                     Text(dayChipTitle)
                         .lineLimit(1)
                     Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(AppTheme.mutedText)
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
                 }
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, 12)
                 .frame(height: 36)
                 .glassCapsule()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Today is: \(dayChipTitle). Change what's on today.")
@@ -749,6 +754,7 @@ struct HomeView: View {
             HStack(spacing: 8) {
                 Image(systemName: "text.bubble")
                     .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
                 Text("Tell AthleteOS")
                     .foregroundStyle(AppTheme.secondaryText)
                 Spacer(minLength: 0)
@@ -766,11 +772,13 @@ struct HomeView: View {
     private var searchButton: some View {
         Button { activeSheet = .search } label: {
             Image(systemName: "magnifyingglass")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.85))
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
                 .frame(width: 40, height: 40)
                 .glassCapsule()
-                .contentShape(Capsule())
+                // A 44 pt target around the 40 pt glass circle.
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("Search")
@@ -800,8 +808,8 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 14) {
             Headline([.strong("Workout not finished. "), .soft("Pick it up where you left off.")], size: 26)
             Text("Started \(open.startedAt.formatted(date: .omitted, time: .shortened)) · \(countedNoun(open.sets.count, "set")) logged")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(AppTheme.ink.opacity(0.8))
+                .font(.subheadline.weight(.medium).monospacedDigit())
+                .foregroundStyle(AppTheme.secondaryText)
             ButtonRow {
                 Button {
                     let logged = Set(open.sets.map(\.itemSlug))
@@ -910,7 +918,7 @@ struct HomeView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(clock.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
+                .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             Headline(headlineParts)
@@ -919,7 +927,7 @@ struct HomeView: View {
                 SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged)
                 if let seasonLine {
                     Text(seasonLine)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
             }
@@ -1027,7 +1035,7 @@ struct HomeView: View {
                 if let tomorrow = tomorrowLine {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text("Tomorrow")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                         tomorrowText(tomorrow)
                             .font(.subheadline.weight(.semibold))
@@ -1249,11 +1257,10 @@ struct HomeView: View {
                 .accessibilityHint("Saves your usual answers, no pain and not ill.")
             Text("Your usual answers · no pain · not ill")
                 .font(.footnote)
-                .foregroundStyle(AppTheme.ink.opacity(0.6))
+                .foregroundStyle(AppTheme.quietText)
+            // V9: glass for the other way, the charcoal pill above stays the one action.
             Button("Something's different") { activeSheet = .checkIn }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.85))
-                .frame(minHeight: 44)
+                .buttonStyle(.quiet)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1276,16 +1283,26 @@ struct HomeView: View {
     private var painNote: some View {
         if let pain = PainStore.report() {
             Button { activeSheet = .safety } label: {
-                Label(pain.involvesHead ? "Hit your head? Stop training and tell an adult."
-                      : pain.areas.contains(.other) ? "Pain reported · only gentle mobility today"
-                      : "Pain reported · today's workout leaves it alone",
-                      systemImage: "bandage.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.coral)
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 40)
-                    .background(AppTheme.coral.opacity(0.12), in: Capsule())
+                // V9: a warning keeps its red, on glass with a red edge — the light coral wash didn't read on the mist.
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "bandage")
+                        .foregroundStyle(AppTheme.danger)
+                        .accessibilityHidden(true)
+                    Text(pain.involvesHead ? "Hit your head? Stop training and tell an adult."
+                         : pain.areas.contains(.other) ? "Pain reported · only gentle mobility today"
+                         : "Pain reported · today's workout leaves it alone")
+                        .foregroundStyle(AppTheme.ink)
+                        .multilineTextAlignment(.leading)
+                }
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .frame(minHeight: 44)
+                .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                        .strokeBorder(AppTheme.danger.opacity(0.5), lineWidth: 1)
+                }
             }
             .buttonStyle(.pressable)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1469,7 +1486,7 @@ struct HomeView: View {
 
     private func heroTitle(_ text: String) -> some View {
         Text(text)
-            .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
+            .scaledFont(size: 32, weight: .regular, relativeTo: .largeTitle)
             .tracking(-0.6)
             .foregroundStyle(AppTheme.ink)
             .multilineTextAlignment(.leading)
@@ -1482,14 +1499,15 @@ struct HomeView: View {
     private func bigNumber(_ value: String, unit: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(value)
-                .font(.system(size: 76, weight: .light))
+                // V9: big figures are thin, their unit small and regular.
+                .font(.system(size: 76, weight: .thin))
                 .monospacedDigit()
                 .tracking(-1.5)
                 .foregroundStyle(AppTheme.ink)
                 .contentTransition(.numericText())
             if !unit.isEmpty {
                 Text(unit)
-                    .font(.title3.weight(.semibold))
+                    .font(.title3)
                     .foregroundStyle(AppTheme.secondaryText)
             }
         }
@@ -1505,7 +1523,7 @@ struct HomeView: View {
     private func heroMeta(_ text: String) -> some View {
         Text(text)
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(AppTheme.ink.opacity(0.8))
+            .foregroundStyle(AppTheme.secondaryText)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -1553,14 +1571,14 @@ struct HomeView: View {
                 .padding(.bottom, 10)
             VStack(spacing: 0) {
                 ForEach(Array(plan.rows.enumerated()), id: \.element.id) { position, row in
-                    if position > 0 { Divider().opacity(0.4) }
+                    if position > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                     planRow(row)
                 }
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 4)
-            .background(AuraBackground(.calm))
-            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            // V9: calm is frosted glass with its bright edge, the card radius.
+            .glassSurface()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1638,13 +1656,12 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     ForEach(rows.indices, id: \.self) { index in
                         rows[index]
-                        if index < rows.count - 1 { Divider().opacity(0.4) }
+                        if index < rows.count - 1 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
                     }
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 4)
-                .background(AuraBackground(.calm))
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .glassSurface()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1710,9 +1727,12 @@ struct HomeView: View {
                 Button { withAnimation(.easeInOut(duration: 0.35)) { showingWhy.toggle() } } label: {
                     HStack(spacing: 6) {
                         Text("Why this plan?")
-                        Image(systemName: showingWhy ? "chevron.up" : "chevron.down").font(.caption.weight(.semibold))
+                        Image(systemName: showingWhy ? "chevron.up" : "chevron.down")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .accessibilityHidden(true)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .frame(minHeight: 44)
                 }
@@ -1721,7 +1741,7 @@ struct HomeView: View {
                     if todaysCheckIn != nil, let readiness = readiness {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Readiness: \(readiness.level.title)")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                             ReadinessScale(level: readiness.level)
                                 .frame(maxWidth: 240)
@@ -1734,14 +1754,10 @@ struct HomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if readinessBand != nil, todaysWorkout != nil {
                         Button("Train as planned instead") { readinessOverridden = true }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(minHeight: 44)
+                            .buttonStyle(.quiet)
                     } else if readinessOverridden {
                         Button("Use the lighter plan") { readinessOverridden = false }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(minHeight: 44)
+                            .buttonStyle(.quiet)
                     }
                 }
             }
@@ -1767,16 +1783,17 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(alignment: .center) {
                         Text("Day complete")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink.opacity(0.85))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
                         Spacer(minLength: 8)
                         Image(systemName: "checkmark")
-                            .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
-                            .foregroundStyle(Color(rgb: 0x1E40AF))
+                            .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                            // V9: the check puck's colours (white disc, dark tick on the dark card).
+                            .foregroundStyle(AppTheme.onAccent)
                             // Once, as the day completes (symbol effects follow Reduce Motion themselves).
                             .symbolEffect(.bounce, value: dayCompleteBounce)
                             .frame(width: 46, height: 46)
-                            .background(AppTheme.ink, in: Circle())
+                            .background(AppTheme.accent, in: Circle())
                             .task {
                                 // Once a day, a beat after the card shows (so the effect sees the change).
                                 let today = DayKey.of(.now)
@@ -1806,7 +1823,7 @@ struct HomeView: View {
                     SectionLabel("Today's note")
                     Text(note)
                         .font(.title3)
-                        .foregroundStyle(AppTheme.ink.opacity(0.9))
+                        .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1815,7 +1832,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel("Tomorrow")
                     tomorrowText(tomorrow)
-                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
+                        .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.5)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1846,8 +1863,8 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 2) {
             BigFigure(value, unit: minutes ? "min" : "", size: 34)
             Label(row.title, systemImage: row.icon)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.85))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -1862,7 +1879,7 @@ struct HomeView: View {
         var text = Text(Image(systemName: style.icon)).foregroundColor(style.color)
             + Text(" \(tomorrow.title)").foregroundColor(AppTheme.ink)
         if let detail = tomorrow.detail {
-            text = text + Text(" · \(detail)").foregroundColor(AppTheme.ink.opacity(0.42))
+            text = text + Text(" · \(detail)").foregroundColor(AppTheme.quietText)
         }
         return text
     }
@@ -1884,8 +1901,8 @@ struct HomeView: View {
         AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.4), radius: 200) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("It's late")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 Headline([.strong("Sleep is training too. "), .soft("Everything else can wait until morning.")], size: 30)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1967,7 +1984,7 @@ struct HomeView: View {
                 Headline([.icon("person.3.fill"), .strong(" When is practice?"), .soft(" Your plan is built around it.")], size: 26)
                 Text("Pick your team calendar on this phone and games, practices and cancellations come in by themselves.")
                     .font(.subheadline)
-                    .foregroundStyle(AppTheme.ink.opacity(0.75))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Button("Set up my schedule") { activeSheet = .schedule }
                     .buttonStyle(.secondary)
@@ -1983,15 +2000,9 @@ struct HomeView: View {
     }
 
     private func startButton(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text("Start")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.onAccent)
-                .padding(.horizontal, 18)
-                .frame(minHeight: 44)
-                .background(AppTheme.accent, in: Capsule())
-        }
-        .buttonStyle(.pressable)
+        // V9: a glass pill — the now slot above holds the screen's one charcoal action.
+        Button("Start", action: action)
+            .buttonStyle(.secondaryCompact)
     }
 
     private func workoutKind(_ mode: WorkoutMode) -> WorkoutKind {
@@ -2055,7 +2066,7 @@ struct DayStatusSheet: View {
             if choice != .active {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("For how long?")
-                        .font(.title3.weight(.semibold))
+                        .font(.title3.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) {
                         ForEach(lengths.indices, id: \.self) { index in
@@ -2188,7 +2199,7 @@ struct SessionPreviewSheet: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
             }
@@ -2215,14 +2226,15 @@ struct PlanChangeCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Plan changed", systemImage: "arrow.triangle.2.circlepath")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 Spacer(minLength: 8)
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Got it")
@@ -2235,8 +2247,9 @@ struct PlanChangeCard: View {
                             .foregroundStyle(AppTheme.ink)
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.down")
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
+                            .accessibilityHidden(true)
                     }
                 }
                 .buttonStyle(.pressable)
@@ -2248,12 +2261,8 @@ struct PlanChangeCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Button(action: onOpenWeek) {
-                Text("See your week")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.secondary)
+            Button("See your week", action: onOpenWeek)
+                .buttonStyle(.secondary)
         }
         .padding(.horizontal, 20)
         .padding(.top, 6)
@@ -2272,15 +2281,16 @@ struct AnnouncementCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text("From your coach\(announcement.teamName.map { " · \($0)" } ?? "")")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Button(action: onClose) {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Close the announcement")

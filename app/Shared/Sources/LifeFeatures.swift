@@ -64,7 +64,8 @@ struct EmergencyCardView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     ScreenTitle("Emergency card", subtitle: "For someone helping you. Fill it in with a parent.")
                     if card.isEmpty && !editing {
-                        Text("Nothing on it yet.").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                        EmptyNote(systemImage: "cross.case", title: "Nothing on it yet.")
+                            .glassSurface()
                     }
                     if editing {
                         EmergencyCardEditor(card: $card)
@@ -121,7 +122,7 @@ struct EmergencyCardDisplay: View {
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-            Text(value).font(.body.weight(.semibold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+            Text(value).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -135,7 +136,10 @@ private struct EmergencyCardEditor: View {
             input("Allergies (e.g. peanuts, penicillin)", text: $card.allergies)
             input("Medications", text: $card.medications)
             input("Medical notes (e.g. asthma, inhaler in bag)", text: $card.medicalNotes)
-            Text("Who to call").font(.headline).foregroundStyle(AppTheme.ink)
+            Text("Who to call")
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                .foregroundStyle(AppTheme.ink)
+                .padding(.top, 8)
             ForEach($card.contacts) { $contact in
                 VStack(spacing: 8) {
                     input("Name", text: $contact.name)
@@ -153,7 +157,7 @@ private struct EmergencyCardEditor: View {
 
     private func input(_ placeholder: String, text: Binding<String>) -> some View {
         TextField(placeholder, text: text, axis: .vertical)
-            .padding(14)
-            .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+            .foregroundStyle(AppTheme.ink)
+            .fieldSurface()
     }
 }

@@ -13,7 +13,7 @@ struct PlanHero: View {
         AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 210) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(session.title)
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -21,8 +21,8 @@ struct PlanHero: View {
                 BigFigure("\(session.estimatedMinutes)", unit: "min", size: 64)
                 if let type = typeTitle {
                     Text(type)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.8))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
                 Text(explanation.summary)
                     .font(.body)
@@ -62,17 +62,17 @@ struct BlockedSessionList: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(group.block.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                         Spacer()
                         Text(minutes(group.items))
                             .font(.footnote.monospacedDigit())
-                            .foregroundStyle(AppTheme.mutedText)
+                            .foregroundStyle(AppTheme.quietText)
                     }
                     if let why = group.items.first?.rationale, !why.isEmpty {
                         Text(why)
                             .font(.footnote)
-                            .foregroundStyle(AppTheme.mutedText)
+                            .foregroundStyle(AppTheme.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.bottom, 4)
                     }
@@ -137,9 +137,10 @@ struct WhyThisPlanPanel: View {
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                         .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -161,6 +162,7 @@ struct WhyThisPlanPanel: View {
                                     HStack(spacing: 6) {
                                         Text("See what your twin knows")
                                         Image(systemName: "arrow.right")
+                                            .accessibilityHidden(true)
                                     }
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(AuraTone.mind.mark)
@@ -174,7 +176,7 @@ struct WhyThisPlanPanel: View {
                 .padding(.top, 16)
             }
         }
-        .padding(18)
+        .padding(20)
         .glassSurface()
         .padding(.top, 20)
     }

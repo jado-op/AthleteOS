@@ -14,7 +14,7 @@ struct ConcussionGuideContent: View {
                 SafetyTitle("Head injury", subtitle: "What to do, and how athletes come back safely.")
                 if let recorded {
                     Label("Your athletic trainer recorded step \(recorded.step)\(recorded.note.map { ": \($0)" } ?? "")", systemImage: "checkmark.seal.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -25,7 +25,7 @@ struct ConcussionGuideContent: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Get emergency help now if…", systemImage: "cross.case.fill")
-                        .font(.title3.weight(.semibold))
+                        .font(.title3.weight(.medium))
                         .foregroundStyle(AppTheme.danger)
                     ForEach(ConcussionGuide.emergency, id: \.self) { sign in
                         Label(sign, systemImage: "exclamationmark.triangle.fill")
@@ -35,7 +35,9 @@ struct ConcussionGuideContent: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
-                .background(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).stroke(AppTheme.danger, lineWidth: 2))
+                // V9: a glass card that keeps its red edge (a warning keeps its red).
+                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
 
                 SectionHeader("Coming back, step by step", subtitle: "Tap the step your doctor or athletic trainer says you're on.")
                 ForEach(ConcussionGuide.steps, id: \.number) { item in
@@ -48,7 +50,8 @@ struct ConcussionGuideContent: View {
                                 .font(.headline)
                                 .foregroundStyle(step == item.number ? AppTheme.onAccent : AppTheme.ink)
                                 .frame(width: 36, height: 36)
-                                .background(step == item.number ? AppTheme.accent : AppTheme.fill, in: Circle())
+                                .background(step == item.number ? AppTheme.accent : AppTheme.glass, in: Circle())
+                                .overlay { Circle().strokeBorder(step == item.number ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(item.title)
                                     .font(.headline)
@@ -66,14 +69,17 @@ struct ConcussionGuideContent: View {
                         .cardStyle(padding: 14)
                         .overlay {
                             if step == item.number {
-                                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).stroke(AppTheme.accent, lineWidth: 2)
+                                // V9: the chosen plate's ink edge.
+                                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
+                                    .strokeBorder(AppTheme.ink.opacity(0.85), lineWidth: 1.5)
                             }
                         }
                     }
                     .buttonStyle(.pressable)
+                    .accessibilityAddTraits(step == item.number ? .isSelected : [])
                 }
 
-                list("The rules", ConcussionGuide.rules, icon: "checkmark.shield.fill", color: AppTheme.green)
+                list("The rules", ConcussionGuide.rules, icon: "checkmark.shield", color: AppTheme.secondaryText)
 
                 TrainingPauseControl(status: $status)
                 Text(ConcussionGuide.source)
@@ -98,7 +104,7 @@ struct ConcussionGuideContent: View {
     private func list(_ title: String, _ lines: [String], icon: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
             ForEach(lines, id: \.self) { line in
                 Label(line, systemImage: icon)
@@ -125,7 +131,7 @@ private struct SafetyTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
+                .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -160,15 +166,15 @@ struct LowEnergyCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Low energy while training hard", systemImage: "battery.25")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(AppTheme.accent)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(AppTheme.ink)
             Text("You've felt drained on \(warning.lowDays) of your last \(warning.checkIns) check-ins, while training on \(warning.trainingDays) of the last 14 days. That can mean your body isn't getting enough food or sleep for the training. Worth talking about with a parent, coach or doctor.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(LowEnergyCheck.advice, id: \.self) { line in
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(AppTheme.green)
+                    Image(systemName: "checkmark").foregroundStyle(AppTheme.secondaryText).accessibilityHidden(true)
                     Text(line)
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
@@ -181,9 +187,9 @@ struct LowEnergyCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).stroke(AppTheme.accent, lineWidth: 2))
+        .padding(20)
+        // V9: a calm glass notice — kind, not alarming.
+        .glassSurface()
     }
 }
 
@@ -243,13 +249,14 @@ struct TrainingPauseControl: View {
 struct HeadKnockNote: View {
     var body: some View {
         Label("Hit your head? Stop training today and tell an adult. A possible concussion needs a doctor's check.", systemImage: "exclamationmark.triangle.fill")
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(AppTheme.ink)
             .labelStyle(TintedIconLabelStyle(color: AppTheme.danger))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
+            .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
     }
 }
 
@@ -265,7 +272,7 @@ struct PainNote: View {
             Label("Pain: \(report.areas.map(\.title).joined(separator: ", ").lowercased())", systemImage: "bandage.fill")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
-                .labelStyle(TintedIconLabelStyle(color: AppTheme.coral))
+                .labelStyle(TintedIconLabelStyle(color: AppTheme.danger))
             Text("Skip anything that hurts. If it's sharp, swollen or getting worse, stop and tell a coach, athletic trainer or parent.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -333,7 +340,7 @@ struct SafetyCenterView: View {
                             }
                             .buttonStyle(.pressable)
                             if topic != SafetyTopic.allCases.last {
-                                Divider().padding(.leading, 54)
+                                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 42)
                             }
                         }
                     }

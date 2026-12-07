@@ -49,7 +49,7 @@ struct IntakeInterviewView: View {
             #endif
             footer
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .background(MistBackground().ignoresSafeArea())
         .animation(.easeInOut(duration: 0.25), value: index)
         .onAppear(perform: load)
         .confirmationDialog("Save your changes?", isPresented: $confirmingClose, titleVisibility: .visible) {
@@ -118,13 +118,17 @@ struct IntakeInterviewView: View {
     private var header: some View {
         HStack(spacing: 14) {
             Button(action: close) {
+                // The app's ✕: a 36 pt glass circle in a 44 pt target.
                 Image(systemName: "xmark")
-                    .font(.headline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(width: 40, height: 40)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(AppTheme.ink)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             .accessibilityLabel(editing ? "Close" : "Close — your answers so far are kept")
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
@@ -139,10 +143,10 @@ struct IntakeInterviewView: View {
             .accessibilityValue(question == nil ? "Not started" : "Question \(index + 1) of \(questions.count)")
             if editing {
                 Button("Save", action: finish)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(hasChanges ? AppTheme.ink : AppTheme.mutedText)
                     .disabled(!hasChanges)
-                    .frame(minWidth: 44, minHeight: 40)
+                    .frame(minWidth: 44, minHeight: 44)
             }
         }
         .padding(.horizontal, 14)
@@ -159,7 +163,7 @@ struct IntakeInterviewView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Interview")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AuraTone.mind.mark)
             Headline([.strong("Let your twin get to know you."), .soft(" How you think — not what you lift.")], size: 36)
             Text("Your data shows what you do. These questions are about how you think: what drives you, what pressure does to you, how you deal with mistakes. There are no right answers — the honest one is the useful one.")
@@ -182,10 +186,10 @@ struct IntakeInterviewView: View {
     private func questionView(_ question: IntakeQuestion) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("\(index + 1) of \(questions.count) · \(family.fill(question.label))")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.mutedText)
+                .font(.footnote.weight(.medium).monospacedDigit())
+                .foregroundStyle(AppTheme.quietText)
             Text(family.fill(question.prompt))
-                .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
+                .scaledFont(size: 32, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -209,8 +213,7 @@ struct IntakeInterviewView: View {
                 .foregroundStyle(AppTheme.ink)
                 .focused($typing)
                 .submitLabel(.done)
-                .padding(16)
-                .glassSurface(cornerRadius: 16)
+                .fieldSurface()
             HStack {
                 Text("Optional.")
                 Spacer()
@@ -220,7 +223,7 @@ struct IntakeInterviewView: View {
                 }
             }
             .font(.footnote)
-            .foregroundStyle(AppTheme.mutedText)
+            .foregroundStyle(AppTheme.quietText)
         }
     }
 
@@ -239,17 +242,12 @@ struct IntakeInterviewView: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
-                        Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(picked ? AuraTone.mind.mark : AppTheme.mutedText)
-                            .accessibilityHidden(true)
+                        // V9: the chosen answer is the brighter plate with an ink edge and a check puck.
+                        CheckPuck(on: picked)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .glassSurface(cornerRadius: 16)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(picked ? AuraTone.mind.mark.opacity(0.85) : AppTheme.ink.opacity(0.08), lineWidth: 1)
-                    }
+                    .selectableSurface(picked, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
@@ -272,13 +270,14 @@ struct IntakeInterviewView: View {
             if index > (editing ? 0 : -1) {
                 Button(action: back) {
                     Image(systemName: "chevron.left")
-                        .font(.headline.weight(.semibold))
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(AppTheme.ink)
                         .frame(width: 52, height: 52)
-                        .contentShape(Rectangle())
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                        .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(AppTheme.secondaryText)
-                .glassCapsule()
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Previous question")
             }
             if let question, !question.freeText, !answeredCurrent {

@@ -46,7 +46,7 @@ struct DayChoicePicker: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: choice.systemImage)
-                    .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
+                    .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                     .foregroundStyle(selected ? AppTheme.ink : AppTheme.secondaryText)
                 Text(title(choice))
                     .font(.headline)
@@ -102,17 +102,18 @@ struct TodayChoiceSheet: View {
             DayChoicePicker(answer: $answer, gameWord: gameWord)
             Button { onOtherKindOfDay() } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: "bed.double.fill")
+                    Image(systemName: "bed.double")
                         .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
                     Text("Sick, travelling or on holiday?")
                         .foregroundStyle(AppTheme.ink)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.mutedText)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
                         .accessibilityHidden(true)
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
             }

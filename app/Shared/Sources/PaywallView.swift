@@ -49,8 +49,7 @@ public struct PaywallView: View {
                 CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
                 Spacer()
                 Button("Restore") { Task { await store.restore() } }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
+                    .buttonStyle(.quiet)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -108,21 +107,25 @@ public struct PaywallView: View {
 
     private var header: some View {
         // V8: one big sentence carries the offer; prices right under it.
-        Headline([.strong("Train smarter with Pro."),
-                  .soft(" Everything free, plus a plan that's fully yours and unlimited learning.")], size: 34)
+        // V9: it sits on the screen's one aura card (training lemon), the colour with a job.
+        AuraCard(.training, focus: .topTrailing) {
+            Headline([.strong("Train smarter with Pro."),
+                      .soft(" Everything free, plus a plan that's fully yours and unlimited learning.")], size: 32)
+        }
     }
 
     private var featureList: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(features, id: \.self) { feature in
                 HStack(spacing: 12) {
+                    // V9: a thin ink tick — the charcoal stays for the one action below.
                     Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(AppTheme.onAccent)
+                        .font(.system(size: 13, weight: .regular))
+                        .foregroundStyle(AppTheme.ink)
                         .frame(width: 24, height: 24)
-                        .background(AppTheme.accent, in: Circle())
+                        .accessibilityHidden(true)
                     Text(feature.proDescription)
-                        .font(.subheadline.weight(feature == highlight ? .bold : .medium))
+                        .font(.subheadline.weight(feature == highlight ? .semibold : .regular))
                         .foregroundStyle(AppTheme.ink)
                     Spacer(minLength: 0)
                 }
@@ -133,8 +136,9 @@ public struct PaywallView: View {
 
     private var freeForeverNote: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "heart.fill")
+            Image(systemName: "heart")
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
             Text("Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy in the beta, teams.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -172,29 +176,24 @@ public struct PaywallView: View {
     }
 
     private func demoPlan(_ title: String, _ price: String, badge: String?, selected: Bool) -> some View {
+        // V9: the same glass choice as the real plan cards — brighter plate, ink edge, check puck.
         HStack(spacing: 14) {
-            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
-                .foregroundStyle(selected ? AppTheme.accent : AppTheme.hairline)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(title).font(.headline).foregroundStyle(AppTheme.ink)
+                    Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                     if let badge {
                         Text(badge)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(AppTheme.onAccent)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(AppTheme.accent, in: Capsule())
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(AppTheme.secondaryText)
                     }
                 }
                 Text(price).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
             }
-            Spacer()
+            Spacer(minLength: 0)
+            CheckPuck(on: selected, size: 26)
         }
-        .cardStyle(padding: 16)
-        .overlay(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-            .stroke(selected ? AppTheme.accent : Color.clear, lineWidth: 2))
+        .padding(18)
+        .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func planCard(_ product: Product) -> some View {
@@ -205,13 +204,10 @@ public struct PaywallView: View {
             pickedByHand = true
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(isSelected ? AppTheme.accent : AppTheme.hairline)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(isYearly ? "Yearly" : "Monthly")
-                            .font(.headline)
+                            .font(.body.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                         // Unslop (2026-12-01): the saving is quiet text, not a coloured badge.
                         if let offer = offer(for: product), let reduced = reductionText(offer, regular: product) {
@@ -229,20 +225,21 @@ public struct PaywallView: View {
                         if offer.paymentMode == .freeTrial {
                             let total = offer.periodCount * offer.period.value
                             Text("Free for \(total) \(unitWord(offer.period.unit, count: total))")
-                                .font(.title3.weight(.semibold))
+                                .scaledFont(size: 24, weight: .light, relativeTo: .title2)
                                 .foregroundStyle(AppTheme.ink)
                         } else {
                             HStack(spacing: 6) {
                                 Text(product.displayPrice)
                                     .strikethrough()
                                     .foregroundStyle(AppTheme.secondaryText)
+                                // V9: the price is the message — big and light.
                                 Text(offer.displayPrice)
-                                    .font(.title3.weight(.semibold))
+                                    .scaledFont(size: 28, weight: .light, relativeTo: .title2, monospacedDigit: true)
                                     .foregroundStyle(AppTheme.ink)
                                 Text("/ \(unitWord(offer.period.unit, count: 1))")
                                     .foregroundStyle(AppTheme.ink)
                             }
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline)
                         }
                         // What it renews at, as readable as the offer itself.
                         Text(offer.paymentMode == .freeTrial
@@ -260,13 +257,11 @@ public struct PaywallView: View {
                     }
                 }
                 Spacer(minLength: 0)
+                CheckPuck(on: isSelected, size: 26)
             }
             .padding(18)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(isSelected ? AppTheme.accent : AppTheme.hairline, lineWidth: isSelected ? 2 : 1)
-            )
+            // V9: glass choice; the picked plan gets the brighter plate and an ink edge.
+            .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(offer(for: product).map { "\(isYearly ? "Yearly" : "Monthly"), \(offerTerms($0, regular: product))" }
@@ -323,11 +318,12 @@ public struct PaywallView: View {
         case .pending:
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "hourglass")
-                    .font(.title3)
+                    .font(.title3.weight(.light))
                     .foregroundStyle(AppTheme.amber)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Waiting for approval")
-                        .font(.headline)
+                        .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     Text("A parent needs to approve this. Pro unlocks as soon as they do.")
                         .font(.footnote)
@@ -338,11 +334,11 @@ public struct PaywallView: View {
         case .failed(let message):
             Text(message)
                 .font(.footnote)
-                .foregroundStyle(AppTheme.red)
+                .foregroundStyle(AppTheme.danger)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .purchased:
-            Label("You're Pro. Thanks for supporting AthleteOS.", systemImage: "checkmark.seal.fill")
-                .font(.headline)
+            Label("You're Pro. Thanks for supporting AthleteOS.", systemImage: "checkmark.seal")
+                .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.green)
         case .idle, .purchasing:
             EmptyView()
@@ -381,8 +377,9 @@ public struct PaywallView: View {
                 Link("Privacy Policy", destination: AppConfig.backendBaseURL.appending(path: "privacy"))
                 Button("Restore Purchases") { Task { await store.restore() } }
             }
-            .font(.caption.weight(.semibold))
+            .font(.caption.weight(.medium))
             .foregroundStyle(AppTheme.ink)
+            .frame(minHeight: 44)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -415,12 +412,14 @@ public struct SubscriptionRow: View {
                 if store.isPro { showingManage = true } else { showingPaywall = true }
             } label: {
                 HStack(spacing: 14) {
-                    Image(systemName: "crown.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(store.isPro ? AppTheme.amber : AppTheme.onAccent)
+                    // V9: a thin glyph in a glass circle, no tinted tile.
+                    Image(systemName: "crown")
+                        .font(.system(size: 14, weight: .regular))
+                        .foregroundStyle(store.isPro ? AppTheme.amber : AppTheme.secondaryText)
                         .frame(width: 34, height: 34)
-                        .background(store.isPro ? AppTheme.amber.opacity(0.13) : AppTheme.ink,
-                                    in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.isPro ? "AthleteOS Pro" : "Upgrade to Pro")
                             .font(.body)
@@ -431,7 +430,7 @@ public struct SubscriptionRow: View {
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 .padding(.vertical, 8)
@@ -452,9 +451,7 @@ public struct SubscriptionRow: View {
             if !store.isPro {
                 // Team plans: a club or school gets codes for its players.
                 Button("Redeem a team or gift code") { redeeming = true }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.quiet)
             }
         }
         .paywallSheet(isPresented: $showingPaywall, athlete: athlete)

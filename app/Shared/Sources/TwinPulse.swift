@@ -86,8 +86,9 @@ struct TwinPulseLine: View {
     var body: some View {
         if let message = pulse.current(for: sources) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "sparkles")
-                    .font(.subheadline.weight(.semibold))
+                // No sparkles (unslop pass): the twin is the body.
+                Image(systemName: "figure.stand")
+                    .font(.subheadline)
                     .foregroundStyle(AuraTone.mind.mark)
                     .padding(.top, 2)
                     .accessibilityHidden(true)
@@ -107,7 +108,7 @@ struct TwinPulseLine: View {
                 .accessibilityHint("Opens it in your twin")
                 Button { withAnimation { pulse.dismiss() } } label: {
                     Image(systemName: "xmark")
-                        .font(.footnote.weight(.bold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 44, height: 44)
                 }

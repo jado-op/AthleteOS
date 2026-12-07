@@ -105,7 +105,7 @@ struct SeasonReviewSheet: View {
                     #endif
                     Text("Your answers are private: only you see them, and they're never in the PDF. A season counts as a success when you stayed healthy and want to carry on — not only when you won.")
                         .font(.caption)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
@@ -144,8 +144,8 @@ struct SeasonReviewSheet: View {
                 VStack(alignment: .leading, spacing: 6) {
                     BigFigure("\(current.workouts)", unit: current.workouts == 1 ? "workout" : "workouts", size: 76)
                     Text("\(current.minutes / 60) h trained · \(current.practices) \(current.practices == 1 ? "practice" : "practices") logged")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.8))
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -181,17 +181,16 @@ struct SeasonReviewSheet: View {
 
     private func question(_ title: String, text: Binding<String>, hint: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
             TextField(hint, text: text, axis: .vertical)
                 .lineLimit(2...5)
-                .padding(14)
-                .glassSurface(cornerRadius: 14)
+                .fieldSurface()
         }
     }
 
     private func chips(_ title: String, _ options: [String], _ selection: Binding<Set<String>>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
             WrapLayout(spacing: 8) {
                 ForEach(options, id: \.self) { option in
                     Button {
@@ -211,7 +210,7 @@ struct SeasonReviewSheet: View {
             ForEach(pastReviews) { review in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(review.writtenAt.formatted(.dateTime.month(.wide).year()))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     if !review.learned.isEmpty {
                         Text("Learned: " + review.learned).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
@@ -245,7 +244,7 @@ struct SeasonReviewSheet: View {
                 .buttonStyle(.secondary)
             }
             Text("Recruiting profile")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .padding(.top, 6)
             Text("Tests, training and your details, for college coaches.")
@@ -270,9 +269,11 @@ struct SeasonReviewSheet: View {
                 Text("Height: \(details.heightCm.map { Measure.height(cm: $0) } ?? "—")")
             }
             TextField("School (optional)", text: Binding(get: { details.school ?? "" }, set: { details.school = $0.isEmpty ? nil : $0 }))
+                .fieldSurface()
             TextField("Highlight video link (optional)", text: Binding(get: { details.highlights ?? "" }, set: { details.highlights = $0.isEmpty ? nil : $0 }))
                 .textInputAutocapitalization(.never)
                 .keyboardType(.URL)
+                .fieldSurface()
             Text("Only in the file you share. Don't add a phone number or address.")
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -282,8 +283,8 @@ struct SeasonReviewSheet: View {
             }
         }
         .foregroundStyle(AppTheme.ink)
-        .padding(16)
-        .glassSurface(cornerRadius: 18)
+        .padding(18)
+        .glassSurface()
         .onChange(of: details) { _, new in RecruitingDetails.saved = new }
     }
     #endif

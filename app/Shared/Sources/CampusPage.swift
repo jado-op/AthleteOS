@@ -96,8 +96,8 @@ struct CampusAsksSection: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Text("Campus asks · \(answeredCount + 1) of \(questions.count)")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.8))
+                        .font(.footnote.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.secondaryText)
                     Spacer()
                     Button("Skip") {
                         withAnimation(.easeInOut(duration: 0.2)) { _ = skipped.insert(question.id) }
@@ -106,7 +106,7 @@ struct CampusAsksSection: View {
                     .buttonStyle(.quiet)
                 }
                 Text(family.fill(question.prompt))
-                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -115,8 +115,7 @@ struct CampusAsksSection: View {
                         .lineLimit(2...5)
                         .font(.body)
                         .foregroundStyle(AppTheme.ink)
-                        .padding(14)
-                        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .fieldSurface()
                     Button("Save") { answer(question, String(text.prefix(AcademyStore.freeTextLimit))) }
                         .buttonStyle(.primary)
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -131,7 +130,13 @@ struct CampusAsksSection: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 12)
-                                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                    .frame(minHeight: 48)
+                                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                                            .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
+                                    }
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.pressable)
                         }
@@ -139,7 +144,7 @@ struct CampusAsksSection: View {
                 }
                 Text("Only you see your answers. They shape your twin and what Campus suggests.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.ink.opacity(0.65))
+                    .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,9 +176,14 @@ struct CampusAsksSection: View {
     private var knows: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionLabel("What you've told Campus") {
-                Button(showingAll ? "Less" : "All") { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
+                Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
+                    Text(showingAll ? "Less" : "All")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.pressable)
             }
             let shown = questions.filter { showingAll || answers[$0.id] != nil }
             ForEach(showingAll ? shown : Array(shown.prefix(4))) { question in
@@ -192,8 +202,8 @@ struct CampusAsksSection: View {
                             .multilineTextAlignment(.trailing)
                             .lineLimit(3)
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.mutedText)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
                             .accessibilityHidden(true)
                     }
                     .padding(.vertical, 10)
@@ -229,11 +239,14 @@ struct CampusReadingSection: View {
         VStack(alignment: .leading, spacing: 28) {
             VStack(alignment: .leading, spacing: 4) {
                 SectionLabel("Long reads") {
-                    Button(showingAll ? "Less" : "All \(AcademyContent.briefings.count)") {
-                        withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() }
+                    Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
+                        Text(showingAll ? "Less" : "All \(AcademyContent.briefings.count)")
+                            .font(.subheadline.weight(.medium).monospacedDigit())
+                            .foregroundStyle(AppTheme.ink)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
+                    .buttonStyle(.pressable)
                 }
                 let assigned = Set(report?.assigned.map(\.id) ?? [])
                 let ordered = AcademyContent.briefings.sorted { (assigned.contains($0.id) ? 0 : 1) < (assigned.contains($1.id) ? 0 : 1) }
@@ -243,9 +256,10 @@ struct CampusReadingSection: View {
                     } label: {
                         HStack(alignment: .top, spacing: 14) {
                             RoundedRectangle(cornerRadius: 2).fill(briefing.topic.color).frame(width: 3, height: 40)
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(briefing.title)
-                                    .font(.body.weight(.semibold))
+                                    .font(.body.weight(.medium))
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
                                 Text("\(briefing.topic.title) · \(briefing.minutes) min\(assigned.contains(briefing.id) ? " · picked for you" : "")")
@@ -254,7 +268,8 @@ struct CampusReadingSection: View {
                             }
                             Spacer(minLength: 8)
                             if state.read[briefing.id] != nil {
-                                Image(systemName: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.green)
+                                Image(systemName: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.green)
+                                    .accessibilityLabel("Read")
                             }
                         }
                         .padding(.vertical, 10)

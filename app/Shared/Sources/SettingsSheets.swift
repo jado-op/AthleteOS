@@ -16,7 +16,7 @@ struct RemindersSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 28) {
                     Headline([.strong("Reminders."), .soft(" A nudge at the right moment — never spam.")], size: 32)
 
                     VStack(spacing: 0) {
@@ -87,8 +87,9 @@ struct RemindersSheet: View {
 
                     if denied {
                         HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "bell.slash.fill")
+                            Image(systemName: "bell.slash")
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                             Text("Notifications are turned off for AthleteOS. Turn them on in the Settings app → Notifications.")
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -118,7 +119,9 @@ struct RemindersSheet: View {
                 .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(tint == AppTheme.danger ? AppTheme.danger : AppTheme.secondaryText)
                 .frame(width: 34, height: 34)
-                .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .foregroundStyle(AppTheme.ink)

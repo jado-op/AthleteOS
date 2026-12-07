@@ -133,7 +133,7 @@ struct HeroCTALabel: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(title)
-            Image(systemName: "arrow.right").font(.subheadline.weight(.semibold))
+            Image(systemName: "arrow.right").font(.subheadline.weight(.medium))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -261,7 +261,7 @@ struct GlanceTile: View {
                 // Quiet tiles (unslop, 2026-12-01): the now slot above carries the screen's one aura; a tile's
                 // colour is only the small dot that says what it is about.
                 HStack(spacing: 8) {
-                    Circle().fill(tone.mark).frame(width: 6, height: 6)
+                    Circle().fill(tone.mark).frame(width: 6, height: 6).accessibilityHidden(true)
                     Text(label)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
@@ -322,7 +322,7 @@ struct HomeDetailRow<Trailing: View>: View {
                 .lineLimit(1)
             Spacer(minLength: 8)
             trailing
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(minHeight: 50)
@@ -343,8 +343,8 @@ struct NextStepEyebrow: View {
     var body: some View {
         // V8: a plain small label, like "Today's training" on the Workout card.
         Text(text)
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(AppTheme.ink.opacity(0.8))
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(AppTheme.secondaryText)
             .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -380,8 +380,8 @@ struct PlanStepRow: View {
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.mutedText)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
             }
         }
@@ -395,27 +395,26 @@ struct PlanStepRow: View {
     private var marker: some View {
         switch row.state {
         case .done:
-            Image(systemName: "checkmark")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(AppTheme.green)
-                .frame(width: 28, height: 28)
-                .background(AppTheme.green.opacity(0.15), in: Circle())
+            // V9: the reference's check puck — a charcoal disc with a tick, no green wash.
+            CheckPuck(on: true, size: 28)
                 .transition(.scale(scale: 0.4).combined(with: .opacity))
         case .now:
             Text(number)
                 .font(.footnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 28, height: 28)
-                .background(accent.opacity(0.35), in: Circle())
-                .overlay(Circle().stroke(accent, lineWidth: 1))
+                // V9: the next step is the selected plate with an ink edge (no tone wash).
+                .background(AppTheme.selectedPlate, in: Circle())
+                .overlay(Circle().strokeBorder(AppTheme.ink.opacity(0.85), lineWidth: 1.5))
         case .open:
             Text(number)
                 .font(.footnote.weight(.semibold).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 28, height: 28)
-                .overlay(Circle().stroke(AppTheme.mutedText.opacity(0.6), lineWidth: 1))
+                .background(AppTheme.glass, in: Circle())
+                .overlay(Circle().strokeBorder(AppTheme.ink.opacity(0.2), lineWidth: 1))
         case .info:
-            Image(systemName: "leaf.fill")
+            Image(systemName: "leaf")
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 28, height: 28)

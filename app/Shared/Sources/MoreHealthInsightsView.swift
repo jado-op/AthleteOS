@@ -98,14 +98,14 @@ struct MoreHealthInsightsView: View {
                 Headline([.soft("More insights into "), .strong("your health.")], size: 34)
                 if let measured = HealthTime.updated(model.snapshot.lastMeasured, prefix: "last measured") {
                     Text("From Apple Health · " + measured)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.mutedText)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
                         .padding(.top, 10)
                 }
                 content.padding(.top, 28)
                 Text("Only what your watch, band, phone or apps write to Apple Health. Each number is compared with your own usual, never with anyone else, and never a diagnosis. Health data stays on your phone.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 36)
             }
@@ -220,7 +220,7 @@ struct HealthInsightsSection: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("All your health insights")
-                                .font(.body.weight(.semibold))
+                                .font(.body.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                             Text(countLine)
                                 .font(.footnote)
@@ -228,15 +228,17 @@ struct HealthInsightsSection: View {
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.footnote.weight(.bold))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                             .accessibilityHidden(true)
                     }
                     .padding(18)
-                    .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
+                    // V9: pressable = frosted glass with its bright edge.
+                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
             }
             .sheet(item: $openMetric) { metric in
                 if let series = model.snapshot.series[metric], let summary = model.snapshot.summary(metric) {
@@ -275,12 +277,12 @@ struct HealthEmptyState: View {
     var body: some View {
         AuraCard(.calm, padding: 22) {
             VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: "heart.text.square.fill")
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
-                    .foregroundStyle(AuraTone.training.mark)
+                Image(systemName: "heart.text.square")
+                    .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
                 Text(available ? "Nothing from Apple Health yet." : "Apple Health isn't on this device.")
-                    .font(.title3.weight(.bold))
+                    .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if available {
@@ -302,7 +304,7 @@ struct HealthEmptyState: View {
                     .disabled(working)
                     Text("Already allowed? Check Settings → Health → Data Access & Devices → AthleteOS.")
                         .font(.caption)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Health insights need an iPhone with the Health app. Everything else in AthleteOS works as usual.")
@@ -318,11 +320,11 @@ struct HealthEmptyState: View {
     private func step(_ number: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("\(number)")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
             Text(text)
                 .font(.subheadline)
-                .foregroundStyle(AppTheme.ink.opacity(0.9))
+                .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

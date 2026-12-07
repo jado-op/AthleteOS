@@ -184,18 +184,19 @@ struct AppTourView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
                             Text(page.place)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AppTheme.ink.opacity(0.75))
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
                             Spacer()
                             Image(systemName: page.icon)
-                                .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                                .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle)
                                 .foregroundStyle(AppTheme.ink)
                                 .accessibilityHidden(true)
                         }
                         Headline([.strong(page.title)], size: 32)
                         Text(page.body)
                             .font(.body)
-                            .foregroundStyle(AppTheme.ink.opacity(0.8))
+                            .lineSpacing(3)
+                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -205,11 +206,14 @@ struct AppTourView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(page.steps.enumerated()), id: \.offset) { index, step in
                         HStack(spacing: 14) {
+                            // A quiet numbered disc: charcoal stays for "Next".
                             Text("\(index + 1)")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AppTheme.onAccent)
+                                .font(.subheadline.weight(.medium).monospacedDigit())
+                                .foregroundStyle(AppTheme.ink)
                                 .frame(width: 30, height: 30)
-                                .background(AppTheme.accent, in: Circle())
+                                .background(AppTheme.glass, in: Circle())
+                                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                                .accessibilityHidden(true)
                             Text(step)
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -264,14 +268,17 @@ struct TipCard: View {
     var body: some View {
         if !dismissed {
             HStack(alignment: .top, spacing: 12) {
+                // V9: a thin glyph in a glass circle, no charcoal tile.
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(AppTheme.onAccent)
+                    .font(.system(size: 15, weight: .regular))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .frame(width: 34, height: 34)
-                    .background(AppTheme.accent, in: Circle())
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     Text(message)
                         .font(.footnote)
@@ -282,14 +289,17 @@ struct TipCard: View {
                 Button {
                     withAnimation(.snappy) { dismissed = true }
                 } label: {
+                    // The app's small ✕: a glass circle in a 44 pt target.
                     Image(systemName: "xmark")
-                        .font(.caption2.weight(.semibold))
+                        .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(AppTheme.secondaryText)
+                        .frame(width: 30, height: 30)
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
-                        .background(AppTheme.fill, in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Got it")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -319,15 +329,15 @@ struct HelpCenterView: View {
         ("How do games change my week?",
          "Tell AthleteOS (“game on Saturday”), or use the trophy on Home (your games, results and game prep). Heavy work moves early in the week and the day before the game stays light, so you're fresh."),
         ("What do the colours in the calendar mean?",
-         "Orange: a workout. Blue: team practice. Yellow: the extra workout after practice. Cyan: stretching and mobility. Green: a game. A day with several gets a split dot; outlined means planned; a ring marks a game."),
+         "Gold: a workout, the one after practice too. Violet: team practice. Cyan: stretching and mobility. Green: a game. One mark for each under a day: filled means done, a ring means still to come, a dash is a day off."),
         ("How do I log team practice?",
          "Tell AthleteOS (“practice was hard”), or Workout → Training calendar → Team practice → Log today's practice, or tap an earlier day in the calendar. Choose Easy (how hard, how it went, mood) or Exact (also tired muscles and how each part of your game went)."),
         ("How do I get better at one skill?",
          "Workout → Build and explore → Skill plans → choose a skill → set the date → Build my plan. Its drills then show on Home and Workout."),
         ("How do I make workouts more personal?",
          "Me → My Development Goals: choose up to three, like acceleration, strength or conditioning. Your training leans towards them."),
-        ("What do the orange muscles mean?",
-         "Solid orange is what an exercise mainly works, lighter orange is what helps. The same colours glow on the athlete in the pictures."),
+        ("What do the dots on the body mean?",
+         "Bigger, stronger dots are what an exercise mainly works; smaller, fainter ones are what helps. The hardest-worked muscles stand out in colour."),
         ("Does it work without internet?",
          "Yes. Every exercise, drill and plan is on your phone. Internet is only used to back up your history."),
         ("How do I change my sport or equipment?",
@@ -342,14 +352,14 @@ struct HelpCenterView: View {
 
                     VStack(spacing: 10) {
                         Button { showingTour = true } label: {
-                            Label("Replay the app tour", systemImage: "play.circle.fill")
+                            Label("Replay the app tour", systemImage: "play.circle")
                         }
                         .buttonStyle(.primary)
                         Button {
                             TipCard.resetAll()
                             tipsReset = true
                         } label: {
-                            Label(tipsReset ? "Tips are back on every screen" : "Show screen tips again", systemImage: tipsReset ? "checkmark" : "lightbulb.fill")
+                            Label(tipsReset ? "Tips are back on every screen" : "Show screen tips again", systemImage: tipsReset ? "checkmark" : "lightbulb")
                         }
                         .buttonStyle(.secondary)
                     }
@@ -363,13 +373,14 @@ struct HelpCenterView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
                                         Text(faq.q)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.subheadline.weight(.medium))
                                             .foregroundStyle(AppTheme.ink)
                                             .multilineTextAlignment(.leading)
                                         Spacer()
                                         Image(systemName: expanded == faq.q ? "chevron.up" : "chevron.down")
-                                            .font(.caption.weight(.semibold))
+                                            .font(.footnote.weight(.medium))
                                             .foregroundStyle(AppTheme.secondaryText)
+                                            .accessibilityHidden(true)
                                     }
                                     if expanded == faq.q {
                                         Text(faq.a)
@@ -380,11 +391,13 @@ struct HelpCenterView: View {
                                     }
                                 }
                                 .padding(.vertical, 12)
+                                .frame(minHeight: 44)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(expanded == faq.q ? .isSelected : [])
                             if index < faqs.count - 1 {
-                                Divider().overlay(AppTheme.hairline)
+                                Rectangle().fill(AppTheme.hairline).frame(height: 1)
                             }
                         }
                     }
@@ -456,13 +469,16 @@ struct ProFeatureSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            // V9: a thin glyph in a glass circle; "Upgrade" is the one charcoal action.
             Image(systemName: "lightbulb")
-                .font(.title2)
-                .foregroundStyle(AppTheme.onAccent)
+                .font(.system(size: 20, weight: .light))
+                .foregroundStyle(AppTheme.ink)
                 .frame(width: 52, height: 52)
-                .background(AppTheme.accent, in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .accessibilityHidden(true)
             Text(feature.proTitle)
-                .font(.title2.weight(.semibold))
+                .scaledFont(size: 24, weight: .regular, relativeTo: .title2)
                 .foregroundStyle(AppTheme.ink)
             Text(feature.proBenefit)
                 .font(.body)
@@ -509,12 +525,14 @@ struct ProLockCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "lightbulb")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.onAccent)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .frame(width: 32, height: 32)
-                    .background(AppTheme.accent, in: Circle())
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .accessibilityHidden(true)
                 Text(title)
-                    .font(.headline)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                     .foregroundStyle(AppTheme.ink)
                 Spacer(minLength: 0)
             }

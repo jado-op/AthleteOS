@@ -254,7 +254,7 @@ struct ReflectionSheet: View {
                     if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
                 }
                 Text("How much?")
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .padding(.top, 6)
                 ChoiceGrid(PainLevel.allCases, title: { (level: PainLevel) -> String in level.title },
@@ -335,8 +335,7 @@ struct ReflectionSheet: View {
                 TextField("e.g. Call for the ball earlier", text: $learned, axis: .vertical)
                     .lineLimit(2...4)
                     .font(.body)
-                    .padding(16)
-                    .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                    .fieldSurface()
             }
         case .review:
             if let review { reviewPage(review) }
@@ -349,17 +348,17 @@ struct ReflectionSheet: View {
                               .soft(" Your answers shape tomorrow's plan.")])
                     if bodyFeel == 4, painAreas.contains(.head) {
                         Text("Training is paused until a doctor clears you. Tell a parent or coach tonight.")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.coral)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.danger)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let insight {
                         AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.3), radius: 200) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("What today shows")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(AppTheme.secondaryText)
                                 Text(insight)
-                                    .font(.title3.weight(.semibold))
+                                    .font(.title3)
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -369,8 +368,8 @@ struct ReflectionSheet: View {
                         .accessibilityElement(children: .combine)
                     } else if bodyFeel == 4 {
                         Text("Pain is saved, and tomorrow stays lighter around it until you say it's gone. Tell a coach or parent.")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.coral)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.danger)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -396,11 +395,13 @@ struct ReflectionSheet: View {
                     let on = practiceKind == kind
                     Button { practiceKindName = kind.name } label: {
                         Text(kind.name)
-                            .font(.subheadline.weight(on ? .semibold : .regular))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                             .padding(.horizontal, 16)
-                            .frame(minHeight: 40)
-                            .background(on ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: Capsule())
+                            .frame(minHeight: 44)
+                            // V9: charcoal for the pick, glass for the rest.
+                            .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                            .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -446,24 +447,18 @@ struct ReflectionSheet: View {
                 minutesButton("plus", by: 15)
             }
             .padding(14)
-            .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+            .glassSurface(cornerRadius: AppTheme.controlCornerRadius)
         }
     }
 
     private func minutesButton(_ symbol: String, by change: Int) -> some View {
-        Button {
+        // V9: the app's round stepper buttons.
+        StepCircle(kind: symbol == "plus" ? .plus : .minus, size: 44,
+                   label: change > 0 ? "15 minutes longer" : "15 minutes shorter") {
             if minutesKnown { practiceMinutes = min(300, max(15, practiceMinutes + change)) }
             minutesKnown = true
             minutesSource = nil
-        } label: {
-            Image(systemName: symbol)
-                .font(.headline)
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(AppTheme.ink.opacity(0.08)))
         }
-        .buttonStyle(.pressable)
-        .accessibilityLabel(change > 0 ? "15 minutes longer" : "15 minutes shorter")
     }
 
     private func reviewPage(_ review: (lessonID: String, question: CampusQuestion)) -> some View {
@@ -491,10 +486,7 @@ struct ReflectionSheet: View {
                 } else {
                     // Optional: the day is already saved.
                     Button("Not now") { closeReview() }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(minHeight: 44)
-                        .buttonStyle(.pressable)
+                        .buttonStyle(.quiet)
                 }
             }
         }
@@ -560,8 +552,7 @@ struct ReflectionSheet: View {
                 TextField("One small thing to try next time (optional)", text: $improveNote, axis: .vertical)
                     .lineLimit(1...3)
                     .font(.body)
-                    .padding(14)
-                    .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                    .fieldSurface()
             }
         }
     }
@@ -581,8 +572,7 @@ struct ReflectionSheet: View {
                 TextField(placeholder, text: note, axis: .vertical)
                     .lineLimit(1...3)
                     .font(.body)
-                    .padding(14)
-                    .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                    .fieldSurface()
             }
         }
     }
@@ -774,14 +764,14 @@ struct BreathingView: View {
                                 .frame(width: 280, height: 280)
                                 .scaleEffect(scale)
                             Text(phase.label)
-                                .font(.title.weight(.semibold))
+                                .font(.title.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.center)
                                 .padding(40)
                         }
                         .onChange(of: phase.index) { _, index in phaseChanged(index) }
                         Text(remainingText(total - elapsed))
-                            .font(.title2.monospacedDigit().weight(.semibold))
+                            .font(.title2.monospacedDigit().weight(.light))
                             .foregroundStyle(AppTheme.secondaryText)
                         Spacer()
                     }
@@ -799,12 +789,13 @@ struct BreathingView: View {
                 .buttonStyle(.secondary)
             } else if finished {
                 Spacer()
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 72))
-                    .foregroundStyle(AppTheme.green)
+                // V9: a thin glyph in ink, no green badge.
+                Image(systemName: "checkmark.circle")
+                    .font(.system(size: 64, weight: .thin))
+                    .foregroundStyle(AppTheme.ink)
                     .accessibilityHidden(true)
                 Text("Nice. Calm and ready.")
-                    .font(.largeTitle.weight(.semibold))
+                    .font(.largeTitle)
                     .foregroundStyle(AppTheme.ink)
                 Text("Use the same breathing whenever the nerves come back — before a free throw, a serve, a start.")
                     .font(.body)
@@ -831,9 +822,12 @@ struct BreathingView: View {
                                         .font(.headline)
                                         .foregroundStyle(minutes == value ? AppTheme.onAccent : AppTheme.ink)
                                         .frame(maxWidth: .infinity, minHeight: 52)
-                                        .background(minutes == value ? AppTheme.accent : AppTheme.fill, in: Capsule())
+                                        // V9: charcoal for the pick, glass for the rest.
+                                        .background(minutes == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                        .overlay { Capsule().strokeBorder(minutes == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityAddTraits(minutes == value ? .isSelected : [])
                             }
                         }
                     }
@@ -884,11 +878,10 @@ struct VisualizationView: View {
                 Spacer()
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Step \(step + 1) of \(steps.count)")
-                        .font(.caption.weight(.semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(AppTheme.purple)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
                     Text(current.title)
-                        .font(.largeTitle.weight(.semibold))
+                        .font(.largeTitle)
                         .foregroundStyle(AppTheme.ink)
                     Text(current.text)
                         .font(.title3)
@@ -897,7 +890,7 @@ struct VisualizationView: View {
                     TimelineView(.periodic(from: stepStartedAt, by: 1)) { context in
                         let left = max(0, current.seconds - Int(context.date.timeIntervalSince(stepStartedAt)))
                         Text(left > 0 ? "\(left) s" : "…")
-                            .font(.title2.monospacedDigit().weight(.semibold))
+                            .font(.title2.monospacedDigit().weight(.light))
                             .foregroundStyle(AppTheme.secondaryText)
                     }
                 }
@@ -919,12 +912,12 @@ struct VisualizationView: View {
                 }
             } else if step != nil {
                 Spacer()
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 72))
-                    .foregroundStyle(AppTheme.green)
+                Image(systemName: "checkmark.circle")
+                    .font(.system(size: 64, weight: .thin))
+                    .foregroundStyle(AppTheme.ink)
                     .accessibilityHidden(true)
                 Text("You've played it once already.")
-                    .font(.largeTitle.weight(.semibold))
+                    .font(.largeTitle)
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.center)
                 Text("Remember your word: \"\(cueWord)\". Say it after any mistake, then go to the next play.")
@@ -944,18 +937,20 @@ struct VisualizationView: View {
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
                             TextField("Next", text: $cueWord)
-                                .font(.title3.weight(.semibold))
-                                .padding(16)
-                                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .font(.title3)
+                                .fieldSurface()
                             WrapLayout(spacing: 8) {
                                 ForEach(["Next", "Reset", "Attack", "Smooth", "Breathe"], id: \.self) { word in
                                     Button(word) { cueWord = word }
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.subheadline.weight(.medium))
                                         .foregroundStyle(cueWord == word ? AppTheme.onAccent : AppTheme.ink)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(cueWord == word ? AppTheme.accent : AppTheme.fill, in: Capsule())
+                                        .padding(.horizontal, 14)
+                                        .frame(minHeight: 44)
+                                        // V9: charcoal for the pick, glass for the rest.
+                                        .background(cueWord == word ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                        .overlay { Capsule().strokeBorder(cueWord == word ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                                         .buttonStyle(.plain)
+                                        .accessibilityAddTraits(cueWord == word ? .isSelected : [])
                                 }
                             }
                         }

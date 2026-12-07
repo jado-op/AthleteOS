@@ -45,9 +45,7 @@ struct ParentConsentCard: View {
                     .buttonStyle(.secondary)
                     .disabled(checking)
                 Button("Ask someone else") { asking = true }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.quiet)
             } else {
                 Button("Ask a parent") { asking = true }
                     .buttonStyle(.secondary)
@@ -100,7 +98,7 @@ struct AskParentSheet: View {
                     Headline([.strong("Ask a parent."), .soft(" They get one email that explains what AthleteOS keeps, and decide with one tap.")], size: 30)
                     VStack(alignment: .leading, spacing: 6) {
                         Text("With their OK")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                         ForEach(["Sign in with Apple and an encrypted backup", "Your coach's team, if you join one",
                                  "Parent summary and shared workouts"], id: \.self) { line in
@@ -111,7 +109,7 @@ struct AskParentSheet: View {
                         }
                         Text("Apple Health data and what you write stay on this phone either way.")
                             .font(.footnote)
-                            .foregroundStyle(AppTheme.mutedText)
+                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     TextField("Parent's email", text: $email)
@@ -122,16 +120,14 @@ struct AskParentSheet: View {
                         #endif
                         .autocorrectionDisabled()
                         .font(.title3)
-                        .padding(16)
-                        .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .fieldSurface()
                     VStack(alignment: .leading, spacing: 6) {
                         TextField("Your first name (optional)", text: $firstName)
                             #if os(iOS)
                             .textContentType(.givenName)
                             #endif
                             .font(.title3)
-                            .padding(16)
-                            .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                            .fieldSurface()
                         Text("So they know who's asking. It's only used in the email.")
                             .font(.caption)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -139,7 +135,7 @@ struct AskParentSheet: View {
                     if let message {
                         Text(message)
                             .font(.caption)
-                            .foregroundStyle(AppTheme.red)
+                            .foregroundStyle(AppTheme.danger)
                     }
                     Button(sending ? "Sending…" : "Send the email") { Task { await send() } }
                         .buttonStyle(.primary)

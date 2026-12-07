@@ -262,14 +262,17 @@ struct ProgressTabView: View {
                     Button {
                         if locked { paywall = .fullSeasonCalendar } else { withAnimation(.easeInOut(duration: 0.2)) { zoom = value } }
                     } label: {
+                        // V9: the segment look — charcoal for the open zoom, glass for the others.
                         Text(value.rawValue)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(zoom == value ? AppTheme.onAccent : AppTheme.ink)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(zoom == value ? AppTheme.accent : AppTheme.fill, in: Capsule())
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(zoom == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                        .overlay { Capsule().strokeBorder(zoom == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                     }
                     .buttonStyle(.pressable)
                     .accessibilityLabel(value.rawValue)
+                    .accessibilityAddTraits(zoom == value ? .isSelected : [])
                 }
             }
             switch zoom {
@@ -292,7 +295,7 @@ struct ProgressTabView: View {
                     HStack(spacing: 5) {
                         Circle().fill(ProgressColors.color(kind)).frame(width: 8, height: 8)
                         Text(kind == .workout ? "Workout" : kind == .practice ? words.Practice : kind == .game ? words.Event : "Mobility")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption)
                             .foregroundStyle(AppTheme.secondaryText)
                             .lineLimit(1)
                     }
@@ -330,24 +333,22 @@ struct ProgressTabView: View {
         let monthDays = days(in: month)
         return VStack(spacing: 10) {
             HStack {
-                Button { month = calendar.date(byAdding: .month, value: -1, to: month) ?? month } label: {
-                    Image(systemName: "chevron.left").font(.headline).frame(width: 44, height: 44)
+                CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Previous month") {
+                    month = calendar.date(byAdding: .month, value: -1, to: month) ?? month
                 }
-                .accessibilityLabel("Previous month")
                 Spacer()
                 Text(month.formatted(.dateTime.month(.wide).year()))
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
-                Button { month = calendar.date(byAdding: .month, value: 1, to: month) ?? month } label: {
-                    Image(systemName: "chevron.right").font(.headline).frame(width: 44, height: 44)
+                CircleIconButton(systemImage: "chevron.right", accessibilityLabel: "Next month") {
+                    month = calendar.date(byAdding: .month, value: 1, to: month) ?? month
                 }
-                .accessibilityLabel("Next month")
             }
             .foregroundStyle(AppTheme.ink)
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol).font(.caption.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
+                    Text(symbol).font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                 }
                 ForEach(0..<blanks, id: \.self) { _ in Color.clear.frame(height: 48) }
                 ForEach(monthDays, id: \.self) { day in
@@ -356,7 +357,7 @@ struct ProgressTabView: View {
                     Button { selectedDay = DayBox(date: day) } label: {
                         VStack(spacing: 5) {
                             Text("\(calendar.component(.day, from: day))")
-                                .font(.subheadline.weight(isToday ? .semibold : .regular))
+                                .font(.subheadline.weight(isToday ? .semibold : .regular).monospacedDigit())
                                 .foregroundStyle(isToday ? AppTheme.onAccent : AppTheme.ink)
                                 .frame(width: 30, height: 26)
                                 .background(isToday ? AppTheme.accent : Color.clear, in: Capsule())
@@ -402,17 +403,15 @@ struct ProgressTabView: View {
         return VStack(alignment: .leading, spacing: 10) {
             if zoom == .year {
                 HStack {
-                    Button { month = calendar.date(byAdding: .year, value: -1, to: month) ?? month } label: {
-                        Image(systemName: "chevron.left").font(.headline).frame(width: 44, height: 44)
+                    CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Previous year") {
+                        month = calendar.date(byAdding: .year, value: -1, to: month) ?? month
                     }
-                    .accessibilityLabel("Previous year")
                     Spacer()
                     Text(String(calendar.component(.year, from: month))).font(.title3.weight(.semibold))
                     Spacer()
-                    Button { month = calendar.date(byAdding: .year, value: 1, to: month) ?? month } label: {
-                        Image(systemName: "chevron.right").font(.headline).frame(width: 44, height: 44)
+                    CircleIconButton(systemImage: "chevron.right", accessibilityLabel: "Next year") {
+                        month = calendar.date(byAdding: .year, value: 1, to: month) ?? month
                     }
-                    .accessibilityLabel("Next year")
                 }
                 .foregroundStyle(AppTheme.ink)
             } else {
@@ -516,11 +515,8 @@ struct ProgressTabView: View {
                 }
             }
             if counts.isEmpty {
-                Text("Nothing logged yet. Log a practice and pick what you worked on.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardStyle(padding: 16)
+                EmptyNote(systemImage: "list.bullet.clipboard", title: "Nothing logged yet.",
+                          detail: "Log a practice and pick what you worked on.")
             } else {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(counts, id: \.type) { entry in
@@ -542,7 +538,7 @@ struct ProgressTabView: View {
                     }
                     if let insight {
                         if ProAccess.isPro {
-                            Label(insight, systemImage: "lightbulb.fill")
+                            Label(insight, systemImage: "lightbulb")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.ink)
                                 .padding(.top, 4)
@@ -570,7 +566,7 @@ struct ProgressTabView: View {
                             Spacer()
                             Text("\(SportPractice.ratingWords[max(0, min(3, Int(entry.average.rounded()) - 1))]) · \(entry.times)×")
                                 .font(.subheadline)
-                                .foregroundStyle(entry.average >= 3 ? AppTheme.green : (entry.average < 2 ? AppTheme.red : AppTheme.secondaryText))
+                                .foregroundStyle(entry.average >= 3 ? AppTheme.green : (entry.average < 2 ? AppTheme.amber : AppTheme.secondaryText))
                         }
                     }
                 }
@@ -588,7 +584,7 @@ struct ProgressTabView: View {
             ForEach(sessions.prefix(3)) { session in
                 let kind = kinds[session.clientId] ?? .gym
                 HStack(spacing: 12) {
-                    Circle().fill(color(kind)).frame(width: 14, height: 14)
+                    Circle().fill(color(kind)).frame(width: 14, height: 14).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(label(kind)).font(.headline).foregroundStyle(AppTheme.ink)
                         Text(session.startedAt.formatted(.dateTime.weekday(.abbreviated).month().day()) + " · " + HealthWorkoutInbox.historyLine(session, effort: false))
@@ -606,7 +602,7 @@ struct ProgressTabView: View {
                 }
                 .buttonStyle(.pressable)
                 Button { sheet = .checkIns } label: {
-                    ListRow(systemImage: "sun.max.fill", color: AppTheme.secondaryText, title: "Past check-ins", detail: "\(athlete.checkIns.count)")
+                    ListRow(systemImage: "sun.max", color: AppTheme.secondaryText, title: "Past check-ins", detail: "\(athlete.checkIns.count)")
                 }
                 .buttonStyle(.pressable)
                 Button { sheet = .seasonReview } label: {
@@ -660,9 +656,9 @@ struct DayDetailSheet: View {
                     ScreenTitle(date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
                                 subtitle: calendar.isDateInToday(date) ? "Today" : isFuture ? "Coming up" : nil)
                     if items.isEmpty {
-                        Text(isFuture ? "Nothing on this day yet. Rest is part of the plan." : "Nothing on this day.")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.secondaryText)
+                        EmptyNote(systemImage: isFuture ? "moon" : "calendar",
+                                  title: isFuture ? "Nothing on this day yet." : "Nothing on this day.",
+                                  detail: isFuture ? "Rest is part of the plan." : nil)
                     }
                     if !done.isEmpty {
                         group(isFuture ? "" : "What happened", done)
@@ -704,7 +700,8 @@ struct DayDetailSheet: View {
             if mark {
                 CalendarMark(item: item, size: 14).padding(.top, 4)
             } else {
-                Image(systemName: "sun.max.fill").font(.footnote).foregroundStyle(AppTheme.secondaryText).frame(width: 14).padding(.top, 3)
+                Image(systemName: "sun.max").font(.footnote).foregroundStyle(AppTheme.secondaryText).frame(width: 14).padding(.top, 3)
+                    .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.headline).foregroundStyle(AppTheme.ink)
@@ -809,7 +806,13 @@ struct PracticeLogSheet: View {
             }
 
             section("How long? \(minutes) min") {
-                Stepper("", value: $minutes, in: 15...300, step: 15).labelsHidden()
+                // V9: the app's round − / + (glass minus, charcoal plus), 15 min a step.
+                HStack(spacing: 12) {
+                    StepCircle(kind: .minus, label: "Decrease minutes") { minutes = max(15, minutes - 15) }
+                        .disabled(minutes <= 15)
+                    StepCircle(kind: .plus, label: "Increase minutes") { minutes = min(300, minutes + 15) }
+                        .disabled(minutes >= 300)
+                }
             }
             scale("Effort", low: "Easy", high: "Max", value: $hard)
             section("Mood afterwards") {
@@ -825,11 +828,7 @@ struct PracticeLogSheet: View {
                                 .scaledFont(size: 30, relativeTo: .largeTitle)
                                 .opacity(selected ? 1 : 0.45)
                                 .frame(maxWidth: .infinity, minHeight: 54)
-                                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .strokeBorder(AppTheme.accent, lineWidth: selected ? 3 : 0)
-                                }
+                                .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
@@ -893,10 +892,12 @@ struct PracticeLogSheet: View {
                                             Text(SportPractice.ratingWords[value - 1])
                                                 .font(.caption.weight(.semibold))
                                                 .foregroundStyle(ratings[component] == value ? AppTheme.onAccent : AppTheme.ink)
-                                                .frame(maxWidth: .infinity, minHeight: 38)
-                                                .background(ratings[component] == value ? AppTheme.accent : AppTheme.fill, in: Capsule())
+                                                .frame(maxWidth: .infinity, minHeight: 44)
+                                                .background(ratings[component] == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                                .overlay { Capsule().strokeBorder(ratings[component] == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                                         }
                                         .buttonStyle(.pressable)
+                                        .accessibilityAddTraits(ratings[component] == value ? .isSelected : [])
                                     }
                                 }
                             }
@@ -906,8 +907,7 @@ struct PracticeLogSheet: View {
                 section("Note (optional)") {
                     TextField("Anything to remember?", text: $note, axis: .vertical)
                         .lineLimit(2...4)
-                        .padding(14)
-                        .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .fieldSurface()
                 }
             }
             if let existing {
@@ -916,8 +916,8 @@ struct PracticeLogSheet: View {
                     dismiss()
                 }
                 .font(.headline)
-                .foregroundStyle(AppTheme.red)
-                .frame(maxWidth: .infinity)
+                .foregroundStyle(AppTheme.danger)
+                .frame(maxWidth: .infinity, minHeight: 44)
             }
         }
         .proFeature(isPresented: $showingPaywall, athlete: athlete, feature: .detailedTracking)
@@ -936,13 +936,20 @@ struct PracticeLogSheet: View {
                 HStack(spacing: 8) {
                     ForEach(1...5, id: \.self) { option in
                         Button { value.wrappedValue = option } label: {
+                            // V9: a compact value grid — charcoal for the pick, glass for the rest.
                             Text("\(option)")
-                                .font(.headline)
+                                .font(.headline.monospacedDigit())
                                 .foregroundStyle(value.wrappedValue == option ? AppTheme.onAccent : AppTheme.ink)
                                 .frame(maxWidth: .infinity, minHeight: 46)
-                                .background(value.wrappedValue == option ? AppTheme.accent : AppTheme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .background(value.wrappedValue == option ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(value.wrappedValue == option ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
+                                }
                         }
                         .buttonStyle(.pressable)
+                        .accessibilityLabel("\(title): \(option) of 5")
+                        .accessibilityAddTraits(value.wrappedValue == option ? .isSelected : [])
                     }
                 }
                 HStack { Text(low); Spacer(); Text(high) }

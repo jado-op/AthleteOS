@@ -51,7 +51,8 @@ struct TellView: View {
             .navigationTitle("Tell AthleteOS")
             .navigationBarTitleDisplayModeInline()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(applied == nil ? "Cancel" : "Done") { dismiss() } }
+                // V9 popup rule: the glass ✕ closes, no "Cancel"/"Done" text.
+                CloseToolbarItem { dismiss() }
             }
             .onAppear {
                 // Said to Siri ("Tell AthleteOS my legs are dead"): the words are already here to confirm.
@@ -101,14 +102,15 @@ struct TellView: View {
                     .focused($writing)
                     .onChange(of: text) { skipped = [] }
             }
-            .padding(18)
-            .frame(minHeight: 170, alignment: .topLeading)
-            .glassSurface(cornerRadius: 24)
+            .padding(4)
+            .frame(minHeight: 146, alignment: .topLeading)
+            // V9: the one place to write is a field — frosted glass with its bright edge.
+            .fieldSurface(cornerRadius: 24)
             HStack(spacing: 8) {
                 if reading { ProgressView().controlSize(.small) }
                 Text(reading ? "Reading…" : "Read on your phone. Nothing is sent anywhere.")
                     .font(.caption)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             }
             if text.isEmpty { starters }
             if text.isEmpty, !remembered.isEmpty { rememberedList }
@@ -137,11 +139,14 @@ struct TellView: View {
                         writing = true
                     } label: {
                         Label(item.1, systemImage: item.0)
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 12)
-                            .frame(height: 34)
+                            .frame(height: 36)
                             .glassCapsule()
+                            // A 44 pt target around the 36 pt pill.
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.pressable)
                 }
@@ -154,7 +159,7 @@ struct TellView: View {
     private var rememberedList: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("AthleteOS remembers")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .padding(.top, 14)
             ForEach(remembered) { event in
@@ -167,7 +172,7 @@ struct TellView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Text(rememberedWhen(event))
                             .font(.caption)
-                            .foregroundStyle(AppTheme.mutedText)
+                            .foregroundStyle(AppTheme.quietText)
                     }
                     Spacer(minLength: 8)
                     Button {
@@ -176,9 +181,9 @@ struct TellView: View {
                         NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
                         onChanged()
                     } label: {
-                        Image(systemName: "xmark.circle.fill")
+                        Image(systemName: "xmark.circle")
                             .font(.body)
-                            .foregroundStyle(AppTheme.mutedText)
+                            .foregroundStyle(AppTheme.secondaryText)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -229,7 +234,7 @@ struct TellView: View {
         let chosen = all.enumerated().filter { !skipped.contains($0.offset) }.map(\.element)
         if let safety = parsed.safety {
             Label(safety, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.danger)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -250,7 +255,7 @@ struct TellView: View {
                     Toggle(isOn: $remind) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Remind me")
-                                .font(.body.weight(.semibold))
+                                .font(.body.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                             Text("The evening before and each morning: today's bodyweight workout, if you feel like it.")
                                 .font(.footnote)
@@ -258,7 +263,8 @@ struct TellView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .tint(AuraTone.training.mark)
+                    // V9: system controls are charcoal.
+                    .tint(AppTheme.accent)
                     .padding(.vertical, 6)
                 }
                 Button { apply(chosen) } label: {
@@ -268,24 +274,24 @@ struct TellView: View {
                 .disabled(chosen.isEmpty)
                 Text("Nothing is forced: workouts stay optional, and you can change any day later.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         if !parsed.unread.isEmpty && !reading {
             VStack(alignment: .leading, spacing: 6) {
                 Text(parsed.proposals.isEmpty ? "Nothing the app can change from that yet" : "Not used")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 ForEach(parsed.unread, id: \.self) { line in
                     Text("“\(line)”")
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Tell works with days and what happens on them: games, practice and what it was like, how your body feels, workouts you did, the equipment and time you have, the season, pain, exams, being sick or away, and what you want to get better at.")
                     .font(.caption)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -298,9 +304,10 @@ struct TellView: View {
                 Capsule()
                     .fill(color(proposal).opacity(on ? 1 : 0.3))
                     .frame(width: 4, height: 38)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title(proposal))
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(on ? AppTheme.ink : AppTheme.mutedText)
                         .multilineTextAlignment(.leading)
                     Text(detail(proposal))
@@ -310,9 +317,8 @@ struct TellView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(on ? AppTheme.ink : AppTheme.mutedText)
+                // V9: the check puck, as on every other choice.
+                CheckPuck(on: on)
             }
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -399,16 +405,16 @@ struct TellView: View {
                 // V8: one card, the change in two lines and the reason under it.
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Plan adjusted")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AuraTone.training.mark)
                     if adjusted.before != adjusted.now {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Before").font(.caption.weight(.semibold)).foregroundStyle(AppTheme.mutedText)
+                            Text("Before").font(.caption.weight(.medium)).foregroundStyle(AppTheme.quietText)
                             Text(adjusted.before).font(.body).foregroundStyle(AppTheme.secondaryText).strikethrough(true, color: AppTheme.mutedText)
                         }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Now").font(.caption.weight(.semibold)).foregroundStyle(AppTheme.mutedText)
-                            Text(adjusted.now).font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                            Text("Now").font(.caption.weight(.medium)).foregroundStyle(AppTheme.quietText)
+                            Text(adjusted.now).font(.title3.weight(.medium)).foregroundStyle(AppTheme.ink)
                         }
                     }
                     if let why = adjusted.why {

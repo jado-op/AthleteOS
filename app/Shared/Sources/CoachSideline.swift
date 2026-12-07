@@ -10,7 +10,7 @@ enum BoardBand {
         switch band {
         case "GREEN": AppTheme.green
         case "AMBER": AppTheme.amber
-        case "RED": AppTheme.red
+        case "RED": AppTheme.danger
         default: AppTheme.fill
         }
     }
@@ -51,16 +51,16 @@ struct ReadinessTile: View {
     var body: some View {
         let paused = member.health?.paused == true
         let band: String? = member.checkedInToday ? member.readiness : nil
-        let tint: Color = paused ? AppTheme.red : BoardBand.color(band)
+        let tint: Color = paused ? AppTheme.danger : BoardBand.color(band)
         VStack(alignment: .leading, spacing: large ? 10 : 6) {
             HStack(spacing: 8) {
                 Circle().fill(tint).frame(width: large ? 18 : 14, height: large ? 18 : 14)
                 Text(paused ? "Paused" : (member.checkedInToday ? BoardBand.label(band) : "No check-in"))
-                    .font((large ? Font.headline : Font.subheadline).weight(.semibold))
+                    .font((large ? Font.headline : Font.subheadline).weight(.medium))
                     .foregroundStyle(member.checkedInToday || paused ? AppTheme.ink : AppTheme.secondaryText)
             }
             Text(member.nickname)
-                .scaledFont(size: large ? 34 : 24, weight: .semibold, relativeTo: .title)
+                .scaledFont(size: large ? 34 : 24, weight: .regular, relativeTo: .title)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -69,19 +69,19 @@ struct ReadinessTile: View {
                 .foregroundStyle(AppTheme.secondaryText)
             if let pain = member.health?.pain, !pain.areas.isEmpty {
                 Text("Pain: \(pain.areas.joined(separator: ", "))")
-                    .font((large ? Font.subheadline : Font.caption).weight(.semibold))
+                    .font((large ? Font.subheadline : Font.caption).weight(.medium))
                     .foregroundStyle(AppTheme.amber)
                     .lineLimit(2)
             }
             if let step = member.health?.rtpStep {
                 Text("Return to play: step \(step)")
-                    .font((large ? Font.subheadline : Font.caption).weight(.semibold))
+                    .font((large ? Font.subheadline : Font.caption).weight(.medium))
                     .foregroundStyle(AppTheme.ink)
             }
         }
         .frame(maxWidth: .infinity, minHeight: large ? 170 : 130, alignment: .topLeading)
         .padding(large ? 20 : 16)
-        .background(tint.opacity(member.checkedInToday || paused ? 0.16 : 0.0), in: RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+        // V9: glass tile; the band shows as its dot and word, never a colour wash.
         .cardStyle(padding: 0)
         .accessibilityElement(children: .combine)
     }
@@ -117,24 +117,20 @@ struct SidelineView: View {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Sideline").font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                        Text(team.name).font(.system(size: 44, weight: .semibold)).foregroundStyle(AppTheme.ink)
+                        Text(team.name).font(.system(size: 44, weight: .light)).foregroundStyle(AppTheme.ink)
                     }
                     Spacer()
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink)
-                            .frame(width: 56, height: 56).background(AppTheme.fill, in: Circle())
-                    }
-                    .accessibilityLabel("Close sideline mode")
+                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close sideline mode") { dismiss() }
                 }
                 summary
                 if let members = board?.members, !members.isEmpty {
                     ReadinessGrid(members: members, large: true)
                 } else if board != nil {
-                    Text("No athletes yet.").font(.title3).foregroundStyle(AppTheme.secondaryText)
+                    EmptyNote(systemImage: "person.3", title: "No athletes yet.")
                 } else {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 200)
                 }
-                Text(footer).font(.footnote).foregroundStyle(failed ? AppTheme.red : AppTheme.secondaryText)
+                Text(footer).font(.footnote).foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
             }
             .padding(28)
         }
@@ -154,15 +150,15 @@ struct SidelineView: View {
         let counts: [(String, Int, Color)] = [
             ("Ready", members.filter { $0.checkedInToday && $0.readiness == "GREEN" }.count, AppTheme.green),
             ("Tired", members.filter { $0.checkedInToday && $0.readiness == "AMBER" }.count, AppTheme.amber),
-            ("Go easy", members.filter { $0.checkedInToday && $0.readiness == "RED" }.count, AppTheme.red),
-            ("Paused", members.filter { $0.health?.paused == true }.count, AppTheme.red),
+            ("Go easy", members.filter { $0.checkedInToday && $0.readiness == "RED" }.count, AppTheme.danger),
+            ("Paused", members.filter { $0.health?.paused == true }.count, AppTheme.danger),
             ("No check-in", members.filter { !$0.checkedInToday }.count, AppTheme.secondaryText),
         ]
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
             ForEach(counts, id: \.0) { item in
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(item.1)").font(.system(size: 40, weight: .semibold).monospacedDigit()).foregroundStyle(item.2)
-                    Text(item.0).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
+                    Text("\(item.1)").font(.system(size: 40, weight: .light).monospacedDigit()).foregroundStyle(item.2)
+                    Text(item.0).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardStyle(padding: 14)

@@ -64,9 +64,7 @@ struct DecisionsView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionLabel("Recent decisions")
             if traces.isEmpty {
-                Text("Nothing recorded yet. Open Home and it starts.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
+                EmptyNote(systemImage: "list.bullet.rectangle", title: "Nothing recorded yet.", detail: "Open Home and it starts.")
             }
             ForEach(Array(traces.prefix(30))) { trace in
                 TraceCard(trace: trace)
@@ -121,12 +119,13 @@ private struct TraceCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(HealthLine.day(trace.day).capitalized)
-                    .font(.headline)
+                    .font(.headline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
+                // V9: `red` is the mustard brand now; a held or changed day reads in the caution amber.
                 Text(trace.decision.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(trace.decision > .modifyOptionalWork ? AppTheme.red : AppTheme.ink)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(trace.decision > .modifyOptionalWork ? AppTheme.amber : AppTheme.ink)
             }
             Text(trace.selected)
                 .font(.subheadline)
@@ -161,7 +160,7 @@ private struct RuleCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(rule.id)
-                    .font(.caption.monospaced().weight(.semibold))
+                    .font(.caption.monospaced().weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
                 Text(switchedOff ? "Switched off" : "Draft · not expert-reviewed")

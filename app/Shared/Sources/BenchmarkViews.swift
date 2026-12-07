@@ -71,14 +71,14 @@ struct BenchmarksView: View {
                         .accessibilityLabel(title)
                 } else {
                     Text(title)
-                        .font(.system(size: 32, weight: .semibold))
+                        .scaledFont(size: 32, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(text)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 if let headline = BenchmarkMath.headline(results, tests: tests) {
                     Label(headline, systemImage: "arrow.up.right")
@@ -106,8 +106,9 @@ struct BenchmarksView: View {
                         .foregroundStyle(by: .value("Test", point.test))
                 }
                 .chartYAxis { AxisMarks { value in
-                    AxisGridLine()
+                    AxisGridLine().foregroundStyle(AppTheme.hairline)
                     AxisValueLabel { if let v = value.as(Double.self) { Text("\(Int(v))%") } }
+                        .foregroundStyle(AppTheme.quietText)
                 } }
                 .frame(height: 180)
                 Text("Change since your first test. Up is better for every test.")
@@ -123,11 +124,12 @@ struct BenchmarksView: View {
         return HStack(spacing: 14) {
             Button { detail = test } label: {
                 HStack(spacing: 14) {
+                    // V9: the glyph on its own, no tinted tile.
                     Image(systemName: test.systemImage)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(AuraTone.training.mark)
-                        .frame(width: 48, height: 48)
-                        .background(AuraTone.training.mark.opacity(0.14), in: Circle())
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .frame(width: 32)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(test.name)
                             .font(.headline)
@@ -156,15 +158,10 @@ struct BenchmarksView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.pressable)
-            Button { running = test } label: {
-                Text("Test")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.onAccent)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 44)
-                    .background(AppTheme.accent, in: Capsule())
-            }
-            .buttonStyle(.pressable)
+            // One row each: a glass pill, so the list isn't a column of charcoal actions.
+            Button("Test") { running = test }
+                .buttonStyle(.secondaryCompact)
+                .accessibilityLabel("Test \(test.name)")
         }
         .cardStyle(padding: 14)
     }
@@ -212,7 +209,7 @@ struct BenchmarkHistoryView: View {
             let progress = goal.progress(best: best, higherIsBetter: test.higherIsBetter)
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Goal: \(test.unit.format(goal.target)) by \(goal.by.formatted(.dateTime.month(.abbreviated).day()))", systemImage: "flag.fill")
+                    Label("Goal: \(test.unit.format(goal.target)) by \(goal.by.formatted(.dateTime.month(.abbreviated).day()))", systemImage: "flag")
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
@@ -220,8 +217,7 @@ struct BenchmarkHistoryView: View {
                         BenchmarkGoals.set(nil, for: test.id)
                         self.goal = nil
                     }
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
+                    .buttonStyle(.quiet)
                 }
                 ProgressView(value: progress.fraction)
                     .tint(progress.reached ? AppTheme.green : AppTheme.accent)
@@ -255,12 +251,12 @@ struct BenchmarkHistoryView: View {
                         AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 190) {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text("Your best")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(AppTheme.secondaryText)
                                 BigFigure(test.unit.format(best.value), size: 64)
                                 Text(best.date.formatted(date: .abbreviated, time: .omitted))
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(AppTheme.ink.opacity(0.75))
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.secondaryText)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -285,7 +281,7 @@ struct BenchmarkHistoryView: View {
                                     .foregroundStyle(AppTheme.secondaryText)
                                 Spacer()
                                 Text(test.unit.format(result.value))
-                                    .font(.headline)
+                                    .font(.headline.monospacedDigit())
                                     .foregroundStyle(AppTheme.ink)
                                 Button { pendingDelete = result } label: {
                                     Image(systemName: "trash")
@@ -336,11 +332,14 @@ struct HowToSteps: View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .top, spacing: 12) {
+                    // V9: a glass step number (charcoal stays for the action).
                     Text("\(index + 1)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.onAccent)
+                        .font(.subheadline.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.ink)
                         .frame(width: 28, height: 28)
-                        .background(AppTheme.accent, in: Circle())
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                        .accessibilityHidden(true)
                     Text(step)
                         .font(.body)
                         .foregroundStyle(AppTheme.ink)
@@ -398,8 +397,9 @@ struct BenchmarkRunView: View {
                         } else {
                             tool
                             Button("I measured it another way — type it in") { typing = true }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AppTheme.accent)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                                .frame(minHeight: 44)
                         }
                     }
                 }
@@ -462,9 +462,8 @@ struct BenchmarkRunView: View {
                 #if os(iOS)
                 .keyboardType(.decimalPad)
                 #endif
-                .font(.system(size: 34, weight: .semibold))
-                .padding(16)
-                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .scaledFont(size: 34, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
+                .fieldSurface()
             if test.unit == .seconds {
                 Text("For longer runs you can type minutes and seconds, like 6:12.")
                     .font(.footnote)
@@ -508,31 +507,32 @@ struct BenchmarkRunView: View {
         return AuraCard(.training, focus: UnitPoint(x: 0.5, y: 0.4), radius: 220) {
             VStack(spacing: 14) {
                 Image(systemName: newBest ? "trophy.fill" : "checkmark.circle.fill")
-                    .font(.system(size: 40, weight: .semibold))
+                    .font(.system(size: 40, weight: .light))
                     .foregroundStyle(AppTheme.ink)
+                    .accessibilityHidden(true)
                     .sensoryFeedback(.success, trigger: newBest)
                 if newBest {
                     Text(goalReached ? "New personal best. Goal reached" : "New personal best")
-                        .font(.title3.weight(.semibold))
+                        .font(.title3)
                         .foregroundStyle(AppTheme.ink)
                 }
                 Text(test.name)
                     .font(.headline)
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .foregroundStyle(AppTheme.secondaryText)
                 BigFigure(test.unit.format(value), size: 72)
                 if let delta = change?.delta, let improved = change?.improved {
                     Text(test.unit.formatChange(delta, higherIsBetter: test.higherIsBetter) + " than last time")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(improved ? 1 : 0.8))
+                        .font(.title3.monospacedDigit())
+                        .foregroundStyle(improved ? AppTheme.ink : AppTheme.secondaryText)
                     if !improved {
                         Text("Look at the trend over months, not one day.")
                             .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink.opacity(0.8))
+                            .foregroundStyle(AppTheme.secondaryText)
                             .multilineTextAlignment(.center)
                     }
                 } else {
                     Text("Saved. This is your starting point.")
-                        .font(.title3.weight(.semibold))
+                        .font(.title3)
                         .foregroundStyle(AppTheme.ink)
                 }
                 ConfirmCircleButton {
@@ -571,7 +571,7 @@ struct SprintStopwatch: View {
             }
             if let split {
                 Text(String(format: "10 m: %.2f s", split))
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.monospacedDigit())
                     .foregroundStyle(AppTheme.secondaryText)
             }
             if let finished {
@@ -581,11 +581,11 @@ struct SprintStopwatch: View {
                     .buttonStyle(.secondary)
             } else if let startedAt {
                 if split == nil {
-                    bigButton("10 m", color: AppTheme.orange) { split = Date.now.timeIntervalSince(startedAt) }
+                    bigButton("10 m", primary: false) { split = Date.now.timeIntervalSince(startedAt) }
                 }
-                bigButton("Stop at 30 m", color: AppTheme.danger) { finished = Date.now.timeIntervalSince(startedAt) }
+                bigButton("Stop at 30 m") { finished = Date.now.timeIntervalSince(startedAt) }
             } else {
-                bigButton("Go", color: AppTheme.green) { startedAt = .now }
+                bigButton("Go") { startedAt = .now }
             }
         }
         .cardStyle()
@@ -620,9 +620,9 @@ struct TestStopwatch: View {
                 Button("Start over") { startedAt = nil; self.finished = nil }
                     .buttonStyle(.secondary)
             } else if let startedAt {
-                bigButton("Stop", color: AppTheme.danger) { finished = Date.now.timeIntervalSince(startedAt) }
+                bigButton("Stop") { finished = Date.now.timeIntervalSince(startedAt) }
             } else {
-                bigButton("Start", color: AppTheme.green) { startedAt = .now }
+                bigButton("Start") { startedAt = .now }
             }
         }
         .cardStyle()
@@ -645,8 +645,8 @@ struct TestCounter: View {
                 TimelineView(.periodic(from: .now, by: 0.2)) { context in
                     let left = timerStart.map { max(0, Double(timeLimit) - context.date.timeIntervalSince($0)) } ?? Double(timeLimit)
                     Text(timeUp ? "Time" : "\(Int(left.rounded(.up))) s")
-                        .font(.title.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(timeUp ? AppTheme.red : AppTheme.secondaryText)
+                        .scaledFont(size: 34, weight: .light, relativeTo: .title, monospacedDigit: true)
+                        .foregroundStyle(timeUp ? AppTheme.ink : AppTheme.secondaryText)
                 }
                 if timerStart == nil {
                     Button { timerStart = .now } label: { Label("Start the \(timeLimit) s timer", systemImage: "timer") }
@@ -661,7 +661,7 @@ struct TestCounter: View {
                 #endif
             } label: {
                 Text("\(count)")
-                    .font(.system(size: 80, weight: .semibold).monospacedDigit())
+                    .font(.system(size: 80, weight: .thin).monospacedDigit())
                     .foregroundStyle(AppTheme.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 200)
                     .background(timeUp ? AppTheme.secondaryText : AppTheme.accent, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
@@ -689,15 +689,19 @@ struct TestCounter: View {
     }
 }
 
-/// The big round start/stop buttons.
+/// The big start/stop buttons: charcoal for the one tap that matters now, glass for the extra split.
 @MainActor
-private func bigButton(_ title: String, color: Color, action: @escaping () -> Void) -> some View {
+private func bigButton(_ title: String, primary: Bool = true, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Text(title)
-            .font(.title.weight(.semibold))
-            .foregroundStyle(AppTheme.ink)
+            .font(.title.weight(.medium))
+            .foregroundStyle(primary ? AppTheme.onAccent : AppTheme.ink)
             .frame(maxWidth: .infinity, minHeight: 88)
-            .background(color, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(primary ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(primary ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
+            }
     }
-    .buttonStyle(.plain)
+    .buttonStyle(.pressable)
 }

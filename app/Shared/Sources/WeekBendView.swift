@@ -47,7 +47,7 @@ struct WeekBendView: View {
                     }
                     Text("Past days stay as they were. Gym days never land on a game or a day you can't train.")
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
@@ -78,10 +78,10 @@ struct WeekBendView: View {
         return HStack(alignment: .center, spacing: 14) {
             VStack(spacing: 2) {
                 Text(isToday ? "Today" : day.date.formatted(.dateTime.weekday(.abbreviated)))
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(isToday ? AuraTone.training.mark : AppTheme.secondaryText)
                 Text(day.date.formatted(.dateTime.day()))
-                    .font(.title3.weight(.semibold).monospacedDigit())
+                    .scaledFont(size: 22, weight: .light, relativeTo: .title3, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
             }
             .frame(width: 44)
@@ -89,6 +89,7 @@ struct WeekBendView: View {
                 .fill(main.map { ProgressColors.color($0.kind) } ?? AppTheme.ink.opacity(0.15))
                 .frame(width: 5)
                 .frame(maxHeight: .infinity)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(main?.title ?? "Rest")
@@ -100,8 +101,8 @@ struct WeekBendView: View {
                 }
                 if let line {
                     Text(line)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.65))
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(2)
                 }
                 if let change {
@@ -116,11 +117,12 @@ struct WeekBendView: View {
         .padding(.vertical, 12)
         .padding(.horizontal, 14)
         .frame(minHeight: 64)
-        .background(change != nil ? AuraTone.training.mark.opacity(0.10) : AppTheme.ink.opacity(0.04),
+        // V9: glass rows; a day that just changed is the brighter plate with a training-mark edge (no tone wash).
+        .background(change != nil ? AppTheme.selectedPlate : AppTheme.tile,
                     in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(change != nil ? AuraTone.training.mark.opacity(0.5) : AppTheme.ink.opacity(0.06), lineWidth: 1)
+                .strokeBorder(change != nil ? AuraTone.training.mark.opacity(0.7) : AppTheme.glassEdge, lineWidth: change != nil ? 1.5 : 1)
         }
         .opacity(calendar.startOfDay(for: day.date) < calendar.startOfDay(for: .now) ? 0.45 : 1)
         .accessibilityElement(children: .combine)

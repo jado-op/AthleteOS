@@ -1,42 +1,11 @@
 import SwiftUI
 
-// MARK: - Duolingo-style palette and components
+// MARK: - Answer tiles
 
-/// Campus: a winding path of lessons per unit (with chunky path buttons) and
-/// a calm lesson player — a thin progress bar, "Check", and a quiet answer
-/// sheet; a missed question comes back at the end. Its colours are Duolingo's own feedback colours plus
-/// the app's red for the path.
-enum Duo {
-    static let green = Color(hex: "#58CC02")
-    static let greenLip = Color(hex: "#58A700")
-    static let greenSoft = Color.dynamic(light: 0xD7FFB8, dark: 0x1F3A12)
-    static let greenText = Color.dynamic(light: 0x58A700, dark: 0x79D634)
-    /// The selected answer and secondary buttons: black, not blue.
-    static let blue = Color.dynamic(light: 0x111111, dark: 0xF2F2F2)
-    static let blueLip = Color.dynamic(light: 0x000000, dark: 0xBDBDBD)
-    static let blueSoft = Color.dynamic(light: 0xEBEBEB, dark: 0x262626)
-    /// A black slab button with white text (dark grey in dark mode).
-    static let black = AppTheme.solid
-    static let blackLip = Color.dynamic(light: 0x000000, dark: 0x1A1A1A)
-    static let red = Color(hex: "#FF4B4B")
-    static let redLip = Color(hex: "#EA2B2B")
-    static let redSoft = Color.dynamic(light: 0xFFDFE0, dark: 0x3F1E20)
-    static let gold = Color(hex: "#FFC800")
-    static let goldLip = Color(hex: "#E5A500")
-    static let orange = Color(hex: "#FF9600")
-    static let border = Color.dynamic(light: 0xE5E5E5, dark: 0x333333)
-    static let lockedFill = Color.dynamic(light: 0xE5E5E5, dark: 0x333333)
-    static let lockedLip = Color.dynamic(light: 0xCECECE, dark: 0x1F1F1F)
-    static let lockedGlyph = Color.dynamic(light: 0xAFAFAF, dark: 0x6B6B6B)
+/// Campus: a winding path of lessons per unit and a calm lesson player — a thin progress bar, "Check", and a quiet
+/// answer sheet; a missed question comes back at the end.
 
-    /// Unit colours along the path, starting with the brand red.
-    static let units: [(Color, Color)] = [
-        (AppTheme.brand, Color(hex: "#B8272A")), (AppTheme.water, AppTheme.waterDeep), (green, greenLip), (AppTheme.purple, Color(hex: "#9D2B7A")),
-        (orange, Color(hex: "#CC7900")), (Color(hex: "#FF86D0"), Color(hex: "#CC6BA6")), (AppTheme.coral, Color(hex: "#C2410C")),
-    ]
-}
-
-/// An answer tile: white with a gray border and lip; blue when selected, green/red once checked.
+/// An answer tile: glass; the picked one the brighter plate with an ink edge; green/coral once checked.
 struct AnswerTile: View {
     enum State { case idle, selected, correct, wrong, done }
     let text: String
@@ -45,13 +14,15 @@ struct AnswerTile: View {
     var body: some View {
         let (fill, border, textColor): (Color, Color, Color) = {
             switch state {
-            case .idle: (AppTheme.fill, .clear, AppTheme.ink)
-            case .selected: (AppTheme.fill, AppTheme.accent, AppTheme.ink)
+            // V9: answers are glass; the picked one is the brighter plate with an ink edge.
+            case .idle: (AppTheme.glass, AppTheme.glassEdge, AppTheme.ink)
+            case .selected: (AppTheme.selectedPlate, AppTheme.ink.opacity(0.85), AppTheme.ink)
             case .correct: (AppTheme.green.opacity(0.14), AppTheme.green, AppTheme.ink)
             case .wrong: (AppTheme.coral.opacity(0.14), AppTheme.coral, AppTheme.ink)
-            case .done: (AppTheme.fill, .clear, AppTheme.secondaryText)
+            case .done: (AppTheme.glass, AppTheme.glassEdge, AppTheme.secondaryText)
             }
         }()
+        let edgeWidth: CGFloat = (state == .idle || state == .done) ? 1 : 1.5
         let shape = RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
         Text(text)
             .font(.body.weight(.medium))
@@ -61,8 +32,10 @@ struct AnswerTile: View {
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(fill, in: shape)
-            .overlay(shape.strokeBorder(border, lineWidth: 2))
+            .overlay(shape.strokeBorder(border, lineWidth: edgeWidth))
             .opacity(state == .done ? 0.6 : 1)
+            .animation(.easeOut(duration: 0.18), value: state)
+            .accessibilityAddTraits(state == .selected ? .isSelected : [])
     }
 }
 
@@ -257,7 +230,7 @@ struct CampusView: View {
             // V8: the count in one sentence; the next lesson is the card below.
             VStack(alignment: .leading, spacing: 8) {
                 Text("Short lessons")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityAddTraits(.isHeader)
                 Headline([.strong("\(learned.count) of \(totalLessons)"), .soft(" learned. A few minutes each.")], size: 30)
@@ -277,9 +250,10 @@ struct CampusView: View {
                     ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.secondaryText, title: "Know your position",
                             detail: "\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)")
                 }
-                .buttonStyle(.plain)
-                .padding(14)
-                .glassSurface(cornerRadius: 16)
+                .buttonStyle(.pressable)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .glassSurface(cornerRadius: 20)
             }
         }
     }
@@ -307,12 +281,12 @@ struct CampusView: View {
         let done = topic.lessons.filter { learned.contains($0.id) }.count
         return VStack(alignment: .leading, spacing: 10) {
             Image(systemName: topic.systemImage)
-                .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
-                .foregroundStyle(Self.color(for: topic))
+                .scaledFont(size: 18, weight: .regular, relativeTo: .body)
+                .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
             Text(topic.title)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
@@ -323,7 +297,8 @@ struct CampusView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }
@@ -358,33 +333,32 @@ struct CampusView: View {
                     HStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(learned.isEmpty ? "Start here" : "Continue")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(AppTheme.ink.opacity(0.8))
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
                             Text(next.lesson.title)
-                                .scaledFont(size: 24, weight: .semibold, relativeTo: .title2)
+                                .scaledFont(size: 24, weight: .regular, relativeTo: .title2)
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text("\(next.topic.title) · \(next.lesson.minutes) min")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(AppTheme.ink.opacity(0.75))
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.secondaryText)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "play.fill")
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.onAccent)
                             .frame(width: 44, height: 44)
-                            .background(Circle().fill(AppTheme.ink))
+                            .background(Circle().fill(AppTheme.accent))
                             .accessibilityHidden(true)
                     }
                 }
             }
             .buttonStyle(.plain)
         } else {
-            Text("Every lesson learned. Reviews keep it fresh; replay any lesson from its area.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            EmptyNote(systemImage: "checkmark", title: "Every lesson learned",
+                      detail: "Reviews keep it fresh; replay any lesson from its area.")
+                .glassSurface()
         }
     }
 
@@ -392,15 +366,17 @@ struct CampusView: View {
 
     private func areaRow(_ topic: CampusTopic, index: Int) -> some View {
         let done = topic.lessons.filter { learned.contains($0.id) }.count
-        let color = Self.color(for: topic)
+        // V9: row icons are one quiet colour; the area's colour stays for its data (the lesson dots).
+        let color = AppTheme.secondaryText
         return HStack(spacing: 14) {
             Image(systemName: topic.systemImage)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(color)
                 .frame(width: 40, height: 40)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(topic.title)
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                 Text("\(done)/\(topic.lessons.count)")
@@ -409,7 +385,7 @@ struct CampusView: View {
             }
             Spacer(minLength: 4)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
         }
@@ -437,7 +413,7 @@ struct CampusView: View {
             if left > 0 {
                 Text("\(left) new lesson\(left == 1 ? "" : "s") left today · replays are always free")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             } else {
                 ProLockCard(feature: .unlimitedLessons, title: "That's today's \(ProLimits.freeLessonsPerDay) new lessons",
                             message: "Come back tomorrow, replay any lesson now, or keep learning with Pro.")
@@ -455,10 +431,11 @@ struct CampusView: View {
         } label: {
             ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Review · 2 min",
                     detail: "\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh")
-                .padding(12)
-                .glassSurface(cornerRadius: 16)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .glassSurface(cornerRadius: 20)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 }
 
@@ -485,8 +462,9 @@ struct LearningAreaView: View {
                 ForEach(byLevel, id: \.level) { group in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(group.level.title)
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
+                            .accessibilityAddTraits(.isHeader)
                         Text(group.level.subtitle)
                             .font(.footnote)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -496,7 +474,7 @@ struct LearningAreaView: View {
                 }
                 Text(CampusLibrary.reviewNote)
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20)
@@ -510,11 +488,12 @@ struct LearningAreaView: View {
         return Button { onPlay(lesson) } label: {
             HStack(spacing: 14) {
                 Circle()
-                    .fill(done ? color : AppTheme.fill)
+                    .fill(done ? color : AppTheme.ink.opacity(0.15))
                     .frame(width: 10, height: 10)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(lesson.title)
-                        .font(.body.weight(.semibold))
+                        .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .multilineTextAlignment(.leading)
                     Text(done ? "Done · replay any time" : "\(lesson.minutes) min")
@@ -525,6 +504,7 @@ struct LearningAreaView: View {
                 Image(systemName: done ? "arrow.counterclockwise" : "play.fill")
                     .font(.footnote)
                     .foregroundStyle(done ? AppTheme.secondaryText : AppTheme.ink)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: 52)
             .contentShape(Rectangle())
@@ -590,7 +570,7 @@ struct CampusLessonPlayer: View {
                 footer
             }
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .background(MistBackground().ignoresSafeArea())
         .onAppear { if queue.isEmpty { queue = allSteps } }
         .onDisappear { speaker.stop() }
         .sensoryFeedback(trigger: feedbackTrigger) { _, _ in phase == .wrong ? Haptics.wrong : Haptics.done }
@@ -610,11 +590,17 @@ struct CampusLessonPlayer: View {
     private var header: some View {
         HStack(spacing: 14) {
             Button { confirmQuit = true } label: {
+                // The app's ✕: a 36 pt glass circle in a 44 pt target.
                 Image(systemName: "xmark")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(AppTheme.ink)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.pressable)
             .accessibilityLabel("Quit lesson")
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -629,11 +615,16 @@ struct CampusLessonPlayer: View {
             .accessibilityLabel("Step \(min(completed + 1, total)) of \(total)")
             if customSteps == nil {
                 Button { speaker.toggle(lesson) } label: {
-                    Image(systemName: speaker.isSpeaking ? "stop.circle.fill" : "speaker.wave.2.fill")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(AppTheme.secondaryText)
+                    Image(systemName: speaker.isSpeaking ? "stop.fill" : "speaker.wave.2")
+                        .font(.system(size: 14, weight: .regular))
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(width: 36, height: 36)
+                        .background(speaker.isSpeaking ? AppTheme.selectedPlate : AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                         .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.pressable)
                 .accessibilityLabel(speaker.isSpeaking ? "Stop reading" : "Listen to this lesson")
             }
         }
@@ -750,22 +741,22 @@ private struct TeachCard: View {
         let example = section.heading == CampusLesson.exampleHeading
         VStack(alignment: .leading, spacing: 16) {
             Text(lessonTitle)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AuraTone.mind.mark)
             if forYou || example {
                 Label(section.heading, systemImage: forYou ? "person.fill.checkmark" : "figure.run")
-                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
                     .foregroundStyle(AppTheme.ink)
             } else {
                 Text(section.heading)
-                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(section.body)
-                .font(.body)
+                .scaledFont(size: 18, relativeTo: .body)
                 .foregroundStyle(AppTheme.ink)
-                .lineSpacing(5)
+                .lineSpacing(6)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(forYou || example ? 20 : 0)
@@ -773,7 +764,7 @@ private struct TeachCard: View {
                 .background {
                     if forYou || example {
                         AuraBackground(.mind, focus: UnitPoint(x: 0.1, y: 0), radius: 260)
-                            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
                     }
                 }
         }
@@ -804,7 +795,7 @@ private struct QuestionView: View {
             switch question {
             case .choice(let prompt, let options, let answer, _):
                 title("Choose the right answer")
-                Text(prompt).font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+                Text(prompt).font(.title2).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
                 let order = stableOrder(options.count, seed: prompt)
                 VStack(spacing: 12) {
                     ForEach(order, id: \.self) { i in
@@ -813,7 +804,7 @@ private struct QuestionView: View {
                 }
             case .trueFalse(let statement, let answer, _):
                 title("True or false?")
-                Text(statement).font(.title2.weight(.semibold)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+                Text(statement).font(.title2).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 12) {
                     tile("True", index: 0, answer: answer ? 0 : 1)
                     tile("False", index: 1, answer: answer ? 0 : 1)
@@ -842,7 +833,7 @@ private struct QuestionView: View {
 
     private func title(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(AppTheme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -863,14 +854,14 @@ private struct QuestionView: View {
 
     private func sentence(before: String, after: String) -> some View {
         let blank = fillWord ?? "        "
-        return (Text(before + " ") + Text(blank).underline().foregroundColor(Duo.blueLip).fontWeight(.semibold) + Text(" " + after))
-            .font(.title2.weight(.semibold))
+        return (Text(before + " ") + Text(blank).underline().foregroundColor(AppTheme.ink).fontWeight(.medium) + Text(" " + after))
+            .font(.title2)
             .foregroundStyle(AppTheme.ink)
             .lineSpacing(10)
             .fixedSize(horizontal: false, vertical: true)
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Duo.border, lineWidth: 2))
+            .glassSurface(cornerRadius: 20)
     }
 
     private func matchGrid(_ pairs: [[String]]) -> some View {
@@ -965,11 +956,11 @@ private struct FeedbackPanel: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: correct ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
-                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .foregroundStyle(correct ? AppTheme.green : AppTheme.coral)
                     .accessibilityHidden(true)
                 Text(title)
-                    .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
             }
             if let detail, !detail.isEmpty {

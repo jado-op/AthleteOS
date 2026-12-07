@@ -82,7 +82,7 @@ public enum AppTheme {
         switch band {
         case .green: green
         case .amber: amber
-        case .red: red
+        case .red: danger
         case nil: secondaryText
         }
     }
@@ -317,13 +317,13 @@ public struct SpaceSection<Trailing: View>: View {
         // V8: a plain big label — the number and the hairline are gone.
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .scaledFont(size: 24, weight: .semibold, relativeTo: .title2)
+                .scaledFont(size: 24, weight: .medium, relativeTo: .title2)
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .padding(.top, 6)
@@ -496,7 +496,7 @@ public struct QuietButtonStyle: ButtonStyle {
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .lineLimit(1)
             .foregroundStyle(AppTheme.ink.opacity(0.88))
             .padding(.horizontal, 16)
@@ -777,9 +777,10 @@ public struct OptionRow: View {
         HStack(spacing: 14) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 19, weight: .regular))
                     .frame(width: 44, height: 44)
-                    .background(isSelected ? AppTheme.selectedPlate : AppTheme.fill, in: Circle())
+                    .background(isSelected ? AppTheme.selectedPlate : AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -814,7 +815,7 @@ public struct ListRow<Trailing: View>: View {
     let trailing: Trailing
 
     public init(systemImage: String, color: Color = AppTheme.ink, title: String, detail: String? = nil,
-                @ViewBuilder trailing: () -> Trailing = { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.secondaryText) }) {
+                @ViewBuilder trailing: () -> Trailing = { Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText) }) {
         self.systemImage = systemImage
         self.color = color
         self.title = title
@@ -1056,7 +1057,7 @@ public struct ScreenTitle: View {
             // V3 type scale: page 32 bold, section 22 semibold, card 18–20,
             // body 15–17, secondary 14–15.
             Text(title)
-                .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
+                .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             if let subtitle {
@@ -1091,7 +1092,7 @@ public struct SectionHeader<Trailing: View>: View {
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
+                        .scaledFont(size: 22, weight: .medium, relativeTo: .title2)
                         .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityAddTraits(.isHeader)
@@ -1119,7 +1120,7 @@ public struct SectionTitle: View {
 
     public var body: some View {
         Text(title)
-            .font(.title3.weight(.semibold))
+            .font(.title3.weight(.medium))
             .foregroundStyle(AppTheme.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

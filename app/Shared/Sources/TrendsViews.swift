@@ -111,37 +111,37 @@ struct SleepTrendCard: View {
                 FigureStat(average.formatted(.number.precision(.fractionLength(1))), unit: "/ 5", label: "average sleep quality", size: 44)
             }
             if recent.isEmpty {
-                Text("Check in each morning and your sleep trend appears here. Teen athletes need roughly 8–10 hours — it's the highest-leverage habit there is.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                // No population values in a sleep card (owner rule): only the athlete's own nights.
+                EmptyNote(systemImage: "moon", title: "Check in each morning and your sleep trend appears here.")
             } else {
+                // A line with its dots (owner: the twin's charts are never bars), straight segments.
                 Chart(recent, id: \.id) { checkIn in
-                    BarMark(
-                        x: .value("Day", checkIn.date, unit: .day),
-                        y: .value("Sleep", checkIn.sleepQuality)
-                    )
-                    .foregroundStyle(AuraTone.body.mark.gradient)
-                    .cornerRadius(5)
+                    LineMark(x: .value("Day", checkIn.date, unit: .day), y: .value("Sleep", checkIn.sleepQuality))
+                        .foregroundStyle(AuraTone.body.mark.opacity(0.45))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    PointMark(x: .value("Day", checkIn.date, unit: .day), y: .value("Sleep", checkIn.sleepQuality))
+                        .foregroundStyle(AuraTone.body.mark)
+                        .symbolSize(24)
                 }
                 .chartYScale(domain: 0...5)
                 .chartYAxis {
                     AxisMarks(values: [1, 3, 5]) { _ in
-                        AxisGridLine().foregroundStyle(AppTheme.hairline)
-                        AxisValueLabel()
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
+                            .foregroundStyle(AppTheme.ink.opacity(0.18))
+                        AxisValueLabel().foregroundStyle(AppTheme.quietText)
                     }
                 }
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 3)) { _ in
-                        AxisValueLabel(format: .dateTime.weekday(.narrow))
+                        AxisValueLabel(format: .dateTime.weekday(.narrow)).foregroundStyle(AppTheme.quietText)
                     }
                 }
                 .frame(height: 150)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .glassSurface(cornerRadius: 18)
+        .padding(18)
+        .glassSurface()
     }
 }
 
@@ -154,16 +154,19 @@ struct LoadTrendCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             FigureStat("\(summary.acute)", label: "load this week", size: 44)
-            Text("Each bar is a day: how hard it felt × how long. Dashed line = your usual day.")
+            Text("Each dot is a day: how hard it felt × how long. Dashed line = your usual day.")
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             if hasData {
                 Chart {
                     ForEach(Array(summary.daily.enumerated()), id: \.offset) { _, day in
-                        BarMark(x: .value("Day", day.date, unit: .day), y: .value("Load", day.load))
-                            .foregroundStyle(AuraTone.training.mark.gradient)
-                            .cornerRadius(3)
+                        LineMark(x: .value("Day", day.date, unit: .day), y: .value("Load", day.load))
+                            .foregroundStyle(AuraTone.training.mark.opacity(0.45))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        PointMark(x: .value("Day", day.date, unit: .day), y: .value("Load", day.load))
+                            .foregroundStyle(AuraTone.training.mark)
+                            .symbolSize(18)
                     }
                     RuleMark(y: .value("Weekly average per day", summary.chronicWeekly / 7))
                         .foregroundStyle(AppTheme.secondaryText)
@@ -171,27 +174,35 @@ struct LoadTrendCard: View {
                 }
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 7)) { _ in
-                        AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                        AxisValueLabel(format: .dateTime.month(.abbreviated).day()).foregroundStyle(AppTheme.quietText)
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks { _ in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
+                            .foregroundStyle(AppTheme.ink.opacity(0.18))
+                        AxisValueLabel().foregroundStyle(AppTheme.quietText)
                     }
                 }
                 .frame(height: 150)
             }
             if let message = summary.message {
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: summary.isSharpJump ? "exclamationmark.circle.fill" : "checkmark.circle.fill")
+                    Image(systemName: summary.isSharpJump ? "exclamationmark.circle" : "checkmark.circle")
                         .foregroundStyle(summary.isSharpJump ? AppTheme.amber : AppTheme.green)
+                        .accessibilityHidden(true)
                     Text(message)
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
             } else {
-                Text(hasData ? "Your four-week comparison unlocks after three weeks of logging." : "Finish a session and rate how hard it was — your load chart starts there.")
+                Text(hasData ? "Your four-week comparison starts after three weeks of logging." : "Finish a session and rate how hard it was — your load chart starts there.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .glassSurface(cornerRadius: 18)
+        .padding(18)
+        .glassSurface()
     }
 }

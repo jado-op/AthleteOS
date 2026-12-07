@@ -326,7 +326,7 @@ struct WorkoutTabView: View {
             Text(status == .active && TodayEngine.workoutDone(athlete) ? "Training done"
                  : recommendedSession?.decision != nil ? (recommendedSession?.title ?? "Rest today")
                  : (rec.mode.map { $0 == .gymDay ? (recommendedSession?.title ?? gymSession?.session.title ?? $0.title) : $0.title } ?? "Rest today"))
-                .scaledFont(size: 38, weight: .semibold, relativeTo: .largeTitle)
+                .scaledFont(size: 38, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-1)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(2)
@@ -338,7 +338,8 @@ struct WorkoutTabView: View {
                         Text(session.decision?.gymNote ?? "Change what you train")
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                        Image(systemName: "slider.horizontal.3").font(.caption.weight(.semibold))
+                        Image(systemName: "slider.horizontal.3").font(.caption.weight(.medium))
+                            .accessibilityHidden(true)
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.9))
@@ -362,7 +363,7 @@ struct WorkoutTabView: View {
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                         Text("load")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption)
                             .foregroundStyle(AppTheme.ink.opacity(0.7))
                     }
                 }
@@ -446,7 +447,8 @@ struct WorkoutTabView: View {
             HStack(spacing: 5) {
                 Text(title)
                 Image(systemName: "chevron.down")
-                    .font(.caption2.weight(.semibold))
+                    .font(.caption2.weight(.medium))
+                    .accessibilityHidden(true)
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
             .font(.footnote.weight(.semibold))
@@ -491,23 +493,23 @@ struct WorkoutTabView: View {
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                 Text(trains)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.78))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 Text(DoseFormatter.text(planned.dose))
                     .font(.telemetry(12))
-                    .foregroundStyle(AppTheme.ink.opacity(0.62))
+                    .foregroundStyle(AppTheme.quietText)
                 // How hard matters most where intensity is the point: fast work and the main lifts.
                 if let effort = planned.effort, planned.block == .power || planned.block == .primaryStrength {
                     Text(effort)
                         .font(.caption)
-                        .foregroundStyle(AppTheme.ink.opacity(0.62))
+                        .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.5))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
                 .padding(.top, 4)
                 .accessibilityHidden(true)
         }
@@ -525,7 +527,7 @@ struct WorkoutTabView: View {
                 .foregroundStyle(AppTheme.ink)
             Text(names.joined(separator: ", "))
                 .font(.subheadline)
-                .foregroundStyle(AppTheme.ink.opacity(0.7))
+                .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 10)
@@ -656,7 +658,7 @@ struct WorkoutTabView: View {
                 .frame(height: 8)
                 Spacer(minLength: 0)
                 Text(main?.title ?? "Rest")
-                    .scaledFont(size: 18, weight: .semibold, relativeTo: .body)
+                    .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                     .tracking(-0.3)
                     .foregroundStyle(main == nil || isPast ? AppTheme.secondaryText : AppTheme.ink)
                     .lineLimit(2)
@@ -666,13 +668,13 @@ struct WorkoutTabView: View {
                         Text("\(workout.session.estimatedMinutes)")
                             .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                         Text("min · \(workout.session.items.count) exercises")
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
                     .foregroundStyle(AppTheme.ink)
                 } else {
                     Text(items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : (main?.detail ?? (isPast ? "Nothing logged" : "Recovery is part of the plan")))
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -692,6 +694,7 @@ struct WorkoutTabView: View {
         }
         .buttonStyle(.pressable)
         .accessibilityLabel("\(isToday ? "Today" : day.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(items))")
+        .accessibilityAddTraits(isToday ? .isSelected : [])
     }
 
     /// The workout a tile opens: today's is the card's own; another day's, the
@@ -779,14 +782,15 @@ struct WorkoutTabView: View {
         }
     }
 
-    /// A workout tile: its colour glowing from the corner, the glyph, the
+    /// A workout tile: a glass tile, the glyph in its activity colour, the
     /// name, and the length as a big light number.
     private func workoutTile(_ mode: WorkoutMode, _ session: GeneratedSession?) -> some View {
         let tint = color(mode)
         return VStack(alignment: .leading, spacing: 10) {
             Image(systemName: icon(mode))
-                .scaledFont(size: 20, weight: .semibold, relativeTo: .title3)
+                .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                 .foregroundStyle(tint)
+                .accessibilityHidden(true)
             Spacer(minLength: 0)
             Text(mode.title)
                 .font(.headline)
@@ -800,7 +804,7 @@ struct WorkoutTabView: View {
                         .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
                     Text("min")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
             } else {
@@ -811,17 +815,11 @@ struct WorkoutTabView: View {
         }
         .frame(maxWidth: .infinity, minHeight: 140, alignment: .leading)
         .padding(16)
-        .background {
-            ZStack {
-                LinearGradient(colors: AuraTone.calm.base, startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [tint.opacity(0.42), tint.opacity(0.12), .clear], center: UnitPoint(x: 0.1, y: 0.05),
-                               startRadius: 0, endRadius: 170)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        // V9: a glass tile like the week strip's; colour stays in the glyph (no tone wash on the mist).
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
         }
         .opacity(session == nil ? 0.5 : 1)
         .accessibilityElement(children: .combine)
@@ -960,8 +958,7 @@ struct WorkoutTabView: View {
                                 Text(workout.title).font(.subheadline).foregroundStyle(AppTheme.secondaryText).lineLimit(1)
                                 Spacer()
                                 Button("Change") { editSlot(slot) }
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(AppTheme.accent)
+                                    .buttonStyle(.secondaryCompact)
                             }
                         }
                     }
@@ -1026,10 +1023,11 @@ struct WorkoutTabView: View {
                     } label: { Label("Delete", systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.headline)
+                        .font(.system(size: 16, weight: .regular))
                         .foregroundStyle(AppTheme.ink)
                         .frame(width: 44, height: 44)
-                        .background(AppTheme.fill, in: Circle())
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                 }
                 .accessibilityLabel("More for \(workout.title)")
                 #endif

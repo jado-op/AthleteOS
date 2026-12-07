@@ -19,7 +19,7 @@ struct WorkoutLiveActivity: Widget {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(context.attributes.title)
-                        .font(.caption2.bold())
+                        .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
                     Text(context.state.exercise)
                         .font(.headline)
@@ -31,7 +31,7 @@ struct WorkoutLiveActivity: Widget {
                 Spacer(minLength: 0)
                 if let rest = context.state.restEndsAt, rest > .now {
                     Text(timerInterval: min(Date.now, rest)...rest, countsDown: true)
-                        .font(.system(size: 32, weight: .bold).monospacedDigit())
+                        .font(.system(size: 32, weight: .light).monospacedDigit())
                         .frame(width: 96)
                         .multilineTextAlignment(.trailing)
                 } else {
@@ -52,11 +52,11 @@ struct WorkoutLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     if let rest = context.state.restEndsAt, rest > .now {
                         Text(timerInterval: min(Date.now, rest)...rest, countsDown: true)
-                            .font(.title3.bold().monospacedDigit())
+                            .font(.title3.weight(.medium).monospacedDigit())
                             .frame(width: 64)
                     } else {
                         Text("\(context.state.setsDone)/\(context.state.setsTotal)")
-                            .font(.title3.bold())
+                            .font(.title3.weight(.medium).monospacedDigit())
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -108,7 +108,22 @@ private enum WidgetInk {
     static let ink = Color.primary
     static let muted = Color.secondary
     static let orange = Color.primary
-    static let red = Color(red: 0.984, green: 0.478, blue: 0.208)
+    /// V9: games are green (text-safe on the mist and on a dark home screen); was the V8 ember.
+    static let game = AppTheme.green
+}
+
+/// V9: the home-screen widgets sit on the app's mist in light mode; a dark home
+/// screen keeps the system's own dark background, so `Color.primary` ink stays readable.
+private struct WidgetMist: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if colorScheme == .dark {
+            Color.black
+        } else {
+            MistBackground()
+        }
+    }
 }
 
 private struct WidgetRing: View {
@@ -181,27 +196,27 @@ struct TodayWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Today")
-                    .font(.caption2.bold())
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(WidgetInk.muted)
                 Spacer()
                 Text(readinessWord)
-                    .font(.caption2.bold())
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(WidgetInk.ink)
             }
             Spacer(minLength: 0)
             Text(bigNumber)
-                .font(.system(size: 38, weight: .bold))
+                .font(.system(size: 38, weight: .light))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             Text(snapshot?.sessionMinutes != nil && snapshot?.doneToday != true && snapshot?.isGameDay != true ? "min · \(headline)" : headline)
-                .font(.caption.weight(.semibold))
+                .font(.caption)
                 .foregroundStyle(WidgetInk.muted)
                 .lineLimit(2)
             if let next = snapshot?.nextGameDate {
                 let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)).day ?? 0
                 Text(countdown(days))
-                    .font(.caption2.bold())
-                    .foregroundStyle(WidgetInk.red)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(WidgetInk.game)
             }
         }
     }
@@ -210,14 +225,14 @@ struct TodayWidgetView: View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(snapshot?.sportName ?? "AthleteOS")
-                    .font(.caption2.bold())
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(WidgetInk.muted)
                 Text(bigNumber)
-                    .font(.system(size: 40, weight: .bold))
+                    .font(.system(size: 40, weight: .light))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                 Text(headline)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .lineLimit(2)
                 Spacer(minLength: 0)
                 HStack(spacing: 10) {
@@ -226,11 +241,11 @@ struct TodayWidgetView: View {
                         if let next = snapshot.nextGameDate {
                             let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: next)).day ?? 0
                             Label(countdown(days), systemImage: "sportscourt.fill")
-                                .foregroundStyle(WidgetInk.red)
+                                .foregroundStyle(WidgetInk.game)
                         }
                     }
                 }
-                .font(.caption2.bold())
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(WidgetInk.muted)
             }
             Spacer(minLength: 0)
@@ -238,7 +253,7 @@ struct TodayWidgetView: View {
                 WidgetRing(progress: weekProgress, lineWidth: 9)
                 VStack(spacing: 0) {
                     Text("\(snapshot?.sessionsThisWeek ?? 0)/\(snapshot?.plannedThisWeek ?? 0)")
-                        .font(.caption.bold())
+                        .font(.caption.weight(.medium).monospacedDigit())
                     Text("this week")
                         .font(.system(size: 9))
                         .foregroundStyle(WidgetInk.muted)
@@ -253,7 +268,7 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TodayWidget", provider: TodayProvider()) { entry in
             TodayWidgetView(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(for: .widget) { WidgetMist() }
         }
         .configurationDisplayName("Today")
         .description("Today's readiness and training, and your next game.")
@@ -302,8 +317,8 @@ struct EmergencyWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Label("EMERGENCY", systemImage: "staroflife.fill")
-                .font(.caption2.weight(.bold))
+            Label("Emergency", systemImage: "staroflife.fill")
+                .font(.caption2.weight(.semibold))
             if card.isEmpty {
                 Text("Fill in Me → Emergency card").font(.caption)
             } else {
@@ -407,7 +422,7 @@ struct MorningCardView: View {
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Text("Today")
-                    .font(.caption2.bold())
+                    .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text(card.headline)
@@ -431,7 +446,7 @@ struct MorningCardWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MorningCard", provider: MorningCardProvider()) { entry in
             MorningCardView(entry: entry)
-                .containerBackground(.background, for: .widget)
+                .containerBackground(for: .widget) { WidgetMist() }
         }
         .configurationDisplayName("Morning card")
         .description("Today's training and why, already decided — on your Lock Screen.")

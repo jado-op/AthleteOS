@@ -49,8 +49,8 @@ struct PracticeAskCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Yesterday's \(noun)", systemImage: "person.3.fill")
-                .font(.caption.weight(.semibold))
+            Label("Yesterday's \(noun)", systemImage: "person.3")
+                .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("It was on your schedule. How was it?")
                 .font(.body)
@@ -87,7 +87,7 @@ struct RoutineOfferCard: View {
                           .soft(" You've logged it there most weeks.")], size: 24)
                 Text("Say yes and your gym days plan around it.")
                     .font(.subheadline)
-                    .foregroundStyle(AppTheme.ink.opacity(0.75))
+                    .foregroundStyle(AppTheme.secondaryText)
                 HStack(spacing: 8) {
                     Button("Yes") { decide(true) }
                         .buttonStyle(.primary)
@@ -113,36 +113,24 @@ struct ReminderOfferCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Morning check-in", systemImage: "bell")
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("Want one reminder in the morning? Tap it and the check-in opens.")
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Button { answer(true) } label: {
-                    Text("Yes, at \(time)")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.onAccent)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(AppTheme.ink, in: Capsule())
-                }
-                .buttonStyle(.pressable)
-                Button { answer(false) } label: {
-                    Text("No thanks")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(AppTheme.glass, in: Capsule())
-                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
-                }
-                .buttonStyle(.pressable)
+                // V9: the one action is the charcoal pill, the other glass.
+                Button("Yes, at \(time)") { answer(true) }
+                    .buttonStyle(.primary)
+                Button("No thanks") { answer(false) }
+                    .buttonStyle(.secondary)
             }
             Text("Change the time any time in Me → Reminders.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface()
     }

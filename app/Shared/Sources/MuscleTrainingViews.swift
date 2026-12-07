@@ -51,8 +51,8 @@ struct MuscleTrainingSection: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if report?.hasHistory == true {
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.mutedText)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
                             .accessibilityHidden(true)
                     }
                 }
@@ -104,7 +104,7 @@ struct MuscleTrainingDetailView: View {
             .scrollIndicators(.hidden)
             footer
         }
-        .background(AppTheme.background.ignoresSafeArea())
+        .background { MistBackground().ignoresSafeArea() }
         .animation(.easeInOut(duration: 0.25), value: page)
     }
 
@@ -112,15 +112,7 @@ struct MuscleTrainingDetailView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.headline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(width: 40, height: 40)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Close")
+            CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(AppTheme.ink.opacity(0.08))
@@ -142,12 +134,12 @@ struct MuscleTrainingDetailView: View {
             if page > 0 {
                 Button { page -= 1 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.headline.weight(.semibold))
+                        .font(.system(size: 17, weight: .regular))
                         .frame(width: 52, height: 52)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
-                .foregroundStyle(AppTheme.secondaryText)
+                .foregroundStyle(AppTheme.ink)
                 .glassCapsule()
                 .accessibilityLabel("Previous")
             }
@@ -174,7 +166,7 @@ struct MuscleTrainingDetailView: View {
                 .frame(height: 300)
             Text(report.summary)
                 .font(.body)
-                .foregroundStyle(AppTheme.ink.opacity(0.9))
+                .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 12) {
                 FigureStat("\(report.workouts)", label: "workouts")
@@ -194,7 +186,7 @@ struct MuscleTrainingDetailView: View {
                 HStack(spacing: 12) {
                     Text(stats.group.title)
                         .font(.subheadline)
-                        .foregroundStyle(stats.sets > 0 ? AppTheme.ink : AppTheme.mutedText)
+                        .foregroundStyle(stats.sets > 0 ? AppTheme.ink : AppTheme.quietText)
                         .frame(width: 118, alignment: .leading)
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
@@ -205,7 +197,7 @@ struct MuscleTrainingDetailView: View {
                     }
                     .frame(height: 6)
                     Text(percent(stats.share))
-                        .font(.footnote.weight(.semibold).monospacedDigit())
+                        .font(.footnote.monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(width: 40, alignment: .trailing)
                 }
@@ -217,11 +209,11 @@ struct MuscleTrainingDetailView: View {
     private var howItsCounted: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("How it's counted")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("Each logged set counts for the muscles that do the work — fully for the main mover, partly for helpers, not at all for muscles that only stabilise. Brighter means more work; recent sets count more.")
                 .font(.footnote)
-                .foregroundStyle(AppTheme.mutedText)
+                .foregroundStyle(AppTheme.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -231,14 +223,14 @@ struct MuscleTrainingDetailView: View {
     private func groupPage(_ stats: MuscleTraining.GroupStats) -> some View {
         VStack(alignment: .leading, spacing: 22) {
             Text("\(stats.rank) of \(report.groups.count) · \(rankWord(stats))")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Headline([.strong(stats.group.title)], size: 36)
             TrainingBodyView(brightness: report.brightness, focus: stats.group)
                 .frame(height: 300)
             Text(line(stats))
                 .font(.body)
-                .foregroundStyle(AppTheme.ink.opacity(0.9))
+                .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], alignment: .leading, spacing: 16) {
                 FigureStat(setsPerWeek(stats), label: "sets a week")
@@ -256,7 +248,7 @@ struct MuscleTrainingDetailView: View {
                                 .foregroundStyle(AppTheme.ink)
                             Spacer(minLength: 12)
                             Text(String(format: "%.1f", exercise.sets))
-                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                                .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
                         .accessibilityElement(children: .combine)

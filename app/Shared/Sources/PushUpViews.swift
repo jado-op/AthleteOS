@@ -48,8 +48,8 @@ struct PushUpCard: View {
                     pushUpChart(chart.bars, weekly: chart.weekly)
                         .frame(height: 128)
                     Text(selectedLine(chart.bars, weekly: chart.weekly) ?? (chart.weekly ? "Per week" : "Per day"))
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(AppTheme.mutedText)
+                        .font(.caption.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.quietText)
                         .contentTransition(.numericText())
                 }
                 .accessibilityElement(children: .ignore)
@@ -60,7 +60,8 @@ struct PushUpCard: View {
         .padding(20)
         .background(alignment: .topTrailing) {
             // The aura sits behind the one number the eye should land on, and breathes once per tap.
-            RadialGradient(colors: [AuraTone.training.mark.opacity(glow ? 0.42 : 0.2), .clear],
+            // V9: the lemon light of the training card (mustard reads muddy as a wash on the mist).
+            RadialGradient(colors: [AppTheme.spark.opacity(glow ? 0.55 : 0.25), .clear],
                            center: .center, startRadius: 0, endRadius: glow ? 150 : 120)
                 .frame(width: 300, height: 260)
                 .offset(x: 70, y: -80)
@@ -135,14 +136,14 @@ struct PushUpCard: View {
             Button(action: addTen) {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
-                        .font(.headline.weight(.semibold))
+                        .font(.headline.weight(.medium))
                         .symbolEffect(.bounce, value: added)
                     Text("10 push-ups")
                         .font(.headline)
                 }
                 .foregroundStyle(AppTheme.onAccent)
                 .frame(maxWidth: .infinity, minHeight: 54)
-                .background(AppTheme.ink, in: Capsule())
+                .background(AppTheme.accent, in: Capsule())
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Add 10 push-ups")
@@ -211,13 +212,13 @@ struct PushUpCard: View {
             // Fixed labels away from the right edge, so none is cut to "…".
             AxisMarks(values: axisDates(bars)) { _ in
                 AxisValueLabel(format: .dateTime.day().month(.abbreviated), anchor: .topLeading)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             }
         }
         .chartYAxis {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
-                AxisGridLine().foregroundStyle(AppTheme.ink.opacity(0.07))
-                AxisValueLabel().foregroundStyle(AppTheme.mutedText)
+                AxisGridLine().foregroundStyle(AppTheme.hairline)
+                AxisValueLabel().foregroundStyle(AppTheme.quietText)
             }
         }
         .chartYScale(domain: 0...Double(high) * 1.12)
@@ -230,7 +231,8 @@ struct PushUpCard: View {
             return AnyShapeStyle(isPicked ? ember : ember.opacity(0.3))
         }
         if isCurrent {
-            return AnyShapeStyle(LinearGradient(colors: [Color(rgb: 0xFFB27A), ember], startPoint: .top, endPoint: .bottom))
+            // V9: today is the lit point — the lemon spark into the training mark.
+            return AnyShapeStyle(LinearGradient(colors: [AppTheme.spark, ember], startPoint: .top, endPoint: .bottom))
         }
         return AnyShapeStyle(ember.opacity(0.5))
     }

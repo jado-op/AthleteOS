@@ -56,14 +56,10 @@ struct GymSetupView: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink.opacity(0.85))
                             Spacer()
-                            if focus == .auto {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(AppTheme.ink)
-                            }
+                            CheckPuck(on: focus == .auto)
                         }
                         Text(advice.focus.title)
-                            .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
+                            .scaledFont(size: 32, weight: .regular, relativeTo: .largeTitle)
                             .tracking(-0.7)
                             .foregroundStyle(AppTheme.ink)
                         Text(advice.reason)
@@ -75,8 +71,8 @@ struct GymSetupView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .strokeBorder(AppTheme.ink.opacity(focus == .auto ? 0.8 : 0), lineWidth: 2)
+                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                        .strokeBorder(AppTheme.ink.opacity(focus == .auto ? 0.85 : 0), lineWidth: 1.5)
                 }
             }
             .buttonStyle(.pressable)
@@ -103,27 +99,29 @@ struct GymSetupView: View {
     private func focusTile(_ option: GymFocus) -> some View {
         let selected = focus == option
         let warning = advice?.notToday[option]
+        // V9: a choice tile — glass, the chosen one the brighter plate with an ink edge and a check puck.
         return VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: option.symbol)
-                .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
-                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.secondaryText)
+            HStack(alignment: .top) {
+                Image(systemName: option.symbol)
+                    .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
+                    .foregroundStyle(selected ? AppTheme.ink : AppTheme.secondaryText)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                CheckPuck(on: selected)
+            }
             Spacer(minLength: 0)
             Text(option.title)
                 .font(.headline)
-                .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
+                .foregroundStyle(AppTheme.ink)
             Text(warning ?? anchorsLine(option))
                 .font(.caption)
-                .foregroundStyle(selected ? AppTheme.onAccent.opacity(0.65) : (warning == nil ? AppTheme.secondaryText : AppTheme.ink.opacity(0.85)))
+                .foregroundStyle(warning == nil ? AppTheme.secondaryText : AppTheme.ink)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .padding(16)
-        .background(selected ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(AppTheme.ink.opacity(selected ? 0 : 0.08), lineWidth: 1)
-        }
+        .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -147,12 +145,17 @@ struct GymSetupView: View {
                             Text("\(option.minutes)")
                                 .scaledFont(size: 28, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                             Text(option.title)
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                         }
                         .foregroundStyle(length == option ? AppTheme.onAccent : AppTheme.ink)
                         .frame(maxWidth: .infinity, minHeight: 72)
-                        .background(length == option ? AppTheme.ink : AppTheme.ink.opacity(0.06),
+                        // V9: a compact value grid — charcoal for the pick, glass for the rest.
+                        .background(length == option ? AppTheme.accent : AppTheme.glass,
                                     in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .strokeBorder(length == option ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
+                        }
                     }
                     .buttonStyle(.pressable)
                     .accessibilityLabel("\(option.title), \(option.minutes) minutes")
@@ -188,6 +191,7 @@ struct GymSetupView: View {
                             Circle()
                                 .fill(anchor ? AuraTone.training.mark : AppTheme.ink.opacity(0.25))
                                 .frame(width: 8, height: 8)
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
                                     .font(.body.weight(anchor ? .semibold : .regular))
@@ -212,9 +216,7 @@ struct GymSetupView: View {
                     Button(showingAll ? "Show less" : "All \(session.items.count) exercises") {
                         withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() }
                     }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(minHeight: 44)
+                    .buttonStyle(.quiet)
                 }
                 HStack(spacing: 8) {
                     Circle().fill(AuraTone.training.mark).frame(width: 8, height: 8)
@@ -225,9 +227,8 @@ struct GymSetupView: View {
                 }
             }
         } else if loaded {
-            Text("Nothing fits your equipment for this yet. Add some in Me → Equipment.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
+            EmptyNote(systemImage: "dumbbell", title: "Nothing fits your equipment for this yet.",
+                      detail: "Add some in Me → Equipment.")
         }
     }
 

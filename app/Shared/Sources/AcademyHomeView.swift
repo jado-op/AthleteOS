@@ -458,7 +458,7 @@ struct AcademyHomeView: View {
         return VStack(alignment: .leading, spacing: 10) {
             if let eyebrowColor {
                 Text(line.eyebrow)
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(eyebrowColor)
             }
             // A pain line is read in full, never half dimmed (T9).
@@ -475,10 +475,10 @@ struct AcademyHomeView: View {
             // One aura per screen, and it is the body's: the hero is the lit sentence, not a card (rework D3).
             if line.kind == .safety { AppTheme.tile }
         }
-        .clipShape(RoundedRectangle(cornerRadius: line.kind == .safety ? 32 : 0, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: line.kind == .safety ? AppTheme.cardCornerRadius : 0, style: .continuous))
         .overlay {
             if line.kind == .safety {
-                RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(AppTheme.danger.opacity(0.35), lineWidth: 1)
+                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).strokeBorder(AppTheme.danger.opacity(0.35), lineWidth: 1)
             }
         }
     }
@@ -512,7 +512,7 @@ struct AcademyHomeView: View {
                 .padding(.vertical, 6)
                 .frame(minHeight: 44)
                 .background(AppTheme.glass, in: Capsule())
-                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
+                .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
         }
         .buttonStyle(.pressable)
     }
@@ -523,7 +523,7 @@ struct AcademyHomeView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text("What I know about you")
-                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                     .accessibilityAddTraits(.isHeader)
@@ -541,9 +541,7 @@ struct AcademyHomeView: View {
                     .transition(.opacity)
             }
             if portrait.isEmpty {
-                Text("Nothing for sure yet — I'd rather wait than guess.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
+                EmptyNote(systemImage: "text.magnifyingglass", title: "Nothing for sure yet — I'd rather wait than guess.")
             }
             let shown = showingAllKnown ? portrait : TwinPage.trimmed(portrait, limit: 3)
             ForEach(shown, id: \.area) { area in
@@ -551,7 +549,7 @@ struct AcademyHomeView: View {
                     // The first few read as one page; the areas name themselves only in the full list.
                     if showingAllKnown {
                         Text(area.area.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                             .padding(.top, 10)
                             .accessibilityAddTraits(.isHeader)
@@ -564,7 +562,7 @@ struct AcademyHomeView: View {
                 Button(showingAllKnown ? "Show less" : "See all \(TwinPage.entryCount(portrait))") {
                     withAnimation(.easeInOut(duration: 0.2)) { showingAllKnown.toggle() }
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .frame(minHeight: 44)
                 .buttonStyle(.pressable)
@@ -579,7 +577,7 @@ struct AcademyHomeView: View {
                     reload()
                 } label: {
                     Text("Show \(hiddenCount) hidden \(hiddenCount == 1 ? "line" : "lines") again")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.secondary)
@@ -615,7 +613,7 @@ struct AcademyHomeView: View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Your goals")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 Text("Workouts lean towards " + goals.joined(separator: ", ").lowercased() + ".")
                     .font(.body)
@@ -641,7 +639,7 @@ struct AcademyHomeView: View {
         let items = TwinPage.stillLearning(knowledge.learning, limit: interviewOpen ? 2 : 3)
         return VStack(alignment: .leading, spacing: 10) {
             Text("Learning next")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityAddTraits(.isHeader)
             if interviewOpen {
@@ -711,7 +709,7 @@ struct AcademyHomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(title)
-                        .scaledFont(size: 30, weight: .bold, relativeTo: .largeTitle)
+                        .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.6)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -775,7 +773,7 @@ struct AcademyHomeView: View {
             HStack(alignment: .firstTextBaseline) {
                 SectionLabel("Performances") {
                     Button("Add") { addingPerformance = true }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                 }
             }
@@ -786,16 +784,20 @@ struct AcademyHomeView: View {
                 }
                 Button { addingPerformance = true } label: {
                     VStack(spacing: 6) {
-                        Image(systemName: "plus").font(.headline)
+                        Image(systemName: "plus")
+                            .font(.system(size: 20, weight: .light))
+                            .accessibilityHidden(true)
                         Text(records.isEmpty ? "Add your first performance" : "Add a performance")
                             .font(.footnote.weight(.medium))
                             .multilineTextAlignment(.center)
                     }
                     .foregroundStyle(AppTheme.secondaryText)
                     .frame(maxWidth: .infinity, minHeight: 124)
+                    // V9: pressable = glass, the same shape as the performance tiles beside it.
+                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .overlay {
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .strokeBorder(AppTheme.ink.opacity(0.14), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
                     }
                 }
                 .buttonStyle(.pressable)
@@ -803,7 +805,7 @@ struct AcademyHomeView: View {
             if records.isEmpty {
                 Text("Your best lifts and tests appear here by themselves as you log them. Add anything else — a bench press from your school gym, a 5 km run, a beep test.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Where the numbers come from: the tests, and every logged exercise.
@@ -838,8 +840,8 @@ struct AcademyHomeView: View {
     private var footer: some View {
         VStack(alignment: .leading, spacing: 14) {
             Button { showingSupport = true } label: {
-                Label("Need to talk to someone? Free, confidential help", systemImage: "bubble.left.and.bubble.right.fill")
-                    .font(.subheadline.weight(.semibold))
+                Label("Need to talk to someone? Free, confidential help", systemImage: "bubble.left.and.bubble.right")
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AuraTone.mind.mark)
                     .frame(minHeight: 44, alignment: .leading)
             }
@@ -851,7 +853,7 @@ struct AcademyHomeView: View {
             if state.intakeDoneAt != nil || !state.read.isEmpty || !state.performances.isEmpty {
                 Button(role: .destructive) { confirmingDelete = true } label: {
                     Text("Delete twin")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.danger)
                         .frame(minHeight: 44)
                 }
@@ -871,22 +873,29 @@ struct TwinEvidenceChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Chart {
+                // The twin's charts are lines with dots, never bars (owner): the days that matter are the full dots.
                 if evidence.style == .bars {
                     ForEach(Array(evidence.points.enumerated()), id: \.offset) { _, point in
-                        BarMark(x: .value("Day", point.date, unit: .day), y: .value("Value", point.value), width: .ratio(0.7))
+                        LineMark(x: .value("Day", point.date, unit: .day), y: .value("Value", point.value), series: .value("Series", "days"))
+                            .foregroundStyle(tint.opacity(0.35))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        PointMark(x: .value("Day", point.date, unit: .day), y: .value("Value", point.value))
                             .foregroundStyle(point.marked ? tint : tint.opacity(0.32))
-                            .cornerRadius(4)
+                            .symbolSize(point.marked ? 42 : 22)
                     }
                 } else {
                     ForEach(Array(evidence.points.enumerated()), id: \.offset) { _, point in
                         LineMark(x: .value("Day", point.date), y: .value("Change", point.value), series: .value("Series", "main"))
                             .foregroundStyle(tint)
-                            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                            .interpolationMethod(.monotone)
+                            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        PointMark(x: .value("Day", point.date), y: .value("Change", point.value))
+                            .foregroundStyle(tint)
+                            .symbolSize(18)
                     }
                     ForEach(Array((evidence.comparison ?? []).enumerated()), id: \.offset) { _, point in
                         LineMark(x: .value("Day", point.date), y: .value("Change", point.value), series: .value("Series", "comparison"))
-                            .foregroundStyle(AppTheme.ink.opacity(0.7))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .lineStyle(StrokeStyle(lineWidth: 1, lineCap: .round, dash: [2, 3]))
                     }
                 }
             }
@@ -894,7 +903,7 @@ struct TwinEvidenceChart: View {
             .chartYAxis(.hidden)
             Text(evidence.caption)
                 .font(.footnote)
-                .foregroundStyle(AppTheme.ink.opacity(0.5))
+                .foregroundStyle(AppTheme.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(evidence.caption)
@@ -917,11 +926,11 @@ struct SupportSheet: View {
                         .foregroundStyle(AppTheme.secondaryText)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(resource.name)
-                            .font(.title3.weight(.semibold))
+                            .font(.title3.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                         if let display = resource.display {
                             Text(display)
-                                .font(.system(size: 40, weight: .bold).monospacedDigit())
+                                .font(.system(size: 40, weight: .light).monospacedDigit())
                                 .foregroundStyle(AppTheme.ink)
                         }
                         Text(resource.detail)
@@ -943,15 +952,13 @@ struct SupportSheet: View {
                         .foregroundStyle(AppTheme.danger)
                     Text("Briefings about the mind teach mental skills for sport. They are not therapy.")
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
                 .padding(24)
             }
             .background(AppTheme.background.ignoresSafeArea())
             .navigationTitle("Need to talk?")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
+            .toolbar { CloseToolbarItem { dismiss() } }
         }
     }
 }

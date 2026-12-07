@@ -76,11 +76,11 @@ struct SportChooser: View {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
                 TextField("Search \(allSports.count) sports", text: $searchText)
                     .foregroundStyle(AppTheme.ink)
             }
-            .padding(14)
-            .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+            .fieldSurface()
 
             // The featured sports first; everything else under "More sports".
             // While searching, one ranked list.
@@ -95,9 +95,7 @@ struct SportChooser: View {
                 sportList(sports)
             }
             if sports.isEmpty {
-                Text("No sport matches \"\(searchText)\".")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
+                EmptyNote(systemImage: "magnifyingglass", title: "No sport matches \"\(searchText)\".")
             }
         }
     }
@@ -206,7 +204,8 @@ struct SeasonEditor: View {
             .cardStyle(padding: 16)
             HStack(spacing: 10) {
                 Image(systemName: "calendar")
-                    .foregroundStyle(AppTheme.blue)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
                 Text("\(weeks) weeks of season: build before, stay fresh during, recover after.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -224,7 +223,8 @@ struct EquipmentChooser: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 10) {
                 Image(systemName: "figure.strengthtraining.functional")
-                    .foregroundStyle(AppTheme.green)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
                 Text("No equipment? No problem — there's always a bodyweight option.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -235,7 +235,7 @@ struct EquipmentChooser: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text(EquipmentCatalog.title(for: group.level))
-                            .font(.headline)
+                            .font(.body.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                         Spacer()
                         let allSelected = Set(group.tags).isSubset(of: selection)
@@ -246,8 +246,7 @@ struct EquipmentChooser: View {
                                 selection.formUnion(group.tags)
                             }
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.secondaryText)
+                        .buttonStyle(.quiet)
                     }
                     FlowLayout(spacing: 8) {
                         ForEach(group.tags, id: \.self) { tag in

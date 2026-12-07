@@ -39,13 +39,19 @@ struct PerformanceTile: View {
             BigFigure(record.best.map { record.formatted($0.value) } ?? "–", size: 30)
             Text(change ?? "Personal best")
                 .font(.caption)
-                .foregroundStyle(change == nil ? AppTheme.mutedText : (change?.hasPrefix("+") == true ? AppTheme.green : AppTheme.secondaryText))
+                .foregroundStyle(change == nil ? AppTheme.quietText : (change?.hasPrefix("+") == true ? AppTheme.green : AppTheme.secondaryText))
             Spacer(minLength: 6)
             if record.history.count >= 2 {
-                Chart(Array(record.history.enumerated()), id: \.offset) { _, point in
+                // A word-sized line, straight segments, its newest result as a dot.
+                Chart(Array(record.history.enumerated()), id: \.offset) { index, point in
                     LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
                         .foregroundStyle(AuraTone.training.mark)
-                        .interpolationMethod(.monotone)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    if index == record.history.count - 1 {
+                        PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                            .foregroundStyle(AuraTone.training.mark)
+                            .symbolSize(16)
+                    }
                 }
                 .chartXAxis(.hidden)
                 .chartYAxis(.hidden)
@@ -55,9 +61,9 @@ struct PerformanceTile: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
-        .background(AuraBackground(.calm, focus: UnitPoint(x: 0.2, y: 0.4), radius: 120))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
+        // V9: a tile you can press is frosted glass with its bright edge.
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")")
     }
@@ -75,13 +81,13 @@ struct PerformanceDetailSheet: View {
         AuraCard(.training, focus: UnitPoint(x: 0.25, y: 0.55), radius: 200) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Your best")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 BigFigure(record.best.map { record.formatted($0.value) } ?? "–", size: 64)
                 if let best = record.best {
                     Text(best.date.formatted(date: .abbreviated, time: .omitted))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.75))
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,13 +103,25 @@ struct PerformanceDetailSheet: View {
                     if record.history.count >= 2 {
                         Chart(Array(record.history.enumerated()), id: \.offset) { _, point in
                             LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
-                                .foregroundStyle(AuraTone.training.mark)
-                                .interpolationMethod(.monotone)
+                                .foregroundStyle(AuraTone.training.mark.opacity(0.6))
+                                .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                             PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
                                 .foregroundStyle(AuraTone.training.mark)
                                 .symbolSize(24)
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
+                        .chartYAxis {
+                            AxisMarks(position: .trailing) { _ in
+                                AxisGridLine(stroke: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
+                                    .foregroundStyle(AppTheme.ink.opacity(0.18))
+                                AxisValueLabel().foregroundStyle(AppTheme.quietText)
+                            }
+                        }
+                        .chartXAxis {
+                            AxisMarks { _ in
+                                AxisValueLabel().foregroundStyle(AppTheme.quietText)
+                            }
+                        }
                         .frame(height: 180)
                     }
                     VStack(spacing: 0) {
@@ -123,7 +141,7 @@ struct PerformanceDetailSheet: View {
                     }
                     Text(record.sourceLine)
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                     if case .custom(let id) = record.source {
                         Button { addingResult = true } label: { HeroCTALabel("Add a result") }
                             .buttonStyle(.primary)
@@ -140,11 +158,9 @@ struct PerformanceDetailSheet: View {
                 }
                 .padding(24)
             }
-            .background(AppTheme.background.ignoresSafeArea())
+            .appScreen()
             .navigationTitle(record.name)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
-            }
+            .toolbar { CloseToolbarItem { dismiss() } }
             .sheet(isPresented: $addingResult, onDismiss: { dismiss() }) {
                 AddPerformanceSheet(fixedName: record.name, fixedUnit: record.unit, fixedHigherIsBetter: record.higherIsBetter)
             }
@@ -193,38 +209,30 @@ struct AddPerformanceSheet: View {
                     if fixedName == nil {
                         field("What", TextField("Bench press, 5 km run, beep test…", text: $name))
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Measured in").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
+                            Text("Measured in").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
                                 ForEach(units, id: \.id) { option in
                                     Button {
                                         unit = option.id
                                         higherIsBetter = option.id != "s"
                                     } label: {
-                                        Text(option.title)
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(AppTheme.ink)
-                                            .frame(maxWidth: .infinity, minHeight: 38)
-                                            .background(Capsule().fill(unit == option.id ? AuraTone.training.mark.opacity(0.35) : AppTheme.ink.opacity(0.05)))
-                                            .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(unit == option.id ? 0.3 : 0.1), lineWidth: 1) }
+                                        chip(option.title, on: unit == option.id)
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityAddTraits(unit == option.id ? .isSelected : [])
                                 }
                             }
                             if unit == "other" { field("Unit", TextField("e.g. km/h", text: $customUnit)) }
                         }
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Better when it's").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
+                            Text("Better when it's").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                             HStack(spacing: 8) {
                                 ForEach([true, false], id: \.self) { higher in
                                     Button { higherIsBetter = higher } label: {
-                                        Text(higher ? "Higher" : "Lower")
-                                            .font(.subheadline.weight(.semibold))
-                                            .foregroundStyle(AppTheme.ink)
-                                            .frame(maxWidth: .infinity, minHeight: 38)
-                                            .background(Capsule().fill(higherIsBetter == higher ? AuraTone.training.mark.opacity(0.35) : AppTheme.ink.opacity(0.05)))
-                                            .overlay { Capsule().strokeBorder(AppTheme.ink.opacity(higherIsBetter == higher ? 0.3 : 0.1), lineWidth: 1) }
+                                        chip(higher ? "Higher" : "Lower", on: higherIsBetter == higher)
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityAddTraits(higherIsBetter == higher ? .isSelected : [])
                                 }
                             }
                         }
@@ -239,11 +247,9 @@ struct AddPerformanceSheet: View {
                 }
                 .padding(24)
             }
-            .background(AppTheme.background.ignoresSafeArea())
+            .appScreen()
             .navigationTitle(fixedName ?? "Add a performance")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
+            .toolbar { CloseToolbarItem { dismiss() } }
         }
     }
 
@@ -256,14 +262,25 @@ struct AddPerformanceSheet: View {
         #endif
     }
 
+    /// A compact value choice: charcoal when picked, glass when not (V9 compact value grids).
+    private func chip(_ title: String, on: Bool) -> some View {
+        Text(title)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Capsule().fill(on ? AppTheme.accent : AppTheme.glass))
+            .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+            .contentShape(Capsule())
+            .animation(.easeOut(duration: 0.15), value: on)
+    }
+
     private func field(_ title: String, _ content: some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
             content
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
-                .padding(14)
-                .glassSurface(cornerRadius: 14)
+                .fieldSurface()
         }
     }
 

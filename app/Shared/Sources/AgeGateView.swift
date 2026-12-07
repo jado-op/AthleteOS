@@ -55,7 +55,7 @@ public struct AgeGateView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("AthleteOS")
-                        .font(.headline)
+                        .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     Text("Your sport. Your season. Your plan.")
                         .font(.subheadline)
@@ -72,8 +72,9 @@ public struct AgeGateView: View {
 
             if result == .underMinimum {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "hand.raised.fill")
+                    Image(systemName: "hand.raised")
                         .foregroundStyle(AppTheme.ink)
+                        .accessibilityHidden(true)
                     Text("AthleteOS is for athletes 13 and up. Come back once you turn 13.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)

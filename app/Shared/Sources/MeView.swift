@@ -187,25 +187,18 @@ struct MeView: View {
                         showingLogOutConfirmation = true
                     } label: {
                         Text(isLoggingOut ? "Backing up and logging out…" : "Log out")
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(AppTheme.glass, in: Capsule())
-                            .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.secondary)
                     .disabled(isLoggingOut || isDeleting)
 
                     Button(role: .destructive) {
                         showingDeleteConfirmation = true
                     } label: {
+                        // V9: glass like every other button; only the words carry the warning red.
                         Text(isDeleting ? "Deleting…" : "Delete account")
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.red)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(AppTheme.red.opacity(0.1), in: Capsule())
+                            .foregroundStyle(AppTheme.danger)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.secondary)
                     .disabled(isLoggingOut || isDeleting)
                     }
 
@@ -308,38 +301,21 @@ struct MeView: View {
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center) {
                 Text("Athlete profile")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.mutedText)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button {
-                    activeSheet = .sport
-                } label: {
-                    Image(systemName: "pencil")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(width: 44, height: 44)
-                        .glassCapsule()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Edit sport and position")
+                // V9: round glass icon buttons with thin glyphs (the reference's side rail).
+                CircleIconButton(systemImage: "pencil", accessibilityLabel: "Edit sport and position") { activeSheet = .sport }
                 if let onClose {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(width: 44, height: 44)
-                            .glassCapsule()
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Close")
+                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close", action: onClose)
                 }
             }
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Button { activeSheet = .name } label: {
                         Text(athlete.displayName.flatMap { $0.isEmpty ? nil : $0 } ?? "Add your name")
-                            .font(.system(size: hasName ? 48 : 30, weight: .semibold))
+                            .font(.system(size: hasName ? 48 : 30, weight: hasName ? .light : .regular))
                             .foregroundStyle(hasName ? AppTheme.ink : AppTheme.secondaryText)
                             .lineLimit(2)
                             .minimumScaleFactor(0.6)
@@ -353,7 +329,7 @@ struct MeView: View {
             }
             // The one streak (rest never breaks it), there quietly.
             Text(streak == 1 ? "1-day streak · rest days never break it" : "\(streak)-day streak · rest days never break it")
-                .font(.footnote.weight(.semibold).monospacedDigit())
+                .font(.footnote.monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .padding(.top, 8)
@@ -376,11 +352,11 @@ struct MeView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("My Development Goals")
-                        .font(.title3.weight(.semibold))
+                        .font(.title3.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
                     Text("Edit")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                 }
                 let goals = Struggles.selected
@@ -419,7 +395,10 @@ struct MeView: View {
             .font(.system(size: 15, weight: .regular))
             .foregroundStyle(color)
             .frame(width: 32, height: 32)
-            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            // V9: a glass circle, the same as every other quiet icon.
+            .background(AppTheme.glass, in: Circle())
+            .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            .accessibilityHidden(true)
     }
 
     private func menuRow(_ title: String, icon: String, tint: Color, detail: String, action: @escaping () -> Void) -> some View {
@@ -435,7 +414,7 @@ struct MeView: View {
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
             .padding(.vertical, 12)
@@ -453,7 +432,7 @@ struct MeView: View {
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
                 Image(systemName: "arrow.up.right")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
             .padding(.vertical, 12)
@@ -501,7 +480,7 @@ struct MeView: View {
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     if let linkMessage {
-                        Text(linkMessage).font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.red)
+                        Text(linkMessage).font(.footnote.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
                     if linking {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 56)
@@ -522,12 +501,9 @@ struct MeView: View {
                 showingGuestDelete = true
             } label: {
                 Text("Delete all my data")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.red)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(AppTheme.red.opacity(0.1), in: Capsule())
+                    .foregroundStyle(AppTheme.danger)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.secondary)
             .confirmationDialog("Delete everything on this phone?", isPresented: $showingGuestDelete, titleVisibility: .visible) {
                 Button("Delete all my data", role: .destructive) {
                     let context = modelContext
@@ -779,13 +755,12 @@ struct NameEditorSheet: View {
         StepScaffold(title: "Your first name", subtitle: "Optional. Only used to greet you, and it stays on this phone.",
                      onClose: { dismiss() }, onConfirm: save) {
             TextField("First name", text: $name)
-                .font(.title3.weight(.semibold))
+                .font(.title3)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
                 .onSubmit(save)
-                .padding(.horizontal, 18)
-                .frame(height: 56)
-                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                .frame(minHeight: 32)
+                .fieldSurface()
         }
         .onAppear { name = athlete.displayName ?? "" }
     }
@@ -812,22 +787,20 @@ struct CheckInHistoryView: View {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ScreenTitle("Check-ins", subtitle: "\(countedNoun(checkIns.count, "morning")) logged")
                     if sorted.isEmpty {
-                        Text("No check-ins yet. Your first one takes a few taps on Home.")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .cardStyle()
+                        EmptyNote(systemImage: "sun.max", title: "No check-ins yet.",
+                                  detail: "Your first one takes a few taps on Home.")
                     }
                     // V8: each morning in words, not a grid of numbers.
                     ForEach(sorted) { checkIn in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(checkIn.date.formatted(.dateTime.weekday(.wide).month().day()))
-                                    .font(.headline)
+                                    .font(.body.weight(.medium))
                                     .foregroundStyle(AppTheme.ink)
                                 Spacer()
                                 if let band = checkIn.readinessBand {
                                     Text(Self.word(band))
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.subheadline.weight(.medium))
                                         .foregroundStyle(AuraTone.body.mark)
                                 }
                             }
@@ -948,11 +921,8 @@ struct DataExportView: View {
                     }
                     ShareLink(item: exportText, preview: SharePreview("AthleteOS export")) {
                         Label("Share export", systemImage: "square.and.arrow.up")
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.onAccent)
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(AppTheme.accent, in: Capsule())
                     }
+                    .buttonStyle(.primary)
                 }
                 .padding(20)
             }
@@ -966,7 +936,7 @@ struct DataExportView: View {
     private func exportStat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 4) {
             Text(value)
-                .font(.title2.weight(.semibold))
+                .scaledFont(size: 30, weight: .light, relativeTo: .title2, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
             Text(label)
                 .font(.caption)

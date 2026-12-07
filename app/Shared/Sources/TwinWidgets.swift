@@ -136,21 +136,15 @@ struct TwinWidget<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(tint)
+                .accessibilityAddTraits(.isHeader)
             content
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                LinearGradient(colors: AuraTone.calm.base, startPoint: .topLeading, endPoint: .bottomTrailing)
-                RadialGradient(colors: [tint.opacity(0.24), tint.opacity(0.05), .clear], center: UnitPoint(x: 0.05, y: 0),
-                               startRadius: 0, endRadius: 260)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
+        // V9: a calm frosted plate on the mist; the colour stays in the title and the chart, never a wash.
+        .glassSurface()
     }
 }
 
@@ -162,7 +156,7 @@ struct TwinQuestion: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(question)
-                .scaledFont(size: 28, weight: .bold, relativeTo: .largeTitle)
+                .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.6)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -189,23 +183,24 @@ struct LiftTrendWidget: View {
     var body: some View {
         TwinWidget("Strength", tint: AuraTone.training.mark) {
             if trends.isEmpty {
-                Text("Log a few sets with weight and your main lifts draw their line here.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                EmptyNote(systemImage: "chart.line.uptrend.xyaxis",
+                          title: "Log a few sets with weight and your main lifts draw their line here.")
             } else {
                 Text(headline)
-                    .scaledFont(size: 22, weight: .bold, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Chart {
                     ForEach(Array(trends.enumerated()), id: \.element.id) { index, trend in
                         ForEach(Array(trend.points.enumerated()), id: \.offset) { _, point in
+                            // A line with its dots, straight segments (owner: the twin's charts are lines with dots).
                             LineMark(x: .value("Day", point.date), y: .value("Strength", point.value), series: .value("Lift", trend.slug))
                                 .foregroundStyle(Self.colors[index % Self.colors.count])
-                                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .interpolationMethod(.monotone)
+                                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                            PointMark(x: .value("Day", point.date), y: .value("Strength", point.value))
+                                .foregroundStyle(Self.colors[index % Self.colors.count])
+                                .symbolSize(16)
                         }
                     }
                 }
@@ -219,8 +214,9 @@ struct LiftTrendWidget: View {
                         Button { onOpen(trend) } label: {
                             HStack(spacing: 12) {
                                 Circle().fill(Self.colors[index % Self.colors.count]).frame(width: 8, height: 8)
+                                    .accessibilityHidden(true)
                                 Text(name(trend.slug))
-                                    .font(.body.weight(.semibold))
+                                    .font(.body.weight(.medium))
                                     .foregroundStyle(AppTheme.ink)
                                     .lineLimit(1)
                                 Spacer(minLength: 8)
@@ -228,12 +224,13 @@ struct LiftTrendWidget: View {
                                     .font(.body.monospacedDigit())
                                     .foregroundStyle(AppTheme.ink)
                                 Text(Self.signed(trend.change))
-                                    .font(.footnote.weight(.semibold).monospacedDigit())
+                                    .font(.footnote.weight(.medium).monospacedDigit())
                                     .foregroundStyle(trend.change > 0 ? AppTheme.green : AppTheme.secondaryText)
                                     .frame(minWidth: 54, alignment: .trailing)
                                 Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(AppTheme.mutedText)
+                                    .font(.footnote.weight(.medium))
+                                    .foregroundStyle(AppTheme.secondaryText)
+                                    .accessibilityHidden(true)
                             }
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
@@ -244,7 +241,7 @@ struct LiftTrendWidget: View {
                 }
                 Text("Estimated one-rep strength from your sets · last 12 weeks")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             }
         }
     }
@@ -292,7 +289,7 @@ struct BodyStatusWidget: View {
         TwinWidget("Your body", tint: AuraTone.body.mark) {
             if let report, report.workouts > 0 {
                 Text(sentence)
-                    .scaledFont(size: 22, weight: .bold, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -301,7 +298,7 @@ struct BodyStatusWidget: View {
                     .frame(maxWidth: .infinity)
                 if let ready = Self.readyAgain(recovering) {
                     Text(ready)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -313,12 +310,10 @@ struct BodyStatusWidget: View {
                 }
                 Text("Brighter = trained more in the last weeks")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             } else {
-                Text("Log a workout and your body lights up here: what you trained, and what's fresh.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                EmptyNote(systemImage: "figure.strengthtraining.traditional",
+                          title: "Log a workout and your body lights up here: what you trained, and what's fresh.")
             }
         }
     }
@@ -372,10 +367,14 @@ struct LoadWidget: View {
                     .foregroundStyle(AppTheme.secondaryText)
             }
             Chart {
+                // A line with its dots, this week's dot in full (owner: the twin's charts are lines with dots, never bars).
                 ForEach(weeks) { week in
-                    BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Minutes", week.minutes), width: .ratio(0.62))
-                        .foregroundStyle(week.id == weeks.last?.id ? AuraTone.training.mark : AuraTone.training.mark.opacity(0.35))
-                        .cornerRadius(4)
+                    LineMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Minutes", week.minutes))
+                        .foregroundStyle(AuraTone.training.mark.opacity(0.45))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    PointMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Minutes", week.minutes))
+                        .foregroundStyle(week.id == weeks.last?.id ? AuraTone.training.mark : AuraTone.training.mark.opacity(0.45))
+                        .symbolSize(week.id == weeks.last?.id ? 44 : 20)
                 }
             }
             .chartXAxis(.hidden)
@@ -411,10 +410,14 @@ struct SleepReadinessWidget: View {
                     .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Chart {
+                    // A line with its dots (owner: never bars); a night short for this athlete is a fainter dot.
                     ForEach(Array(nights.enumerated()), id: \.offset) { _, night in
-                        BarMark(x: .value("Night", night.date, unit: .day), y: .value("Hours", night.value), width: .ratio(0.62))
+                        LineMark(x: .value("Night", night.date, unit: .day), y: .value("Hours", night.value))
+                            .foregroundStyle(AuraTone.body.mark.opacity(0.45))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        PointMark(x: .value("Night", night.date, unit: .day), y: .value("Hours", night.value))
                             .foregroundStyle(night.marked ? AuraTone.body.mark.opacity(0.45) : AuraTone.body.mark)
-                            .cornerRadius(4)
+                            .symbolSize(22)
                     }
                 }
                 .chartXAxis(.hidden)
@@ -424,10 +427,8 @@ struct SleepReadinessWidget: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Sleep each night, the last two weeks")
             } else {
-                Text("Tell the morning check-in how long you slept — or connect Apple Health — and your nights show up here.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                EmptyNote(systemImage: "moon",
+                          title: "Tell the morning check-in how long you slept — or connect Apple Health — and your nights show up here.")
             }
             if days.contains(where: { $0.band != nil }) {
                 HStack(spacing: 6) {
@@ -437,7 +438,7 @@ struct SleepReadinessWidget: View {
                                 .fill(day.band.map(TwinTrends.readinessColor) ?? AppTheme.ink.opacity(0.1))
                                 .frame(height: 6)
                             Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                                .font(.caption2.weight(.semibold))
+                                .font(.caption2.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
                         .frame(maxWidth: .infinity)
@@ -448,14 +449,14 @@ struct SleepReadinessWidget: View {
                 .padding(.top, 4)
                 if let today = days.last?.band {
                     Text("This morning: \(TwinTrends.readinessWord(today).lowercased()).")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(TwinTrends.readinessColor(today))
                 }
             }
             if fromWatch {
                 Label("Sleep from your watch counts for more in your plan", systemImage: "applewatch")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             }
         }
     }
@@ -472,7 +473,7 @@ struct MindWidget: View {
     var body: some View {
         TwinWidget("Mindset", tint: AuraTone.mind.mark) {
             Text(sentence)
-                .scaledFont(size: 22, weight: .bold, relativeTo: .title2)
+                .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                 .tracking(-0.4)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -481,14 +482,15 @@ struct MindWidget: View {
                     ForEach(Array(calm.enumerated()), id: \.offset) { _, point in
                         LineMark(x: .value("Week", point.date), y: .value("Calm", point.value), series: .value("Line", "calm"))
                             .foregroundStyle(AuraTone.mind.mark)
-                            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                            .interpolationMethod(.monotone)
+                            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                        PointMark(x: .value("Week", point.date), y: .value("Calm", point.value))
+                            .foregroundStyle(AuraTone.mind.mark)
+                            .symbolSize(18)
                     }
                     ForEach(Array(felt.enumerated()), id: \.offset) { _, point in
                         LineMark(x: .value("Week", point.date), y: .value("Felt", point.value), series: .value("Line", "felt"))
                             .foregroundStyle(AppTheme.ink.opacity(0.7))
-                            .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
-                            .interpolationMethod(.monotone)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [4, 4]))
                     }
                 }
                 .chartXAxis(.hidden)

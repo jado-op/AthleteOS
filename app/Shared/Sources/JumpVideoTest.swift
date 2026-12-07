@@ -25,16 +25,21 @@ struct JumpVideoTest: View {
                 Button { filming = true } label: { Label("Film the jump", systemImage: "video.fill") }
                     .buttonStyle(.primary)
                 PhotosPicker(selection: $pickedItem, matching: .videos, preferredItemEncoding: .current) {
+                    // V9: the secondary look — a glass capsule with a bright edge.
                     Label(loadingPick ? "Opening…" : "Choose a video I already filmed", systemImage: "photo.on.rectangle")
-                        .font(.title3.weight(.semibold))
+                        .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .foregroundStyle(AppTheme.ink)
-                        .frame(maxWidth: .infinity, minHeight: 58)
-                        .background(AppTheme.fill, in: Capsule())
+                        .padding(.horizontal, 18)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .background(AppTheme.glass, in: Capsule())
+                        .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                 }
                 if let pickError {
                     Text(pickError)
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.red)
+                        .foregroundStyle(AppTheme.danger)
                 }
             }
         }
@@ -103,7 +108,7 @@ struct JumpFrameMarker: View {
         VStack(alignment: .leading, spacing: 14) {
             if failed {
                 Text("This video couldn't be read. Try filming it again.")
-                    .foregroundStyle(AppTheme.red)
+                    .foregroundStyle(AppTheme.danger)
                 Button("Film again", action: onRetake).buttonStyle(.secondary)
             } else {
                 Text(takeoff == nil
@@ -131,7 +136,7 @@ struct JumpFrameMarker: View {
                     stepButton("-10", -10)
                     stepButton("-1", -1)
                     Text(String(format: "%.3f s", time))
-                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                        .font(.subheadline.monospacedDigit().weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
                     stepButton("+1", 1)
@@ -157,8 +162,8 @@ struct JumpFrameMarker: View {
                     let height = BenchmarkMath.jumpHeightCentimeters(flightTime: flightTime)
                     if flightTime > 1.0 || flightTime < 0.15 {
                         Text("That's \(String(format: "%.2f", flightTime)) s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(AppTheme.red)
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(AppTheme.danger)
                     } else {
                         Button { onResult((height * 10).rounded() / 10) } label: {
                             Text("Save \(Measure.length(cm: height))")
@@ -172,8 +177,7 @@ struct JumpFrameMarker: View {
                     }
                 }
                 Button("Film again", action: onRetake)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.accent)
+                    .buttonStyle(.quiet)
             }
         }
         .task { await load() }
@@ -188,9 +192,11 @@ struct JumpFrameMarker: View {
                 .font(.headline.monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 52, height: 44)
-                .background(AppTheme.fill, in: Capsule())
+                .background(AppTheme.glass, in: Capsule())
+                .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
+        .accessibilityLabel(frames < 0 ? "Back \(Int(-frames)) frame\(frames == -1 ? "" : "s")" : "Forward \(Int(frames)) frame\(frames == 1 ? "" : "s")")
     }
 
     private func load() async {
@@ -296,7 +302,7 @@ struct JumpCameraView: View {
                         ZStack {
                             Circle().stroke(.white, lineWidth: 5).frame(width: 84, height: 84)
                             RoundedRectangle(cornerRadius: recording ? 8 : 36, style: .continuous)
-                                .fill(AppTheme.red)
+                                .fill(AppTheme.danger)
                                 .frame(width: recording ? 36 : 70, height: recording ? 36 : 70)
                         }
                     }

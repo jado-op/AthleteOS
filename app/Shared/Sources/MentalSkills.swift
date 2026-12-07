@@ -149,14 +149,14 @@ struct MentalSkillsView: View {
                                 ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: skill.title,
                                         detail: MentalSkillFeedback.isRetired(skill) ? "You said it didn't help — set aside" : skill.oneLine)
                             }
-                            .buttonStyle(.plain)
-                            Divider().padding(.leading, 54)
+                            .buttonStyle(.pressable)
+                            Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 42)
                         }
                         Button { drafting = true } label: {
                             ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talking to your coach or a parent",
                                     detail: "A draft you can change and send yourself")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.pressable)
                     }
                     .cardStyle(padding: 12)
                 }
@@ -190,32 +190,36 @@ struct MentalSkillSheet: View {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(Array(skill.steps.enumerated()), id: \.offset) { index, step in
                             HStack(alignment: .top, spacing: 12) {
+                                // A quiet numbered disc: charcoal stays for the one action.
                                 Text("\(index + 1)")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(AppTheme.onAccent)
+                                    .font(.subheadline.weight(.medium).monospacedDigit())
+                                    .foregroundStyle(AppTheme.ink)
                                     .frame(width: 28, height: 28)
-                                    .background(AppTheme.accent, in: Circle())
+                                    .background(AppTheme.fill, in: Circle())
+                                    .accessibilityLabel("Step \(index + 1)")
                                 Text(step)
                                     .font(.body)
+                                    .lineSpacing(3)
                                     .foregroundStyle(AppTheme.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardStyle()
+                    .cardStyle(padding: 18)
                     Text("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How AthleteOS decides).")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     if answered {
                         Label("Thanks — noted.", systemImage: "checkmark.circle.fill")
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.green)
                     } else {
                         Text("Tried it? Did it help?")
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
+                            .padding(.top, 8)
                         ButtonRow {
                             Button("It helped") { MentalSkillFeedback.record(skill, helped: true); answered = true }
                                 .buttonStyle(.secondary)
@@ -227,14 +231,12 @@ struct MentalSkillSheet: View {
                         MentalSkillFeedback.decline(skill)
                         dismiss()
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .buttonStyle(.quiet)
+                    .frame(maxWidth: .infinity)
                     if MentalSkillFeedback.isRetired(skill) {
                         Button("Give it another try") { MentalSkillFeedback.clear(skill); dismiss() }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .buttonStyle(.quiet)
+                            .frame(maxWidth: .infinity)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -279,8 +281,8 @@ struct ConversationDraftsView: View {
                     }
                     TextField("Your message", text: $text, axis: .vertical)
                         .lineLimit(3...8)
-                        .padding(16)
-                        .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .foregroundStyle(AppTheme.ink)
+                        .fieldSurface()
                     #if os(iOS) && !APP_EXTENSION
                     ShareLink(item: text) {
                         Label("Send it…", systemImage: "square.and.arrow.up")

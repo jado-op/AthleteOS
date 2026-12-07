@@ -215,12 +215,10 @@ struct CheckInSheet: View {
                             await loadHealth()
                         }
                     } label: {
-                        Label("Fill in from Apple Health", systemImage: "heart.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(minHeight: 44)
+                        Label("Fill in from Apple Health", systemImage: "heart")
                     }
-                    .buttonStyle(.plain)
+                    // V9: a small glass action, not bare text.
+                    .buttonStyle(.quiet)
                 }
             }
         case .sleepQuality:
@@ -258,7 +256,7 @@ struct CheckInSheet: View {
                     if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
                 }
                 Text("How much?")
-                    .font(.title3.weight(.semibold))
+                    .font(.title3.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .padding(.top, 6)
                 ChoiceGrid(PainLevel.allCases, title: { (level: PainLevel) -> String in level.title },
@@ -503,14 +501,14 @@ struct CheckInSheet: View {
             if let note = heart?.note { heartNote(note) }
             VStack(spacing: 0) {
                 Button { edit(from: .sleepHours) } label: {
-                    ListRow(systemImage: "moon.fill", color: AppTheme.secondaryText,
+                    ListRow(systemImage: "moon", color: AppTheme.secondaryText,
                             title: healthHours.map { "Sleep · \(SleepMath.label($0))" } ?? "Sleep · not recorded",
                             detail: sleepQuality.map { "Quality: \($0.title.lowercased())" + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
                 }
                 .buttonStyle(.plain)
-                Divider().padding(.leading, 54)
+                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 42)
                 Button { edit(from: .energy) } label: {
-                    ListRow(systemImage: "bolt.fill", color: AppTheme.secondaryText,
+                    ListRow(systemImage: "bolt", color: AppTheme.secondaryText,
                             title: energy.map { "Energy · \($0.title)" } ?? "Energy",
                             detail: heart?.note != nil ? "Tap to answer" : (energyFromWatch ? energyDetail : "Tap to answer")) { editMark }
                 }
@@ -564,15 +562,14 @@ struct CheckInSheet: View {
                 }
             }
             Button("Edit step by step") { edit(from: .today) }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .buttonStyle(.quiet)
+                .frame(maxWidth: .infinity)
         }
     }
 
     private var editMark: some View {
         Text("Edit")
-            .font(.subheadline.weight(.semibold))
+            .font(.subheadline.weight(.medium))
             .foregroundStyle(AppTheme.secondaryText)
     }
 
@@ -700,8 +697,8 @@ struct CheckInSheet: View {
             // What the rules decided (illness, a game tomorrow…), in words.
             let planning = PlanningRules.today(athlete, sessions: athlete.sessions)
             if planning.decision > .modifyOptionalWork, let explanation = planning.explanation {
-                Label(explanation, systemImage: "hand.raised.fill")
-                    .font(.subheadline.weight(.semibold))
+                Label(explanation, systemImage: "hand.raised")
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -726,14 +723,15 @@ struct ReadinessBlock: View {
         AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.3), radius: 200) {
             VStack(alignment: .leading, spacing: 14) {
                 Text(level.title)
-                    .font(.system(size: 44, weight: .semibold))
+                    // V9: the big word is light, like the app's big figures.
+                    .font(.system(size: 44, weight: .light))
                     .tracking(-1)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 ReadinessScale(level: level)
                 Text(reason)
                     .font(.body)
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

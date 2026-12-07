@@ -241,7 +241,7 @@ struct SegmentSwitch<Option: Hashable>: View {
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { selection = option }
                 } label: {
                     Text(title(option))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(picked ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -261,5 +261,89 @@ struct SegmentSwitch<Option: Hashable>: View {
         .padding(3)
         .glassCapsule()
         .sensoryFeedback(Haptics.pick, trigger: selection)
+    }
+}
+
+// MARK: - Fields, empty states, steppers (V9 detail pass)
+
+extension View {
+    /// A text field or editor on the mist: frosted glass, a bright edge, the control corner radius.
+    func fieldSurface(cornerRadius: CGFloat = AppTheme.controlCornerRadius) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(AppTheme.glass, in: shape)
+            .overlay { shape.strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+    }
+}
+
+/// A calm empty state: a thin glyph in a glass circle, one short line, an optional detail and action.
+struct EmptyNote<Action: View>: View {
+    let systemImage: String
+    let title: String
+    var detail: String?
+    let action: Action
+
+    init(systemImage: String, title: String, detail: String? = nil, @ViewBuilder action: () -> Action) {
+        self.systemImage = systemImage
+        self.title = title
+        self.detail = detail
+        self.action = action()
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .light))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 52, height: 52)
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .accessibilityHidden(true)
+            Text(title)
+                .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                .foregroundStyle(AppTheme.ink)
+                .multilineTextAlignment(.center)
+            if let detail {
+                Text(detail)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .multilineTextAlignment(.center)
+            }
+            action
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .padding(.horizontal, 20)
+    }
+}
+
+extension EmptyNote where Action == EmptyView {
+    init(systemImage: String, title: String, detail: String? = nil) {
+        self.init(systemImage: systemImage, title: title, detail: detail) { EmptyView() }
+    }
+}
+
+/// The round − / + buttons of a stepper: minus is glass, plus is charcoal (the action), thin glyphs.
+struct StepCircle: View {
+    enum Kind { case minus, plus }
+    let kind: Kind
+    var size: CGFloat = 44
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: kind == .plus ? "plus" : "minus")
+                .font(.system(size: size * 0.38, weight: .regular))
+                .foregroundStyle(kind == .plus ? AppTheme.onAccent : AppTheme.ink)
+                .frame(width: size, height: size)
+                .background(kind == .plus ? AppTheme.accent : AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(kind == .plus ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(label)
     }
 }

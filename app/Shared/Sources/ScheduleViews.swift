@@ -167,11 +167,12 @@ struct ScheduleSheet: View {
             events.contains { $0.kind == .exam } ? "\(events.filter { $0.kind == .exam }.count) exams" : nil,
         ].compactMap { $0 }
         return HStack(spacing: 14) {
-            Image(systemName: feed.role == .team ? "sportscourt.fill" : "graduationcap.fill")
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(AppTheme.brand)
-                .frame(width: 48, height: 48)
-                .background(AppTheme.brand.opacity(0.12), in: Circle())
+            // V9: the glyph stands on its own, no tinted tile.
+            Image(systemName: feed.role == .team ? "sportscourt" : "graduationcap")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 32)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(feed.name)
                     .font(.headline)
@@ -188,10 +189,11 @@ struct ScheduleSheet: View {
             Spacer(minLength: 0)
             Button { feedPendingRemoval = feed } label: {
                 Image(systemName: "trash")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(AppTheme.red)
+                    .font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(AppTheme.danger)
                     .frame(width: 44, height: 44)
-                    .background(AppTheme.red.opacity(0.1), in: Circle())
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Disconnect \(feed.name)")
@@ -219,10 +221,10 @@ struct ScheduleSheet: View {
             Button { editingPracticeDays = true } label: {
                 HStack(spacing: 14) {
                     Image(systemName: "calendar")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(width: 48, height: 48)
-                        .background(AppTheme.fill, in: Circle())
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .frame(width: 32)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(practiceDays.isEmpty ? "Set my practice days" : practiceDayNames)
                             .font(.headline)
@@ -233,8 +235,9 @@ struct ScheduleSheet: View {
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
                 }
                 .cardStyle(padding: 14)
             }
@@ -275,7 +278,11 @@ struct ScheduleSheet: View {
                                             .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                                             .padding(.horizontal, 12)
                                             .frame(minHeight: 36)
-                                            .background(on ? AppTheme.ink : AppTheme.ink.opacity(0.06), in: Capsule())
+                                            // V9: a compact choice — charcoal for the pick, glass for the rest.
+                                            .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                            .overlay { Capsule().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                            .frame(minHeight: 44)
+                                            .contentShape(Capsule())
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("\(symbols[weekday - 1]): \(kind.name)")
@@ -455,10 +462,12 @@ struct ScheduleEventRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            // V9: a plain glyph, no tinted tile.
             Image(systemName: icon)
-                .foregroundStyle(event.cancelled ? AppTheme.secondaryText : AppTheme.brand)
-                .frame(width: 36, height: 36)
-                .background((event.cancelled ? AppTheme.fill : AppTheme.brand.opacity(0.12)), in: Circle())
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(event.cancelled ? AppTheme.quietText : AppTheme.secondaryText)
+                .frame(width: 28)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.title)
                     .font(.subheadline.weight(.semibold))
@@ -470,7 +479,7 @@ struct ScheduleEventRow: View {
             }
             Spacer(minLength: 0)
             if event.cancelled {
-                Tag("Cancelled", color: AppTheme.red)
+                Tag("Cancelled", color: AppTheme.danger)
             } else if event.kind == .game {
                 Tag(event.isAway ? "Away" : "Home", color: event.isAway ? AppTheme.orange : AppTheme.green)
             }
@@ -593,15 +602,14 @@ struct AddCalendarSheet: View {
                     #endif
                     .autocorrectionDisabled()
                     .font(.body)
-                    .padding(16)
-                    .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .fieldSurface()
                     .onChange(of: link) { found = nil; errorMessage = nil }
             }
 
             if let errorMessage {
-                Label(errorMessage, systemImage: "exclamationmark.circle.fill")
+                Label(errorMessage, systemImage: "exclamationmark.circle")
                     .font(.subheadline)
-                    .foregroundStyle(AppTheme.red)
+                    .foregroundStyle(AppTheme.danger)
             }
             if let found {
                 foundSummary(found)
@@ -711,20 +719,24 @@ struct AddCalendarSheet: View {
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
                     Image(systemName: openGuide == guide ? "chevron.up" : "chevron.down")
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
                 }
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityValue(openGuide == guide ? "Shown" : "Hidden")
             if openGuide == guide {
                 ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
                     HStack(alignment: .top, spacing: 10) {
                         Text("\(index + 1)")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.onAccent)
+                            .font(.subheadline.weight(.medium).monospacedDigit())
+                            .foregroundStyle(AppTheme.ink)
                             .frame(width: 26, height: 26)
-                            .background(AppTheme.accent, in: Circle())
+                            .background(AppTheme.glass, in: Circle())
+                            .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                         Text(step)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
@@ -773,8 +785,7 @@ struct ExtraPracticeSheet: View {
                 .tint(AppTheme.accent)
             TextField("What is it?", text: $title)
                 .font(.title3)
-                .padding(16)
-                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .fieldSurface()
             HStack {
                 DatePicker("From", selection: $start, displayedComponents: .hourAndMinute)
                 DatePicker("To", selection: $end, displayedComponents: .hourAndMinute)

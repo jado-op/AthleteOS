@@ -139,13 +139,15 @@ struct ImproveView: View {
 
     private func step(_ number: Int, _ title: String, _ icon: String) -> some View {
         VStack(spacing: 8) {
+            // V9: a thin glyph in a glass circle (these explain; they aren't buttons).
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(AppTheme.onAccent)
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 42, height: 42)
-                .background(AppTheme.accent, in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .multilineTextAlignment(.center)
         }
@@ -165,22 +167,19 @@ struct ImproveView: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
             TextField("Search \(sportInfo?.name.lowercased() ?? "") skills", text: $searchText)
                 .foregroundStyle(AppTheme.ink)
         }
-        .padding(14)
-        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
-        .shadow(color: .black.opacity(0.04), radius: 6, x: 0, y: 2)
+        .fieldSurface()
     }
 
     @ViewBuilder
     private var skillGrid: some View {
         if skills.isEmpty {
-            Text(sportInfo == nil ? "Pick a sport first — the skill menu works from your sport." : "No skill matches \"\(searchText)\".")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .frame(maxWidth: .infinity)
-                .cardStyle()
+            EmptyNote(systemImage: sportInfo == nil ? "sportscourt" : "magnifyingglass",
+                      title: sportInfo == nil ? "Pick a sport first — the skill menu works from your sport." : "No skill matches \"\(searchText)\".")
+                .glassSurface()
         } else {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                 ForEach(skills, id: \.slug) { skill in
@@ -197,13 +196,16 @@ struct ImproveView: View {
         let top = skill.rankedQualities.prefix(2)
         let group = top.first?.quality.group ?? .power
         return VStack(alignment: .leading, spacing: 12) {
+            // V9: a quiet glyph in a glass circle — no tinted tile.
             Image(systemName: group.systemImage)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(group.color)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 40, height: 40)
-                .background(group.color.opacity(0.13), in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .accessibilityHidden(true)
             Text(skill.name)
-                .font(.headline)
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                 .foregroundStyle(AppTheme.ink)
                 .multilineTextAlignment(.leading)
                 .lineLimit(2)
@@ -224,13 +226,16 @@ struct ImproveView: View {
                 HStack(spacing: 10) {
                     NavigationLink(value: ImproveRoute.block(skillSlug: saved.skillSlug, gameDate: saved.targetDate, seed: saved.seed, isSaved: true)) {
                         HStack(spacing: 14) {
-                            Image(systemName: "bookmark.fill")
-                                .foregroundStyle(AppTheme.ink)
-                                .frame(width: 48, height: 48)
-                                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            Image(systemName: "bookmark")
+                                .font(.system(size: 17, weight: .regular))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .frame(width: 44, height: 44)
+                                .background(AppTheme.glass, in: Circle())
+                                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(sportInfo?.skills.first { $0.slug == saved.skillSlug }?.name ?? displayName(forSlug: saved.skillSlug))
-                                    .font(.headline)
+                                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                                     .foregroundStyle(AppTheme.ink)
                                 Text("Game on \(saved.targetDate.formatted(.dateTime.weekday(.abbreviated).month().day()))")
                                     .font(.caption)
@@ -238,8 +243,9 @@ struct ImproveView: View {
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
+                                .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                         }
                     }
                     .buttonStyle(.pressable)
@@ -247,12 +253,13 @@ struct ImproveView: View {
                         blockPendingDelete = saved
                     } label: {
                         Image(systemName: "trash")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(AppTheme.red)
+                            .font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(AppTheme.danger)
                             .frame(width: 44, height: 44)
-                            .background(AppTheme.red.opacity(0.1), in: Circle())
+                            .background(AppTheme.glass, in: Circle())
+                            .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .accessibilityLabel("Delete this skill plan")
                 }
                 .cardStyle(padding: 12)
@@ -339,16 +346,17 @@ struct SkillSetupView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 Text("What \(skill.name.lowercased()) depends on")
-                    .font(.headline)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                     .foregroundStyle(AppTheme.ink)
                 ForEach(skill.rankedQualities.prefix(5)) { entry in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Image(systemName: entry.quality.group.systemImage)
                                 .font(.caption)
-                                .foregroundStyle(entry.quality.group.color)
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                             Text(entry.quality.name)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                             Spacer()
                         }
@@ -372,7 +380,7 @@ struct SkillSetupView: View {
             if !bestDrills.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Best exercises and drills for it")
-                        .font(.headline)
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                         .foregroundStyle(AppTheme.ink)
                     ForEach(bestDrills) { item in
                         Button {
@@ -382,7 +390,7 @@ struct SkillSetupView: View {
                                 ItemThumbnail(item: item, size: 48)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.name)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.subheadline.weight(.medium))
                                         .foregroundStyle(AppTheme.ink)
                                         .multilineTextAlignment(.leading)
                                     Text(item.kind == "drill" ? "\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))" : "Builds what \(skill.name.lowercased()) needs · \(DoseFormatter.text(item.defaultDose))")
@@ -391,8 +399,9 @@ struct SkillSetupView: View {
                                 }
                                 Spacer(minLength: 0)
                                 Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
+                                    .font(.footnote.weight(.medium))
                                     .foregroundStyle(AppTheme.secondaryText)
+                                    .accessibilityHidden(true)
                             }
                         }
                         .buttonStyle(.pressable)
@@ -462,7 +471,7 @@ struct SkillBlockView: View {
                     if isSaved {
                         Label("Saved — today's drills show on your Today screen", systemImage: "checkmark.circle.fill")
                             .multilineTextAlignment(.center)
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.green)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
@@ -521,7 +530,7 @@ struct SkillBlockView: View {
                     HStack(spacing: 6) {
                         ForEach(skill.rankedQualities.prefix(2)) { entry in
                             Text(entry.quality.shortName)
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
@@ -536,11 +545,12 @@ struct SkillBlockView: View {
 
     private func expectationCard(_ block: GeneratedSkillBlock) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "lightbulb.fill")
-                .foregroundStyle(AppTheme.amber)
+            Image(systemName: "lightbulb")
+                .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text("What to expect")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                 Text(block.realisticExpectation)
                     .font(.footnote)
@@ -564,22 +574,23 @@ struct SkillBlockView: View {
                         Text("\(dayNumber)")
                     }
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isLast ? AppTheme.ink : AppTheme.onAccent)
+                // A quiet numbered disc: charcoal stays for the one action.
+                .font(.subheadline.weight(.medium).monospacedDigit())
+                .foregroundStyle(AppTheme.ink)
                 .frame(width: 34, height: 34)
-                .background(isLast ? AppTheme.fill : AppTheme.accent, in: Circle())
+                .background(AppTheme.fill, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(day.date.formatted(.dateTime.weekday(.wide).month().day()))
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     Text(day.title)
-                        .font(.headline)
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                         .foregroundStyle(AppTheme.ink)
                 }
                 Spacer(minLength: 0)
                 if day.estimatedMinutes > 0 {
                     Text("\(day.estimatedMinutes) min")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium).monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -595,11 +606,11 @@ struct SkillBlockView: View {
                         ItemThumbnail(item: catalogueItem, size: 48)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                             Text(DoseFormatter.text(item.dose))
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                                 .foregroundStyle(AuraTone.training.mark)
                             Text(item.rationale)
                                 .font(.caption)

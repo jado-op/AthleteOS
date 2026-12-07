@@ -119,14 +119,8 @@ struct TwinWeekView: View {
                 .padding(.top, 6)
             footer(stats)
         }
-        .background {
-            ZStack {
-                MistBackground()
-                RadialGradient(colors: [AuraTone.training.mark.opacity(0.09), .clear], center: UnitPoint(x: 0.5, y: 0.32),
-                               startRadius: 0, endRadius: 260)
-            }
-            .ignoresSafeArea()
-        }
+        // V9: the plain mist; the colour lives in the body's heat, not a wash behind it.
+        .background { MistBackground().ignoresSafeArea() }
         .preferredColorScheme(.light)
         .sensoryFeedback(Haptics.pick, trigger: selectedGroup)
         .sensoryFeedback(Haptics.pick, trigger: selectedStat)
@@ -143,7 +137,8 @@ struct TwinWeekView: View {
         HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Your last 7 days")
-                    .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
+                    .accessibilityAddTraits(.isHeader)
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                 Text(range)
@@ -264,7 +259,7 @@ struct TwinWeekView: View {
                 if let change = stat.change {
                     Text(change)
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                         .lineLimit(2)
                         .multilineTextAlignment(left ? .leading : .trailing)
                         .fixedSize(horizontal: false, vertical: true)
@@ -283,24 +278,12 @@ struct TwinWeekView: View {
 
     private var controls: some View {
         VStack(spacing: 14) {
-            HStack(spacing: 2) {
-                ForEach([BodyAnatomy.Facing.front, .back], id: \.self) { side in
-                    let on = facing == side
-                    Button { turn(to: side) } label: {
-                        Text(side == .front ? "Front" : "Back")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
-                            .frame(width: 72, height: 30)
-                            .background(on ? AppTheme.ink : Color.clear, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
+            // The app's one pill track; picking a side turns the body.
+            SegmentSwitch(options: [BodyAnatomy.Facing.front, .back],
+                          selection: Binding(get: { facing }, set: { turn(to: $0) })) { side in
+                side == .front ? "Front" : "Back"
             }
-            .padding(3)
-            .background(AppTheme.glass, in: Capsule())
-                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
-            .animation(.snappy(duration: 0.2), value: facing)
+            .fixedSize()
 
             HStack(spacing: 10) {
                 ForEach(Array(Self.scale.enumerated()), id: \.offset) { _, band in
@@ -350,7 +333,7 @@ struct TwinWeekView: View {
                     chart(stat)
                 } else {
                     Text(TwinHeat.sentence(weeks))
-                        .scaledFont(size: 21, weight: .semibold, relativeTo: .title3)
+                        .scaledFont(size: 21, weight: .regular, relativeTo: .title3)
                         .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -362,7 +345,7 @@ struct TwinWeekView: View {
                     }
                     Text("Tap a muscle or a number for its week.")
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                     if health.phase == .empty {
                         Button { Task { await health.connect() } } label: {
                             Label("Add sleep, heart and steps from Apple Health", systemImage: "heart.text.square")
@@ -386,19 +369,19 @@ struct TwinWeekView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(group.title)
-                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
+                        .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.5)
                         .foregroundStyle(AppTheme.ink)
                     HStack(spacing: 8) {
-                        Circle().fill(HeatScale.color(week?.band)).frame(width: 9, height: 9)
+                        Circle().fill(HeatScale.color(week?.band)).frame(width: 9, height: 9).accessibilityHidden(true)
                         Text(week.map { $0.band.title + " this week" } ?? "Rested this week")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink.opacity(0.85))
                     }
                 }
                 Spacer()
                 Text(ready.map { readyText($0.days) } ?? "Ready now")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .padding(.horizontal, 12)
                     .frame(height: 30)
@@ -467,7 +450,7 @@ struct TwinWeekView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(stat.title)
-                    .scaledFont(size: 22, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
@@ -476,10 +459,14 @@ struct TwinWeekView: View {
                     .foregroundStyle(AppTheme.secondaryText)
             }
             Chart {
+                // A line with its dots (owner: the twin's charts are never bars).
                 ForEach(points, id: \.day) { point in
-                    BarMark(x: .value("Day", point.day, unit: .day), y: .value(stat.title, point.value), width: .ratio(0.42))
+                    LineMark(x: .value("Day", point.day, unit: .day), y: .value(stat.title, point.value))
+                        .foregroundStyle(AppTheme.ink.opacity(0.55))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    PointMark(x: .value("Day", point.day, unit: .day), y: .value(stat.title, point.value))
                         .foregroundStyle(AppTheme.ink.opacity(0.85))
-                        .cornerRadius(3)
+                        .symbolSize(22)
                 }
             }
             .chartXScale(domain: (days.first ?? .now)...(Calendar.current.date(byAdding: .day, value: 1, to: days.last ?? .now) ?? .now))
@@ -490,8 +477,10 @@ struct TwinWeekView: View {
             }
             .chartYAxis {
                 AxisMarks(position: .trailing) { _ in
-                    AxisGridLine().foregroundStyle(AppTheme.ink.opacity(0.07))
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
+                        .foregroundStyle(AppTheme.ink.opacity(0.18))
                     AxisValueLabel()
+                        .foregroundStyle(AppTheme.quietText)
                 }
             }
             .frame(height: 130)

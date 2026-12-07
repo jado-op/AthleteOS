@@ -74,13 +74,18 @@ public struct OnboardingView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    Image("Logo")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .accessibilityHidden(true)
-                    Headline([.strong("Train smarter for your sport."), .soft(" A plan built around your season, your position and your next game.")], size: 36)
+                    // V9: the first screen's one aura card (training lemon) carries the promise.
+                    AuraCard(.training, focus: .topTrailing) {
+                        VStack(alignment: .leading, spacing: 20) {
+                            Image("Logo")
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .frame(width: 64, height: 64)
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .accessibilityHidden(true)
+                            Headline([.strong("Train smarter for your sport."), .soft(" A plan built around your season, your position and your next game.")], size: 32)
+                        }
+                    }
                     Button { showingDemo = true } label: {
                         Label("See your first day · 1 min", systemImage: "play.circle.fill")
                     }
@@ -112,9 +117,7 @@ public struct OnboardingView: View {
                     Button("Continue on this phone") { continueAsGuest() }
                         .buttonStyle(.primary)
                     Button("Ask a parent") { askingParent = true }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(minHeight: 44)
+                        .buttonStyle(.quiet)
                     Text("You can also ask later in Me.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -134,9 +137,7 @@ public struct OnboardingView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                     // Guideline 5.1.1(v): the training itself needs no account.
                     Button("Continue without an account") { continueAsGuest() }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(minHeight: 44)
+                        .buttonStyle(.quiet)
                     Text("Everything stays on this phone. Sign in later in Me to back it up.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -153,14 +154,20 @@ public struct OnboardingView: View {
 
     private func feature(_ icon: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
+            // V9: a thin glyph in a glass circle (no tinted icon tiles); the tone stays a small dot.
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(tint)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 44, height: 44)
-                .background(tint.opacity(0.13), in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .overlay(alignment: .topTrailing) {
+                    Circle().fill(tint).frame(width: 6, height: 6).offset(x: -3, y: 3)
+                }
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.headline)
+                    .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                 Text(detail)
                     .font(.subheadline)

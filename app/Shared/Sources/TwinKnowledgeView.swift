@@ -12,7 +12,7 @@ struct PlanEffectNote: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "calendar")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote)
                 .accessibilityHidden(true)
             Text("In your plan: " + text)
                 .font(.subheadline.weight(.medium))
@@ -156,7 +156,7 @@ struct LineMenu: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -186,7 +186,7 @@ struct TwinInsightRow: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Circle().fill(tint).frame(width: 7, height: 7).accessibilityHidden(true)
                 Text(insight.positive ? "Working for you" : insight.strength == .strong ? "Strong pattern" : "Emerging")
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(tint)
                 Spacer(minLength: 8)
                 if let trend = insight.trend, trend != .steady {
@@ -196,7 +196,7 @@ struct TwinInsightRow: View {
                 }
             }
             Text(insight.headline)
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if insight.positive, !insight.detail.isEmpty {
@@ -210,11 +210,13 @@ struct TwinInsightRow: View {
                 Button { withAnimation(.easeInOut(duration: 0.25)) { open.toggle() } } label: {
                     HStack(spacing: 6) {
                         Text(open ? "Hide the numbers" : "The numbers")
-                        Image(systemName: open ? "chevron.up" : "chevron.down").font(.caption.weight(.bold))
+                        Image(systemName: open ? "chevron.up" : "chevron.down")
+                            .font(.caption.weight(.medium))
+                            .accessibilityHidden(true)
                     }
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                    .frame(minHeight: 36)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
@@ -225,11 +227,11 @@ struct TwinInsightRow: View {
                         }
                         Text(insight.detail)
                             .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink.opacity(0.72))
+                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("From \(insight.basis)")
                             .font(.footnote)
-                            .foregroundStyle(AppTheme.mutedText)
+                            .foregroundStyle(AppTheme.quietText)
                     }
                     .transition(.opacity)
                 }
@@ -242,7 +244,7 @@ struct TwinInsightRow: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(read ? "Read again: \(briefing.title)" : "Read \u{201C}\(briefing.title)\u{201D}")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                             Text(read ? "You read it · the coach's pick" : "The coach's pick · \(briefing.minutes) min")
@@ -251,11 +253,17 @@ struct TwinInsightRow: View {
                         }
                         Spacer(minLength: 8)
                         Image(systemName: read ? "checkmark" : "arrow.right")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
+                            .accessibilityHidden(true)
                     }
                     .padding(14)
-                    .background(tint.opacity(0.18), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    // V9: pressable = glass (no tinted wash); the insight's colour stays in its dot and label.
+                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius + 2, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius + 2, style: .continuous)
+                            .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
+                    }
                 }
                 .buttonStyle(.pressable)
                 .padding(.top, 2)
@@ -282,7 +290,7 @@ struct LearningRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question)
-                .font(.body.weight(.semibold))
+                .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let fraction {
@@ -303,11 +311,12 @@ struct LearningRow: View {
                 Button(action: action) {
                     HStack(spacing: 4) {
                         Text(actionTitle)
-                        Image(systemName: "arrow.right")
+                        Image(systemName: "arrow.right").accessibilityHidden(true)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AuraTone.mind.mark)
-                    .frame(minHeight: 32)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
             }
@@ -327,17 +336,11 @@ struct TwinLetterCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("\(letter.monthName): what I learned about you")
-                        .font(.title3.weight(.semibold))
+                        .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Button(action: close) {
-                        Image(systemName: "xmark")
-                            .font(.footnote.weight(.bold))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.pressable)
-                    .accessibilityLabel("Close the letter")
+                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close the letter", action: close)
                 }
                 if let summary = letter.summary {
                     Text(summary)
@@ -364,7 +367,7 @@ struct TwinLetterCard: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Anything wrong? Tap “Not right?” on that line below.")
+                Text("Anything wrong? Tap ⋯ on that line below.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }

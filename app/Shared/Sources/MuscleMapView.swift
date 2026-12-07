@@ -3,7 +3,7 @@ import SwiftUI
 /// §9 job 1 — the muscle map, drawn as a full anatomical mannequin: a shaded
 /// athletic body with every muscle outlined as its own organic shape (the
 /// look of a professional anatomy chart), and the muscles an item works
-/// lit up in the training ember on top — primary solid, secondary and stabilisers fainter
+/// lit up in the training lemon on top — primary solid, secondary and stabilisers fainter
 /// (`MuscleRole`). Highlighted muscles always draw last, so a deep muscle
 /// (rhomboids under the trapezius) is still visible when it is the target.
 /// Colour is never the only channel: the accessibility label names them.
@@ -113,10 +113,10 @@ public struct MuscleMapView: View {
             }
 
             // Worked muscles, on top.
-            // V8: the training (ember) colours — what an exercise trains is training.
-            let hot = Color(hex: "#FB923C")
-            let deep = Color(hex: "#D9480F")
-            let rim = Color(hex: "#7C2D12")
+            // V9: the training colours — the lemon spark into the mustard mark, a deep mustard rim.
+            let hot = AppTheme.spark
+            let deep = AuraTone.training.mark
+            let rim = AppTheme.crimson
             for key in keys {
                 let slug = String(key.split(separator: ".").first ?? "")
                 guard let weight = highlighted[slug], let d = muscleMapPaths[key] else { continue }

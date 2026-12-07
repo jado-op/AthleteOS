@@ -135,46 +135,57 @@ public struct LibraryView: View {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
                 TextField("Search exercises", text: $searchText)
                     .foregroundStyle(AppTheme.ink)
             }
-            .padding(14)
-            .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
-            .shadow(color: .black.opacity(0.04), radius: 6, x: 0, y: 2)
+            .fieldSurface()
 
             Button {
                 showingMusclePicker = true
             } label: {
+                // V9: glass when off, charcoal while a muscle filter is on.
                 Image(systemName: "figure.stand")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 18, weight: .regular))
                     .foregroundStyle(region == nil ? AppTheme.ink : AppTheme.onAccent)
                     .frame(width: 50, height: 50)
-                    .background(region == nil ? AppTheme.card : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                    .background(region == nil ? AppTheme.glass : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                            .strokeBorder(region == nil ? AppTheme.glassEdge : Color.clear, lineWidth: 1)
+                    }
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Filter by muscle")
+            .accessibilityAddTraits(region == nil ? [] : .isSelected)
 
             Button {
                 showingFilters = true
             } label: {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 18, weight: .regular))
                         .foregroundStyle(activeFilterCount == 0 ? AppTheme.ink : AppTheme.onAccent)
                         .frame(width: 50, height: 50)
-                        .background(activeFilterCount == 0 ? AppTheme.card : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .background(activeFilterCount == 0 ? AppTheme.glass : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                                .strokeBorder(activeFilterCount == 0 ? AppTheme.glassEdge : Color.clear, lineWidth: 1)
+                        }
                     if activeFilterCount > 0 {
                         Text("\(activeFilterCount)")
-                            .font(.caption2.weight(.semibold))
+                            .font(.caption2.weight(.semibold).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
                             .frame(width: 18, height: 18)
-                            .background(AppTheme.brand, in: Circle())
+                            .background(AppTheme.selectedPlate, in: Circle())
+                            .overlay { Circle().strokeBorder(AppTheme.ink.opacity(0.15), lineWidth: 1) }
                             .offset(x: 5, y: -5)
                     }
                 }
             }
             .buttonStyle(.plain)
             .accessibilityLabel("More filters")
+            .accessibilityValue(activeFilterCount == 0 ? "" : "\(activeFilterCount) on")
         }
     }
 
@@ -210,21 +221,8 @@ public struct LibraryView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "books.vertical")
-                .scaledFont(size: 30, relativeTo: .largeTitle)
-                .foregroundStyle(AppTheme.secondaryText)
-                .accessibilityHidden(true)
-            Text("Nothing downloaded yet")
-                .font(.headline)
-                .foregroundStyle(AppTheme.ink)
-            Text("Your sport's library downloads the first time you're online.")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.secondaryText)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .cardStyle(padding: 28)
+        EmptyNote(systemImage: "books.vertical", title: "Nothing downloaded yet.",
+                  detail: "Your sport's library downloads the first time you're online.")
     }
 }
 
@@ -246,7 +244,7 @@ struct LibraryRow: View {
                 if item.profile != nil {
                     // What it trains: "Power · glutes, quads".
                     Text(item.planProfile.trainsLabel)
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AuraTone.training.mark)
                         .lineLimit(1)
                 } else if let quality = item.primaryQuality {
@@ -255,7 +253,7 @@ struct LibraryRow: View {
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
         }
@@ -439,9 +437,9 @@ struct ItemDetailView: View {
             VStack(alignment: .leading, spacing: 18) {
                 ZStack(alignment: .topLeading) {
                     ZStack {
-                        // V8: the figure stands in a soft ember light, the one focal point.
+                        // V9: the figure stands on frosted glass in a soft lemon light, the one focal point.
                         AuraBackground(.calm)
-                        RadialGradient(colors: [AuraTone.training.mark.opacity(0.3), .clear], center: UnitPoint(x: 0.5, y: 0.6),
+                        RadialGradient(colors: [AppTheme.spark.opacity(0.35), .clear], center: UnitPoint(x: 0.5, y: 0.6),
                                        startRadius: 0, endRadius: 190)
                         if let pattern = item.posePattern {
                             RigPoseView(pattern: pattern, muscles: item.muscles, detailed: true)
@@ -449,14 +447,15 @@ struct ItemDetailView: View {
                         }
                     }
                     .frame(height: 300)
-                    .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 34, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     CircleIconButton(systemImage: closes ? "xmark" : "chevron.left", accessibilityLabel: closes ? "Close" : "Back") { dismiss() }
                         .padding(14)
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text(item.name)
-                        .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle)
+                        .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
                     FlowLayout(spacing: 6) {
@@ -504,20 +503,20 @@ struct ItemDetailView: View {
                 .accessibilityLabel("Muscles worked: \(muscleNames.joined(separator: ", "))")
 
                 if !item.equipment.isEmpty {
-                    listCard("Equipment", item.equipment.map(displayName(forSlug:)), icon: "bag.fill")
+                    listCard("Equipment", item.equipment.map(displayName(forSlug:)), icon: "bag")
                 }
-                listCard("Setup", item.setup, icon: "1.circle.fill")
-                listCard("How to do it", item.execution, icon: "play.circle.fill")
-                listCard("Coaching cues", item.cues, icon: "megaphone.fill")
-                listCard("Common mistakes", item.mistakes, icon: "exclamationmark.triangle.fill")
+                listCard("Setup", item.setup, icon: "1.circle")
+                listCard("How to do it", item.execution, icon: "play.circle")
+                listCard("Coaching cues", item.cues, icon: "megaphone")
+                listCard("Common mistakes", item.mistakes, icon: "exclamationmark.triangle")
                 if !item.progressions.isEmpty {
-                    listCard("Make it harder", item.progressions.map(displayName(forSlug:)), icon: "arrow.up.circle.fill")
+                    listCard("Make it harder", item.progressions.map(displayName(forSlug:)), icon: "arrow.up.circle")
                 }
                 if !item.regressions.isEmpty {
-                    listCard("Make it easier", item.regressions.map(displayName(forSlug:)), icon: "arrow.down.circle.fill")
+                    listCard("Make it easier", item.regressions.map(displayName(forSlug:)), icon: "arrow.down.circle")
                 }
                 if !item.substitutes.isEmpty {
-                    listCard("Swap for", item.substitutes.map(displayName(forSlug:)), icon: "arrow.left.arrow.right.circle.fill")
+                    listCard("Swap for", item.substitutes.map(displayName(forSlug:)), icon: "arrow.left.arrow.right.circle")
                 }
                 ReviewNote(reviewed: KnowledgeReleaseStore.current.isReviewed(item: item.slug), subject: "exercise")
             }
@@ -538,8 +537,8 @@ struct ItemDetailView: View {
         return AuraCard(.training, focus: UnitPoint(x: 0.2, y: 0.3), radius: 170, padding: 20) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Trains")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 Headline(main.isEmpty ? [.strong(profile.trains.title)]
                          : [.strong(profile.trains.title), .soft(" for your "), .strong(PlanExplanation.list(main))], size: 26)
                     .accessibilityRemoveTraits(.isHeader)
@@ -564,8 +563,9 @@ struct ItemDetailView: View {
     private func factCard(_ value: String, _ label: String, _ icon: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: icon)
-                .font(.footnote.weight(.semibold))
+                .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
             Text(value)
                 .scaledFont(size: 22, weight: .light, relativeTo: .title2)
                 .foregroundStyle(AppTheme.ink)
@@ -583,15 +583,19 @@ struct ItemDetailView: View {
     private func listCard(_ title: String, _ lines: [String], icon: String) -> some View {
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Label(title, systemImage: icon)
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
+                Label {
+                    Text(title).foregroundStyle(AppTheme.ink)
+                } icon: {
+                    Image(systemName: icon).fontWeight(.regular).foregroundStyle(AppTheme.secondaryText)
+                }
+                .font(.headline)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     HStack(alignment: .top, spacing: 10) {
                         Circle()
-                            .fill(AppTheme.accent)
+                            .fill(AppTheme.quietText)
                             .frame(width: 5, height: 5)
                             .padding(.top, 7)
+                            .accessibilityHidden(true)
                         Text(line)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink.opacity(0.85))

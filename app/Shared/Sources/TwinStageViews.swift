@@ -72,7 +72,7 @@ struct BandGlyph: View {
             if let value {
                 let dot = CGRect(x: x(value) - 3, y: mid - 3, width: 6, height: 6)
                 if hollow {
-                    context.fill(Path(ellipseIn: dot), with: .color(AppTheme.background))
+                    // A ring only: the stage is a dark card, so a filled "background" centre would read as a black hole.
                     context.stroke(Path(ellipseIn: dot.insetBy(dx: 0.6, dy: 0.6)), with: .color(AppTheme.ink), lineWidth: 1.25)
                 } else {
                     if lit {
@@ -508,7 +508,7 @@ struct TwinChangesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(title)
-                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
+                    .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
                     .tracking(-0.4)
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -516,29 +516,31 @@ struct TwinChangesView: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                 if changes.isEmpty {
-                    Text("Nothing has moved enough yet. Changes show up after about four weeks of your data.")
-                        .font(.body)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .padding(.top, 8)
+                    EmptyNote(systemImage: "chart.xyaxis.line", title: "Nothing has moved enough yet.",
+                              detail: "Changes show up after about four weeks of your data.")
                 }
                 ForEach(changes) { change in row(change) }
                 Button(action: openMore) {
                     HStack {
                         Text(moreTitle)
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(AppTheme.secondaryText)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .accessibilityHidden(true)
                     }
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 52)
-                    .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                 }
                 .buttonStyle(.pressable)
                 .padding(.top, 6)
                 Text(area == .performing ? "Only against your own start." : "Only against your own start. A change in your body isn't good or bad by itself.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
@@ -592,12 +594,7 @@ struct TwinChangesView: View {
                     steps(change)
                     if let lineID = change.lineID, evidenceLines.contains(lineID) {
                         Button("What goes with it") { openEvidence(lineID) }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 44)
-                            .background(AppTheme.ink.opacity(0.1), in: Capsule())
-                            .buttonStyle(.pressable)
+                            .buttonStyle(.secondaryCompact)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -605,7 +602,9 @@ struct TwinChangesView: View {
                 .transition(.opacity)
             }
         }
-        .background(AppTheme.ink.opacity(isOpen ? 0.08 : 0.04), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // V9: a row you can press is glass; the open one is the brighter plate.
+        .background(isOpen ? AppTheme.selectedPlate : AppTheme.glass, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
     }
 
     /// Every step the value changed, newest first, back to the start.
@@ -723,7 +722,7 @@ struct SeriesChart: View {
                 }
                 .font(.caption2)
                 .monospacedDigit()
-                .foregroundStyle(AppTheme.mutedText)
+                .foregroundStyle(AppTheme.quietText)
                 .padding(.trailing, 44)
                 .accessibilityHidden(true)
             }
@@ -786,6 +785,7 @@ struct SeriesChart: View {
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
                             .background(AppTheme.solid, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(AppTheme.hairline, lineWidth: 1) }
                     }
                 PointMark(x: .value("Day", point.date), y: .value("Value", point.value))
                     .foregroundStyle(AppTheme.ink)
@@ -798,10 +798,12 @@ struct SeriesChart: View {
         // The top and bottom of the scale in a right gutter, short ("8 h", "48"); three quiet grid lines.
         .chartYAxis {
             AxisMarks(position: .trailing, values: axisValues) { value in
-                AxisGridLine().foregroundStyle(AppTheme.ink.opacity(0.06))
+                // V9: a dotted grid (the reference's guides), quiet enough to let the line lead.
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
+                    .foregroundStyle(AppTheme.ink.opacity(0.18))
                 AxisValueLabel {
                     if let v = value.as(Double.self), v == yDomain.lowerBound || v == yDomain.upperBound {
-                        Text(TwinFormat.short(v, unit)).font(.caption2).monospacedDigit().foregroundStyle(AppTheme.mutedText)
+                        Text(TwinFormat.short(v, unit)).font(.caption2).monospacedDigit().foregroundStyle(AppTheme.quietText)
                     }
                 }
             }
@@ -862,7 +864,6 @@ struct TwinReadingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var zoomed = false
     @State private var range = 28
-    @Namespace private var rangeSpace
 
     private var tone: Color { reading.kind == .week || reading.kind == .legs ? AuraTone.training.mark : AuraTone.body.mark }
 
@@ -905,9 +906,7 @@ struct TwinReadingView: View {
                 }
                 if reading.daily, reading.series.count > 7 { rangeTrack }
                 if shown.isEmpty {
-                    Text(reading.learning.map { "Still learning: \($0)." } ?? "No readings yet.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
+                    EmptyNote(systemImage: "chart.xyaxis.line", title: reading.learning.map { "Still learning: \($0)." } ?? "No readings yet.")
                 } else {
                     SeriesChart(points: shown, band: reading.band, bars: reading.bars, unit: reading.unit, tone: tone, daily: reading.daily,
                                 bins: reading.kind == .sleep ? .day : reading.kind == .week ? .weekOfYear : nil,
@@ -950,33 +949,12 @@ struct TwinReadingView: View {
         }
     }
 
-    /// 7 d / 4 wk / 3 mo as one quiet pill track (the system's grey segmented control looked like a settings page).
+    /// 7 d / 4 wk / 3 mo on the app's one pill track (glass track, charcoal thumb).
     private var rangeTrack: some View {
-        HStack(spacing: 0) {
-            ForEach([7, 28, 91], id: \.self) { days in
-                let title = days == 7 ? "7 d" : days == 28 ? "4 wk" : "3 mo"
-                Button {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { range = days }
-                } label: {
-                    Text(title)
-                        .font(.subheadline)
-                        .foregroundStyle(range == days ? AppTheme.ink : AppTheme.secondaryText)
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 36)
-                        .background {
-                            if range == days {
-                                Capsule().fill(AppTheme.ink.opacity(0.16)).matchedGeometryEffect(id: "range", in: rangeSpace)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(range == days ? .isSelected : [])
-            }
+        SegmentSwitch(options: [7, 28, 91], selection: $range) { days in
+            days == 7 ? "7 d" : days == 28 ? "4 wk" : "3 mo"
         }
-        .padding(3)
-        .background(AppTheme.tile, in: Capsule())
-        .sensoryFeedback(Haptics.pick, trigger: range)
+        .fixedSize()
     }
 
     private var bodyZoom: some View {
@@ -1035,12 +1013,21 @@ struct TwinReadingView: View {
                         Spacer(minLength: 4)
                         if hasEvidence {
                             Text("Evidence").font(.footnote).foregroundStyle(AppTheme.secondaryText)
-                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                         }
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(AppTheme.ink.opacity(hasEvidence ? 0.07 : 0.03), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    // V9: a line that opens its evidence is glass; one that doesn't is a quiet tile.
+                    .background(hasEvidence ? AppTheme.glass : AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay {
+                        if hasEvidence {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1)
+                        }
+                    }
                 }
                 .buttonStyle(.pressable)
                 .disabled(!hasEvidence)
@@ -1177,7 +1164,8 @@ struct PairedDots: View {
                 for k in 0..<4 {
                     let gy = 8 + CGFloat(k) * (size.height - 16) / 3
                     context.stroke(Path { $0.move(to: CGPoint(x: 0, y: gy)); $0.addLine(to: CGPoint(x: size.width, y: gy)) },
-                                   with: .color(AppTheme.ink.opacity(0.06)), lineWidth: 1)
+                                   with: .color(AppTheme.ink.opacity(0.18)),
+                                   style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1, 4]))
                 }
                 for (index, group) in groups.enumerated() {
                     let center = size.width * (index == 0 ? 0.27 : 0.73)

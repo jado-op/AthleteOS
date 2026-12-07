@@ -210,10 +210,13 @@ struct WorkoutEditorView: View {
             .buttonStyle(.pressable)
             Button { picking = Picking(replacing: item.id) } label: {
                 Image(systemName: "arrow.left.arrow.right")
-                    .font(.headline)
+                    .font(.system(size: 15, weight: .regular))
                     .foregroundStyle(AppTheme.ink)
                     .frame(width: 40, height: 40)
-                    .background(AppTheme.fill, in: Circle())
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Swap \(name(item.itemSlug))")
@@ -333,7 +336,7 @@ struct ExercisePickerView: View {
             }
             .overlay {
                 if catalogue.itemsBySlug.isEmpty {
-                    Text("Your exercise library is still downloading.").foregroundStyle(AppTheme.secondaryText)
+                    EmptyNote(systemImage: "arrow.down.circle", title: "Your exercise library is still downloading.")
                 }
             }
         }
@@ -386,13 +389,7 @@ struct PlanSettingsSheet: View {
 
                     VStack(alignment: .leading, spacing: 12) {
                         SectionHeader("Gym days")
-                        Picker("Gym days", selection: $chooseDays) {
-                            Text("Automatic").tag(false)
-                            Text("I choose").tag(true)
-                        }
-                        #if os(iOS)
-                        .pickerStyle(.segmented)
-                        #endif
+                        SegmentSwitch(options: [false, true], selection: $chooseDays) { $0 ? "I choose" : "Automatic" }
                         if chooseDays {
                             HStack(spacing: 8) {
                                 ForEach(weekdays, id: \.number) { day in
@@ -404,9 +401,12 @@ struct PlanSettingsSheet: View {
                                             .font(.headline)
                                             .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
                                             .frame(maxWidth: .infinity, minHeight: 48)
-                                            .background(on ? AppTheme.accent : AppTheme.fill, in: Circle())
+                                            .background(on ? AppTheme.accent : AppTheme.glass, in: Circle())
+                                            .overlay { Circle().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                                     }
                                     .buttonStyle(.pressable)
+                                    .accessibilityLabel(Calendar.current.weekdaySymbols[day.number - 1])
+                                    .accessibilityAddTraits(on ? .isSelected : [])
                                 }
                             }
                             Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : "\(settings.weekdays.count) gym day\(settings.weekdays.count == 1 ? "" : "s") a week, always on these days.")
@@ -466,9 +466,13 @@ struct PlanSettingsSheet: View {
                 .padding(.horizontal, 16)
                 .frame(minHeight: 42)
                 .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
-                .background(selected ? AppTheme.accent : AppTheme.fill, in: Capsule())
+                .background(selected ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                .overlay { Capsule().strokeBorder(selected ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
@@ -510,7 +514,7 @@ struct ShareWorkoutSheet: View {
                         .cardStyle(padding: 18)
                     } else {
                         if let message {
-                            Text(message).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.red)
+                            Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                         }
                         Button {
                             Task { await share() }
@@ -585,7 +589,7 @@ struct SharedWorkoutSheet: View {
                     Headline([.strong("Add a workout."), .soft(" Got a code from a teammate or coach? Enter it, paste the link or scan the QR code.")], size: 30)
                     CodeField(placeholder: "ABC234", text: $code)
                     if let message {
-                        Text(message).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.red)
+                        Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
                     if let shared {
                         preview(shared)
@@ -628,13 +632,13 @@ struct SharedWorkoutSheet: View {
             AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 190) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(shared.title)
-                        .scaledFont(size: 26, weight: .semibold, relativeTo: .title2)
+                        .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     BigFigure("\(workout.estimatedMinutes)", unit: "min", size: 56)
                     Text(countedNoun(workout.items.count, "exercise"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.8))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -642,7 +646,7 @@ struct SharedWorkoutSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(Array(workout.items.enumerated()), id: \.offset) { index, item in
                     HStack(spacing: 12) {
-                        Text("\(index + 1)").font(.headline).foregroundStyle(AppTheme.secondaryText).frame(width: 24)
+                        Text("\(index + 1)").font(.headline.monospacedDigit()).foregroundStyle(AppTheme.secondaryText).frame(width: 24)
                         ItemThumbnail(item: catalogue.item(item.itemSlug), size: 44)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
@@ -671,8 +675,7 @@ struct SharedWorkoutSheet: View {
             }
             // Guideline 1.2: anything someone else wrote can be reported.
             Button(reported ? "Reported — thank you" : "Report this workout") { confirmReport = true }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.secondaryText)
+                .buttonStyle(.quiet)
                 .disabled(reported)
                 .confirmationDialog("Report this workout?", isPresented: $confirmReport, titleVisibility: .visible) {
                     Button("Report", role: .destructive) {

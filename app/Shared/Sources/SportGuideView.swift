@@ -58,8 +58,8 @@ struct SportGuideView: View {
                     .padding(.bottom, 30)
                     .containerRelativeFrame(.horizontal)
                 } else {
-                    ContentUnavailableView("No guide for this sport yet", systemImage: "book.closed",
-                                           description: Text("Guides cover the 29 main sports. Switch to one of them in Me → Sports to read its guide."))
+                    EmptyNote(systemImage: "book.closed", title: "No guide for this sport yet",
+                              detail: "Guides cover the 29 main sports. Switch to one of them in Me → Sports to read its guide.")
                         .padding(.top, 60)
                 }
             }
@@ -90,7 +90,7 @@ struct SportGuideView: View {
     private func header(_ guide: SportGuide) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Know your sport")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AuraTone.game.mark)
             // V8: the sport and what wins it, in one big sentence.
             Headline([.strong(sportName + "."), .soft(" " + guide.headline)], size: 32)
@@ -105,15 +105,18 @@ struct SportGuideView: View {
             HStack(spacing: 8) {
                 ForEach(Self.guideSlugs(athlete), id: \.self) { s in
                     Button { slug = s } label: {
+                        // V9: glass chips; the picked one is the brighter plate with an ink edge.
                         Text(allSportsBySlug[s]?.name ?? displayName(forSlug: s))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .lineLimit(1)
                             .padding(.horizontal, 16)
-                            .frame(minHeight: 40)
-                            .foregroundStyle(s == slug ? AppTheme.onAccent : AppTheme.ink)
-                            .background(s == slug ? AppTheme.accent : AppTheme.fill, in: Capsule())
+                            .frame(minHeight: 44)
+                            .foregroundStyle(AppTheme.ink)
+                            .selectableSurface(s == slug, shape: Capsule())
+                            .contentShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
+                    .accessibilityAddTraits(s == slug ? .isSelected : [])
                 }
             }
         }
@@ -126,10 +129,10 @@ struct SportGuideView: View {
         AuraCard(.game, focus: UnitPoint(x: 0.2, y: 0.3), radius: 200, padding: 20) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Right now")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 Text(AthleteStats.phaseLabel(phase))
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.6)
                     .foregroundStyle(AppTheme.ink)
                 Text(guide.seasonAdvice(for: phase))
@@ -149,16 +152,17 @@ struct SportGuideView: View {
                 ForEach(guide.demands, id: \.self) { d in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(d.label)
-                            .font(.footnote.weight(.semibold))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
                         Text(d.value)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, minHeight: 90, alignment: .topLeading)
-                    .cardStyle(padding: 14)
+                    .padding(14)
+                    .glassSurface(cornerRadius: 20)
                 }
             }
         }
@@ -169,13 +173,18 @@ struct SportGuideView: View {
             SectionHeader("What the best do", subtitle: "The habits that separate good from great.")
             ForEach(Array(guide.succeed.enumerated()), id: \.offset) { i, tip in
                 HStack(alignment: .top, spacing: 14) {
+                    // A quiet numbered disc: charcoal stays for the one action.
                     Text("\(i + 1)")
-                        .font(.headline.weight(.semibold))
-                        .foregroundStyle(AppTheme.onAccent)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.accent, in: Circle())
+                        .font(.subheadline.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(width: 30, height: 30)
+                        .background(AppTheme.fill, in: Circle())
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(tip.title).font(.headline).foregroundStyle(AppTheme.ink)
+                        Text(tip.title)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                            .foregroundStyle(AppTheme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(tip.body)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -201,8 +210,7 @@ struct SportGuideView: View {
                     ForEach(others, id: \.slug) { p in positionRow(p.name, guide.positions[p.slug] ?? "", highlighted: false) }
                 } else if !others.isEmpty {
                     Button("Show the other positions") { showingOtherPositions = true }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.accent)
+                        .buttonStyle(.quiet)
                 }
             }
         }
@@ -210,7 +218,9 @@ struct SportGuideView: View {
 
     private func positionRow(_ name: String, _ tip: String, highlighted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(.headline).foregroundStyle(AppTheme.ink)
+            Text(name)
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                .foregroundStyle(AppTheme.ink)
             Text(tip)
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -220,8 +230,9 @@ struct SportGuideView: View {
         .cardStyle(padding: 16)
         .overlay {
             if highlighted {
+                // The athlete's own position: the selected edge (ink), never a heavy charcoal frame.
                 RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                    .strokeBorder(AppTheme.accent, lineWidth: 2)
+                    .strokeBorder(AppTheme.ink.opacity(0.85), lineWidth: 1.5)
             }
         }
     }
@@ -231,9 +242,9 @@ struct SportGuideView: View {
             SectionHeader("Through the year", subtitle: "Your plan changes with the season — this is why.")
             VStack(spacing: 0) {
                 seasonRow("Off-season", guide.season.off, current: phase == .offSeason || phase == .postSeason)
-                Divider()
+                Rectangle().fill(AppTheme.hairline).frame(height: 1)
                 seasonRow("Pre-season", guide.season.pre, current: phase == .preSeason)
-                Divider()
+                Rectangle().fill(AppTheme.hairline).frame(height: 1)
                 seasonRow("In-season", guide.season.inSeason, current: phase == .inSeason)
             }
             .cardStyle(padding: 16)
@@ -243,7 +254,9 @@ struct SportGuideView: View {
     private func seasonRow(_ title: String, _ body: String, current: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(title).font(.headline).foregroundStyle(AppTheme.ink)
+                Text(title)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                    .foregroundStyle(AppTheme.ink)
                 if current { Tag("Now", color: AuraTone.game.mark) }
             }
             Text(body)
@@ -260,9 +273,12 @@ struct SportGuideView: View {
             SectionHeader("In the gym", subtitle: "What to build. Your plan already includes these — tap one to see how it's done.")
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(guide.gym.focus, id: \.self) { f in
-                    Label(f, systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
+                    Label {
+                        Text(f).foregroundStyle(AppTheme.ink)
+                    } icon: {
+                        Image(systemName: "checkmark.circle").foregroundStyle(AppTheme.secondaryText)
+                    }
+                    .font(.subheadline.weight(.medium))
                 }
             }
             exerciseChips(guide.gym.exercises)
@@ -274,9 +290,12 @@ struct SportGuideView: View {
             SectionHeader("Stay healthy", subtitle: "Common injuries and what prevents them.")
             ForEach(guide.injuries, id: \.self) { injury in
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(injury.area, systemImage: "cross.case.fill")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.ink)
+                    Label {
+                        Text(injury.area).foregroundStyle(AppTheme.ink)
+                    } icon: {
+                        Image(systemName: "cross.case").foregroundStyle(AppTheme.secondaryText)
+                    }
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                     Text(injury.body)
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -297,13 +316,20 @@ struct SportGuideView: View {
                 Button { detailItem = item } label: {
                     HStack(spacing: 6) {
                         Text(item?.name ?? displayName(forSlug: s)).lineLimit(1)
-                        if item != nil { Image(systemName: "chevron.right").font(.caption2.weight(.semibold)) }
+                        if item != nil {
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
+                        }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .padding(.horizontal, 14)
-                    .frame(minHeight: 38)
-                    .background(AppTheme.fill, in: Capsule())
+                    .frame(minHeight: 44)
+                    .background(AppTheme.glass, in: Capsule())
+                    .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.pressable)
                 .disabled(item == nil)
@@ -315,7 +341,12 @@ struct SportGuideView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader("Mind and fuel", subtitle: "The parts of performance you can't see.")
             VStack(alignment: .leading, spacing: 10) {
-                Label("Mindset", systemImage: "brain.head.profile").font(.headline).foregroundStyle(AppTheme.ink)
+                Label {
+                    Text("Mindset").foregroundStyle(AppTheme.ink)
+                } icon: {
+                    Image(systemName: "brain.head.profile").foregroundStyle(AppTheme.secondaryText)
+                }
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                 ForEach(guide.mindset, id: \.self) { m in
                     Text("• \(m)")
                         .font(.subheadline)
@@ -326,7 +357,12 @@ struct SportGuideView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle(padding: 16)
             VStack(alignment: .leading, spacing: 10) {
-                Label("Fuel", systemImage: "fork.knife").font(.headline).foregroundStyle(AppTheme.ink)
+                Label {
+                    Text("Fuel").foregroundStyle(AppTheme.ink)
+                } icon: {
+                    Image(systemName: "fork.knife").foregroundStyle(AppTheme.secondaryText)
+                }
+                .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                 Text(guide.fuel)
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -341,13 +377,18 @@ struct SportGuideView: View {
         let done = passed.contains(guide.slug)
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                Image(systemName: done ? "checkmark.seal.fill" : "questionmark.bubble.fill")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color.white)
+                // V9: a thin glyph in a glass circle, no tinted tile.
+                Image(systemName: done ? "checkmark.seal" : "questionmark.bubble")
+                    .font(.system(size: 20, weight: .light))
+                    .foregroundStyle(done ? AppTheme.green : AppTheme.secondaryText)
                     .frame(width: 52, height: 52)
-                    .background(done ? Duo.gold : AuraTone.mind.mark, in: Circle())
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(done ? "Quiz passed" : "Test yourself").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                    Text(done ? "Quiz passed" : "Test yourself")
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                        .foregroundStyle(AppTheme.ink)
                     Text(done ? "Passed. Take it again any time." : "\(guide.quiz.count) questions about \(sportName).")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -355,10 +396,10 @@ struct SportGuideView: View {
                 }
             }
             Button(done ? "Take the quiz again" : "Start the quiz") { quizzing = guide }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(.primary)
         }
         .padding(18)
-        .background(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).stroke(AppTheme.hairline, lineWidth: 2))
+        .glassSurface()
     }
 
     private func sources(_ guide: SportGuide) -> some View {
@@ -369,7 +410,7 @@ struct SportGuideView: View {
                     if let url = URL(string: source.url) {
                         Link(destination: url) {
                             Text(source.title)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .underline()
                                 .multilineTextAlignment(.leading)
@@ -398,14 +439,17 @@ struct SportGuideCard: View {
             let passed = SportGuideProgress.passed().contains(slug)
             Button(action: action) {
                 HStack(spacing: 14) {
-                    Image(systemName: "book.closed.fill")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(AppTheme.onAccent)
+                    // V9: a thin glyph in a glass circle (charcoal stays for the one action).
+                    Image(systemName: "book.closed")
+                        .font(.system(size: 19, weight: .light))
+                        .foregroundStyle(AppTheme.ink)
                         .frame(width: 48, height: 48)
-                        .background(AppTheme.accent, in: Circle())
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Know your sport: \(allSportsBySlug[slug]?.name ?? displayName(forSlug: slug))")
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(passed ? "Quiz passed · what wins, the season, staying healthy" : "What wins, the season, staying healthy — and a quiz (\(guide.quiz.count) questions)")
@@ -414,7 +458,10 @@ struct SportGuideCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.right").foregroundStyle(AppTheme.secondaryText)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
                 }
                 .cardStyle(padding: 14)
             }

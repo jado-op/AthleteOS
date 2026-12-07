@@ -228,9 +228,7 @@ struct AppSearchSheet: View {
                     if trimmed.isEmpty {
                         suggestions
                     } else if hits.isEmpty && exerciseHits.isEmpty {
-                        Text("Nothing found for \"\(trimmed)\".")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.secondaryText)
+                        EmptyNote(systemImage: "magnifyingglass", title: "Nothing found for \"\(trimmed)\".")
                             .padding(.top, 8)
                     } else {
                         ForEach(AppSearchEntry.Section.allCases, id: \.self) { section in
@@ -239,7 +237,7 @@ struct AppSearchSheet: View {
                                 group(section.rawValue) {
                                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
                                         entryRow(entry)
-                                        if index < rows.count - 1 { Divider().padding(.leading, 54) }
+                                        if index < rows.count - 1 { rule.padding(.leading, 42) }
                                     }
                                 }
                             }
@@ -253,7 +251,7 @@ struct AppSearchSheet: View {
                                         LibraryRow(item: item)
                                     }
                                     .buttonStyle(.plain)
-                                    if index < exerciseHits.count - 1 { Divider() }
+                                    if index < exerciseHits.count - 1 { rule }
                                 }
                             }
                         }
@@ -274,6 +272,7 @@ struct AppSearchSheet: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
             TextField("Search AthleteOS", text: $query)
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
@@ -292,7 +291,17 @@ struct AppSearchSheet: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 52)
-        .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+        // The field look (`fieldSurface`) without its padding: the clear button already fills the height.
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
+        }
+    }
+
+    /// A hairline between rows inside a glass card.
+    private var rule: some View {
+        Rectangle().fill(AppTheme.hairline).frame(height: 1)
     }
 
     /// Before typing: the things people look for most.
@@ -302,7 +311,7 @@ struct AppSearchSheet: View {
         return group("Popular") {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
                 entryRow(entry)
-                if index < rows.count - 1 { Divider().padding(.leading, 54) }
+                if index < rows.count - 1 { rule.padding(.leading, 42) }
             }
         }
     }
@@ -310,8 +319,9 @@ struct AppSearchSheet: View {
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { content() }
                 .cardStyle(padding: 12)
         }
@@ -323,6 +333,6 @@ struct AppSearchSheet: View {
                 .frame(minHeight: 52)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
     }
 }

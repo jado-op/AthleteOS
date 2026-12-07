@@ -52,10 +52,8 @@ struct ExerciseProgressListView: View {
                     Headline(headline, size: 32)
                         .padding(.bottom, 8)
                     if summaries.isEmpty {
-                        Text("Log a session and every exercise you do shows up here with its own progress chart.")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .cardStyle()
+                        EmptyNote(systemImage: "chart.line.uptrend.xyaxis", title: "No exercises logged yet.",
+                                  detail: "Log a session and every exercise you do shows up here with its own progress chart.")
                     }
                     ForEach(summaries) { summary in
                         NavigationLink {
@@ -76,7 +74,7 @@ struct ExerciseProgressListView: View {
                                 if let best = summary.best {
                                     VStack(alignment: .trailing, spacing: 2) {
                                         Text(best)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.subheadline.weight(.medium).monospacedDigit())
                                             .foregroundStyle(AppTheme.ink)
                                         Text("best")
                                             .font(.caption2)
@@ -164,12 +162,12 @@ struct ExerciseProgressDetailView: View {
         AuraCard(.training, focus: UnitPoint(x: 0.25, y: 0.55), radius: 200) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Last session")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 BigFigure((points.last?.value ?? 0).formatted(.number.precision(.fractionLength(0...1))), unit: unit, size: 64)
                 Text(changeLine)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(AppTheme.secondaryText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -210,12 +208,17 @@ struct ExerciseProgressDetailView: View {
                         ItemDetailView(item: item)
                     } label: {
                         HStack {
-                            Label("How to do it", systemImage: "play.circle.fill")
-                                .font(.headline)
-                                .foregroundStyle(AppTheme.ink)
+                            Label {
+                                Text("How to do it").foregroundStyle(AppTheme.ink)
+                            } icon: {
+                                Image(systemName: "play.circle").foregroundStyle(AppTheme.secondaryText)
+                            }
+                            .font(.headline)
                             Spacer()
                             Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                         }
                         .cardStyle(padding: 16)
                     }
@@ -235,7 +238,7 @@ struct ExerciseProgressDetailView: View {
                         }
                         Spacer()
                         Text("\(point.value.formatted(.number.precision(.fractionLength(0...1)))) \(unit)")
-                            .font(.headline)
+                            .font(.headline.monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
                     }
                     .cardStyle(padding: 14)

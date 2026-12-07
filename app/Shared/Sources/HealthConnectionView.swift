@@ -57,31 +57,31 @@ struct HealthConnectionView: View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 220, padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(model.phase == .ready ? "Connected" : (model.phase == .loading ? "Checking…" : "Not seen yet"))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.75))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 switch model.phase {
                 case .ready:
                     BigFigure("\(model.widgets.count)", unit: model.widgets.count == 1 ? "insight" : "insights", size: 52)
                     Text(model.sections.map(\.category.title).joined(separator: " · "))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink.opacity(0.9))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(AppTheme.ink)
                     if !sources.isEmpty {
                         Text("From " + sources.prefix(4).joined(separator: ", ") + ".")
                             .font(.subheadline)
-                            .foregroundStyle(AppTheme.ink.opacity(0.8))
+                            .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Text("They're in your twin, under More insights into your health.")
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.ink.opacity(0.7))
+                        .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 case .unavailable:
                     Text("Apple Health isn't on this device.")
-                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
+                        .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                         .foregroundStyle(AppTheme.ink)
                 default:
                     Text("Nothing from Apple Health yet.")
-                        .scaledFont(size: 28, weight: .semibold, relativeTo: .largeTitle)
+                        .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.6)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -102,14 +102,12 @@ struct HealthConnectionView: View {
                 if loadingWorkouts {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 60)
                 } else if workouts.isEmpty {
-                    Text("None in Apple Health yet. If your watch recorded one, open its app once so it syncs to Health, then come back.")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    EmptyNote(systemImage: "figure.run", title: "None in Apple Health yet.",
+                              detail: "If your watch recorded one, open its app once so it syncs to Health, then come back.")
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(workouts.enumerated()), id: \.offset) { position, workout in
-                            if position > 0 { Divider().opacity(0.4) }
+                            if position > 0 { Divider().overlay(AppTheme.hairline) }
                             workoutRow(workout)
                         }
                     }
@@ -127,14 +125,14 @@ struct HealthConnectionView: View {
         return HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(workout.activity) · \(workout.minutes) min")
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                 Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? "Health")")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .lineLimit(1)
                 Text(status.line)
-                    .font(.footnote.weight(.semibold))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(status.line == "In your training" ? AppTheme.green : AppTheme.secondaryText)
             }
             Spacer(minLength: 8)
@@ -146,8 +144,7 @@ struct HealthConnectionView: View {
                     }
                     statusRevision += 1
                 }
-                .font(.subheadline.weight(.semibold))
-                .buttonStyle(.secondary)
+                .buttonStyle(.secondaryCompact)
                 .accessibilityLabel("Count \(workout.activity) as training")
             }
         }
@@ -202,7 +199,7 @@ struct HealthConnectionView: View {
     private func step(_ number: Int, _ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text("\(number)")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
             Text(text)
                 .font(.subheadline)

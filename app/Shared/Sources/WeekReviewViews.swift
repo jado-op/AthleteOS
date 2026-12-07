@@ -118,17 +118,10 @@ struct WeekReviewCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Your week", systemImage: "calendar")
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 Spacer(minLength: 8)
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Not now")
+                CircleIconButton(systemImage: "xmark", accessibilityLabel: "Not now", action: onClose)
             }
             Text("A look back at what you did, and the week ahead.")
                 .font(.body)
@@ -136,13 +129,13 @@ struct WeekReviewCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: onOpen) {
                 Text("See your week")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.secondary)
         }
         .padding(.horizontal, 20)
-        .padding(.top, 6)
+        .padding(.top, 12)
         .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface()
@@ -163,7 +156,7 @@ struct WeekReviewSheet: View {
                     if let highlight = content.highlight {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("One thing to keep")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                             Text(highlight)
                                 .font(.system(size: 22, weight: .regular))
@@ -189,7 +182,7 @@ struct WeekReviewSheet: View {
     private var doneSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("What you did")
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             HStack(alignment: .top, spacing: 10) {
                 figure(content.done.workouts, "Workouts")
@@ -243,12 +236,13 @@ struct WeekReviewSheet: View {
         if let ahead = content.ahead {
             VStack(alignment: .leading, spacing: 12) {
                 Text("The week ahead")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 if let line = content.aheadLine {
                     Text(line)
-                        .font(.headline)
+                        .scaledFont(size: 18, weight: .regular, relativeTo: .headline)
                         .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(spacing: 0) {
                     ForEach(ahead.days, id: \.date) { day in

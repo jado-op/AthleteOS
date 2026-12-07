@@ -100,19 +100,21 @@ struct SportSwitcher: View {
     private var label: some View {
         HStack(spacing: 6) {
             Image(systemName: athlete.activeSport.map { SportIcon.name(for: $0.sportSlug) } ?? "sportscourt.fill")
-                .font(.footnote.weight(.semibold))
+                .font(.footnote)
+                .accessibilityHidden(true)
             Text(activeName)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .lineLimit(1)
             Image(systemName: "chevron.up.chevron.down")
-                .font(.caption2.weight(.semibold))
+                .font(.caption2.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
         }
         .foregroundStyle(AppTheme.ink)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(AppTheme.card, in: Capsule())
-        .shadow(color: .black.opacity(0.06), radius: 6, x: 0, y: 2)
+        // V9: pressable = frosted glass with a bright edge.
+        .glassCapsule()
     }
 
     private func name(_ sport: AthleteSport) -> String {
@@ -207,15 +209,18 @@ struct SportsManagerSheet: View {
         let position = sport.positionSlug.flatMap { slug in info?.positions.first { $0.slug == slug }?.name }
         return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
+                // V9: a thin glyph in a glass circle; the green card already says which sport is active.
                 Image(systemName: SportIcon.name(for: sport.sportSlug))
-                    .font(.title3)
-                    .foregroundStyle(isActive ? AppTheme.onAccent : AppTheme.ink)
+                    .font(.system(size: 20, weight: .light))
+                    .foregroundStyle(AppTheme.ink)
                     .frame(width: 48, height: 48)
-                    .background(isActive ? AppTheme.accent : AppTheme.fill, in: Circle())
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(info?.name ?? displayName(forSlug: sport.sportSlug))
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
                         if isActive {
                             Tag("Active", color: AppTheme.ink)
@@ -223,7 +228,7 @@ struct SportsManagerSheet: View {
                     }
                     Text(position ?? "No specific position")
                         .font(.caption)
-                        .foregroundStyle(AppTheme.ink.opacity(0.7))
+                        .foregroundStyle(AppTheme.secondaryText)
                     Text("Season \(sport.seasonStart.formatted(.dateTime.month(.abbreviated).day())) – \(sport.seasonEnd.formatted(.dateTime.month(.abbreviated).day()))")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -239,7 +244,8 @@ struct SportsManagerSheet: View {
                         try? modelContext.save()
                         onChanged()
                     }
-                    .buttonStyle(.primary)
+                    // Glass: "Change sport" below is the page's one charcoal action.
+                    .buttonStyle(.secondary)
                 }
                 Button("Edit") { editing = sport }
                     .buttonStyle(.secondary)
@@ -248,10 +254,11 @@ struct SportsManagerSheet: View {
                         pendingRemoval = sport
                     } label: {
                         Image(systemName: "trash")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.red)
+                            .font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(AppTheme.danger)
                             .frame(width: 52, height: 52)
-                            .background(AppTheme.fill, in: Circle())
+                            .background(AppTheme.glass, in: Circle())
+                            .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     }
                     .buttonStyle(.pressable)
                     .accessibilityLabel("Remove sport")
@@ -265,7 +272,7 @@ struct SportsManagerSheet: View {
         .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                .strokeBorder(AppTheme.ink.opacity(isActive ? 0.12 : 0.07), lineWidth: 1)
+                .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
         }
     }
 
@@ -379,7 +386,7 @@ struct SportSettingsSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     if info.formatList.isEmpty {
                         Text(SportLanguage.of(info.slug).positionLabel)
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
                     }
                     PositionChooser(sport: info, selection: $positionSlug, format: $formatSlug)
@@ -387,7 +394,7 @@ struct SportSettingsSheet: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 Text("Season")
-                    .font(.headline)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                     .foregroundStyle(AppTheme.ink)
                 SeasonEditor(start: $start, end: $end)
             }

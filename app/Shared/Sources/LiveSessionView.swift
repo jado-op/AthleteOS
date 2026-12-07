@@ -298,7 +298,7 @@ public struct LiveSessionView: View {
                 }
                 TimelineView(.periodic(from: startedAt, by: 1)) { context in
                     Text(elapsedText(context.date))
-                        .scaledFont(size: 20, weight: .semibold, relativeTo: .title3, monospacedDigit: true)
+                        .scaledFont(size: 20, weight: .regular, relativeTo: .title3, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityLabel("Time")
                         .accessibilityValue(elapsedText(context.date))
@@ -312,7 +312,8 @@ public struct LiveSessionView: View {
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 32)
-                            .background(AppTheme.ink.opacity(0.1), in: Capsule())
+                            .background(AppTheme.glass, in: Capsule())
+                            .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -384,7 +385,7 @@ public struct LiveSessionView: View {
                 }
                 .font(.subheadline.weight(.semibold))
                 Text(currentItem?.name ?? displayName(forSlug: current.itemSlug))
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(2)
@@ -434,10 +435,11 @@ public struct LiveSessionView: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.headline)
+                .font(.system(size: 16, weight: .regular))
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 44, height: 44)
-                .background(AppTheme.ink.opacity(0.08), in: Circle())
+                .background(AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
         .accessibilityLabel("Exercise options")
         #else
@@ -463,6 +465,7 @@ public struct LiveSessionView: View {
             ZStack(alignment: .bottomLeading) {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(AppTheme.tile)
+                    .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                 Group {
                     if let pattern = currentItem?.posePattern {
                         RigPoseView(pattern: pattern, muscles: currentItem?.muscles ?? [:])
@@ -480,10 +483,11 @@ public struct LiveSessionView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
+                            .accessibilityHidden(true)
                     }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.75))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
                 }
@@ -505,13 +509,13 @@ public struct LiveSessionView: View {
             AuraCard(.game, focus: UnitPoint(x: 0.15, y: 0.5), radius: 160, padding: 18) {
                 HStack(spacing: 16) {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 34, weight: .semibold))
+                        .font(.system(size: 34, weight: .light))
                         .foregroundStyle(AppTheme.ink)
                         .frame(width: 76, height: 76)
                         .background(AppTheme.ink.opacity(0.18), in: Circle())
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Every set done.")
-                            .font(.title2.weight(.semibold))
+                            .font(.title2)
                             .foregroundStyle(AppTheme.ink)
                         Text("Finish to save it — or add an exercise for more.")
                             .font(.subheadline)
@@ -555,14 +559,15 @@ public struct LiveSessionView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(text)
-                    .scaledFont(size: size, weight: .semibold, relativeTo: .title, monospacedDigit: true)
+                    .scaledFont(size: size, weight: .light, relativeTo: .title, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
                 Image(systemName: editingDose ? "chevron.up" : "pencil")
-                    .scaledFont(size: size * 0.5, weight: .semibold, relativeTo: .title)
-                    .foregroundStyle(AppTheme.ink.opacity(0.6))
+                    .scaledFont(size: size * 0.5, weight: .regular, relativeTo: .title)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityHidden(true)
             }
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
@@ -627,7 +632,7 @@ public struct LiveSessionView: View {
                           value: LiveSet.clock(reading.remaining), caption: caption, size: 112, countdown: true)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title)
-                        .font(.title2.weight(.semibold))
+                        .font(.title2)
                         .foregroundStyle(AppTheme.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -775,7 +780,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Where does it hurt?")
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                 Text("Pain means stop. Pick the place and the next workouts leave it alone.")
@@ -794,12 +799,14 @@ public struct LiveSessionView: View {
                                 .foregroundStyle(area == .head ? AppTheme.danger : AppTheme.ink)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .accessibilityHidden(true)
                         }
                         .padding(.horizontal, 16)
                         .frame(minHeight: 52)
-                        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .overlay { RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -816,7 +823,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(currentItem?.name ?? "How to do it")
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                 if let currentItem {
@@ -863,7 +870,7 @@ public struct LiveSessionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 Text("This workout")
-                    .scaledFont(size: 30, weight: .semibold, relativeTo: .largeTitle)
+                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.7)
                     .foregroundStyle(AppTheme.ink)
                     .padding(.bottom, 12)
@@ -875,19 +882,24 @@ public struct LiveSessionView: View {
                         showingList = false
                     } label: {
                         HStack(spacing: 14) {
+                            // V9: done = green, here = the charcoal puck, the rest glass.
                             ZStack {
                                 Circle()
-                                    .fill(finished ? AppTheme.green : (position == index ? AuraTone.training.mark : AppTheme.ink.opacity(0.1)))
+                                    .fill(finished ? AppTheme.green : (position == index ? AppTheme.accent : AppTheme.glass))
+                                Circle()
+                                    .strokeBorder(finished || position == index ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
                                 if finished {
                                     Image(systemName: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(AppTheme.onAccent)
                                 } else {
-                                    Text("\(position + 1)").font(.footnote.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                                    Text("\(position + 1)").font(.footnote.weight(.medium).monospacedDigit())
+                                        .foregroundStyle(position == index ? AppTheme.onAccent : AppTheme.ink)
                                 }
                             }
                             .frame(width: 30, height: 30)
+                            .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
-                                    .font(.body.weight(position == index ? .bold : .regular))
+                                    .font(.body.weight(position == index ? .semibold : .regular))
                                     .foregroundStyle(AppTheme.ink)
                                     .lineLimit(1)
                                 Text(skipped.contains(position) && !finished ? "Skipped" : "\(DoseFormatter.text(item.dose)) · \(done) of \(countedNoun(item.dose.sets, "set"))")
@@ -930,7 +942,8 @@ public struct LiveSessionView: View {
                             .foregroundStyle(AppTheme.ink)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 36)
-                            .background(AppTheme.ink.opacity(0.1), in: Capsule())
+                            .background(AppTheme.glass, in: Capsule())
+                            .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -1506,38 +1519,23 @@ struct BigStepper: View {
     let onPlus: () -> Void
 
     var body: some View {
+        // V9: glass minus, charcoal plus, a thin big number with a small label under it.
         HStack {
-            Button(action: onMinus) {
-                Image(systemName: "minus")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 60, height: 60)
-                    .background(AppTheme.fill, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Decrease \(label.lowercased())")
+            StepCircle(kind: .minus, size: 56, label: "Decrease \(label.lowercased())", action: onMinus)
             Spacer()
             VStack(spacing: 2) {
                 Text(value)
-                    .scaledFont(size: 34, weight: .semibold, relativeTo: .largeTitle, monospacedDigit: true)
+                    .scaledFont(size: 38, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                 Text(label)
-                    .font(.caption.weight(.semibold))
+                    .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
             }
             Spacer()
-            Button(action: onPlus) {
-                Image(systemName: "plus")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(AppTheme.onAccent)
-                    .frame(width: 60, height: 60)
-                    .background(AppTheme.accent, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Increase \(label.lowercased())")
+            StepCircle(kind: .plus, size: 56, label: "Increase \(label.lowercased())", action: onPlus)
         }
         .cardStyle(padding: 14)
         .accessibilityElement(children: .contain)
@@ -1556,41 +1554,27 @@ struct DoseStepper: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .padding(.leading, 6)
             HStack(spacing: 0) {
-                Button(action: onMinus) {
-                    Image(systemName: "minus")
-                        .font(.headline)
-                        .frame(width: 52, height: 52)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Decrease \(label.lowercased())")
+                StepCircle(kind: .minus, size: 40, label: "Decrease \(label.lowercased())", action: onMinus)
+                    .padding(.leading, 4)
                 Text(value)
-                    .scaledFont(size: 26, weight: .semibold, relativeTo: .title2, monospacedDigit: true)
+                    .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(label)
                     .accessibilityValue(value)
-                Button(action: onPlus) {
-                    Image(systemName: "plus")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.onAccent)
-                        .frame(width: 44, height: 44)
-                        .background(AppTheme.ink, in: Circle())
-                        .frame(width: 52, height: 52)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Increase \(label.lowercased())")
+                StepCircle(kind: .plus, size: 40, label: "Increase \(label.lowercased())", action: onPlus)
+                    .padding(.trailing, 4)
             }
+            .padding(.vertical, 4)
             .foregroundStyle(AppTheme.ink)
             .background(AppTheme.glass, in: Capsule())
-                        .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
             .animation(.snappy(duration: 0.2), value: value)
         }
         .frame(maxWidth: .infinity)
@@ -1623,10 +1607,10 @@ struct ExercisePickerSheet: View {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(AppTheme.secondaryText)
+                            .accessibilityHidden(true)
                         TextField("Search", text: $searchText)
                     }
-                    .padding(14)
-                    .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                    .fieldSurface()
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             Button { group = nil } label: { Chip("All", isSelected: group == nil) }
@@ -1751,7 +1735,7 @@ struct RPEPromptView: View {
                                     .foregroundStyle(line.up ? AppTheme.onAccent : AppTheme.secondaryText)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
-                                    .background(line.up ? AppTheme.ink : AppTheme.ink.opacity(0.08), in: Capsule())
+                                    .background(line.up ? AppTheme.accent : AppTheme.glass, in: Capsule())
                             }
                         }
                         .accessibilityElement(children: .combine)
@@ -1766,8 +1750,8 @@ struct RPEPromptView: View {
             VStack(spacing: 18) {
                 if let heartRate {
                     Label("Heart rate \(heartRate.average) bpm on average, \(heartRate.max) at the top", systemImage: "heart.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.red)
+                        .font(.subheadline.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
                 }
                 // V8: the one number on an ember card, its meaning under it.
@@ -1789,10 +1773,12 @@ struct RPEPromptView: View {
                             withAnimation(.snappy) { rpe = value }
                         } label: {
                             Text("\(value)")
-                                .font(.headline)
+                                .font(.headline.monospacedDigit())
                                 .foregroundStyle(rpe == value ? AppTheme.onAccent : AppTheme.ink)
                                 .frame(maxWidth: .infinity, minHeight: 54)
-                                .background(rpe == value ? AppTheme.ink : AppTheme.ink.opacity(0.08), in: Capsule())
+                                // V9: a compact value grid — charcoal for the pick, glass for the rest.
+                                .background(rpe == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                .overlay { Capsule().strokeBorder(rpe == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Effort \(value) of 10: \(description(value))")

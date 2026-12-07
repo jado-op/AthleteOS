@@ -39,7 +39,7 @@ struct CodeShareView: View {
     var body: some View {
         VStack(spacing: 18) {
             Text(link.code)
-                .font(.system(size: 44, weight: .semibold, design: .monospaced))
+                .font(.system(size: 44, weight: .light, design: .monospaced))
                 .tracking(4)
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
@@ -136,14 +136,13 @@ struct CodeField: View {
     var body: some View {
         HStack(spacing: 10) {
             TextField(placeholder, text: $text)
-                .font(.title3.monospaced().weight(.semibold))
+                .font(.title3.monospaced())
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.characters)
                 #endif
-                .padding(.horizontal, 16)
-                .frame(minHeight: 54)
-                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                .frame(minHeight: 30)
+                .fieldSurface()
                 .onChange(of: text) { _, new in
                     // A pasted link becomes its code.
                     if new.contains("://"), let code = DeepLink.code(fromInput: new) { text = code }
@@ -151,11 +150,16 @@ struct CodeField: View {
             #if os(iOS) && !APP_EXTENSION
             if CodeScanner.isAvailable {
                 Button { scanning = true } label: {
+                    // V9: glass, like every secondary control — the charcoal stays for Join.
                     Image(systemName: "qrcode.viewfinder")
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(AppTheme.onAccent)
+                        .font(.title2.weight(.regular))
+                        .foregroundStyle(AppTheme.ink)
                         .frame(width: 54, height: 54)
-                        .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                                .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
+                        }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Scan a QR code")

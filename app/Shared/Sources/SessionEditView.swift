@@ -76,9 +76,7 @@ struct SessionEditSheet: View {
                         Button("Bring back removed sets") {
                             withAnimation { for index in rows.indices { rows[index].removed = false } }
                         }
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(minHeight: 44)
+                        .buttonStyle(.quiet)
                     }
                 }
                 .padding(20)
@@ -94,8 +92,9 @@ struct SessionEditSheet: View {
                     Button("Done") { focused = false }
                 }
                 #endif
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).fontWeight(.semibold) }
+                // The popup rule: ✕ closes without saving, ✓ saves.
+                CloseToolbarItem { dismiss() }
+                ConfirmToolbarItem { save() }
             }
         }
     }
@@ -104,14 +103,28 @@ struct SessionEditSheet: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Minutes").font(.headline).foregroundStyle(AppTheme.ink)
-                Text("\(minutes) min").font(.subheadline).monospacedDigit().foregroundStyle(AppTheme.secondaryText)
-                    .contentTransition(.numericText())
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(minutes)")
+                        .scaledFont(size: 28, weight: .light, relativeTo: .title, monospacedDigit: true)
+                        .foregroundStyle(AppTheme.ink)
+                        .contentTransition(.numericText())
+                    Text("min").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                }
+                .accessibilityElement(children: .combine)
             }
             Spacer()
-            Stepper("Minutes", value: $minutes, in: 0...max(300, session.minutes), step: 5).labelsHidden()
+            // V9: the app's round − / + (glass minus, charcoal plus), 5 min a step.
+            HStack(spacing: 10) {
+                StepCircle(kind: .minus, size: 40, label: "Decrease minutes") {
+                    withAnimation(.snappy(duration: 0.2)) { minutes = max(0, minutes - 5) }
+                }
+                .disabled(minutes <= 0)
+                StepCircle(kind: .plus, size: 40, label: "Increase minutes") {
+                    withAnimation(.snappy(duration: 0.2)) { minutes = min(max(300, session.minutes), minutes + 5) }
+                }
+            }
         }
-        .padding(16)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .cardStyle(padding: 16)
     }
 
     private func exercise(_ slug: String, _ indices: [Int]) -> some View {
@@ -126,8 +139,7 @@ struct SessionEditSheet: View {
                 setRow(number + 1, index)
             }
         }
-        .padding(16)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .cardStyle(padding: 16)
     }
 
     private func setRow(_ number: Int, _ index: Int) -> some View {
@@ -185,7 +197,9 @@ struct SessionEditSheet: View {
         }
         .padding(.horizontal, 10)
         .frame(minHeight: 40)
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // V9: a field is glass with a bright edge (fieldSurface's look, kept compact to fit three in a row).
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
     }
 
     private func save() {

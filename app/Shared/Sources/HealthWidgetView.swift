@@ -20,7 +20,8 @@ extension HealthMetric: Identifiable {
         case .heart, .recovery: return AuraTone.training.mark
         case .activity: return AuraTone.game.mark
         case .sleep: return AuraTone.body.mark
-        case .body: return Color(rgb: 0xC9D2E3)
+        // V9: on the mist the old pale "calm white" was unreadable; body measurements read in the quiet ink.
+        case .body: return AppTheme.secondaryText
         }
     }
 
@@ -41,7 +42,8 @@ enum HealthTime {
     }
 }
 
-/// The dark plate every health widget sits on, with its colour's aura.
+/// The frosted plate every health widget sits on (V9: glass on the mist; the colour stays in the label and the line,
+/// never a wash behind it). `tint` is kept for callers.
 struct HealthPlate<Content: View>: View {
     let tint: Color
     var padding: CGFloat = 18
@@ -51,15 +53,7 @@ struct HealthPlate<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack {
-                    AppTheme.card
-                    RadialGradient(colors: [tint.opacity(0.26), tint.opacity(0.05), .clear], center: UnitPoint(x: 0.12, y: 0.2),
-                                   startRadius: 0, endRadius: 220)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(AppTheme.ink.opacity(0.07), lineWidth: 1) }
+            .glassSurface()
     }
 }
 
@@ -73,15 +67,15 @@ struct HealthLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Label(title, systemImage: symbol)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 6)
             if let trailing {
                 Text(trailing)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.mutedText)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.quietText)
                     .lineLimit(1)
             }
         }
@@ -148,7 +142,7 @@ struct HealthMetricTile: View {
             HealthPlate(tint: metric.tint, padding: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(metric.title, systemImage: metric.symbol)
-                        .font(.footnote.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(metric.tint)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -158,14 +152,14 @@ struct HealthMetricTile: View {
                     Sparkline(points: Array(series.days.suffix(14)), tint: metric.tint, bars: metric.aggregation == .sum)
                         .frame(height: 30)
                     Text(HealthNotes.short(summary) ?? HealthTime.updated(summary.currentDate) ?? "")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.pressable)
         .accessibilityLabel("\(metric.title): \(summary.shownValue.map { "\(metric.format($0)) \(metric.unit())" } ?? "no reading"). \(summary.line())")
     }
 }
@@ -208,21 +202,23 @@ struct HealthChart: View {
                     .foregroundStyle(AppTheme.ink.opacity(0.28))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
             }
+            // The twin's charts are lines with dots, straight segments (owner); daily totals too, today's dot in full.
             ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                 if metric.aggregation == .sum {
-                    BarMark(x: .value("Day", day.date, unit: .day), y: .value(metric.title, day.value), width: .ratio(0.62))
-                        .foregroundStyle(index == days.count - 1 ? AnyShapeStyle(tint) : AnyShapeStyle(tint.opacity(0.42)))
-                        .cornerRadius(3)
+                    LineMark(x: .value("Day", day.date, unit: .day), y: .value(metric.title, day.value))
+                        .foregroundStyle(tint.opacity(0.45))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    PointMark(x: .value("Day", day.date, unit: .day), y: .value(metric.title, day.value))
+                        .foregroundStyle(index == days.count - 1 ? tint : tint.opacity(0.5))
+                        .symbolSize(index == days.count - 1 ? 36 : 14)
                 } else {
                     if let low = day.low, let high = day.high, high > low {
                         AreaMark(x: .value("Day", day.date), yStart: .value("Low", low), yEnd: .value("High", high))
                             .foregroundStyle(tint.opacity(0.12))
-                            .interpolationMethod(.monotone)
                     }
                     LineMark(x: .value("Day", day.date), y: .value(metric.title, day.value))
                         .foregroundStyle(tint)
-                        .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
-                        .interpolationMethod(.monotone)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
                 }
             }
             if let selected, let day = days.min(by: { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }) {
@@ -244,7 +240,7 @@ struct HealthChart: View {
         .chartXSelection(value: $selected)
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: 7)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(AppTheme.mutedText)
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated)).foregroundStyle(AppTheme.quietText)
             }
         }
         .chartYAxis(.hidden)
@@ -262,7 +258,7 @@ struct HealthChart: View {
     }
 }
 
-/// A tile's two weeks: a quiet line, or small bars for daily totals.
+/// A tile's two weeks: a quiet line with its newest day as a dot (daily totals too — never bars).
 struct Sparkline: View {
     let points: [HealthDay]
     let tint: Color
@@ -271,15 +267,13 @@ struct Sparkline: View {
     var body: some View {
         Chart {
             ForEach(Array(points.enumerated()), id: \.offset) { index, point in
-                if bars {
-                    BarMark(x: .value("Day", point.date, unit: .day), y: .value("Value", point.value), width: .ratio(0.55))
-                        .foregroundStyle(tint.opacity(index == points.count - 1 ? 1 : 0.4))
-                        .cornerRadius(2)
-                } else {
-                    LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                LineMark(x: .value("Day", point.date, unit: .day), y: .value("Value", point.value))
+                    .foregroundStyle(bars ? tint.opacity(0.5) : tint)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                if index == points.count - 1 {
+                    PointMark(x: .value("Day", point.date, unit: .day), y: .value("Value", point.value))
                         .foregroundStyle(tint)
-                        .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                        .interpolationMethod(.monotone)
+                        .symbolSize(18)
                 }
             }
         }
@@ -310,10 +304,10 @@ struct HealthRecoveryWidget: View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.15), radius: 230) {
             VStack(alignment: .leading, spacing: 14) {
                 Text("This morning")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.75))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 Text((reading.recovery ?? .learning).word)
-                    .font(.system(size: 44, weight: .semibold))
+                    .font(.system(size: 44, weight: .light))
                     .tracking(-1.2)
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
@@ -329,7 +323,7 @@ struct HealthRecoveryWidget: View {
                 if readinessDays.contains(where: { $0.band != nil }) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("How you felt this week")
-                            .font(.caption.weight(.semibold))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(AppTheme.ink.opacity(0.7))
                         HStack(spacing: 6) {
                             ForEach(Array(readinessDays.enumerated()), id: \.offset) { _, day in
@@ -338,7 +332,7 @@ struct HealthRecoveryWidget: View {
                                         .fill(day.band.map(TwinTrends.readinessColor) ?? AppTheme.ink.opacity(0.15))
                                         .frame(height: 6)
                                     Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                                        .font(.caption2.weight(.semibold))
+                                        .font(.caption2.weight(.medium))
                                         .foregroundStyle(AppTheme.ink.opacity(0.7))
                                 }
                                 .frame(maxWidth: .infinity)
@@ -388,18 +382,21 @@ struct HealthSleepWidget: View {
                     }
                 }
                 Chart {
+                    // A line with its dots (owner: never bars): last night in full, nights at or above their own average
+                    // brighter than the rest.
                     ForEach(Array(nights.suffix(14).enumerated()), id: \.offset) { index, night in
-                        BarMark(x: .value("Night", night.morning, unit: .day), y: .value("Hours", night.asleepHours), width: .ratio(0.6))
-                            .foregroundStyle(index == min(nights.count, 14) - 1
-                                             ? AnyShapeStyle(LinearGradient(colors: [Color(rgb: 0x9CC3FF), AuraTone.body.mark],
-                                                                            startPoint: .top, endPoint: .bottom))
-                                             : AnyShapeStyle(AuraTone.body.mark.opacity(night.asleepHours >= ownAverage ? 0.7 : 0.38)))
-                            .cornerRadius(5)
+                        let last = index == min(nights.count, 14) - 1
+                        LineMark(x: .value("Night", night.morning, unit: .day), y: .value("Hours", night.asleepHours))
+                            .foregroundStyle(AuraTone.body.mark.opacity(0.45))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        PointMark(x: .value("Night", night.morning, unit: .day), y: .value("Hours", night.asleepHours))
+                            .foregroundStyle(last ? AuraTone.body.mark : AuraTone.body.mark.opacity(night.asleepHours >= ownAverage ? 0.7 : 0.38))
+                            .symbolSize(last ? 40 : 20)
                     }
                 }
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 7)) { _ in
-                        AxisValueLabel(format: .dateTime.weekday(.abbreviated)).foregroundStyle(AppTheme.mutedText)
+                        AxisValueLabel(format: .dateTime.weekday(.abbreviated)).foregroundStyle(AppTheme.quietText)
                     }
                 }
                 .chartYAxis(.hidden)
@@ -438,13 +435,19 @@ struct HealthSleepScheduleWidget: View {
                     FigureStat(SleepSchedule.clock(summary.wake), label: "Awake", size: 30)
                 }
                 Chart {
+                    // Each night a thin line from falling asleep to waking, a dot at each end (lines with dots, never bars).
                     ForEach(Array(nights.suffix(14).enumerated()), id: \.offset) { _, night in
-                        BarMark(xStart: .value("Asleep", minutes(night.fellAsleep, night.morning)),
-                                xEnd: .value("Awake", minutes(night.wokeUp, night.morning)),
-                                y: .value("Night", night.morning, unit: .day), height: .ratio(0.55))
-                            .foregroundStyle(LinearGradient(colors: [AuraTone.body.mark.opacity(0.45), Color(rgb: 0x9CC3FF)],
-                                                            startPoint: .leading, endPoint: .trailing))
-                            .cornerRadius(3)
+                        RuleMark(xStart: .value("Asleep", minutes(night.fellAsleep, night.morning)),
+                                 xEnd: .value("Awake", minutes(night.wokeUp, night.morning)),
+                                 y: .value("Night", night.morning, unit: .day))
+                            .foregroundStyle(AuraTone.body.mark.opacity(0.4))
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                        PointMark(x: .value("Asleep", minutes(night.fellAsleep, night.morning)), y: .value("Night", night.morning, unit: .day))
+                            .foregroundStyle(AuraTone.body.mark)
+                            .symbolSize(16)
+                        PointMark(x: .value("Awake", minutes(night.wokeUp, night.morning)), y: .value("Night", night.morning, unit: .day))
+                            .foregroundStyle(AuraTone.body.mark.opacity(0.6))
+                            .symbolSize(16)
                     }
                     RuleMark(x: .value("Average", summary.bedtime))
                         .foregroundStyle(AppTheme.ink.opacity(0.3))
@@ -455,7 +458,7 @@ struct HealthSleepScheduleWidget: View {
                         AxisValueLabel {
                             Text(SleepSchedule.clock(value.as(Double.self) ?? 0))
                         }
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                     }
                 }
                 .chartYAxis(.hidden)
@@ -484,10 +487,11 @@ struct SleepStagesBar: View {
     }
 
     private var parts: [Part] {
-        [Part(label: "Deep", minutes: stages.deep, color: Color(rgb: 0x3D6BFF)),
+        // V9: one hue in steps (the body's violet), not the old V8 blues.
+        [Part(label: "Deep", minutes: stages.deep, color: AuraTone.body.mark),
          Part(label: "Core", minutes: stages.core, color: AuraTone.body.mark.opacity(0.55)),
-         Part(label: "REM", minutes: stages.rem, color: Color(rgb: 0x9CC3FF)),
-         Part(label: "Awake", minutes: stages.awake, color: AppTheme.ink.opacity(0.28))]
+         Part(label: "REM", minutes: stages.rem, color: AuraTone.body.mark.opacity(0.3)),
+         Part(label: "Awake", minutes: stages.awake, color: AppTheme.ink.opacity(0.2))]
     }
 
     var body: some View {
@@ -511,11 +515,11 @@ struct SleepStagesBar: View {
                         HStack(spacing: 6) {
                             Circle().fill(part.color).frame(width: 7, height: 7)
                             Text(part.label)
-                                .font(.caption.weight(.semibold))
+                                .font(.caption.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
                         Text(SleepMath.label(part.minutes / 60))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .font(.subheadline.weight(.light).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -550,8 +554,8 @@ struct HealthWorkoutsWidget: View {
         AuraCard(.training, focus: UnitPoint(x: 0.15, y: 0.1), radius: 200, padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Workout minutes, last 7 days")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink.opacity(0.8))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
                 BigFigure("\(weekMinutes)", unit: "min", size: 52)
                 VStack(spacing: 0) {
                     ForEach(Array(recent.prefix(6).enumerated()), id: \.element.id) { index, workout in
@@ -572,7 +576,7 @@ struct HealthWorkoutsWidget: View {
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(workout.activity)
-                    .font(.body.weight(.semibold))
+                    .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
                     .lineLimit(1)
                 Text(details.joined(separator: " · "))
@@ -584,17 +588,21 @@ struct HealthWorkoutsWidget: View {
             Spacer(minLength: 8)
             if workout.hasRoute {
                 Button { openRoute(workout) } label: {
-                    Image(systemName: "map.fill")
-                        .font(.footnote.weight(.semibold))
+                    // V9: a round glass button, thin glyph, in a 44 pt target.
+                    Image(systemName: "map")
+                        .font(.system(size: 14, weight: .regular))
                         .foregroundStyle(AppTheme.ink)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.ink.opacity(0.16), in: Circle())
+                        .frame(width: 36, height: 36)
+                        .background(AppTheme.glass, in: Circle())
+                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Route of the \(workout.activity.lowercased())")
             }
             Text(Self.effortWord(effort))
-                .font(.caption.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(effort >= 7 ? AppTheme.onAccent : AppTheme.ink)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -644,9 +652,7 @@ struct HealthRouteSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                         .transition(.opacity)
                     } else if points != nil {
-                        Text("No route could be read for this workout.")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
+                        EmptyNote(systemImage: "map", title: "No route could be read for this workout.")
                     } else {
                         ProgressView().tint(AppTheme.ink)
                     }
@@ -655,7 +661,7 @@ struct HealthRouteSheet: View {
                 .animation(.easeOut(duration: 0.3), value: points?.count)
                 Text("Recorded by \(workout.source). Your route stays on your phone.")
                     .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedText)
+                    .foregroundStyle(AppTheme.quietText)
             }
             .padding(20)
             .appScreen()
@@ -696,7 +702,7 @@ struct HealthMetricDetail: View {
                             .frame(height: 180)
                     }
                     Text(summary.line())
-                        .font(.title3.weight(.semibold))
+                        .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -714,7 +720,7 @@ struct HealthMetricDetail: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("What it is").font(.headline).foregroundStyle(AppTheme.ink)
+                        Text("What it is").font(.headline.weight(.medium)).foregroundStyle(AppTheme.ink)
                         Text(metric.meaning)
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -724,7 +730,7 @@ struct HealthMetricDetail: View {
                     Text(([series.latestSource.map { "Recorded by \($0)" }, HealthTime.updated(summary.currentDate)].compactMap { $0 }
                            + ["From Apple Health, compared only with your own usual, never a diagnosis."]).joined(separator: " · "))
                         .font(.footnote)
-                        .foregroundStyle(AppTheme.mutedText)
+                        .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
@@ -738,15 +744,15 @@ struct HealthMetricDetail: View {
     private func stat(_ label: String, _ value: Double, signed: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text((signed && metric.format(value) != metric.format(0) && value > 0 ? "+" : "") + metric.format(value))
                     .font(.title2.weight(.light).monospacedDigit())
                     .foregroundStyle(AppTheme.ink)
                 Text(metric.unit())
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.mutedText)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.secondaryText)
             }
         }
         .padding(14)
