@@ -202,6 +202,7 @@ struct ExerciseProgressDetailView: View {
                             .interpolationMethod(.catmullRom)
                     }
                     .frame(height: 200)
+                    .drawIn()
                 }
                 .cardStyle()
 

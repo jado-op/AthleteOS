@@ -125,6 +125,7 @@ struct PerformanceDetailSheet: View {
                             }
                         }
                         .frame(height: 180)
+                        .drawIn()
                     }
                     VStack(spacing: 0) {
                         ForEach(Array(record.history.reversed().enumerated()), id: \.offset) { _, point in

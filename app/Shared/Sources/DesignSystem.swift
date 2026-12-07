@@ -963,16 +963,24 @@ public struct QuestionPage<Content: View>: View {
         self.content = content()
     }
 
+    /// Set by a flow that holds its bar and button still (`questionFlowHost`): this page then only keeps their room
+    /// and hands what they say to the host, so only the question moves between steps.
+    @Environment(\.questionFlowPage) private var hostedPage
+
     public var body: some View {
         VStack(spacing: 0) {
-            SheetTopBar(leading: onBack == nil ? .close : .back, progress: progress, progressTint: tone?.mark,
-                        onLeading: { (onBack ?? onClose)() })
+            if hostedPage != nil {
+                bar.hidden()
+            } else {
+                bar
+            }
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     if !question.isEmpty || hint != nil {
                         QuestionTitle(question, hint: hint)
                     }
-                    content
+                    // A flow opened from inside this page has its own bar.
+                    content.environment(\.questionFlowPage, nil)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Layout.page)
@@ -980,15 +988,109 @@ public struct QuestionPage<Content: View>: View {
                 .padding(.bottom, Space.xl)
             }
             if let buttonTitle {
-                Button(buttonTitle, action: onButton)
-                    .buttonStyle(.primary)
-                    .disabled(!buttonEnabled)
-                    .padding(.horizontal, Layout.page)
-                    .padding(.bottom, Layout.actionBottom)
+                if hostedPage != nil {
+                    QuestionFlowButton(title: buttonTitle, enabled: buttonEnabled, action: onButton).hidden()
+                } else {
+                    QuestionFlowButton(title: buttonTitle, enabled: buttonEnabled, action: onButton)
+                }
             }
         }
         // Unslop (2026-12-01): no wash behind the question; the flow's colour lives in its progress bar.
         .appScreen()
+        .preference(key: QuestionFlowChromeKey.self, value: hostedPage.map { [chrome(page: $0)] } ?? [])
+    }
+
+    private var bar: some View {
+        SheetTopBar(leading: onBack == nil ? .close : .back, progress: progress, progressTint: tone?.mark,
+                    onLeading: { (onBack ?? onClose)() })
+    }
+
+    private func chrome(page: AnyHashable) -> QuestionFlowChrome {
+        QuestionFlowChrome(page: page, progress: progress, tint: tone?.mark, isBack: onBack != nil,
+                           onLeading: { (onBack ?? onClose)() },
+                           buttonTitle: buttonTitle, buttonEnabled: buttonEnabled, onButton: onButton)
+    }
+}
+
+/// A question flow's one full-width action, at the foot of the page.
+struct QuestionFlowButton: View {
+    let title: String
+    let enabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(title, action: action)
+            .buttonStyle(.primary)
+            .disabled(!enabled)
+            .padding(.horizontal, Layout.page)
+            .padding(.bottom, Layout.actionBottom)
+    }
+}
+
+// MARK: - Question flows: the question moves, the bar stays (motion research, plan 3)
+
+/// What one page of a hosted flow puts in the fixed bar and button.
+struct QuestionFlowChrome {
+    let page: AnyHashable
+    let progress: Double
+    let tint: Color?
+    let isBack: Bool
+    let onLeading: () -> Void
+    let buttonTitle: String?
+    let buttonEnabled: Bool
+    let onButton: () -> Void
+}
+
+struct QuestionFlowChromeKey: PreferenceKey {
+    static var defaultValue: [QuestionFlowChrome] { [] }
+    static func reduce(value: inout [QuestionFlowChrome], nextValue: () -> [QuestionFlowChrome]) {
+        value += nextValue()
+    }
+}
+
+private struct QuestionFlowPageKey: EnvironmentKey {
+    static var defaultValue: AnyHashable? { nil }
+}
+
+extension EnvironmentValues {
+    var questionFlowPage: AnyHashable? {
+        get { self[QuestionFlowPageKey.self] }
+        set { self[QuestionFlowPageKey.self] = newValue }
+    }
+}
+
+/// The still bar and button over a flow's pages. While one page slides in and the last fades out, both report;
+/// the bar follows the current step, so its progress grows and its back button already acts for the new page.
+/// A step that isn't a QuestionPage reports nothing and draws its own top.
+private struct QuestionFlowChromeView: View {
+    let pages: [QuestionFlowChrome]
+    let current: AnyHashable
+
+    var body: some View {
+        if let chrome = pages.last(where: { $0.page == current }) {
+            VStack(spacing: 0) {
+                SheetTopBar(leading: chrome.isBack ? .back : .close, progress: chrome.progress, progressTint: chrome.tint,
+                            onLeading: chrome.onLeading)
+                Spacer(minLength: 0)
+                if let title = chrome.buttonTitle {
+                    QuestionFlowButton(title: title, enabled: chrome.buttonEnabled, action: chrome.onButton)
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    /// On the flow's container: draws the bar and button of the current step's page, still, above the pages.
+    func questionFlowHost<ID: Hashable>(_ current: ID) -> some View {
+        overlayPreferenceValue(QuestionFlowChromeKey.self) { pages in
+            QuestionFlowChromeView(pages: pages, current: AnyHashable(current))
+        }
+    }
+
+    /// On one step's page (inside its `.id`): tells its QuestionPage it is hosted, and which step it is.
+    func questionFlowPage<ID: Hashable>(_ id: ID) -> some View {
+        environment(\.questionFlowPage, AnyHashable(id))
     }
 }
 

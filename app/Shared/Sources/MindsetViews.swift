@@ -231,9 +231,12 @@ struct ReflectionSheet: View {
     var body: some View {
         ZStack {
             page
+                .questionFlowPage(step)
                 .id(step)
                 .transition(.asymmetric(insertion: .moving(.move(edge: .trailing).combined(with: .opacity)), removal: .opacity))
         }
+        // Only the question moves between steps; the bar and the button stay where they are.
+        .questionFlowHost(step)
         .sensoryFeedback(trigger: step == .done) { _, isDone in isDone ? (painAreas.isEmpty ? Haptics.done : Haptics.attention) : nil }
     }
 

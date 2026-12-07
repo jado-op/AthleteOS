@@ -169,9 +169,12 @@ struct CheckInSheet: View {
     var body: some View {
         ZStack {
             page
+                .questionFlowPage(step)
                 .id(step)
                 .transition(.asymmetric(insertion: .moving(.move(edge: forward ? .trailing : .leading).combined(with: .opacity)), removal: .opacity))
         }
+        // Only the question moves between steps; the bar and the button stay where they are.
+        .questionFlowHost(step)
         .sensoryFeedback(trigger: saveCount) { _, _ in hasPain == true ? Haptics.attention : Haptics.done }
         .task {
             canConnectHealth = await HealthKitManager.shared.needsAuthorization()

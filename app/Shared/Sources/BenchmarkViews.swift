@@ -120,6 +120,7 @@ struct BenchmarksView: View {
                         .foregroundStyle(AppTheme.quietText)
                 } }
                 .frame(height: 180)
+                .drawIn()
                 Text("Change since your first test. Up is better for every test.")
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -282,6 +283,7 @@ struct BenchmarkHistoryView: View {
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
                         .frame(height: 200)
+                        .drawIn()
                         .cardStyle()
                     }
                     goalCard

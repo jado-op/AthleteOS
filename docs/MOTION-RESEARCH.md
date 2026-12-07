@@ -83,5 +83,9 @@ action to take).
   (`zoomSource` / `zoomDestination`, generic over the id).
 - Plan 5: `drawIn()` on the twin reading chart, the twin week's number charts and Health's detail line — drawn once,
   left to right, 0.7 s.
-- Plan 3 already holds in the morning check-in (shared axis); the other flows still cross-fade — next, with the bar
-  held still while only the question moves.
+- Plan 5 (more): the exercise progress, performance, benchmark and test-detail line charts draw in the same way.
+- Plan 3: in the morning check-in and the evening reflection only the question moves; the bar and the button stay
+  still (`questionFlowHost` / `questionFlowPage`: each page keeps their room and hands what they say to the host, which
+  draws the current step's; the progress bar grows with the step). Other one-page flows keep their own bar.
+- Plan 6 already holds: a saved set's segment fills (0.4 s), the set ring steps, the values roll (`numericText`) and a
+  new best gives the done haptic between sets.
