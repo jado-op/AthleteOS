@@ -28,8 +28,8 @@ struct AnswerTile: View {
             .font(.body.weight(.medium))
             .foregroundStyle(textColor)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 14)
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.s)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(fill, in: shape)
             .overlay(shape.strokeBorder(border, lineWidth: edgeWidth))
@@ -127,33 +127,42 @@ struct CampusView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                // Rhythm: the switcher → the title block 24, the title block → the first section 24, sections 32 apart.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     if let prelude { prelude }
                     header
-                    if let asks { asks }
-                    continueRow
-                    if !dueForReview.isEmpty { reviewCard }
-                    dailyAllowance
-                    if embedded {
-                        // The Academy page (redesign 2026-11-28): sport, reading, then the areas as a grid.
-                        sportSection
-                        if let middle { middle }
-                        areaGrid
-                    } else {
-                        VStack(alignment: .leading, spacing: 4) {
-                            SpaceSection(1, "Areas")
-                            ForEach(Array(campusTopics.enumerated()), id: \.element.id) { index, topic in
-                                NavigationLink(value: topic) { areaRow(topic, index: index) }
-                                    .buttonStyle(.plain)
-                            }
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        if let asks { asks }
+                        // The next lesson, the review and the allowance belong together: 12 apart.
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            continueRow
+                            if !dueForReview.isEmpty { reviewCard }
+                            dailyAllowance
                         }
-                        sportSection
+                        if embedded {
+                            // The Academy page (redesign 2026-11-28): sport, reading, then the areas as a grid.
+                            sportSection
+                            if let middle { middle }
+                            areaGrid
+                        } else {
+                            VStack(alignment: .leading, spacing: Space.s) {
+                                SpaceSection(1, "Areas")
+                                VStack(alignment: .leading, spacing: 0) {
+                                    ForEach(Array(campusTopics.enumerated()), id: \.element.id) { index, topic in
+                                        NavigationLink(value: topic) { areaRow(topic, index: index) }
+                                            .buttonStyle(.plain)
+                                    }
+                                }
+                            }
+                            sportSection
+                        }
+                        if let extra { extra }
                     }
-                    if let extra { extra }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
             .appScreen(.hero)
@@ -225,45 +234,48 @@ struct CampusView: View {
             // The Academy's Campus: one sentence says what it is and how far you are.
             Headline([.strong("Learn what makes you better."),
                       .soft(" \(learned.count) of \(totalLessons) lessons learned.")], size: 30)
-                .padding(.top, 12)
         } else {
             // V8: the count in one sentence; the next lesson is the card below.
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Short lessons")
-                    .font(.subheadline.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityAddTraits(.isHeader)
                 Headline([.strong("\(learned.count) of \(totalLessons)"), .soft(" learned. A few minutes each.")], size: 30)
             }
-            .padding(.top, 8)
-            .padding(.trailing, 44) // the sheet's close button
+            .padding(.top, Space.xs)
+            .padding(.trailing, Layout.barButton) // the sheet's close button
         }
     }
 
     /// The sport guide and the athlete's position lesson.
     private var sportSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let hasGuide = SportGuideCard.hasGuide(athlete)
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionLabel("Your sport")
-            SportGuideCard(athlete: athlete) { showingGuide = true }
-            if let lesson = positionLesson {
-                Button { playing = lesson } label: {
-                    ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.secondaryText, title: "Know your position",
-                            detail: "\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)")
+            // One list card: the guide and the position share one glyph column and one text edge.
+            if hasGuide || positionLesson != nil {
+                CampusListCard {
+                    SportGuideCard(athlete: athlete) { showingGuide = true }
+                    if let lesson = positionLesson {
+                        if hasGuide { CampusRowDivider() }
+                        Button { playing = lesson } label: {
+                            ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.secondaryText, title: "Know your position",
+                                    detail: "\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)")
+                        }
+                        .buttonStyle(.pressable)
+                    }
                 }
-                .buttonStyle(.pressable)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .glassSurface(cornerRadius: 20)
             }
         }
     }
 
     /// The nine areas as a two-column grid: icon, name, how far.
     private var areaGrid: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionLabel("Lessons by area")
             // Not lazy: a dozen tiles, every one there for VoiceOver and UI tests.
-            Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+            Grid(horizontalSpacing: Space.s, verticalSpacing: Space.s) {
                 ForEach(Array(stride(from: 0, to: campusTopics.count, by: 2)), id: \.self) { start in
                     GridRow {
                         ForEach(campusTopics[start..<min(start + 2, campusTopics.count)]) { topic in
@@ -279,12 +291,12 @@ struct CampusView: View {
 
     private func areaTile(_ topic: CampusTopic) -> some View {
         let done = topic.lessons.filter { learned.contains($0.id) }.count
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: Space.xxs) {
             Image(systemName: topic.systemImage)
-                .scaledFont(size: 18, weight: .regular, relativeTo: .body)
+                .scaledFont(size: 19, weight: .regular, relativeTo: .body)
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
-            Spacer(minLength: 0)
+            Spacer(minLength: Space.s)
             Text(topic.title)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
@@ -295,11 +307,12 @@ struct CampusView: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(Layout.tile)
+        // Every tile of a row as tall as the tallest (a two-line title next to a one-line one).
+        .frame(maxWidth: .infinity, minHeight: 112, maxHeight: .infinity, alignment: .topLeading)
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+        .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -329,9 +342,9 @@ struct CampusView: View {
         if let next {
             Button { start(next.lesson) } label: {
                 // V8: the one place to look — the next lesson on the mind card.
-                AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.4), radius: 200, padding: 20) {
-                    HStack(spacing: 14) {
-                        VStack(alignment: .leading, spacing: 6) {
+                AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.4), radius: 200) {
+                    HStack(spacing: Space.m) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
                             Text(learned.isEmpty ? "Start here" : "Continue")
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -368,13 +381,13 @@ struct CampusView: View {
         let done = topic.lessons.filter { learned.contains($0.id) }.count
         // V9: row icons are one quiet colour; the area's colour stays for its data (the lesson dots).
         let color = AppTheme.secondaryText
-        return HStack(spacing: 14) {
+        return HStack(spacing: Space.s) {
             Image(systemName: topic.systemImage)
-                .font(.system(size: 17, weight: .regular))
+                .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
-                .frame(width: 40, height: 40)
+                .frame(width: 28)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(topic.title)
                     .font(.body.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
@@ -383,13 +396,14 @@ struct CampusView: View {
                     .font(.telemetry(13))
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            Spacer(minLength: 4)
+            Spacer(minLength: Space.xs)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Space.xs)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
     }
 
@@ -429,11 +443,11 @@ struct CampusView: View {
             let steps = CampusReview.questions(for: ids).map { CampusStep.question($0) }
             if !steps.isEmpty { reviewing = ReviewSession(lessonIDs: ids, steps: steps) }
         } label: {
-            ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Review · 2 min",
-                    detail: "\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh")
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .glassSurface(cornerRadius: 20)
+            // The same row card as the sport guide and the long reads.
+            CampusListCard {
+                ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Review · 2 min",
+                        detail: "\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh")
+            }
         }
         .buttonStyle(.pressable)
     }
@@ -457,28 +471,29 @@ struct LearningAreaView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: Space.xl) {
                 ScreenTitle(topic.title, subtitle: topic.subtitle)
-                ForEach(byLevel, id: \.level) { group in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(group.level.title)
-                            .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
-                            .foregroundStyle(AppTheme.ink)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(group.level.subtitle)
-                            .font(.footnote)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .padding(.bottom, 6)
-                        ForEach(group.lessons, id: \.id) { lesson in row(lesson) }
+                VStack(alignment: .leading, spacing: Layout.section) {
+                    ForEach(byLevel, id: \.level) { group in
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            // The level is the section: its title, a quiet line, then its lessons.
+                            SectionHeader(group.level.title, subtitle: group.level.subtitle)
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(group.lessons, id: \.id) { lesson in row(lesson) }
+                            }
+                        }
                     }
+                    Text(CampusLibrary.reviewNote)
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.xs) // a footer: 40 above
                 }
-                Text(CampusLibrary.reviewNote)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
         }
         .appScreen()
     }
@@ -486,12 +501,13 @@ struct LearningAreaView: View {
     private func row(_ lesson: CampusLesson) -> some View {
         let done = learned.contains(lesson.id)
         return Button { onPlay(lesson) } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: Space.s) {
                 Circle()
                     .fill(done ? color : AppTheme.ink.opacity(0.15))
                     .frame(width: 10, height: 10)
+                    .frame(width: 28) // the list's glyph column
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(lesson.title)
                         .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
@@ -500,13 +516,14 @@ struct LearningAreaView: View {
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                Spacer(minLength: 4)
+                Spacer(minLength: Space.xs)
                 Image(systemName: done ? "arrow.counterclockwise" : "play.fill")
-                    .font(.footnote)
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(done ? AppTheme.secondaryText : AppTheme.ink)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 52)
+            .padding(.vertical, Space.xs)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -563,8 +580,9 @@ struct CampusLessonPlayer: View {
                     Group {
                         if let step { stepView(step) }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 20)
+                    .padding(.horizontal, Layout.page)
+                    .padding(.top, Layout.titleTop)
+                    .padding(.bottom, Space.xl)
                 }
                 .scrollIndicators(.hidden)
                 footer
@@ -588,48 +606,15 @@ struct CampusLessonPlayer: View {
     }
 
     private var header: some View {
-        HStack(spacing: 14) {
-            Button { confirmQuit = true } label: {
-                // The app's ✕: a 36 pt glass circle in a 44 pt target.
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 36, height: 36)
-                    .background(AppTheme.glass, in: Circle())
-                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Quit lesson")
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(AppTheme.fill)
-                    Capsule().fill(AppTheme.accent)
-                        .frame(width: max(6, geo.size.width * Double(completed) / Double(max(1, total))))
-                        .animation(.easeOut(duration: 0.3), value: completed)
-                }
-            }
-            .frame(height: 6)
-            .accessibilityElement()
-            .accessibilityLabel("Step \(min(completed + 1, total)) of \(total)")
+        // The app's flow bar: ✕ (asks before quitting), the lesson's progress, 🔊 to listen.
+        SheetTopBar(leading: .close, progress: Double(completed) / Double(max(1, total)), leadingLabel: "Quit lesson", onLeading: { confirmQuit = true }) {
             if customSteps == nil {
-                Button { speaker.toggle(lesson) } label: {
-                    Image(systemName: speaker.isSpeaking ? "stop.fill" : "speaker.wave.2")
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(width: 36, height: 36)
-                        .background(speaker.isSpeaking ? AppTheme.selectedPlate : AppTheme.glass, in: Circle())
-                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+                CircleIconButton(systemImage: speaker.isSpeaking ? "stop.fill" : "speaker.wave.2",
+                                 accessibilityLabel: speaker.isSpeaking ? "Stop reading" : "Listen to this lesson") {
+                    speaker.toggle(lesson)
                 }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(speaker.isSpeaking ? "Stop reading" : "Listen to this lesson")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
     }
 
     @ViewBuilder
@@ -652,7 +637,9 @@ struct CampusLessonPlayer: View {
         switch phase {
         case .answering:
             footerButton
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.s)
+                .padding(.bottom, Layout.actionBottom)
         case .correct:
             FeedbackPanel(correct: true, title: "Correct", detail: nil) { advance() }
         case .wrong:
@@ -739,10 +726,10 @@ private struct TeachCard: View {
     var body: some View {
         let forYou = section.heading == CampusLesson.meansForYouHeading
         let example = section.heading == CampusLesson.exampleHeading
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.m) {
             Text(lessonTitle)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AuraTone.mind.mark)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
             if forYou || example {
                 Label(section.heading, systemImage: forYou ? "person.fill.checkmark" : "figure.run")
                     .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
@@ -759,12 +746,12 @@ private struct TeachCard: View {
                 .lineSpacing(6)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(forYou || example ? 20 : 0)
+                .padding(forYou || example ? Layout.card : 0)
                 .environment(\.colorScheme, forYou || example ? .dark : .light)
                 .background {
                     if forYou || example {
                         AuraBackground(.mind, focus: UnitPoint(x: 0.1, y: 0), radius: 260)
-                            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                     }
                 }
         }
@@ -791,21 +778,26 @@ private struct QuestionView: View {
     let onMatched: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             switch question {
             case .choice(let prompt, let options, let answer, _):
-                title("Choose the right answer")
-                Text(prompt).font(.title2).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
+                // The eyebrow over the question, as in every one-question flow.
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    title("Choose the right answer")
+                    QuestionTitle(prompt)
+                }
                 let order = stableOrder(options.count, seed: prompt)
-                VStack(spacing: 12) {
+                VStack(spacing: Space.s) {
                     ForEach(order, id: \.self) { i in
                         tile(options[i], index: i, answer: answer)
                     }
                 }
             case .trueFalse(let statement, let answer, _):
-                title("True or false?")
-                Text(statement).font(.title2).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    title("True or false?")
+                    QuestionTitle(statement)
+                }
+                HStack(spacing: Space.s) {
                     tile("True", index: 0, answer: answer ? 0 : 1)
                     tile("False", index: 1, answer: answer ? 0 : 1)
                 }
@@ -824,7 +816,7 @@ private struct QuestionView: View {
                     .buttonStyle(.plain)
                 }
             case .match(let prompt, let pairs):
-                title(prompt)
+                QuestionTitle(prompt)
                 matchGrid(pairs)
             }
         }
@@ -833,7 +825,7 @@ private struct QuestionView: View {
 
     private func title(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline.weight(.medium))
+            .font(.footnote.weight(.medium))
             .foregroundStyle(AppTheme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -859,20 +851,20 @@ private struct QuestionView: View {
             .foregroundStyle(AppTheme.ink)
             .lineSpacing(10)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(18)
+            .padding(Layout.card)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(cornerRadius: 20)
+            .glassSurface(cornerRadius: Radius.card)
     }
 
     private func matchGrid(_ pairs: [[String]]) -> some View {
         let rightOrder = stableOrder(pairs.count, seed: pairs.map { $0.first ?? "" }.joined())
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 12) {
+        return HStack(alignment: .top, spacing: Space.s) {
+            VStack(spacing: Space.s) {
                 ForEach(0..<pairs.count, id: \.self) { i in
                     matchTile(pairs[i].first ?? "", pair: i, isLeft: true)
                 }
             }
-            VStack(spacing: 12) {
+            VStack(spacing: Space.s) {
                 ForEach(rightOrder, id: \.self) { i in
                     matchTile(pairs[i].last ?? "", pair: i, isLeft: false)
                 }
@@ -912,13 +904,13 @@ private struct WrapRow<Content: View>: View {
     let content: (String) -> Content
 
     var body: some View {
-        WrapLayout(spacing: 10) {
+        WrapLayout(spacing: Space.xs) {
             ForEach(items, id: \.self) { content($0) }
         }
     }
 }
 
-struct WrapLayout: Layout {
+struct WrapLayout: SwiftUI.Layout {
     var spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -953,8 +945,8 @@ private struct FeedbackPanel: View {
     let onContinue: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            HStack(spacing: Space.xs) {
                 Image(systemName: correct ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
                     .scaledFont(size: 22, weight: .regular, relativeTo: .title2)
                     .foregroundStyle(correct ? AppTheme.green : AppTheme.coral)
@@ -972,7 +964,10 @@ private struct FeedbackPanel: View {
             Button(correct ? "Continue" : "Got it", action: onContinue)
                 .buttonStyle(.primary)
         }
-        .padding(20)
+        // The button lands where "Check" was: the page margin, the flow's bottom gap.
+        .padding(.horizontal, Layout.page)
+        .padding(.top, Layout.card)
+        .padding(.bottom, Layout.actionBottom)
         .frame(maxWidth: .infinity, alignment: .leading)
         .environment(\.colorScheme, correct ? .dark : .light)
         // V8: the answer's own colour — green when right, the calm plate when not.
@@ -989,13 +984,13 @@ private struct CampusComplete: View {
     @State private var appeared = false
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: Space.xl) {
             Spacer()
             // V8: one magenta card, the sentence big, two light numbers.
             AuraCard(.mind, focus: UnitPoint(x: 0.25, y: 0.75), radius: 240) {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Lesson complete. "), .soft("One more thing you know.")], size: 32)
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Space.s) {
                         FigureStat("\(accuracy)", unit: "%", label: "Right first time", size: 44)
                         FigureStat(String(format: "%d:%02d", seconds / 60, seconds % 60), label: "Time", size: 44)
                     }
@@ -1009,8 +1004,37 @@ private struct CampusComplete: View {
             Button("Continue", action: onContinue)
                 .buttonStyle(.primary)
         }
-        .padding(24)
+        .padding(.horizontal, Layout.page)
+        .padding(.top, Space.xl)
+        .padding(.bottom, Layout.actionBottom)
         .onAppear { appeared = true }
         .sensoryFeedback(Haptics.done, trigger: appeared)
+    }
+}
+
+// MARK: - Campus list cards
+
+/// A list card on the Campus page (the review, the sport guide and position, the long reads): one glass card,
+/// its rows 16 in from the edge, a hairline between rows from the text's edge.
+struct CampusListCard<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content() }
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.xs)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassSurface(cornerRadius: Radius.card)
+    }
+}
+
+/// The hairline between two rows of a `CampusListCard`: it starts at the text, never under the glyph
+/// (`ListRow`'s 28 pt glyph column + its 14 pt gap).
+struct CampusRowDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(AppTheme.hairline)
+            .frame(height: 1)
+            .padding(.leading, 28 + Space.m)
     }
 }

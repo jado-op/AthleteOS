@@ -27,8 +27,8 @@ struct BriefingReaderView: View {
                     }
                     ending
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 40)
+                .padding(.horizontal, Layout.page)
+                .padding(.bottom, Space.xxxl)
                 // A comfortable measure for the reading serif: about 65–70 characters a line on a wide screen.
                 .frame(maxWidth: 600, alignment: .leading)
                 .frame(maxWidth: .infinity)
@@ -39,30 +39,14 @@ struct BriefingReaderView: View {
     }
 
     private var topBar: some View {
-        HStack {
-            Button { dismiss() } label: {
-                // The same 36 pt glass circle as every other ✕ in the app, in a 44 pt target.
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 36, height: 36)
-                    .background(AppTheme.glass, in: Circle())
-                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Close")
-            Spacer()
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 6)
+        // The app's popup bar: the same ✕ in the same place as every other sheet.
+        SheetTopBar(leading: .close, onLeading: { dismiss() })
     }
 
     /// V8: the title on the mind (magenta) card — the one place the eye lands
     /// before the reading starts; the dek and the "why" stay in the reading serif.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Space.m) {
             heroCard
             Text(words(briefing.dek))
                 .font(.reading(20))
@@ -74,14 +58,14 @@ struct BriefingReaderView: View {
                 .font(.footnote)
                 .foregroundStyle(AppTheme.quietText)
         }
-        .padding(.top, 14)
+        .padding(.top, Layout.titleTop)
     }
 
     private var heroCard: some View {
         AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.18), radius: 240) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("Briefing · \(briefing.topic.title)")
-                    .font(.subheadline.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 Text(words(briefing.title))
                     .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
@@ -98,7 +82,7 @@ struct BriefingReaderView: View {
     }
 
     private func whyBlock(_ insight: TwinInsight) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             Text("Why AthleteOS Coach gave you this")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
@@ -108,13 +92,13 @@ struct BriefingReaderView: View {
                 .foregroundStyle(AppTheme.ink.opacity(0.78))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.leading, 14)
+        .padding(.leading, Space.m)
         .overlay(alignment: .leading) { Rectangle().fill(AuraTone.mind.mark).frame(width: 2) }
     }
 
     private func chapterView(_ index: Int, _ chapter: BriefingChapter) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Chapter \(index + 1)")
                     .font(.footnote.weight(.medium).monospacedDigit())
                     .foregroundStyle(AppTheme.quietText)
@@ -129,7 +113,7 @@ struct BriefingReaderView: View {
                 blockView(block)
             }
         }
-        .padding(.top, 48)
+        .padding(.top, Space.xxxl)
     }
 
     @ViewBuilder
@@ -146,7 +130,7 @@ struct BriefingReaderView: View {
             Text(words(resolved.text))
                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
-                .padding(.top, 10)
+                .padding(.top, Space.xs)
                 .fixedSize(horizontal: false, vertical: true)
         case .quote:
             Text(words(resolved.text))
@@ -154,14 +138,14 @@ struct BriefingReaderView: View {
                 .tracking(-0.4)
                 .lineSpacing(5)
                 .foregroundStyle(AppTheme.ink)
-                .padding(.vertical, 14)
-                .padding(.leading, 16)
+                .padding(.vertical, Space.s)
+                .padding(.leading, Space.m)
                 .overlay(alignment: .leading) { Rectangle().fill(briefing.topic.color).frame(width: 2) }
                 .fixedSize(horizontal: false, vertical: true)
         case .example:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Example")
-                    .font(.caption.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(briefing.topic.color)
                 Text(words(resolved.title))
                     .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
@@ -173,33 +157,33 @@ struct BriefingReaderView: View {
                     .foregroundStyle(AppTheme.ink.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(18)
+            .padding(Layout.card)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(cornerRadius: 22)
+            .glassSurface(cornerRadius: Radius.card)
         case .yourData:
             if let evidence = insight?.evidence {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("Your data")
-                        .font(.caption.weight(.medium))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AuraTone.mind.mark)
                     TwinEvidenceChart(evidence: evidence).frame(height: 110)
                 }
-                .padding(18)
+                .padding(Layout.card)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .glassSurface(cornerRadius: 22)
+                .glassSurface(cornerRadius: Radius.card)
             }
         case .protocol:
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text(words(block.title ?? "Your week"))
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 ForEach(Array((block.steps ?? []).enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .top, spacing: Space.s) {
                         // A quiet numbered disc (colour stays for data; the topic lights the card's edge).
                         Text("\(index + 1)")
                             .font(.subheadline.weight(.medium).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
-                            .frame(width: 26, height: 26)
+                            .frame(width: 28, height: 28) // the glyph column
                             .background(AppTheme.fill, in: Circle())
                             .accessibilityLabel("Step \(index + 1)")
                         Text(words(step))
@@ -210,16 +194,16 @@ struct BriefingReaderView: View {
                     }
                 }
             }
-            .padding(20)
+            .padding(Layout.card)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(cornerRadius: 22, tint: briefing.topic.color)
+            .glassSurface(cornerRadius: Radius.card, tint: briefing.topic.color)
         }
     }
 
     private var ending: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             if !briefing.sources.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text("Sources")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
@@ -247,7 +231,7 @@ struct BriefingReaderView: View {
             }
             .buttonStyle(.primary)
         }
-        .padding(.top, 48)
+        .padding(.top, Space.xxxl)
     }
 }
 
@@ -272,7 +256,7 @@ extension BriefingReaderView {
         let lessons = campusTopics.first { $0.id == Self.campusArea(for: briefing.topic) }?
             .lessons.filter { !learned.contains($0.id) }.prefix(2) ?? []
         if !lessons.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Short follow-ups")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)

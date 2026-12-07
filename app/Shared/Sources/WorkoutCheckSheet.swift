@@ -127,7 +127,6 @@ struct WorkoutCheckSheet: View {
             Button { confirmingRemove = true } label: { Label("Not training", systemImage: "xmark.circle") }
                 .buttonStyle(.secondary)
         }
-        .padding(.top, 6)
     }
 
     private var progress: Double {
@@ -172,7 +171,7 @@ struct WorkoutCheckSheet: View {
                          hint: "Then it counts as your \(words.practice), not as an extra workout.",
                          buttonTitle: nil, onClose: later, tone: .training) {
                 workoutCard
-                VStack(spacing: 8) {
+                VStack(spacing: Space.s) {
                     if words.hasKinds {
                         ForEach(words.kinds, id: \.name) { kind in
                             Button { answerPractice(kind.name) } label: {
@@ -202,7 +201,7 @@ struct WorkoutCheckSheet: View {
                          hint: "Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail.",
                          buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
                 if isFirst { workoutCard }
-                VStack(spacing: 8) {
+                VStack(spacing: Space.s) {
                     ForEach(Self.whatChoices, id: \.activity) { choice in
                         Button { pick(choice.activity) } label: {
                             OptionRow(title: choice.title, subtitle: choice.detail, systemImage: choice.symbol, isSelected: chosenActivity == choice.activity)
@@ -259,7 +258,7 @@ struct WorkoutCheckSheet: View {
             QuestionPage(progress: progress, question: "Did anything hurt?", hint: "Pain, not the usual muscle burn.",
                          buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
                 if isFirst { workoutCard }
-                HStack(spacing: 10) {
+                HStack(spacing: Space.s) {
                     Button { hurt = false; save() } label: {
                         IconTile(symbol: "checkmark", title: "All good", detail: "Nothing hurt", tint: AppTheme.secondaryText, isSelected: false)
                     }
@@ -275,20 +274,12 @@ struct WorkoutCheckSheet: View {
             QuestionPage(progress: progress, question: "Where does it hurt?", hint: "Tap every spot. This goes into today's pain check.",
                          buttonTitle: "Save", buttonEnabled: !painAreas.isEmpty, onClose: later, onBack: { hurt = false; go(.hurt) },
                          onButton: save, tone: .training) {
-                WrapLayout(spacing: 8) {
-                    ForEach(PainArea.allCases) { area in
-                        Button {
-                            if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
-                        } label: {
-                            Chip(area.title, isSelected: painAreas.contains(area))
-                        }
-                        .buttonStyle(.plain)
-                    }
+                // The same pain picker as the check-in and the evening: area tiles, then how much.
+                ChoiceGrid(PainArea.allCases, title: { (area: PainArea) -> String in area.title },
+                           isSelected: { (area: PainArea) -> Bool in painAreas.contains(area) }) { (area: PainArea) in
+                    if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
                 }
-                Text("How much?")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
-                    .padding(.top, 6)
+                QuestionSubtitle("How much?")
                 ChoiceGrid(PainLevel.allCases, title: { $0.title }, isSelected: { $0 == painLevel }) { painLevel = $0 }
                 Label("Stop that movement and get it checked. Tomorrow's plan stays lighter.", systemImage: "cross.case.fill")
                     .font(.footnote.weight(.medium))
@@ -306,20 +297,21 @@ struct WorkoutCheckSheet: View {
     // MARK: The workout
 
     private var workoutCard: some View {
-        AuraCard(.training, focus: .topTrailing, radius: 240, padding: 18) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 14) {
+        AuraCard(.training, focus: .topTrailing, radius: 240) {
+            VStack(alignment: .leading, spacing: Space.m) {
+                HStack(spacing: Space.s) {
                     Image(systemName: WorkoutTagging.symbol(forActivity: activity))
-                        .font(.system(size: 24, weight: .regular))
+                        .font(.system(size: 19, weight: .regular))
                         .foregroundStyle(AppTheme.ink)
-                        .frame(width: 52, height: 52)
+                        // The app's one round glyph size (OptionRow, the region tiles).
+                        .frame(width: 44, height: 44)
                         // V9: a glass circle on the lemon card, not an ink wash.
                         .background(AppTheme.glass, in: Circle())
                         .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(activity)
-                            .font(.title3.weight(.medium))
+                            .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                             .foregroundStyle(AppTheme.ink)
                         Text("\(when) · \(device)")
                             .font(.subheadline)
@@ -327,7 +319,7 @@ struct WorkoutCheckSheet: View {
                     }
                     Spacer(minLength: 0)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: 22) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.xl) {
                     stat("\(minutes)", unit: "min")
                     if let healthDistance { stat(DistanceUnits.number(km: healthDistance), unit: DistanceUnits.unit()) }
                     if let heartRate { stat("\(heartRate)", unit: "bpm avg") }
@@ -339,7 +331,7 @@ struct WorkoutCheckSheet: View {
     }
 
     private func stat(_ value: String, unit: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xxs) {
             Text(value)
                 .font(.system(size: 34, weight: .light).monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
@@ -379,7 +371,7 @@ struct WorkoutCheckSheet: View {
     }
 
     private var regionGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
             ForEach(Self.choices) { choice in
                 let selected = choice.region.map { regions.contains($0) } ?? (regions.count == GymRegion.allCases.count)
                 Button {
@@ -398,23 +390,21 @@ struct WorkoutCheckSheet: View {
     }
 
     @ViewBuilder private var exerciseList: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if !exercises.isEmpty {
-                Text("Exercises")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: 8) {
+                QuestionSubtitle("Exercises")
+                WrapLayout(spacing: Space.xs) {
                     ForEach(exercises) { item in
                         Button {
                             exercises.removeAll { $0.slug == item.slug }
                         } label: {
-                            HStack(spacing: 6) {
+                            HStack(spacing: Space.xs) {
                                 Text(item.name).lineLimit(1)
                                 Image(systemName: "xmark").font(.caption.weight(.medium))
                             }
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 14)
+                            .padding(.horizontal, Space.m)
                             .frame(minHeight: 44)
                             // V9: a picked chip is the selected plate with an ink edge (no tone wash).
                             .selectableSurface(true, shape: Capsule())
@@ -429,18 +419,17 @@ struct WorkoutCheckSheet: View {
             }
             .buttonStyle(.secondary)
         }
-        .padding(.top, 4)
     }
 
     // MARK: Per-part effort
 
     private func bandPicker(_ region: GymRegion) -> some View {
         let chosen = bands[region] ?? defaultBand
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             Label(MuscleTraining.capitalized(region.title), systemImage: Self.symbol(region))
-                .font(.headline)
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
-            HStack(spacing: 6) {
+            HStack(spacing: Space.xxs) {
                 ForEach(WorkoutTagging.Band.allCases, id: \.self) { band in
                     let selected = chosen == band
                     Button { bands[region] = band } label: {
@@ -449,15 +438,16 @@ struct WorkoutCheckSheet: View {
                             .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             // V9: a compact value grid — charcoal for the pick, glass for the rest.
+                            // Concentric with the track: its control radius less the 4 pt inset.
                             .background(selected ? AppTheme.accent : AppTheme.glass,
-                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        in: RoundedRectangle(cornerRadius: Radius.control - Space.xxs, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
-            .padding(4)
-            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(Space.xxs)
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .animation(.snappy(duration: 0.18), value: chosen)
         }
     }
@@ -470,10 +460,10 @@ struct WorkoutCheckSheet: View {
 
     /// Saved as practice: what it now counts as.
     private var practiceSummary: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            AuraCard(.training, focus: .topLeading, radius: 230, padding: 20) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            AuraCard(.training, focus: .topLeading, radius: 230) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         Text(rating.map(String.init) ?? "–")
                             .font(.system(size: 60, weight: .thin).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
@@ -501,10 +491,10 @@ struct WorkoutCheckSheet: View {
 
     private var workoutSummary: some View {
         let ready = WorkoutTagging.readyAfter(answer, minutes: minutes)
-        return VStack(alignment: .leading, spacing: 14) {
-            AuraCard(.training, focus: .topLeading, radius: 230, padding: 20) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+        return VStack(alignment: .leading, spacing: Space.m) {
+            AuraCard(.training, focus: .topLeading, radius: 230) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         Text(rating.map(String.init) ?? "–")
                             .font(.system(size: 60, weight: .thin).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
@@ -520,18 +510,16 @@ struct WorkoutCheckSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if !ready.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Ready for hard work again")
-                        .font(.headline)
-                        .foregroundStyle(AppTheme.ink)
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    QuestionSubtitle("Ready for hard work again")
                     ForEach(ready, id: \.region) { entry in
                         ListRow(systemImage: Self.symbol(entry.region), color: AuraTone.training.mark,
                                 title: MuscleTraining.capitalized(entry.region.title)) {
                             Text(readyText(entry.days))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, Space.s)
+                                .padding(.vertical, Space.xs)
                                 .background(AppTheme.glass, in: Capsule())
                                 .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                         }
@@ -641,7 +629,7 @@ struct WorkoutCheckSheet: View {
     }
 
     private var distanceField: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             TextField(activity == "Swim" ? "1500" : "5.0", text: $distanceText)
                 .font(.system(size: 44, weight: .light).monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
@@ -654,7 +642,7 @@ struct WorkoutCheckSheet: View {
                 .foregroundStyle(AppTheme.secondaryText)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Space.xs)
         // V9: a field is frosted glass with a bright edge.
         .fieldSurface()
     }
@@ -721,32 +709,37 @@ struct IconTile: View {
     let isSelected: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             HStack(alignment: .top) {
                 // V9: a thin glyph in a glass circle (no tinted tile); the pick shows by the plate and the check puck.
+                // Glyph and circle as in `OptionRow`, so tiles and rows on one page match.
                 Image(systemName: symbol)
-                    .font(.system(size: 22, weight: .regular))
+                    .font(.system(size: 19, weight: .regular))
                     .foregroundStyle(isSelected ? AppTheme.ink : tint)
-                    .frame(width: 48, height: 48)
+                    .frame(width: 44, height: 44)
                     .background(AppTheme.glass, in: Circle())
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                 Spacer(minLength: 0)
                 CheckPuck(on: isSelected)
             }
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(AppTheme.ink)
-            if let detail {
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(title)
+                    .font(.title3.weight(isSelected ? .semibold : .medium))
+                    .foregroundStyle(AppTheme.ink)
+                if let detail {
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
-        .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(Layout.tile)
+        // Every tile of a grid the same height: room for a two-line detail in each
+        // (16 + 44 glyph + 12 + title + 4 + two lines + 16).
+        .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
+        .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .contentShape(Rectangle())
         .animation(.easeOut(duration: 0.18), value: isSelected)
         .accessibilityElement(children: .combine)
@@ -764,15 +757,15 @@ struct EffortScale: View {
     var estimateNote: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 if let rating {
                     Text("\(rating)")
                         .font(.system(size: 64, weight: .thin).monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
                         .contentTransition(.numericText())
                 }
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(rating.map(WorkoutTagging.word) ?? "Pick a number")
                         .font(.title3.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
@@ -783,9 +776,13 @@ struct EffortScale: View {
                 }
             }
             .animation(.snappy(duration: 0.2), value: rating)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
-                ForEach(0...10, id: \.self) { value in
-                    tile(value)
+            // Two full rows, no orphan: 0–5 over 6–10, each row spanning the width.
+            VStack(spacing: Space.s) {
+                HStack(spacing: Space.s) {
+                    ForEach(0...5, id: \.self) { value in tile(value) }
+                }
+                HStack(spacing: Space.s) {
+                    ForEach(6...10, id: \.self) { value in tile(value) }
                 }
             }
             if let estimateNote {
@@ -804,16 +801,16 @@ struct EffortScale: View {
             Text("\(value)")
                 .font(.title3.weight(.medium).monospacedDigit())
                 .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(maxWidth: .infinity, minHeight: 56)
                 // V9: a compact value grid — charcoal for the pick, glass for the rest.
-                .background(selected ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(selected ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                         .strokeBorder(selected ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
                 }
                 .overlay(alignment: .topTrailing) {
                     if estimate == value {
-                        Circle().fill(selected ? AppTheme.onAccent : AuraTone.training.mark).frame(width: 6, height: 6).padding(8)
+                        Circle().fill(selected ? AppTheme.onAccent : AuraTone.training.mark).frame(width: 6, height: 6).padding(Space.xs)
                     }
                 }
                 .animation(.easeOut(duration: 0.15), value: selected)

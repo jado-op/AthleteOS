@@ -119,10 +119,12 @@ struct MyTeamView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Headline([.strong("My team."), .soft(" Join with your coach's code. They see your readiness and training, never what you write.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle("My team", subtitle: "Join with your coach's code. They see your readiness and training, never what you write.")
+                        .padding(.bottom, Space.s)
                     if consent.isNeeded {
                         ParentConsentCard()
                     }
@@ -130,19 +132,17 @@ struct MyTeamView: View {
                         Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
                     ForEach(teams?.member ?? []) { team in
-                        HStack(spacing: 14) {
+                        HStack(spacing: Space.s) {
                             Image(systemName: "person.3")
                                 .font(.system(size: 17, weight: .regular))
                                 .foregroundStyle(AppTheme.secondaryText)
-                                .frame(width: 48, height: 48)
-                                .background(AppTheme.glass, in: Circle())
-                                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                                .frame(width: 28)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                 Text("You're \(team.nickname)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                             }
-                            Spacer()
+                            Spacer(minLength: Space.xs)
                             Button("Report") {
                                 Task {
                                     try? await apiClient.report(kind: "team", target: team.id, sessionToken: try? KeychainTokenStore().read())
@@ -157,16 +157,16 @@ struct MyTeamView: View {
                                 .foregroundStyle(AppTheme.danger)
                                 .frame(minHeight: 44)
                         }
-                        .cardStyle(padding: 14)
+                        .cardStyle(padding: Layout.tile)
                         ShareHealthToggle(team: team)
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Join a team").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Text("Join a team").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                         CodeField(placeholder: "Team code from your coach", text: $code)
                         TextField("Your name on the team", text: $nickname)
                             .font(.title3)
                             .fieldSurface()
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
                             Text("Your coach will see, every day:")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -184,22 +184,22 @@ struct MyTeamView: View {
                             Toggle("I'm OK with that", isOn: $agreed)
                                 .font(.subheadline.weight(.medium))
                                 .tint(AppTheme.accent)
-                                .padding(.top, 4)
+                                .padding(.top, Space.xxs)
                         }
                         Button(working ? "Joining…" : "Join") { Task { await join() } }
                             .buttonStyle(.primary)
                             .disabled(working || !agreed || consent.isNeeded || code.count < 6 || nickname.trimmingCharacters(in: .whitespaces).count < 2)
                     }
-                    .cardStyle(padding: 16)
+                    .cardStyle()
                     ForEach(teams?.trainer ?? []) { team in
                         Button { trainerTeam = team } label: {
                             ListRow(systemImage: "cross.case.fill", color: AppTheme.danger, title: team.name, detail: "You're the athletic trainer")
-                                .cardStyle(padding: 12)
+                                .cardStyle(padding: Layout.tile)
                         }
                         .buttonStyle(.pressable)
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Athletic trainer").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Text("Athletic trainer").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                         Text("Enter the trainer code the coach gave you. You'll see the pain reports and training pauses athletes choose to share.")
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -209,15 +209,12 @@ struct MyTeamView: View {
                             .buttonStyle(.secondary)
                             .disabled(working || consent.isNeeded || trainerCode.count < 6)
                     }
-                    .cardStyle(padding: 16)
+                    .cardStyle()
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
             }
             .liveReload { await load() }
             .onAppear { if let initialCode, code.isEmpty { code = initialCode } }
@@ -241,6 +238,7 @@ struct MyTeamView: View {
                 Text("Your coach stops seeing your readiness and training.")
             }
         }
+        .appScreen()
     }
 
     private func joinAsTrainer() async {
@@ -319,22 +317,22 @@ struct CoachView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Headline([.strong("Coach mode."), .soft(" Create a team and share the code. See check-ins and training, and send workouts.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle("Coach mode", subtitle: "Create a team and share the code. See check-ins and training, and send workouts.")
+                        .padding(.bottom, Space.s)
                     if let message {
                         Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
                     }
                     ForEach(teams?.coaching ?? []) { team in
                         Button { openTeam = team } label: {
-                            HStack(spacing: 14) {
+                            HStack(spacing: Space.s) {
                                 Image(systemName: "sportscourt")
                                     .font(.system(size: 17, weight: .regular))
                                     .foregroundStyle(AppTheme.secondaryText)
-                                    .frame(width: 48, height: 48)
-                                    .background(AppTheme.glass, in: Circle())
-                                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                                    .frame(width: 28)
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
@@ -343,15 +341,15 @@ struct CoachView: View {
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                             }
-                            .cardStyle(padding: 14)
+                            .cardStyle(padding: Layout.tile)
                         }
                         .buttonStyle(.pressable)
                     }
                     if !(teams?.coaching ?? []).isEmpty || !(teams?.trainer ?? []).isEmpty {
                         CoachDashboardCard()
                     }
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("New team").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Text("New team").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                         TextField("Team name, e.g. Varsity Soccer", text: $newTeamName)
                             .font(.title3)
                             .fieldSurface()
@@ -373,21 +371,19 @@ struct CoachView: View {
                         .buttonStyle(.primary)
                         .disabled(working || newTeamName.trimmingCharacters(in: .whitespaces).count < 2)
                     }
-                    .cardStyle(padding: 16)
+                    .cardStyle()
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
             }
             .liveReload { await load() }
             .sheet(item: $openTeam, onDismiss: { Task { await load() } }) { team in
                 TeamBoardView(team: team)
             }
         }
+        .appScreen()
     }
 
     private func load() async {
@@ -440,33 +436,38 @@ struct TeamBoardView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Headline([.strong(team.name), .soft(". Code "), .strong(team.code), .soft(" — give it to your athletes to join.")], size: 30)
-                    Button { inviting = true } label: {
-                        Label("Invite athletes: code, link or QR code", systemImage: "qrcode")
-                    }
-                    .buttonStyle(.secondary)
-                    if failed {
-                        Text("Couldn't load the team — check your connection.").foregroundStyle(AppTheme.danger)
+                VStack(alignment: .leading, spacing: Layout.section) {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        ScreenTitle(team.name, subtitle: "Code \(team.code) — give it to your athletes to join.")
+                            .padding(.bottom, Space.s)
+                        Button { inviting = true } label: {
+                            Label("Invite athletes: code, link or QR code", systemImage: "qrcode")
+                        }
+                        .buttonStyle(.secondary)
+                        if failed {
+                            Text("Couldn't load the team — check your connection.")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.danger)
+                        }
                     }
                     readinessSection
                     announcementsSection
                     assignmentsSection
                     trainerSection
+                    // A footer: 40 above (32 + 8), centred, 44 pt tall.
                     Button("Delete this team", role: .destructive) { confirmDelete = true }
                         .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.danger)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .padding(.top, Space.xs)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
             }
             .liveReload { await load() }
             .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .coachWorkouts)
@@ -497,10 +498,11 @@ struct TeamBoardView: View {
                 Text("Athletes are removed from it and its workouts disappear. Their own data stays theirs.")
             }
         }
+        .appScreen()
     }
 
     private var readinessSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Today", subtitle: "From morning check-ins. Green: ready. Amber: a bit tired. Red: go easy.")
             #if os(iOS) && !APP_EXTENSION
             Button { sideline = true } label: {
@@ -513,11 +515,11 @@ struct TeamBoardView: View {
             } else if let members = board?.members, !members.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(members.enumerated()), id: \.offset) { index, member in
-                        HStack(spacing: 12) {
+                        HStack(spacing: Space.s) {
                             Circle()
                                 .fill(color(member.readiness))
                                 .frame(width: 16, height: 16)
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                 Text(member.checkedInToday ? label(member.readiness) : "Not checked in yet")
                                     .font(.caption)
@@ -550,11 +552,11 @@ struct TeamBoardView: View {
                                     .foregroundStyle(AppTheme.secondaryText)
                             }
                         }
-                        .padding(.vertical, 10)
+                        .padding(.vertical, Space.s)
                         if index < members.count - 1 { Divider().overlay(AppTheme.hairline) }
                     }
                 }
-                .cardStyle(padding: 14)
+                .cardStyle(padding: Layout.tile)
             } else if board != nil {
                 EmptyNote(systemImage: "person.3", title: "No athletes yet.", detail: "Send them the code.")
             } else {
@@ -564,10 +566,10 @@ struct TeamBoardView: View {
     }
 
     private var assignmentsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Workouts you sent", subtitle: "They show on each athlete's Home screen on that day, ready to start.")
             ForEach(assignments) { assignment in
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(assignment.title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                         Text("\(assignment.date) · \(assignment.items.count) exercises").font(.caption).foregroundStyle(AppTheme.secondaryText)
@@ -586,7 +588,7 @@ struct TeamBoardView: View {
                     .buttonStyle(.pressable)
                     .accessibilityLabel("Delete \(assignment.title)")
                 }
-                .cardStyle(padding: 12)
+                .cardStyle(padding: Layout.tile)
             }
             // The readiness board is free for coaches; sending workouts is Pro.
             Button { if ProAccess.isPro { assigning = true } else { showingPaywall = true } } label: {
@@ -616,9 +618,9 @@ struct TeamBoardView: View {
 
     /// One-way messages to the team: they show on every athlete's Home.
     private var announcementsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Announcements", subtitle: "One-way: the team reads them on Home. No replies.")
-            HStack(spacing: 10) {
+            HStack(spacing: Space.s) {
                 TextField("e.g. Practice moves to 5 pm tomorrow", text: $newAnnouncement, axis: .vertical)
                     .lineLimit(1...3)
                     .fieldSurface()
@@ -627,7 +629,7 @@ struct TeamBoardView: View {
                     .disabled(posting || newAnnouncement.trimmingCharacters(in: .whitespaces).count < 2 || newAnnouncement.count > 300)
             }
             ForEach(announcements) { announcement in
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: Space.s) {
                     Text(announcement.text)
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
@@ -646,14 +648,14 @@ struct TeamBoardView: View {
                     .buttonStyle(.pressable)
                     .accessibilityLabel("Delete the announcement")
                 }
-                .cardStyle(padding: 12)
+                .cardStyle(padding: Layout.tile)
             }
         }
     }
 
     /// The athletic trainer's code: they see shared pain reports and training pauses only.
     private var trainerSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Athletic trainer", subtitle: "With this code a trainer sees the pain reports and training pauses athletes choose to share. Nothing else.")
             if let trainerCode {
                 Text(trainerCode)
@@ -743,15 +745,17 @@ struct AssignWorkoutSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Headline([.strong("Send a workout."), .soft(" It appears on your athletes' Home screen on that day.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle("Send a workout", subtitle: "It appears on your athletes' Home screen on that day.")
+                        .padding(.bottom, Space.s)
                     DatePicker("Day", selection: $date, in: Date.now..., displayedComponents: .date)
                         .font(.body.weight(.medium))
                     field("Title, e.g. Recovery day", text: $title)
                     field("Note for the team (optional)", text: $note)
-                    Text("Exercises").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                    Text("Exercises").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                     ForEach(Array(chosen.enumerated()), id: \.offset) { index, item in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -768,7 +772,7 @@ struct AssignWorkoutSheet: View {
                             .buttonStyle(.pressable)
                             .accessibilityLabel("Remove")
                         }
-                        .cardStyle(padding: 12)
+                        .cardStyle(padding: Layout.tile)
                     }
                     field("Search exercises to add", text: $search)
                     ForEach(results, id: \.slug) { item in
@@ -784,7 +788,7 @@ struct AssignWorkoutSheet: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(.pressable)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Space.xxs)
                     }
                     if failed {
                         Text("Couldn't send it — check your connection.").foregroundStyle(AppTheme.danger)
@@ -793,16 +797,14 @@ struct AssignWorkoutSheet: View {
                         .buttonStyle(.primary)
                         .disabled(sending || chosen.isEmpty || title.trimmingCharacters(in: .whitespaces).count < 2)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
             }
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
         }
+        .appScreen()
     }
 
     private func field(_ placeholder: String, text: Binding<String>) -> some View {
@@ -847,10 +849,12 @@ struct ParentSummaryView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Headline([.strong("Parent summary."), .soft(" A private page for a parent: training, sleep, upcoming games and lessons learned. Never what you write.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle("Parent summary", subtitle: "A private page for a parent: training, sleep, upcoming games and lessons learned. Never what you write.")
+                        .padding(.bottom, Space.s)
                     if consent.isNeeded {
                         ParentConsentCard()
                     } else if loading {
@@ -861,7 +865,7 @@ struct ParentSummaryView: View {
                             .foregroundStyle(AppTheme.danger)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let link {
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             Label("Your link is on", systemImage: "checkmark.circle")
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(AppTheme.green)
@@ -895,22 +899,20 @@ struct ParentSummaryView: View {
                         Text("Couldn't reach the server — check your connection.").foregroundStyle(AppTheme.danger)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
             }
             .task { await load() }
         }
+        .appScreen()
     }
 
     /// The same summary by email every Sunday, once the parent confirms.
     private var emailSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Every Sunday by email").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Every Sunday by email").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             if let email {
                 Label(email.confirmed ? "Sent to \(email.email) every Sunday" : "Waiting for \(email.email) to confirm",
                       systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")
@@ -997,7 +999,7 @@ struct TrendDots: View {
     let color: (String?) -> Color
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.xxs) {
             ForEach(Array(trend.enumerated()), id: \.offset) { _, band in
                 Circle()
                     .fill(band == nil ? AppTheme.fill : color(band))
@@ -1059,10 +1061,12 @@ struct TrainerHealthView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Headline([.strong(teamName), .soft(". Pain reports and training pauses from athletes who share them. Never a diagnosis.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle(teamName, subtitle: "Pain reports and training pauses from athletes who share them. Never a diagnosis.")
+                        .padding(.bottom, Space.s)
                     if failed {
                         Text("Couldn't load — check your connection.").foregroundStyle(AppTheme.danger)
                     }
@@ -1071,7 +1075,7 @@ struct TrainerHealthView: View {
                             EmptyNote(systemImage: "cross.case", title: "No athlete shares health with this team yet.")
                         }
                         ForEach(members, id: \.nickname) { member in
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Space.xs) {
                                 Text(member.nickname).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                 if !member.paused && member.pain == nil {
                                     Text("Nothing reported in the last 14 days.").font(.caption).foregroundStyle(AppTheme.secondaryText)
@@ -1094,18 +1098,17 @@ struct TrainerHealthView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .cardStyle(padding: 14)
+                            .cardStyle()
                         }
                     } else if !failed {
                         ProgressView().frame(maxWidth: .infinity)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
-            .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
             .sheet(item: $recording, onDismiss: { Task { await reload() } }) { target in
                 RtpRecordSheet(teamID: teamID, target: target)
             }
@@ -1119,6 +1122,7 @@ struct TrainerHealthView: View {
                 }
             }
         }
+        .appScreen()
     }
 }
 
@@ -1137,7 +1141,7 @@ struct ShareHealthToggle: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Toggle(isOn: Binding(get: { isOn }, set: { newValue in
                 isOn = newValue
                 Task { await save(newValue) }
@@ -1152,7 +1156,8 @@ struct ShareHealthToggle: View {
                 .foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 14)
+        // On the text edge of the team card above it.
+        .padding(.horizontal, Layout.tile)
     }
 
     private func save(_ share: Bool) async {
@@ -1187,9 +1192,11 @@ struct ShoutoutSheet: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                Headline([.strong("A note for \(nickname)."), .soft(" Private, just for them. Make it specific.")], size: 30)
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
+            VStack(alignment: .leading, spacing: Space.s) {
+                ScreenTitle("A note for \(nickname)", subtitle: "Private, just for them. Make it specific.")
+                    .padding(.bottom, Space.s)
                 TextField("e.g. Great call on the switch in the second half", text: $text, axis: .vertical)
                     .lineLimit(2...5)
                     .fieldSurface()
@@ -1208,11 +1215,12 @@ struct ShoutoutSheet: View {
                 }
                 Spacer()
             }
-            .padding(20)
-            .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Layout.titleTop)
+            .padding(.bottom, Layout.actionBottom)
             .proFeature(isPresented: $showingPro, athlete: athlete, feature: .coachNotes)
         }
+        .appScreen()
         .presentationDetents([.medium])
     }
 
@@ -1249,10 +1257,12 @@ struct RtpRecordSheet: View {
     @State private var failed = false
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Headline([.strong(target.nickname), .soft(". Which return-to-play step are they on? You decide — the app only records it.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle(target.nickname, subtitle: "Which return-to-play step are they on? You decide — the app only records it.")
+                        .padding(.bottom, Space.s)
                     ForEach(ConcussionGuide.steps, id: \.number) { item in
                         Button { step = item.number } label: {
                             OptionRow(title: "\(item.number). \(item.title)", subtitle: nil, systemImage: nil, isSelected: step == item.number)
@@ -1269,11 +1279,12 @@ struct RtpRecordSheet: View {
                     if failed { Text("Couldn't save — check your connection.").font(.caption).foregroundStyle(AppTheme.danger) }
                     Button("Record step \(step)") { Task { await save() } }.buttonStyle(.primary)
                 }
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
-            .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
         }
+        .appScreen()
         .onAppear { step = target.step }
     }
 

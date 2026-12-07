@@ -18,7 +18,7 @@ struct JumpVideoTest: View {
     @State private var pickError: String?
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Space.s) {
             if let videoURL {
                 JumpFrameMarker(url: videoURL, onResult: onResult) { self.videoURL = nil }
             } else {
@@ -31,7 +31,8 @@ struct JumpVideoTest: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(AppTheme.ink)
-                        .padding(.horizontal, 18)
+                        // The secondary button's own measures (20 at the sides, 54 tall), so the two stack evenly.
+                        .padding(.horizontal, Space.l)
                         .frame(maxWidth: .infinity, minHeight: 54)
                         .background(AppTheme.glass, in: Capsule())
                         .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
@@ -105,7 +106,7 @@ struct JumpFrameMarker: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.m) {
             if failed {
                 Text("This video couldn't be read. Try filming it again.")
                     .foregroundStyle(AppTheme.danger)
@@ -128,11 +129,11 @@ struct JumpFrameMarker: View {
                     }
                 }
                 .frame(height: 360)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
 
                 Slider(value: $time, in: 0...max(duration, 0.01))
                     .tint(AppTheme.accent)
-                HStack(spacing: 10) {
+                HStack(spacing: Space.xs) {
                     stepButton("-10", -10)
                     stepButton("-1", -1)
                     Text(String(format: "%.3f s", time))
@@ -255,20 +256,22 @@ struct JumpCameraView: View {
                         Image(systemName: "xmark")
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(.white)
-                            .frame(width: 46, height: 46)
+                            .frame(width: Layout.barButton, height: Layout.barButton)
                             .background(.black.opacity(0.45), in: Circle())
                     }
                     .accessibilityLabel("Close")
-                    .padding()
+                    .padding(.leading, Layout.page)
+                    .padding(.top, Layout.barTop)
                     Spacer()
                     if ready {
                         Text("\(Int(camera.frameRate.rounded())) fps")
                             .font(.headline.monospacedDigit())
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, Space.s)
+                            .padding(.vertical, Space.xs)
                             .background(.black.opacity(0.5), in: Capsule())
-                            .padding()
+                            .padding(.trailing, Layout.page)
+                            .padding(.top, Layout.barTop)
                     }
                 }
                 Spacer()
@@ -277,15 +280,17 @@ struct JumpCameraView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
-                        .padding()
+                        .padding(.horizontal, Layout.page)
+                        .padding(.bottom, Space.xxl)
                 } else {
                     Text(recording ? "Jump now — tap stop after landing." : "Phone low, side-on, feet in the picture. Tap record, then jump.")
                         .font(.headline)
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
-                        .padding(12)
-                        .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .padding(.horizontal)
+                        .padding(Space.s)
+                        .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                        .padding(.horizontal, Layout.page)
+                        .padding(.bottom, Space.m)
                     Button {
                         if recording {
                             recording = false
@@ -308,7 +313,7 @@ struct JumpCameraView: View {
                     }
                     .disabled(!ready)
                     .accessibilityLabel(recording ? "Stop filming" : "Start filming")
-                    .padding(.bottom, 30)
+                    .padding(.bottom, Space.xxl)
                 }
             }
         }

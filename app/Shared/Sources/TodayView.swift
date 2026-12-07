@@ -14,13 +14,13 @@ struct SessionRow: View {
     let session: Session
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Space.s) {
             Image(systemName: HealthWorkoutInbox.isTold(session) ? "text.bubble" : session.source == .watch ? "applewatch" : "figure.strengthtraining.traditional")
                 .font(.title2)
                 .foregroundStyle(AppTheme.ink)
                 .frame(width: 64, height: 64)
-                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
+                .background(AppTheme.fill, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 HStack {
                     Text(session.startedAt.formatted(.dateTime.weekday(.wide).month().day()))
                         .font(.headline)
@@ -37,7 +37,7 @@ struct SessionRow: View {
                         .foregroundStyle(AppTheme.ink)
                         .lineLimit(1)
                 }
-                HStack(spacing: 10) {
+                HStack(spacing: Space.s) {
                     if session.minutes > 0 { Label("\(session.minutes) min", systemImage: "clock") }
                     if !session.sets.isEmpty || !HealthWorkoutInbox.isImported(session) {
                         Label("\(countedNoun(session.sets.count, "set")) done", systemImage: "list.bullet")
@@ -51,13 +51,13 @@ struct SessionRow: View {
                 .labelStyle(CompactLabelStyle())
             }
         }
-        .cardStyle(padding: 12)
+        .cardStyle(padding: Layout.tile)
     }
 }
 
 struct CompactLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.xxs) {
             configuration.icon
             configuration.title
         }

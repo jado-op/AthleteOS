@@ -98,7 +98,7 @@ struct SportSwitcher: View {
     }
 
     private var label: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.xs) {
             Image(systemName: athlete.activeSport.map { SportIcon.name(for: $0.sportSlug) } ?? "sportscourt.fill")
                 .font(.footnote)
                 .accessibilityHidden(true)
@@ -111,8 +111,8 @@ struct SportSwitcher: View {
                 .accessibilityHidden(true)
         }
         .foregroundStyle(AppTheme.ink)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Space.s)
+        .padding(.vertical, Space.xs)
         // V9: pressable = frosted glass with a bright edge.
         .glassCapsule()
     }
@@ -150,30 +150,38 @@ struct SportsManagerSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                // Rhythm: the title → the sports 24, the sport cards 12 apart, the actions 24 below them.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Your sports."), .soft(" The app follows the active one. Switch any time from the top of Home.")], size: 32)
-                    ForEach(athlete.sortedSports) { sport in
-                        sportCard(sport)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        ForEach(athlete.sortedSports) { sport in
+                            sportCard(sport)
+                        }
                     }
-                    Button {
-                        if SportSwitchLedger.canSwitch { showingChange = true } else { showingPaywall = true }
-                    } label: {
-                        Label("Change sport", systemImage: "arrow.left.arrow.right")
-                    }
-                    .buttonStyle(.primary)
-                    Button {
-                        if canAdd { showingAdd = true } else { showingPaywall = true }
-                    } label: { Label("Add a sport", systemImage: "plus") }
-                    .buttonStyle(.secondary)
-                    if !canAdd {
-                        Text("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month\(SportSwitchLedger.remaining.map { " (\($0) left)" } ?? ""). Pro adds every sport you play.")
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .frame(maxWidth: .infinity)
-                            .multilineTextAlignment(.center)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        Button {
+                            if SportSwitchLedger.canSwitch { showingChange = true } else { showingPaywall = true }
+                        } label: {
+                            Label("Change sport", systemImage: "arrow.left.arrow.right")
+                        }
+                        .buttonStyle(.primary)
+                        Button {
+                            if canAdd { showingAdd = true } else { showingPaywall = true }
+                        } label: { Label("Add a sport", systemImage: "plus") }
+                        .buttonStyle(.secondary)
+                        if !canAdd {
+                            Text("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month\(SportSwitchLedger.remaining.map { " (\($0) left)" } ?? ""). Pro adds every sport you play.")
+                                .font(.caption)
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .frame(maxWidth: .infinity)
+                                .multilineTextAlignment(.center)
+                                .padding(.top, Space.xxs)
+                        }
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
             .appScreen()
@@ -207,18 +215,18 @@ struct SportsManagerSheet: View {
         let info = allSportsBySlug[sport.sportSlug]
         let isActive = sport.id == athlete.activeSport?.id
         let position = sport.positionSlug.flatMap { slug in info?.positions.first { $0.slug == slug }?.name }
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
+        return VStack(alignment: .leading, spacing: Space.m) {
+            HStack(spacing: Space.m) {
                 // V9: a thin glyph in a glass circle; the green card already says which sport is active.
                 Image(systemName: SportIcon.name(for: sport.sportSlug))
                     .font(.system(size: 20, weight: .light))
                     .foregroundStyle(AppTheme.ink)
-                    .frame(width: 48, height: 48)
+                    .frame(width: 44, height: 44)
                     .background(AppTheme.glass, in: Circle())
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    HStack(spacing: Space.xs) {
                         Text(info?.name ?? displayName(forSlug: sport.sportSlug))
                             .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
@@ -235,7 +243,7 @@ struct SportsManagerSheet: View {
                 }
                 Spacer(minLength: 0)
             }
-            ButtonRow(spacing: 8) {
+            ButtonRow(spacing: Space.s) {
                 if !isActive {
                     Button("Switch to it") {
                         guard SportSwitchLedger.canSwitch else { showingPaywall = true; return }
@@ -256,7 +264,8 @@ struct SportsManagerSheet: View {
                         Image(systemName: "trash")
                             .font(.system(size: 16, weight: .regular))
                             .foregroundStyle(AppTheme.danger)
-                            .frame(width: 52, height: 52)
+                            // As tall as the buttons beside it (the button styles' 54).
+                            .frame(width: 54, height: 54)
                             .background(AppTheme.glass, in: Circle())
                             .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     }
@@ -265,7 +274,7 @@ struct SportsManagerSheet: View {
                 }
             }
         }
-        .padding(16)
+        .padding(Layout.card)
         .environment(\.colorScheme, isActive ? .dark : .light)
         // V8: the active sport on the games (green) card; the others quiet plates.
         .background(AuraBackground(isActive ? .game : .calm, focus: UnitPoint(x: 0.15, y: 0.3), radius: 180))
@@ -383,7 +392,7 @@ struct SportSettingsSheet: View {
         StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: "\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport.",
                      onClose: { dismiss() }, onConfirm: save) {
             if let info, info.hasRoleChoice {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     if info.formatList.isEmpty {
                         Text(SportLanguage.of(info.slug).positionLabel)
                             .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
@@ -392,7 +401,7 @@ struct SportSettingsSheet: View {
                     PositionChooser(sport: info, selection: $positionSlug, format: $formatSlug)
                 }
             }
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("Season")
                     .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                     .foregroundStyle(AppTheme.ink)

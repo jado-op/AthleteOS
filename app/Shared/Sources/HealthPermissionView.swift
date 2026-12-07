@@ -20,7 +20,7 @@ struct HealthPermissionView: View {
             tone: .body,
             onContinue: request
         ) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 reason("moon.zzz.fill", AuraTone.body.mark, "Sleep",
                        "Reads how long you actually slept, so your morning check-in fills itself in instead of you guessing.")
                 reason("heart.fill", AuraTone.body.mark, "Resting heart rate",
@@ -40,15 +40,16 @@ struct HealthPermissionView: View {
     }
 
     private func reason(_ icon: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            // Unslop: one quiet glyph colour in a 28 pt column, no tinted tiles.
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 40, height: 40)
-                .background(tint.opacity(0.13), in: Circle())
-            VStack(alignment: .leading, spacing: 3) {
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(title)
-                    .font(.headline)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                 Text(detail)
                     .font(.subheadline)

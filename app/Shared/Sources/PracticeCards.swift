@@ -48,14 +48,14 @@ struct PracticeAskCard: View {
     let answer: (PracticeRoutine.Answer) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Label("Yesterday's \(noun)", systemImage: "person.3")
-                .font(.caption.weight(.medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("It was on your schedule. How was it?")
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
-            HStack(spacing: 8) {
+            HStack(spacing: Space.xs) {
                 ForEach(PracticeRoutine.Answer.allCases, id: \.self) { option in
                     Button { answer(option) } label: {
                         Text(option.title)
@@ -68,7 +68,7 @@ struct PracticeAskCard: View {
                 }
             }
         }
-        .padding(20)
+        .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface()
     }
@@ -82,13 +82,13 @@ struct RoutineOfferCard: View {
 
     var body: some View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 180) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Headline([.icon("person.3.fill"), .strong(" Practice on \(PracticeRoutine.names(weekdays))?"),
                           .soft(" You've logged it there most weeks.")], size: 24)
                 Text("Say yes and your gym days plan around it.")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
-                HStack(spacing: 8) {
+                HStack(spacing: Space.xs) {
                     Button("Yes") { decide(true) }
                         .buttonStyle(.primary)
                     Button("Not quite") { adjust() }
@@ -111,15 +111,15 @@ struct ReminderOfferCard: View {
     let answer: (Bool) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Label("Morning check-in", systemImage: "bell")
-                .font(.caption.weight(.medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("Want one reminder in the morning? Tap it and the check-in opens.")
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
+            HStack(spacing: Space.xs) {
                 // V9: the one action is the charcoal pill, the other glass.
                 Button("Yes, at \(time)") { answer(true) }
                     .buttonStyle(.primary)
@@ -130,7 +130,7 @@ struct ReminderOfferCard: View {
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(20)
+        .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface()
     }

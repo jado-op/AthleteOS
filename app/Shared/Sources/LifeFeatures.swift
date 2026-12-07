@@ -61,8 +61,9 @@ struct EmergencyCardView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     ScreenTitle("Emergency card", subtitle: "For someone helping you. Fill it in with a parent.")
+                        .padding(.bottom, Space.xs) // the title block → the first section: 24
                     if card.isEmpty && !editing {
                         EmptyNote(systemImage: "cross.case", title: "Nothing on it yet.")
                             .glassSurface()
@@ -86,8 +87,9 @@ struct EmergencyCardView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
@@ -106,7 +108,7 @@ struct EmergencyCardDisplay: View {
     let card: EmergencyCard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if !card.name.isEmpty { field("Name", card.name) }
             if !card.allergies.isEmpty { field("Allergies", card.allergies) }
             if !card.medications.isEmpty { field("Medications", card.medications) }
@@ -120,8 +122,8 @@ struct EmergencyCardDisplay: View {
     }
 
     private func field(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(label).font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
             Text(value).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -131,7 +133,7 @@ private struct EmergencyCardEditor: View {
     @Binding var card: EmergencyCard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             input("Name", text: $card.name)
             input("Allergies (e.g. peanuts, penicillin)", text: $card.allergies)
             input("Medications", text: $card.medications)
@@ -139,14 +141,14 @@ private struct EmergencyCardEditor: View {
             Text("Who to call")
                 .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                 .foregroundStyle(AppTheme.ink)
-                .padding(.top, 8)
+                .padding(.top, Space.xs)
             ForEach($card.contacts) { $contact in
-                VStack(spacing: 8) {
+                VStack(spacing: Space.xs) {
                     input("Name", text: $contact.name)
                     input("Relation (e.g. Mom)", text: $contact.relation)
                     input("Phone", text: $contact.phone)
                 }
-                .padding(.bottom, 6)
+                .padding(.bottom, Space.xs)
             }
             if card.contacts.count < 3 {
                 Button("Add a contact") { card.contacts.append(EmergencyCard.Contact()) }

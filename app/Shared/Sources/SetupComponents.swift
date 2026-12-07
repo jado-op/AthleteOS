@@ -72,8 +72,8 @@ struct SportChooser: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(spacing: Space.s) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
@@ -87,9 +87,9 @@ struct SportChooser: View {
             if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                 sportList(sports.filter { $0.featured == true })
                 Text("More sports")
-                    .font(.title3.weight(.semibold))
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
-                    .padding(.top, 8)
+                    .padding(.top, Space.xs)
                 sportList(sports.filter { $0.featured != true })
             } else {
                 sportList(sports)
@@ -101,7 +101,7 @@ struct SportChooser: View {
     }
 
     private func sportList(_ list: [SportInfo]) -> some View {
-        LazyVStack(spacing: 10) {
+        LazyVStack(spacing: Space.s) {
             ForEach(list, id: \.slug) { sport in
                 Button {
                     selection = sport.slug
@@ -124,11 +124,11 @@ struct PositionChooser: View {
     var format: Binding<String?>? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.m) {
             if let format, !sport.formatList.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("How you play")
-                        .font(.title3.weight(.semibold))
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                     ForEach(Array(sport.formatList.enumerated()), id: \.element.slug) { index, option in
                         let isSelected = format.wrappedValue == option.slug || (format.wrappedValue == nil && index == 0)
@@ -144,7 +144,7 @@ struct PositionChooser: View {
             if !sport.positions.isEmpty {
                 if format != nil, !sport.formatList.isEmpty {
                     Text(SportLanguage.of(sport.slug).positionLabel)
-                        .font(.title3.weight(.semibold))
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                 }
                 positions
@@ -153,7 +153,7 @@ struct PositionChooser: View {
     }
 
     private var positions: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s) {
             Button {
                 selection = nil
             } label: {
@@ -186,32 +186,34 @@ struct SeasonEditor: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Space.s) {
             VStack(spacing: 0) {
                 DatePicker(selection: $start, displayedComponents: .date) {
                     Label("Season starts", systemImage: "flag.fill")
                         .foregroundStyle(AppTheme.ink)
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, Space.s)
                 Divider().overlay(AppTheme.hairline)
                 DatePicker(selection: $end, in: start..., displayedComponents: .date) {
                     Label("Season ends", systemImage: "flag.checkered")
                         .foregroundStyle(AppTheme.ink)
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, Space.s)
             }
             .tint(AppTheme.accent)
-            .cardStyle(padding: 16)
-            HStack(spacing: 10) {
+            .cardStyle()
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Image(systemName: "calendar")
+                    .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
                 Text("\(weeks) weeks of season: build before, stay fresh during, recover after.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle(padding: 14)
+            .cardStyle(padding: Layout.tile)
         }
     }
 }
@@ -220,19 +222,22 @@ struct EquipmentChooser: View {
     @Binding var selection: Set<String>
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Image(systemName: "figure.strengthtraining.functional")
+                    .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
                 Text("No equipment? No problem — there's always a bodyweight option.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
-            .cardStyle(padding: 14)
+            .cardStyle(padding: Layout.tile)
 
             ForEach(EquipmentCatalog.options, id: \.level) { group in
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     HStack {
                         Text(EquipmentCatalog.title(for: group.level))
                             .font(.body.weight(.medium))
@@ -248,7 +253,7 @@ struct EquipmentChooser: View {
                         }
                         .buttonStyle(.quiet)
                     }
-                    FlowLayout(spacing: 8) {
+                    FlowLayout(spacing: Space.xs) {
                         ForEach(group.tags, id: \.self) { tag in
                             Button {
                                 if selection.contains(tag) { selection.remove(tag) } else { selection.insert(tag) }

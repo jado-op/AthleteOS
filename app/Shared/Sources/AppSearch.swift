@@ -223,13 +223,13 @@ struct AppSearchSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     field
                     if trimmed.isEmpty {
                         suggestions
                     } else if hits.isEmpty && exerciseHits.isEmpty {
                         EmptyNote(systemImage: "magnifyingglass", title: "Nothing found for \"\(trimmed)\".")
-                            .padding(.top, 8)
+                            .padding(.top, Space.xs)
                     } else {
                         ForEach(AppSearchEntry.Section.allCases, id: \.self) { section in
                             let rows = hits.filter { $0.section == section }.prefix(section == .functions ? 12 : 8)
@@ -237,7 +237,7 @@ struct AppSearchSheet: View {
                                 group(section.rawValue) {
                                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
                                         entryRow(entry)
-                                        if index < rows.count - 1 { rule.padding(.leading, 42) }
+                                        if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
                                     }
                                 }
                             }
@@ -257,7 +257,9 @@ struct AppSearchSheet: View {
                         }
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.s)
+                .padding(.bottom, Space.xl)
             }
             .scrollDismissesKeyboard(.interactively)
             .appScreen()
@@ -269,7 +271,7 @@ struct AppSearchSheet: View {
     }
 
     private var field: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.s) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
@@ -289,15 +291,19 @@ struct AppSearchSheet: View {
                 .accessibilityLabel("Clear search")
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.leading, Layout.tile)
+        .padding(.trailing, Space.xxs)
         .frame(minHeight: 52)
         // The field look (`fieldSurface`) without its padding: the clear button already fills the height.
-        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                 .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
         }
     }
+
+    /// Where a row's text starts in `ListRow` (its 28 pt glyph column + its 14 pt gap): dividers start there.
+    private let rowTextInset: CGFloat = 28 + Space.m
 
     /// A hairline between rows inside a glass card.
     private var rule: some View {
@@ -311,26 +317,28 @@ struct AppSearchSheet: View {
         return group("Popular") {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, entry in
                 entryRow(entry)
-                if index < rows.count - 1 { rule.padding(.leading, 42) }
+                if index < rows.count - 1 { rule.padding(.leading, rowTextInset) }
             }
         }
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(title)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityAddTraits(.isHeader)
+            // Rows carry their own vertical room (ListRow, 56 pt), so the card adds the tile inset only at the sides.
             VStack(spacing: 0) { content() }
-                .cardStyle(padding: 12)
+                .padding(.horizontal, Layout.tile)
+                .padding(.vertical, Space.xs)
+                .glassSurface()
         }
     }
 
     private func entryRow(_ entry: AppSearchEntry) -> some View {
         Button { onPick(entry.target) } label: {
             ListRow(systemImage: entry.systemImage, color: AppTheme.secondaryText, title: entry.title, detail: entry.detail)
-                .frame(minHeight: 52)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)

@@ -58,7 +58,7 @@ struct CampusAsksSection: View {
     private var answeredCount: Int { AcademyStore.answeredCount(answers, of: questions.map(\.id)) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 0) {
             switch part {
             case .ask:
                 if let next {
@@ -92,8 +92,8 @@ struct CampusAsksSection: View {
     // MARK: Asking
 
     private func askCard(_ question: IntakeQuestion) -> some View {
-        AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 220, padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
+        AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 220) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 HStack {
                     Text("Campus asks · \(answeredCount + 1) of \(questions.count)")
                         .font(.footnote.weight(.medium).monospacedDigit())
@@ -120,7 +120,7 @@ struct CampusAsksSection: View {
                         .buttonStyle(.primary)
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 } else {
-                    VStack(spacing: 8) {
+                    VStack(spacing: Space.xs) {
                         ForEach(question.options) { option in
                             Button { answer(question, option.id) } label: {
                                 Text(family.fill(option.text))
@@ -128,8 +128,8 @@ struct CampusAsksSection: View {
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 12)
+                                    .padding(.horizontal, Layout.tile)
+                                    .padding(.vertical, Space.s)
                                     .frame(minHeight: 48)
                                     .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                                     .overlay {
@@ -174,7 +174,7 @@ struct CampusAsksSection: View {
     // MARK: What Campus knows
 
     private var knows: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             SectionLabel("What you've told Campus") {
                 Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
                     Text(showingAll ? "Less" : "All")
@@ -191,11 +191,11 @@ struct CampusAsksSection: View {
                     interviewStart = question.id
                     showingInterview = true
                 } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         Text(family.fill(question.label))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
-                        Spacer(minLength: 12)
+                        Spacer(minLength: Space.s)
                         Text(summary(question) ?? "Add")
                             .font(.subheadline)
                             .foregroundStyle(summary(question) == nil ? AuraTone.mind.mark : AppTheme.secondaryText)
@@ -206,7 +206,8 @@ struct CampusAsksSection: View {
                             .foregroundStyle(AppTheme.secondaryText)
                             .accessibilityHidden(true)
                     }
-                    .padding(.vertical, 10)
+                    .padding(.vertical, Space.s)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
@@ -236,53 +237,66 @@ struct CampusReadingSection: View {
     private var sportSlug: String? { athlete.activeSport?.sportSlug }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            VStack(alignment: .leading, spacing: 4) {
-                SectionLabel("Long reads") {
-                    Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
-                        Text(showingAll ? "Less" : "All \(AcademyContent.briefings.count)")
-                            .font(.subheadline.weight(.medium).monospacedDigit())
-                            .foregroundStyle(AppTheme.ink)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.pressable)
+        // A section: its title, then the long reads as one list card, then mental skills — 12 apart.
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionLabel("Long reads") {
+                Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
+                    Text(showingAll ? "Less" : "All \(AcademyContent.briefings.count)")
+                        .font(.subheadline.weight(.medium).monospacedDigit())
+                        .foregroundStyle(AppTheme.ink)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                let assigned = Set(report?.assigned.map(\.id) ?? [])
-                let ordered = AcademyContent.briefings.sorted { (assigned.contains($0.id) ? 0 : 1) < (assigned.contains($1.id) ? 0 : 1) }
-                ForEach(showingAll ? ordered : Array(ordered.prefix(3))) { briefing in
+                .buttonStyle(.pressable)
+            }
+            let assigned = Set(report?.assigned.map(\.id) ?? [])
+            let ordered = AcademyContent.briefings.sorted { (assigned.contains($0.id) ? 0 : 1) < (assigned.contains($1.id) ? 0 : 1) }
+            let shown = showingAll ? ordered : Array(ordered.prefix(3))
+            CampusListCard {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, briefing in
+                    if index > 0 { CampusRowDivider() }
                     Button {
                         reading = AcademyHomeView.ReadingTarget(briefing: briefing, insight: report?.insights.first { $0.kind == briefing.insight })
                     } label: {
-                        HStack(alignment: .top, spacing: 14) {
-                            RoundedRectangle(cornerRadius: 2).fill(briefing.topic.color).frame(width: 3, height: 40)
+                        HStack(spacing: Space.m) {
+                            // The topic's colour as a short bar in the list's glyph column (ListRow's 28 pt + 14 gap).
+                            RoundedRectangle(cornerRadius: 2).fill(briefing.topic.color).frame(width: 3, height: 24)
+                                .frame(width: 28)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(briefing.title)
-                                    .font(.body.weight(.medium))
+                                    .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
                                 Text("\(briefing.topic.title) · \(briefing.minutes) min\(assigned.contains(briefing.id) ? " · picked for you" : "")")
-                                    .font(.footnote)
+                                    .font(.subheadline)
                                     .foregroundStyle(AppTheme.secondaryText)
+                                    .multilineTextAlignment(.leading)
                             }
-                            Spacer(minLength: 8)
+                            Spacer(minLength: Space.xs)
                             if state.read[briefing.id] != nil {
                                 Image(systemName: "checkmark").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.green)
                                     .accessibilityLabel("Read")
+                            } else {
+                                Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                                    .accessibilityHidden(true)
                             }
                         }
-                        .padding(.vertical, 10)
+                        // The same row as ListRow: room above and below, at least 56 tall.
+                        .padding(.vertical, Space.xs)
+                        .frame(minHeight: 56)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.pressable)
                 }
             }
-            Button { showingMentalSkills = true } label: {
-                ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: "Mental skills",
-                        detail: "Confidence, focus, talking it through")
+            CampusListCard {
+                Button { showingMentalSkills = true } label: {
+                    ListRow(systemImage: "brain.head.profile", color: AppTheme.secondaryText, title: "Mental skills",
+                            detail: "Confidence, focus, talking it through")
+                }
+                .buttonStyle(.pressable)
             }
-            .buttonStyle(.pressable)
         }
         .onAppear(perform: load)
         .fullScreenCover(item: $reading, onDismiss: load) { target in

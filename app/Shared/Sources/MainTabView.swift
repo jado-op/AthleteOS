@@ -76,6 +76,7 @@ public struct MainTabView: View {
                 (AppTab.academy, "Academy", "figure.stand.line.dotted.figure.stand"),
                 (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
             ])
+            // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
             .padding(.bottom, 2)
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
@@ -662,6 +663,7 @@ struct FloatingTabBarSpace: ViewModifier {
         #if os(iOS)
         content
             .toolbar(.hidden, for: .tabBar)
+            // The pill's own height (52 + 2 × 6) plus its 2 pt lift: content ends exactly above it.
             .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 66).allowsHitTesting(false) }
         #else
         content

@@ -27,11 +27,11 @@ struct PushUpCard: View {
         let today = PushUpStore.today()
         let count = log.count(on: today)
         let chart = log.bars(today: .now)
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.m) {
+            HStack(alignment: .top, spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Push-ups")
-                        .font(.title3.weight(.semibold))
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                     Text(subtitle)
                         .font(.subheadline.monospacedDigit())
@@ -40,11 +40,12 @@ struct PushUpCard: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.xs)
                 todayFigure(count)
             }
             if !chart.bars.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                // The caption belongs to the chart's date labels: a text pair, 4 apart.
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     pushUpChart(chart.bars, weekly: chart.weekly)
                         .frame(height: 128)
                     Text(selectedLine(chart.bars, weekly: chart.weekly) ?? (chart.weekly ? "Per week" : "Per day"))
@@ -57,7 +58,7 @@ struct PushUpCard: View {
             }
             buttons(count)
         }
-        .padding(20)
+        .padding(Layout.card)
         .background(alignment: .topTrailing) {
             // The aura sits behind the one number the eye should land on, and breathes once per tap.
             // V9: the lemon light of the training card (mustard reads muddy as a wash on the mist).
@@ -68,7 +69,7 @@ struct PushUpCard: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .glassSurface()
         .sensoryFeedback(Haptics.up, trigger: added)
         .sensoryFeedback(Haptics.down, trigger: takenBack)
@@ -113,7 +114,7 @@ struct PushUpCard: View {
     // MARK: Buttons
 
     private func buttons(_ count: Int) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.s) {
             Button {
                     withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
                         change { $0.remove(on: PushUpStore.today()) }
@@ -123,8 +124,8 @@ struct PushUpCard: View {
                     Text("\u{2212}10")
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
+                        // As tall as the primary pill beside it.
                         .frame(minWidth: 72, minHeight: 54)
-                        .padding(.horizontal, 2)
                         .background(AppTheme.glass, in: Capsule())
                         .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
                 }
@@ -134,7 +135,7 @@ struct PushUpCard: View {
                 .accessibilityLabel("Take back 10 push-ups")
                 .accessibilityValue("\(count) today")
             Button(action: addTen) {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.xs) {
                     Image(systemName: "plus")
                         .font(.headline.weight(.medium))
                         .symbolEffect(.bounce, value: added)
@@ -204,7 +205,7 @@ struct PushUpCard: View {
                         width: .ratio(0.72))
                     .foregroundStyle(barStyle(isCurrent: bar.start == current, isPicked: bar.start == picked,
                                               anyPicked: picked != nil))
-                    .cornerRadius(3)
+                    .cornerRadius(3)   // drawing: a narrow bar, only its corners softened
             }
         }
         .chartXSelection(value: $selected)

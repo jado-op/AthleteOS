@@ -115,12 +115,12 @@ struct WeekReviewCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .center) {
                 Label("Your week", systemImage: "calendar")
-                    .font(.caption.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.xs)
                 CircleIconButton(systemImage: "xmark", accessibilityLabel: "Not now", action: onClose)
             }
             Text("A look back at what you did, and the week ahead.")
@@ -134,9 +134,10 @@ struct WeekReviewCard: View {
             }
             .buttonStyle(.secondary)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 18)
+        .padding(.horizontal, Layout.card)
+        // Optical: the 44 pt ✕ brings its own air, so the top is 12, not 20.
+        .padding(.top, Space.s)
+        .padding(.bottom, Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface()
     }
@@ -150,23 +151,26 @@ struct WeekReviewSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
+                // Page rhythm: title → first section 24, sections 32 apart, each section's title → content 12.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Your week", subtitle: range)
-                    doneSection
-                    if let highlight = content.highlight {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("One thing to keep")
-                                .font(.subheadline.weight(.medium))
-                                .foregroundStyle(AppTheme.secondaryText)
-                            Text(highlight)
-                                .font(.system(size: 22, weight: .regular))
-                                .foregroundStyle(AppTheme.ink)
-                                .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        doneSection
+                        if let highlight = content.highlight {
+                            VStack(alignment: .leading, spacing: Space.s) {
+                                SpaceSection(2, "One thing to keep")
+                                Text(highlight)
+                                    .font(.system(size: 22, weight: .regular))
+                                    .foregroundStyle(AppTheme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
+                        aheadSection
                     }
-                    aheadSection
                 }
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar { CloseToolbarItem { dismiss() } }
@@ -180,20 +184,18 @@ struct WeekReviewSheet: View {
     }
 
     private var doneSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("What you did")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.secondaryText)
-            HStack(alignment: .top, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            SpaceSection(1, "What you did")
+            HStack(alignment: .top, spacing: Space.s) {
                 figure(content.done.workouts, "Workouts")
                 figure(content.done.practices, content.practiceWord)
                 figure(content.done.games, content.eventsWord)
                 figure(content.done.checkIns, "Check-ins")
             }
             // The seven days with the calendar's own marks.
-            HStack(spacing: 6) {
+            HStack(spacing: Space.xs) {
                 ForEach(content.days) { day in
-                    VStack(spacing: 6) {
+                    VStack(spacing: Space.xs) {
                         Text(day.date.formatted(.dateTime.weekday(.narrow)))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
@@ -207,8 +209,8 @@ struct WeekReviewSheet: View {
                     .accessibilityLabel("\(day.date.formatted(.dateTime.weekday(.wide))): \(TrainingCalendar.line(day.items))")
                 }
             }
-            .padding(.vertical, 12)
-            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .padding(.vertical, Space.s)
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             if content.done.mobility > 0 {
                 Text("Plus \(countedNoun(content.done.mobility, "mobility session")).")
                     .font(.subheadline)
@@ -219,7 +221,7 @@ struct WeekReviewSheet: View {
     }
 
     private func figure(_ value: Int, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             BigFigure("\(value)", size: 40)
             Text(label)
                 .font(.caption.weight(.medium))
@@ -234,10 +236,8 @@ struct WeekReviewSheet: View {
     @ViewBuilder
     private var aheadSection: some View {
         if let ahead = content.ahead {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("The week ahead")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
+            VStack(alignment: .leading, spacing: Space.s) {
+                SpaceSection(content.highlight == nil ? 2 : 3, "The week ahead")
                 if let line = content.aheadLine {
                     Text(line)
                         .scaledFont(size: 18, weight: .regular, relativeTo: .headline)
@@ -246,12 +246,12 @@ struct WeekReviewSheet: View {
                 }
                 VStack(spacing: 0) {
                     ForEach(ahead.days, id: \.date) { day in
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                             Text(day.date.formatted(.dateTime.weekday(.abbreviated)))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(width: 44, alignment: .leading)
-                            HStack(spacing: 3) {
+                            HStack(spacing: 2) {
                                 ForEach(TrainingCalendar.marks(day.items)) { CalendarMark(item: $0, size: 7) }
                             }
                             .frame(width: 30, alignment: .leading)
@@ -261,7 +261,7 @@ struct WeekReviewSheet: View {
                                 .lineLimit(1)
                             Spacer(minLength: 0)
                         }
-                        .padding(.vertical, 10)
+                        .padding(.vertical, Space.s)
                         .accessibilityElement(children: .combine)
                     }
                 }

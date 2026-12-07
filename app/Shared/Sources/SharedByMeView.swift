@@ -9,10 +9,12 @@ struct SharedByMeView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Headline([.strong("Shared workouts."), .soft(" Anyone with the code can open these. Stop sharing and the code stops working.")], size: 30)
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle("Shared workouts", subtitle: "Anyone with the code can open these. Stop sharing and the code stops working.")
+                        .padding(.bottom, Space.s)
                     if let message {
                         Text(message).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                     }
@@ -23,31 +25,33 @@ struct SharedByMeView: View {
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
                         ForEach(workouts) { workout in
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(workout.title).font(.body.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                            HStack(spacing: Space.s) {
+                                VStack(alignment: .leading, spacing: Space.xxs) {
+                                    Text(workout.title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                     Text("\(workout.code) · \(workout.itemCount) exercises")
                                         .font(.subheadline.monospacedDigit())
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }
                                 Spacer(minLength: 0)
                                 Button("Stop sharing") { Task { await stop(workout) } }
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.subheadline.weight(.medium))
                                     .foregroundStyle(AppTheme.danger)
+                                    .frame(minHeight: 44)
                             }
-                            .padding(14)
-                            .glassSurface(cornerRadius: 16)
+                            .padding(Layout.tile)
+                            .glassSurface(cornerRadius: Radius.tile)
                         }
                     } else {
-                        ProgressView().frame(maxWidth: .infinity, minHeight: 80)
+                        ProgressView().frame(maxWidth: .infinity, minHeight: 56)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
-            .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
             .task { await load() }
         }
+        .appScreen()
     }
 
     private func load() async {

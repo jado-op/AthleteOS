@@ -10,84 +10,96 @@ struct ConcussionGuideContent: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Space.xl) {
                 SafetyTitle("Head injury", subtitle: "What to do, and how athletes come back safely.")
-                if let recorded {
-                    Label("Your athletic trainer recorded step \(recorded.step)\(recorded.note.map { ": \($0)" } ?? "")", systemImage: "checkmark.seal.fill")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: Layout.section) {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        if let recorded {
+                            Label("Your athletic trainer recorded step \(recorded.step)\(recorded.note.map { ": \($0)" } ?? "")", systemImage: "checkmark.seal.fill")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(AppTheme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .cardStyle(padding: Layout.tile)
+                        }
+
+                        list("If you think you have a concussion", ConcussionGuide.rightAway, icon: "hand.raised.fill", color: AppTheme.accent)
+
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Label("Get emergency help now if…", systemImage: "cross.case.fill")
+                                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                                .foregroundStyle(AppTheme.danger)
+                            ForEach(ConcussionGuide.emergency, id: \.self) { sign in
+                                Label(sign, systemImage: "exclamationmark.triangle.fill")
+                                    .font(.body)
+                                    .foregroundStyle(AppTheme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .cardStyle(padding: 14)
-                }
-
-                list("If you think you have a concussion", ConcussionGuide.rightAway, icon: "hand.raised.fill", color: AppTheme.accent)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Label("Get emergency help now if…", systemImage: "cross.case.fill")
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(AppTheme.danger)
-                    ForEach(ConcussionGuide.emergency, id: \.self) { sign in
-                        Label(sign, systemImage: "exclamationmark.triangle.fill")
-                            .font(.body)
-                            .foregroundStyle(AppTheme.ink)
+                        .padding(Layout.card)
+                        // V9: a glass card that keeps its red edge (a warning keeps its red).
+                        .background(AppTheme.card, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
                     }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                // V9: a glass card that keeps its red edge (a warning keeps its red).
-                .background(AppTheme.card, in: RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
 
-                SectionHeader("Coming back, step by step", subtitle: "Tap the step your doctor or athletic trainer says you're on.")
-                ForEach(ConcussionGuide.steps, id: \.number) { item in
-                    Button {
-                        step = item.number
-                        ConcussionGuide.currentStep = item.number
-                    } label: {
-                        HStack(alignment: .top, spacing: 14) {
-                            Text("\(item.number)")
-                                .font(.headline)
-                                .foregroundStyle(step == item.number ? AppTheme.onAccent : AppTheme.ink)
-                                .frame(width: 36, height: 36)
-                                .background(step == item.number ? AppTheme.accent : AppTheme.glass, in: Circle())
-                                .overlay { Circle().strokeBorder(step == item.number ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(item.title)
-                                    .font(.headline)
-                                    .foregroundStyle(AppTheme.ink)
-                                Text(item.what)
-                                    .font(.subheadline)
-                                    .foregroundStyle(AppTheme.ink)
-                                Text("Goal: \(item.goal)")
-                                    .font(.caption)
-                                    .foregroundStyle(AppTheme.secondaryText)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionHeader("Coming back, step by step", subtitle: "Tap the step your doctor or athletic trainer says you're on.")
+                        ForEach(ConcussionGuide.steps, id: \.number) { item in
+                            Button {
+                                step = item.number
+                                ConcussionGuide.currentStep = item.number
+                            } label: {
+                                HStack(alignment: .top, spacing: Space.s) {
+                                    Text("\(item.number)")
+                                        .font(.headline)
+                                        .foregroundStyle(step == item.number ? AppTheme.onAccent : AppTheme.ink)
+                                        .frame(width: 36, height: 36)
+                                        .background(step == item.number ? AppTheme.accent : AppTheme.glass, in: Circle())
+                                        .overlay { Circle().strokeBorder(step == item.number ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                    VStack(alignment: .leading, spacing: Space.xxs) {
+                                        Text(item.title)
+                                            .font(.headline)
+                                            .foregroundStyle(AppTheme.ink)
+                                        Text(item.what)
+                                            .font(.subheadline)
+                                            .foregroundStyle(AppTheme.ink)
+                                        Text("Goal: \(item.goal)")
+                                            .font(.caption)
+                                            .foregroundStyle(AppTheme.secondaryText)
+                                    }
+                                    .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 0)
+                                }
+                                .cardStyle(padding: Layout.tile)
+                                .overlay {
+                                    if step == item.number {
+                                        // V9: the chosen plate's ink edge.
+                                        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                                            .strokeBorder(AppTheme.ink.opacity(0.85), lineWidth: 1.5)
+                                    }
+                                }
                             }
-                            .multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                        }
-                        .cardStyle(padding: 14)
-                        .overlay {
-                            if step == item.number {
-                                // V9: the chosen plate's ink edge.
-                                RoundedRectangle(cornerRadius: AppTheme.cardCornerRadius, style: .continuous)
-                                    .strokeBorder(AppTheme.ink.opacity(0.85), lineWidth: 1.5)
-                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityAddTraits(step == item.number ? .isSelected : [])
                         }
                     }
-                    .buttonStyle(.pressable)
-                    .accessibilityAddTraits(step == item.number ? .isSelected : [])
+
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        list("The rules", ConcussionGuide.rules, icon: "checkmark.shield", color: AppTheme.secondaryText)
+
+                        TrainingPauseControl(status: $status)
+                    }
                 }
-
-                list("The rules", ConcussionGuide.rules, icon: "checkmark.shield", color: AppTheme.secondaryText)
-
-                TrainingPauseControl(status: $status)
                 Text(ConcussionGuide.source)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Space.xxxl - Space.xl)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
             .containerRelativeFrame(.horizontal)
         }
         .appScreen()
@@ -102,19 +114,20 @@ struct ConcussionGuideContent: View {
     }
 
     private func list(_ title: String, _ lines: [String], icon: String, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(title)
-                .font(.title3.weight(.medium))
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
             ForEach(lines, id: \.self) { line in
                 Label(line, systemImage: icon)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
                     .labelStyle(TintedIconLabelStyle(color: color))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 18)
+        .cardStyle()
     }
 }
 
@@ -129,20 +142,8 @@ private struct SafetyTitle: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
-                .tracking(-0.7)
-                .foregroundStyle(AppTheme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(subtitle)
-                .font(.title3)
-                .foregroundStyle(AppTheme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 4)
+        // One page title everywhere (`ScreenTitle`): the safety pages look like every other page.
+        ScreenTitle(title, subtitle: subtitle)
     }
 }
 
@@ -150,7 +151,7 @@ private struct SafetyTitle: View {
 private struct TintedIconLabelStyle: LabelStyle {
     let color: Color
     func makeBody(configuration: Configuration) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: Space.s) {
             configuration.icon.foregroundStyle(color)
             configuration.title
         }
@@ -164,16 +165,16 @@ struct LowEnergyCard: View {
     var onHide: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Label("Low energy while training hard", systemImage: "battery.25")
-                .font(.title3.weight(.medium))
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
             Text("You've felt drained on \(warning.lowDays) of your last \(warning.checkIns) check-ins, while training on \(warning.trainingDays) of the last 14 days. That can mean your body isn't getting enough food or sleep for the training. Worth talking about with a parent, coach or doctor.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(LowEnergyCheck.advice, id: \.self) { line in
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: Space.s) {
                     Image(systemName: "checkmark").foregroundStyle(AppTheme.secondaryText).accessibilityHidden(true)
                     Text(line)
                         .font(.subheadline)
@@ -187,7 +188,7 @@ struct LowEnergyCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
+        .padding(Layout.card)
         // V9: a calm glass notice — kind, not alarming.
         .glassSurface()
     }
@@ -219,7 +220,7 @@ struct TrainingPauseControl: View {
     @Binding var status: DayStatus
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(status == .concussion ? "Training is paused." : "Hit your head? Pause all training until a doctor clears you.")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -254,9 +255,9 @@ struct HeadKnockNote: View {
             .labelStyle(TintedIconLabelStyle(color: AppTheme.danger))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
+            .padding(Layout.tile)
+            .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.danger, lineWidth: 1.5))
     }
 }
 
@@ -268,7 +269,7 @@ struct PainNote: View {
     let onSafety: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Label("Pain: \(report.areas.map(\.title).joined(separator: ", ").lowercased())", systemImage: "bandage.fill")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -302,13 +303,14 @@ struct SafetyCenterView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     SafetyTitle("Safety Center", subtitle: "When something doesn't feel right.")
+                        .padding(.bottom, Space.xl - Space.s)
                     if status == .concussion {
                         TrainingPauseControl(status: $status)
                     }
                     if let pain {
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             Label("You reported pain today: \(pain.areas.map(\.title).joined(separator: ", ").lowercased())", systemImage: "bandage.fill")
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.ink)
@@ -340,18 +342,24 @@ struct SafetyCenterView: View {
                             }
                             .buttonStyle(.pressable)
                             if topic != SafetyTopic.allCases.last {
-                                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 42)
+                                // Starts at the row's text: ListRow's 28 pt glyph column + its 14 pt gap.
+                                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                             }
                         }
                     }
-                    .cardStyle(padding: 12)
+                    // Rows carry their own vertical room (ListRow, 56 pt); the card adds the tile inset at the sides.
+                    .padding(.horizontal, Layout.tile)
+                    .padding(.vertical, Space.xs)
+                    .glassSurface()
                     Text(SafetyTopic.disclaimer)
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.xxxl - Space.s)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -370,15 +378,16 @@ struct SafetyTopicView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Space.xl) {
                 SafetyTitle(topic.title, subtitle: topic.summary)
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ForEach(topic.points, id: \.self) { point in
-                        HStack(alignment: .top, spacing: 12) {
+                        HStack(alignment: .top, spacing: Space.s) {
+                            // A bullet optically centred on the first line of body text.
                             Circle()
                                 .fill(topic == .whenToStop ? AppTheme.danger : AppTheme.ink)
-                                .frame(width: 7, height: 7)
-                                .padding(.top, 8)
+                                .frame(width: 6, height: 6)
+                                .padding(.top, Space.xs)
                             Text(point)
                                 .font(.body)
                                 .foregroundStyle(AppTheme.ink)
@@ -389,8 +398,9 @@ struct SafetyTopicView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardStyle()
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
         }
         .appScreen()
     }

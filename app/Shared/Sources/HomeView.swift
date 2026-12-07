@@ -322,32 +322,35 @@ struct HomeView: View {
                 // the content, never move the places): the one thing to do now,
                 // three glance tiles, today and tomorrow, then notices — always
                 // in this order. Only what each slot says changes with the day.
-                VStack(alignment: .leading, spacing: 40) {
-                    VStack(alignment: .leading, spacing: 22) {
+                // Rhythm: the title block, 24 to the first section, then 32 between sections.
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    VStack(alignment: .leading, spacing: Space.xl) {
                         topBar
                         header
                         tellBar
                     }
-                    ZStack(alignment: .topLeading) {
-                        nowSlot
-                            .id(contentKey)
-                            .transition(.asymmetric(insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 16)), removal: .opacity))
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        ZStack(alignment: .topLeading) {
+                            nowSlot
+                                .id(contentKey)
+                                .transition(.asymmetric(insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 16)), removal: .opacity))
+                        }
+                        // Always laid out, so today's plan doesn't jump down when the tiles arrive.
+                        if loaded { glanceRow } else { glanceRow.hidden().accessibilityHidden(true) }
+                        dayDetails
+                        notices
+                        if loaded, status != .concussion, todayPlan.next != .sleep { alsoToday }
                     }
-                    // Always laid out, so today's plan doesn't jump down when the tiles arrive.
-                    if loaded { glanceRow } else { glanceRow.hidden().accessibilityHidden(true) }
-                    dayDetails
-                    notices
-                    if loaded, status != .concussion, todayPlan.next != .sleep { alsoToday }
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: contentKey)
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 40)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xxxl)
             }
             .scrollIndicators(.hidden)
             // Home's own backdrop: the hour's light at the top (other tabs stay plain).
             .background(HomeAmbientBackground())
-            .contentMargins(.bottom, 24, for: .scrollContent)
+            .contentMargins(.bottom, Space.xl, for: .scrollContent)
             .modifier(ReadableWidth())
             .task {
                 // Follows the day: a new part of the day shows up within a minute.
@@ -684,12 +687,12 @@ struct HomeView: View {
     /// Small floating glass controls: the kind of day and search. Everything the
     /// athlete adds goes through one door, Tell AthleteOS (owner, 2026-11-26).
     private var topBar: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Space.xs) {
             ProfileButton(name: athlete.displayName)
             // A normal day: what's on today (the athlete's word), changeable
             // any time. Sick, travel or holiday: that status, as before.
             Button { activeSheet = status == .active ? .todayPlan : .dayStatus } label: {
-                HStack(spacing: 7) {
+                HStack(spacing: Space.xs) {
                     Image(systemName: dayChipImage)
                         // V9: the hour's pastels don't read on the mist; a changed day shows in the text-safe mark.
                         .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
@@ -703,8 +706,9 @@ struct HomeView: View {
                 }
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
+                .padding(.horizontal, Space.s)
+                // The same 40 pt glass as the profile and search buttons beside it.
+                .frame(height: 40)
                 .glassCapsule()
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -713,7 +717,7 @@ struct HomeView: View {
             .accessibilityLabel("Today is: \(dayChipTitle). Change what's on today.")
             .fixedSize()
             .layoutPriority(1)
-            Spacer(minLength: 4)
+            Spacer(minLength: Space.xxs)
             searchButton
         }
     }
@@ -751,7 +755,7 @@ struct HomeView: View {
     /// (The next competition is a glance tile below.)
     private var tellBar: some View {
         Button { showingTell = true } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.s) {
                 Image(systemName: "text.bubble")
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
@@ -760,8 +764,9 @@ struct HomeView: View {
                 Spacer(minLength: 0)
             }
             .font(.subheadline)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Layout.tile)
             .frame(maxWidth: .infinity, minHeight: 44)
+            // A pill: half of its 44 pt height.
             .glassSurface(cornerRadius: 22)
         }
         .buttonStyle(.pressable)
@@ -805,7 +810,7 @@ struct HomeView: View {
 
     private func resumeCard(_ open: Session) -> some View {
         AuraCard(.training, focus: UnitPoint(x: 0.85, y: 0.2), radius: 180) {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Headline([.strong("Workout not finished. "), .soft("Pick it up where you left off.")], size: 26)
             Text("Started \(open.startedAt.formatted(date: .omitted, time: .shortened)) · \(countedNoun(open.sets.count, "set")) logged")
                 .font(.subheadline.weight(.medium).monospacedDigit())
@@ -916,14 +921,14 @@ struct HomeView: View {
     /// An editorial opening: the greeting small, the name huge, the season,
     /// a short quote. No box around any of it.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(clock.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                 .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                 .tracking(-0.7)
                 .foregroundStyle(AppTheme.ink)
             Headline(headlineParts)
                 .animation(.easeInOut(duration: 0.3), value: contentKey)
-            HStack(spacing: 10) {
+            HStack(spacing: Space.s) {
                 SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged)
                 if let seasonLine {
                     Text(seasonLine)
@@ -1030,10 +1035,10 @@ struct HomeView: View {
     @ViewBuilder
     private var dayDetails: some View {
         if loaded, status != .concussion, todayPlan.next != .dayComplete, todayPlan.next != .sleep {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 planPanel(todayPlan)
                 if let tomorrow = tomorrowLine {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                         Text("Tomorrow")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
@@ -1058,7 +1063,7 @@ struct HomeView: View {
     @ViewBuilder
     private var notices: some View {
         if loaded {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 painNote
                 // What the last input taught the twin (a check-in, a practice answer…).
                 TwinPulseLine(sources: [.checkIn, .workout])
@@ -1154,7 +1159,7 @@ struct HomeView: View {
     /// Slot 2: three tiles, each a doorway to its one home — the body today
     /// (the twin), the next competition (the hub), this week (the calendar).
     private var glanceRow: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.s) {
             GlanceTile(tone: .body, label: "Body today", value: bodyGlance.value, detail: bodyGlance.detail) {
                 if todaysCheckIn == nil, status == .active {
                     activeSheet = .checkIn
@@ -1174,6 +1179,8 @@ struct HomeView: View {
             }
             .riseIn(2)
         }
+        // The three tiles stand the same height, whatever their lines say.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var bodyGlance: (value: String, detail: String) {
@@ -1244,7 +1251,7 @@ struct HomeView: View {
     private var decidedHero: some View {
         let workout = todaysWorkout
         let because = workout?.session.decision.flatMap { PlanExplanation.because($0.reasons, event: eventWord) }
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             NextStepEyebrow("Already planned for you", accent: AppTheme.ink)
             heroTitle(workout.map { "\($0.session.estimatedMinutes) min · \($0.session.title)" } ?? "Rest day")
             if let because { heroMeta("Because: \(because)") }
@@ -1253,7 +1260,7 @@ struct HomeView: View {
                 revision += 1
             } label: { HeroCTALabel("Feeling normal, no pain") }
                 .buttonStyle(.primary)
-                .padding(.top, 6)
+                .padding(.top, Space.xs)
                 .accessibilityHint("Saves your usual answers, no pain and not ill.")
             Text("Your usual answers · no pain · not ill")
                 .font(.footnote)
@@ -1266,7 +1273,7 @@ struct HomeView: View {
     }
 
     private var fullCheckInHero: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             NextStepEyebrow("Start here · check-in", accent: AppTheme.ink)
             heroTitle("How do you feel?")
             bigNumber("30", unit: "sec")
@@ -1274,7 +1281,7 @@ struct HomeView: View {
             heroMeta("Sleep · Energy · Body · Mood")
             Button { activeSheet = .checkIn } label: { HeroCTALabel("Check in") }
                 .buttonStyle(.primary)
-                .padding(.top, 6)
+                .padding(.top, Space.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1284,7 +1291,7 @@ struct HomeView: View {
         if let pain = PainStore.report() {
             Button { activeSheet = .safety } label: {
                 // V9: a warning keeps its red, on glass with a red edge — the light coral wash didn't read on the mist.
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                     Image(systemName: "bandage")
                         .foregroundStyle(AppTheme.danger)
                         .accessibilityHidden(true)
@@ -1295,12 +1302,12 @@ struct HomeView: View {
                         .multilineTextAlignment(.leading)
                 }
                 .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.horizontal, Layout.tile)
+                .padding(.vertical, Space.s)
                 .frame(minHeight: 44)
-                .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+                .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                         .strokeBorder(AppTheme.danger.opacity(0.5), lineWidth: 1)
                 }
             }
@@ -1314,7 +1321,7 @@ struct HomeView: View {
     @ViewBuilder
     private var gameHero: some View {
         if let game = gameToday {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("\(eventWord) day", accent: AppTheme.ink)
                 heroTitle(gameTitle(game))
                 clockNumber(game.date)
@@ -1328,7 +1335,7 @@ struct HomeView: View {
     private var workoutHero: some View {
         if let workout = todaysWorkout {
             let session = workout.session
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · training", accent: AppTheme.ink)
                 Button { preview = PreviewBox(session: session, kind: workoutKind(workout.mode)) } label: {
                     heroTitle(focusTitle(session, mode: workout.mode))
@@ -1353,13 +1360,13 @@ struct HomeView: View {
                             .buttonStyle(.secondary)
                             .accessibilityLabel("Change what you train today")
                     }
-                    .padding(.top, 8)
+                    .padding(.top, Space.xs)
                 } else {
                     Button { liveLaunch = LiveSessionLaunch(planned: session, kind: workoutKind(workout.mode)) } label: {
                         HeroCTALabel("Start training")
                     }
                     .buttonStyle(.primary)
-                    .padding(.top, 8)
+                    .padding(.top, Space.xs)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1370,7 +1377,7 @@ struct HomeView: View {
     @ViewBuilder
     private var lessonHero: some View {
         if twinInterviewDue {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · your twin", accent: AppTheme.ink)
                 Button { openLesson() } label: { heroTitle("Meet your twin") }
                     .buttonStyle(.pressable)
@@ -1378,11 +1385,11 @@ struct HomeView: View {
                 heroMeta("Ten questions about how you think and train — no right answers. Only you see it.")
                 Button { openLesson() } label: { HeroCTALabel("Start the interview") }
                     .buttonStyle(.primary)
-                    .padding(.top, 6)
+                    .padding(.top, Space.xs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else if let briefing = twinBriefing {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · read", accent: AppTheme.ink)
                 Button { openLesson() } label: { heroTitle(briefing.title) }
                     .buttonStyle(.pressable)
@@ -1390,11 +1397,11 @@ struct HomeView: View {
                 heroMeta("Picked for you by AthleteOS Coach, from your twin")
                 Button { openLesson() } label: { HeroCTALabel("Read") }
                     .buttonStyle(.primary)
-                    .padding(.top, 6)
+                    .padding(.top, Space.xs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else if let next = nextLesson {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 NextStepEyebrow("Next step · learn", accent: AppTheme.ink)
                 Button { openLesson() } label: { heroTitle(next.lesson.title) }
                     .buttonStyle(.pressable)
@@ -1402,7 +1409,7 @@ struct HomeView: View {
                 heroMeta(next.topic.title)
                 Button { openLesson() } label: { HeroCTALabel("Start lesson") }
                     .buttonStyle(.primary)
-                    .padding(.top, 6)
+                    .padding(.top, Space.xs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1427,21 +1434,21 @@ struct HomeView: View {
     }
 
     private var reflectionHero: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             NextStepEyebrow("Next step · reflect", accent: AppTheme.ink)
             heroTitle("How did today actually feel?")
             bigNumber("45", unit: "sec")
                 .accessibilityLabel("45 seconds")
             Button { activeSheet = .reflection } label: { HeroCTALabel("Reflect") }
                 .buttonStyle(.primary)
-                .padding(.top, 6)
+                .padding(.top, Space.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Nothing to do right now, said plainly — never a made-up task.
     private func waitingHero(_ reason: TodayPlan.Waiting) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             switch reason {
             case .practice:
                 NextStepEyebrow((fixedPoint?.hasBegun(at: minuteNow) ?? false) ? "Now" : "Up next", accent: AppTheme.ink)
@@ -1497,7 +1504,7 @@ struct HomeView: View {
 
     /// The big number: 60–82 pt, its unit small beside it.
     private func bigNumber(_ value: String, unit: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xxs) {
             Text(value)
                 // V9: big figures are thin, their unit small and regular.
                 .font(.system(size: 76, weight: .thin))
@@ -1568,15 +1575,18 @@ struct HomeView: View {
                     .contentTransition(.numericText())
                     .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: plan.doneCount)
             }
-                .padding(.bottom, 10)
+            .padding(.bottom, Space.s)
             VStack(spacing: 0) {
                 ForEach(Array(plan.rows.enumerated()), id: \.element.id) { position, row in
-                    if position > 0 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                    if position > 0 {
+                        // Starts at the row's text: the 28 pt marker column + its gap.
+                        Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.s)
+                    }
                     planRow(row)
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 4)
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.xxs)
             // V9: calm is frosted glass with its bright edge, the card radius.
             .glassSurface()
         }
@@ -1651,16 +1661,19 @@ struct HomeView: View {
     private var alsoToday: some View {
         let rows = alsoRows
         if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 SectionLabel("Also today")
                 VStack(spacing: 0) {
                     ForEach(rows.indices, id: \.self) { index in
                         rows[index]
-                        if index < rows.count - 1 { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
+                        if index < rows.count - 1 {
+                            // Starts at the row's text: the 28 pt dot column + its gap.
+                            Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.s)
+                        }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 4)
+                .padding(.horizontal, Layout.tile)
+                .padding(.vertical, Space.xxs)
                 .glassSurface()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1723,9 +1736,9 @@ struct HomeView: View {
     @ViewBuilder
     private var whySection: some View {
         if todaysCheckIn != nil || todaysWorkout != nil || gameToday != nil {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Button { withAnimation(.easeInOut(duration: 0.35)) { showingWhy.toggle() } } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.xs) {
                         Text("Why this plan?")
                         Image(systemName: showingWhy ? "chevron.up" : "chevron.down")
                             .font(.caption.weight(.medium))
@@ -1739,7 +1752,7 @@ struct HomeView: View {
                 .buttonStyle(.pressable)
                 if showingWhy {
                     if todaysCheckIn != nil, let readiness = readiness {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
                             Text("Readiness: \(readiness.level.title)")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -1778,21 +1791,21 @@ struct HomeView: View {
     /// is the job left, what got done as big light numbers — then today's
     /// note and tomorrow as plain sentences. Left-aligned like the rest of Home.
     private var dayCompleteView: some View {
-        VStack(alignment: .leading, spacing: 36) {
+        VStack(alignment: .leading, spacing: Layout.section) {
             AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.15), radius: 200) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     HStack(alignment: .center) {
                         Text("Day complete")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: Space.xs)
                         Image(systemName: "checkmark")
                             .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                             // V9: the check puck's colours (white disc, dark tick on the dark card).
                             .foregroundStyle(AppTheme.onAccent)
                             // Once, as the day completes (symbol effects follow Reduce Motion themselves).
                             .symbolEffect(.bounce, value: dayCompleteBounce)
-                            .frame(width: 46, height: 46)
+                            .frame(width: Layout.barButton, height: Layout.barButton)
                             .background(AppTheme.accent, in: Circle())
                             .task {
                                 // Once a day, a beat after the card shows (so the effect sees the change).
@@ -1808,7 +1821,7 @@ struct HomeView: View {
                     Headline(sleepParts, size: 32)
                     let rows = doneRows
                     if !rows.isEmpty {
-                        HStack(alignment: .top, spacing: 12) {
+                        HStack(alignment: .top, spacing: Space.s) {
                             ForEach(rows, id: \.title) { row in
                                 doneFigure(row)
                             }
@@ -1819,7 +1832,7 @@ struct HomeView: View {
             }
             .accessibilityElement(children: .combine)
             if let note = todaysNote {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel("Today's note")
                     Text(note)
                         .font(.title3)
@@ -1829,7 +1842,7 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let tomorrow = tomorrowLine {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     SectionLabel("Tomorrow")
                     tomorrowText(tomorrow)
                         .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
@@ -1860,7 +1873,7 @@ struct HomeView: View {
     private func doneFigure(_ row: DoneRow) -> some View {
         let minutes = row.value.hasSuffix(" min")
         let value = minutes ? String(row.value.dropLast(4)) : row.value
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: Space.xxs) {
             BigFigure(value, unit: minutes ? "min" : "", size: 34)
             Label(row.title, systemImage: row.icon)
                 .font(.footnote.weight(.medium))
@@ -1899,7 +1912,7 @@ struct HomeView: View {
     private var nightView: some View {
         // V8: the body (blue) card — sleep is the one job left today.
         AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.4), radius: 200) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("It's late")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -1980,7 +1993,7 @@ struct HomeView: View {
 
     private var scheduleCard: some View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 180) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 Headline([.icon("person.3.fill"), .strong(" When is practice?"), .soft(" Your plan is built around it.")], size: 26)
                 Text("Pick your team calendar on this phone and games, practices and cancellations come in by themselves.")
                     .font(.subheadline)
@@ -2017,7 +2030,7 @@ struct HomeView: View {
     /// A head injury pauses everything until a doctor clears the athlete.
     private var pausedCard: some View {
         AuraCard(.calm) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 Headline([.icon("pause.circle.fill"), .strong(" Training paused"), .soft(" until a doctor clears you after the head injury.")], size: 26)
                 Button("Safety Center") { activeSheet = .safety }
                     .buttonStyle(.secondary)
@@ -2055,7 +2068,7 @@ struct DayStatusSheet: View {
     var body: some View {
         StepScaffold(title: "What kind of day is it?", subtitle: "Your plan and reminders follow it.",
                      onClose: { dismiss() }, onConfirm: { onSave(choice, choice == .active ? nil : days) }) {
-            VStack(spacing: 10) {
+            VStack(spacing: Space.s) {
                 ForEach(DayStatus.menu) { status in
                     Button { choice = status } label: {
                         OptionRow(title: status.title, subtitle: status.explanation, systemImage: status.systemImage, isSelected: choice == status)
@@ -2064,11 +2077,13 @@ struct DayStatusSheet: View {
                 }
             }
             if choice != .active {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("For how long?")
-                        .font(.title3.weight(.medium))
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) {
+                        .accessibilityAddTraits(.isHeader)
+                    // Chips flow like every other chip choice (no ragged grid with an orphan).
+                    WrapLayout(spacing: Space.xs) {
                         ForEach(lengths.indices, id: \.self) { index in
                             Button { days = lengths[index].1 } label: { Chip(lengths[index].0, isSelected: days == lengths[index].1) }
                                 .buttonStyle(.pressable)
@@ -2093,7 +2108,7 @@ struct PracticeDaysSheet: View {
             let calendar = Calendar.current
             // Monday first.
             let order = [2, 3, 4, 5, 6, 7, 1]
-            VStack(spacing: 10) {
+            VStack(spacing: Space.s) {
                 ForEach(order, id: \.self) { weekday in
                     Button {
                         if selection.contains(weekday) { selection.remove(weekday) } else { selection.insert(weekday) }
@@ -2122,13 +2137,17 @@ struct SessionPreviewSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     if let explanation = session.explanation {
-                        PlanHero(session: session, explanation: explanation)
-                        BlockedSessionList(session: session, catalogue: catalogue) { detailItem = $0 }
-                        WhyThisPlanPanel(explanation: explanation) {
-                            dismiss()
-                            AcademyNavigation.shared.openTwin()
+                        // The hero, the exercises and the why: three sections, 24 / 32 apart.
+                        VStack(alignment: .leading, spacing: Space.xl) {
+                            PlanHero(session: session, explanation: explanation)
+                            BlockedSessionList(session: session, catalogue: catalogue) { detailItem = $0 }
+                            WhyThisPlanPanel(explanation: explanation) {
+                                dismiss()
+                                AcademyNavigation.shared.openTwin()
+                            }
+                            .padding(.top, Layout.section - Space.xl)
                         }
                     } else {
                         Text("Do them in this order. Tap one to watch how it's done.")
@@ -2140,7 +2159,7 @@ struct SessionPreviewSheet: View {
                     }
                     Button { onStart() } label: { Label("Start", systemImage: "play.fill") }
                         .buttonStyle(.primary)
-                        .padding(.top, 8)
+                        .padding(.top, Space.s)
                     if onEdit != nil || onShare != nil {
                         ButtonRow {
                             if let onEdit {
@@ -2154,7 +2173,7 @@ struct SessionPreviewSheet: View {
                         }
                     }
                 }
-                .padding(20)
+                .padding(Layout.page)
             }
             .appScreen()
             .navigationTitle(session.title)
@@ -2171,7 +2190,7 @@ struct SessionPreviewSheet: View {
     private func row(_ item: GeneratedPlannedItem, number: Int) -> some View {
         let catalogueItem = catalogue.item(item.itemSlug)
         return Button { detailItem = catalogueItem } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: Space.s) {
                 ItemThumbnail(item: catalogueItem)
                     .overlay(alignment: .topLeading) {
                         Text("\(number)")
@@ -2181,7 +2200,7 @@ struct SessionPreviewSheet: View {
                             .background(AppTheme.accent, in: Circle())
                             .offset(x: -6, y: -6)
                     }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
@@ -2203,7 +2222,7 @@ struct SessionPreviewSheet: View {
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
             }
-            .cardStyle(padding: 12)
+            .cardStyle(padding: Layout.tile)
         }
         .buttonStyle(.pressable)
         .disabled(catalogueItem == nil)
@@ -2223,29 +2242,19 @@ struct PlanChangeCard: View {
     @State private var expanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Label("Plan changed", systemImage: "arrow.triangle.2.circlepath")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                Spacer(minLength: 8)
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Got it")
-            }
+        VStack(alignment: .leading, spacing: Space.s) {
+            Label("Plan changed", systemImage: "arrow.triangle.2.circlepath")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                // Room for the ✕ in the corner.
+                .padding(.trailing, Layout.barButton)
             if changes.count > PlanChanges.summaryAfter && !expanded {
                 Button { withAnimation { expanded = true } } label: {
                     HStack {
                         Text(PlanChanges.headline(changes, event: event) ?? "")
                             .font(.body)
                             .foregroundStyle(AppTheme.ink)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: Space.xs)
                         Image(systemName: "chevron.down")
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.secondaryText)
@@ -2264,10 +2273,11 @@ struct PlanChangeCard: View {
             Button("See your week", action: onOpenWeek)
                 .buttonStyle(.secondary)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 6)
-        .padding(.bottom, 18)
+        .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            NoticeCloseButton(accessibilityLabel: "Got it", action: onClose)
+        }
         .glassSurface()
     }
 }
@@ -2278,33 +2288,44 @@ struct AnnouncementCard: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("From your coach\(announcement.teamName.map { " · \($0)" } ?? "")")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .lineLimit(1)
-                Spacer(minLength: 8)
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel("Close the announcement")
-            }
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("From your coach\(announcement.teamName.map { " · \($0)" } ?? "")")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .lineLimit(1)
+                // Room for the ✕ in the corner.
+                .padding(.trailing, Layout.barButton)
             Text(announcement.text)
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 6)
-        .padding(.bottom, 18)
+        .padding(Layout.card)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .topTrailing) {
+            NoticeCloseButton(accessibilityLabel: "Close the announcement", action: onClose)
+        }
         .glassSurface()
+    }
+}
+
+/// The small ✕ in a notice card's top corner: a 44 pt target whose glyph sits optically on the card's first line
+/// (the card's 20 pt inset, centred on an eyebrow line).
+struct NoticeCloseButton: View {
+    let accessibilityLabel: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: Layout.barButton, height: Layout.barButton)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .padding(Space.xxs)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 

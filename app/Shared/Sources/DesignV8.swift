@@ -245,7 +245,7 @@ public struct AuraCard<Content: View>: View {
     let padding: CGFloat
     let content: Content
 
-    public init(_ tone: AuraTone, focus: UnitPoint = .center, radius: CGFloat = 190, padding: CGFloat = 22,
+    public init(_ tone: AuraTone, focus: UnitPoint = .center, radius: CGFloat = 190, padding: CGFloat = Layout.card,
                 @ViewBuilder content: () -> Content) {
         self.tone = tone
         self.focus = focus
@@ -260,9 +260,9 @@ public struct AuraCard<Content: View>: View {
             .frame(maxWidth: .infinity)
             .environment(\.colorScheme, tone.isDark ? .dark : .light)
             .background(AuraBackground(tone, focus: focus, radius: radius))
-            .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 34, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
                     .strokeBorder(LinearGradient(colors: [Color.white.opacity(tone.isDark ? 0.35 : 0.9), Color.white.opacity(0.08)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             }
@@ -353,15 +353,16 @@ public struct SectionLabel<Trailing: View>: View {
     }
 
     public var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        // One section size everywhere (SectionHeader, SpaceSection, SectionLabel): 22 medium.
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             Text(title)
-                .scaledFont(size: 24, weight: .medium, relativeTo: .title2)
-                .tracking(-0.4)
+                .scaledFont(size: 22, weight: .medium, relativeTo: .title2)
+                .tracking(-0.3)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             trailing
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
         }
     }
@@ -425,49 +426,23 @@ public struct QuestionStep<Content: View>: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                if let onBack {
-                    CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: onBack)
-                } else if let onClose {
-                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close", action: onClose)
-                }
-                if let progress {
-                    StepProgressBar(progress: progress)
-                } else {
-                    Spacer(minLength: 0)
-                }
-            }
-            .frame(minHeight: 44)
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
+            SheetTopBar(leading: onBack != nil ? .back : (onClose != nil ? .close : .none), progress: progress,
+                        onLeading: { (onBack ?? onClose ?? {})() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(question)
-                            .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
-                            .tracking(-0.7)
-                            .foregroundStyle(AppTheme.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        if let hint {
-                            Text(hint)
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    QuestionTitle(question, hint: hint)
                     content
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
-                .padding(.top, 28)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
             Button(buttonTitle, action: onContinue)
                 .buttonStyle(.primary)
                 .disabled(!buttonEnabled)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 16)
+                .padding(.horizontal, Layout.page)
+                .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
     }

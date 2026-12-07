@@ -79,7 +79,7 @@ public struct SetupFlowView: View {
 
     /// V8: one big sentence while the plan builds — nothing else to look at.
     private var finishingView: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: Space.m) {
             Spacer()
             Image(systemName: sportSlug.map(SportIcon.name(for:)) ?? "sportscourt.fill")
                 .scaledFont(size: 34, weight: .light, relativeTo: .largeTitle)
@@ -91,7 +91,7 @@ public struct SetupFlowView: View {
                 .tint(AppTheme.ink)
             Spacer()
         }
-        .padding(.horizontal, 28)
+        .padding(.horizontal, Layout.page)
         .frame(maxWidth: .infinity, alignment: .leading)
         .appScreen()
     }

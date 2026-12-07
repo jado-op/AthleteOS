@@ -28,34 +28,39 @@ struct HealthConnectionView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Headline([.strong("Apple Health."), .soft(" Every watch, band and app, one way in.")], size: 30)
-                    status
-                    workoutsSection
-                    setup
+                VStack(alignment: .leading, spacing: 0) {
+                    ScreenTitle("Apple Health", subtitle: "Every watch, band and app, one way in.")
+                        .padding(.bottom, Space.xl)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        status
+                        workoutsSection
+                        setup
+                    }
                     Text("AthleteOS connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents.")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, Space.xxxl)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
-            .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
-            .task { await model.load() }
-            .task { await refreshWorkouts() }
         }
+        .appScreen()
+        .task { await model.load() }
+        .task { await refreshWorkouts() }
     }
 
     // MARK: What is arriving
 
     @ViewBuilder private var status: some View {
-        AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 220, padding: 20) {
-            VStack(alignment: .leading, spacing: 12) {
+        AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 220) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text(model.phase == .ready ? "Connected" : (model.phase == .loading ? "Checking…" : "Not seen yet"))
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -78,7 +83,9 @@ struct HealthConnectionView: View {
                 case .unavailable:
                     Text("Apple Health isn't on this device.")
                         .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
+                        .tracking(-0.6)
                         .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 default:
                     Text("Nothing from Apple Health yet.")
                         .scaledFont(size: 28, weight: .regular, relativeTo: .largeTitle)
@@ -95,12 +102,12 @@ struct HealthConnectionView: View {
 
     @ViewBuilder private var workoutsSection: some View {
         if HealthKitManager.shared.isAvailable, !DemoData.isEnabled {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("Workouts from the last \(HealthWorkoutInbox.importDays) days")
-                    .font(.title3.weight(.semibold))
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 if loadingWorkouts {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 60)
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 56)
                 } else if workouts.isEmpty {
                     EmptyNote(systemImage: "figure.run", title: "None in Apple Health yet.",
                               detail: "If your watch recorded one, open its app once so it syncs to Health, then come back.")
@@ -122,10 +129,10 @@ struct HealthConnectionView: View {
         let status = HealthWorkoutInbox.status(of: workout, sessions: athlete.sessions,
                                                age: PlanGenerator.ageInYears(birthDate: athlete.birthDate, now: .now),
                                                competitions: athlete.competitions)
-        return HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        return HStack(alignment: .center, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text("\(workout.activity) · \(workout.minutes) min")
-                    .font(.body.weight(.medium))
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                 Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? "Health")")
                     .font(.footnote)
@@ -135,7 +142,7 @@ struct HealthConnectionView: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(status.line == "In your training" ? AppTheme.green : AppTheme.secondaryText)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             if status.canCount, let id = workout.id {
                 Button("Count it") {
                     HealthWorkoutInbox.countAnyway(id)
@@ -148,7 +155,8 @@ struct HealthConnectionView: View {
                 .accessibilityLabel("Count \(workout.activity) as training")
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Space.s)
+        .frame(minHeight: 56)
         .accessibilityElement(children: .combine)
     }
 
@@ -171,8 +179,10 @@ struct HealthConnectionView: View {
     // MARK: Letting a device in
 
     private var setup: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Set it up once").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text("Set it up once")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
             step(1, "Allow AthleteOS to read Health: sleep, heart, activity, workouts and body measurements.")
             step(2, "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Fitbit, Polar Flow, COROS, Oura, WHOOP…) and allow it to write.")
             step(3, "That's all. New data shows up by itself, and only what your devices actually measure.")
@@ -189,7 +199,7 @@ struct HealthConnectionView: View {
                 .disabled(working || !HealthKitManager.shared.isAvailable)
             }
             Text("Changed your mind? Settings → Health → Data Access & Devices → AthleteOS.")
-                .font(.caption)
+                .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -197,10 +207,12 @@ struct HealthConnectionView: View {
     }
 
     private func step(_ number: Int, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
             Text("\(number)")
                 .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
+                // One column for the numbers, so every step's text starts on the same edge.
+                .frame(width: 16, alignment: .leading)
             Text(text)
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)

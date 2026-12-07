@@ -46,12 +46,12 @@ public struct AgeGateView: View {
             hint: "AthleteOS is built for athletes 13 and up. We only use this to keep training age-appropriate.",
             buttonEnabled: result == .eligible, onContinue: { onEligible(birthDate) }
         ) {
-            HStack(spacing: 14) {
+            HStack(spacing: Space.s) {
                 Image("Logo")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 52, height: 52)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("AthleteOS")
@@ -68,24 +68,29 @@ public struct AgeGateView: View {
                 .labelsHidden()
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel("Date of birth")
-                .cardStyle(padding: 8)
+                // The wheel brings its own air; a tight card keeps it from floating.
+                .cardStyle(padding: Space.xs)
 
             if result == .underMinimum {
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Image(systemName: "hand.raised")
+                        .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
                         .accessibilityHidden(true)
                     Text("AthleteOS is for athletes 13 and up. Come back once you turn 13.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                 }
-                .cardStyle(padding: 16)
+                .cardStyle()
                 .accessibilityLabel("You must be 13 or older to use AthleteOS")
             }
 
             Text("General training information, not medical advice. Talk to your coach or athletic trainer before changing how you train. Stop and tell an adult if something hurts.")
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

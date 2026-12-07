@@ -97,3 +97,38 @@ drift apart. Instead, V9 changes what every screen already reads:
   - Glance values are thin 28 pt numbers.
 - `Tag`: ink text, with a dot and a wash in its colour.
 - The rest ring's track is a ring of dots.
+
+## Rhythm (owner, 2026-12-07: "uneven spacing and stuff like this is all over the app … everything really thought through")
+
+Every distance, size and radius comes from one scale (`Space`, `Layout`, `Radius` in `DesignV9.swift`). A number
+outside the scale needs a reason in a comment next to it (an optical correction, a drawing's own geometry).
+
+- **Spacing scale**: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 (`Space.xxs … Space.xxxl`). No 3, 5, 6, 7, 10, 14, 18, 22, 26, 28.
+  Exceptions: 0 and 1–2 pt inside a tightly set number/unit pair or a hairline.
+- **Page margin**: 20 on every screen, sheet and flow (`Layout.page`, `.pageMargins()`). Never 16, 18, 24 or 28.
+- **Page rhythm**: title block → first section 24 (`Space.xl`); section → section 32 (`Layout.section`); a section's
+  title → its content 12; cards/rows/tiles of one section 12 apart; a footer (help text, privacy, delete) 40 above.
+- **Inside cards**: every card (glass or aura) has 20 inside (`Layout.card`) on all sides; compact tiles (glance tiles,
+  week tiles, grid tiles, rows in a list card) 16 (`Layout.tile`). Groups inside a card 16 apart; a text pair (title →
+  detail, number → label) 4; meta lines 8.
+- **Radii**: card 28 (`Radius.card`, aura cards too), tile 20 (`Radius.tile`: a tile in a grid or nested in a card),
+  control 14 (`Radius.control`: text fields, option rows, value cells), small 8 (marks, bars), capsules for pills and
+  chips. A nested surface is always rounder-to-tighter: card 28 → tile inside it 20 → control 14.
+- **Top bars**: a custom popup or flow starts with `SheetTopBar` (✕ or ‹ left, a progress bar or a centred title, at
+  most one round button right), 44 pt round buttons (`CircleIconButton`, `ConfirmCircleButton`). A navigation-bar
+  popup uses `CloseToolbarItem` / `ConfirmToolbarItem` (on iOS 26 the bar's own glass, our glyph inside). Never a
+  second ✕, never a "Cancel"/"Done" text button next to a ✕.
+- **Titles**: a page title is `ScreenTitle` (34 regular); a question in a flow is `QuestionTitle` (30 medium) — every
+  one-question page, whatever flow it is in; a section is `SectionHeader` (22 medium); a card's title 20 medium
+  (`.scaledFont(size: 20, weight: .medium, relativeTo: .title3)`); a row title 17 medium; body `.body`; details
+  `.subheadline` in `secondaryText`; meta `.footnote`/`.caption` in `quietText`. Eyebrows above card titles are
+  `.footnote` medium in `secondaryText`, sentence case.
+- **Rows**: a list card's rows share one leading edge for the glyph (28 pt column) and one for the text; a hairline
+  divider starts at the text's edge, never under the glyph; rows at least 56 pt tall; the chevron is `.footnote`
+  medium in `secondaryText`.
+- **Bottom action**: full width, `Layout.page` from the sides, `Layout.actionBottom` (16) above the safe area;
+  secondary text actions under it centred, 44 pt tall.
+- **Grids**: equal columns, equal gaps (12), cells the same height in a row; no orphan in the last row when the
+  count allows (0–10 effort: 0–5 over 6–10 with 6 equal columns, or one row that fits).
+- **Alignment**: text inside a card starts at the card's padding; nothing hangs 2–4 pt off the shared edge; numbers
+  and their units share a baseline; icons are optically centred on the first text line.

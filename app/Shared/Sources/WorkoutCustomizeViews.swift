@@ -49,9 +49,9 @@ struct WorkoutEditorView: View {
                 if !fullAccess {
                     Section {
                         Button { showingPaywall = true } label: {
-                            HStack(alignment: .top, spacing: 10) {
+                            HStack(alignment: .top, spacing: Space.s) {
                                 Image(systemName: "arrow.left.arrow.right.circle.fill").font(.title3)
-                                VStack(alignment: .leading, spacing: 3) {
+                                VStack(alignment: .leading, spacing: 2) {
                                     Text("Swap any exercise for free").font(.headline)
                                     Text("With Pro you can also add, remove and reorder exercises and set your own sets, reps and rest.")
                                         .font(.subheadline)
@@ -190,13 +190,13 @@ struct WorkoutEditorView: View {
     }
 
     private func row(_ item: CustomItem) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s) {
             Button { if fullAccess { dosing = item } else { showingPaywall = true } } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s) {
                     ItemThumbnail(item: catalogue.item(item.itemSlug), size: 48)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name(item.itemSlug))
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text("\(DoseFormatter.text(item.dose)) · rest \(item.restSec) s")
@@ -272,15 +272,21 @@ struct DoseEditorSheet: View {
                                 value: Binding(get: { item.dose.reps ?? 10 }, set: { item.dose.reps = $0 }), in: 1...100)
                     }
                     Toggle("Each side", isOn: Binding(get: { item.dose.perSide == true }, set: { item.dose.perSide = $0 ? true : nil }))
+                        .tint(AppTheme.accent)
                 } footer: {
                     Text(DoseFormatter.text(item.dose))
                 }
+                .listRowBackground(AppTheme.card)
                 Section {
                     Stepper("Rest: \(item.restSec) s", value: $item.restSec, in: 0...600, step: 15)
                 } footer: {
                     Text("Rest between sets.")
                 }
+                .listRowBackground(AppTheme.card)
             }
+            // The same mist and glass rows as the workout editor it opens from.
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.background.ignoresSafeArea())
             .navigationTitle(name)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -321,11 +327,16 @@ struct ExercisePickerView: View {
                     Section("Good swaps") {
                         ForEach(suggestions, id: \.slug) { pickRow($0) }
                     }
+                    .listRowBackground(AppTheme.card)
                 }
                 Section(search.isEmpty ? "All exercises" : "Results") {
                     ForEach(results.prefix(300), id: \.slug) { pickRow($0) }
                 }
+                .listRowBackground(AppTheme.card)
             }
+            // The same mist and glass rows as the workout editor it opens from.
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.background.ignoresSafeArea())
             .searchable(text: $search, prompt: "Search exercises")
             .navigationTitle(suggestions.isEmpty ? "Add an exercise" : "Swap for…")
             #if os(iOS)
@@ -352,17 +363,17 @@ struct ExercisePickerView: View {
                         Label(suggestions.isEmpty ? "Add to workout" : "Swap in", systemImage: suggestions.isEmpty ? "plus" : "arrow.left.arrow.right")
                     }
                     .buttonStyle(.primary)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, Layout.page)
+                    .padding(.top, Space.s)
+                    .padding(.bottom, Layout.actionBottom)
                     .background(AppTheme.background.opacity(0.96))
                 }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Space.s) {
                 ItemThumbnail(item: item, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name).font(.headline).foregroundStyle(AppTheme.ink)
-                    Text(DoseFormatter.text(item.defaultDose)).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                    Text(item.name).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
+                    Text(DoseFormatter.text(item.defaultDose)).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 }
             }
         }
@@ -384,65 +395,72 @@ struct PlanSettingsSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                // Title block → first section 24, sections 32 apart.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Your week."), .soft(" Pick your gym days and how long each one is — or leave it to the app, which works around your practices, games and season.")], size: 30)
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionHeader("Gym days")
-                        SegmentSwitch(options: [false, true], selection: $chooseDays) { $0 ? "I choose" : "Automatic" }
-                        if chooseDays {
-                            HStack(spacing: 8) {
-                                ForEach(weekdays, id: \.number) { day in
-                                    let on = settings.weekdays.contains(day.number)
-                                    Button {
-                                        if on { settings.weekdays.removeAll { $0 == day.number } } else { settings.weekdays.append(day.number) }
-                                    } label: {
-                                        Text(day.letter)
-                                            .font(.headline)
-                                            .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
-                                            .frame(maxWidth: .infinity, minHeight: 48)
-                                            .background(on ? AppTheme.accent : AppTheme.glass, in: Circle())
-                                            .overlay { Circle().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            SectionHeader("Gym days")
+                            SegmentSwitch(options: [false, true], selection: $chooseDays) { $0 ? "I choose" : "Automatic" }
+                            if chooseDays {
+                                HStack(spacing: Space.xs) {
+                                    ForEach(weekdays, id: \.number) { day in
+                                        let on = settings.weekdays.contains(day.number)
+                                        Button {
+                                            if on { settings.weekdays.removeAll { $0 == day.number } } else { settings.weekdays.append(day.number) }
+                                        } label: {
+                                            Text(day.letter)
+                                                .font(.headline)
+                                                .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
+                                                .frame(maxWidth: .infinity, minHeight: 48)
+                                                .background(on ? AppTheme.accent : AppTheme.glass, in: Circle())
+                                                .overlay { Circle().strokeBorder(on ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                        }
+                                        .buttonStyle(.pressable)
+                                        .accessibilityLabel(Calendar.current.weekdaySymbols[day.number - 1])
+                                        .accessibilityAddTraits(on ? .isSelected : [])
                                     }
-                                    .buttonStyle(.pressable)
-                                    .accessibilityLabel(Calendar.current.weekdaySymbols[day.number - 1])
-                                    .accessibilityAddTraits(on ? .isSelected : [])
                                 }
+                                Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : "\(settings.weekdays.count) gym day\(settings.weekdays.count == 1 ? "" : "s") a week, always on these days.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                            } else {
+                                Stepper(value: Binding(get: { settings.sessionsPerWeek ?? 0 }, set: { settings.sessionsPerWeek = $0 == 0 ? nil : $0 }), in: 0...6) {
+                                    Text(settings.sessionsPerWeek.map { "\($0) gym day\($0 == 1 ? "" : "s") a week" } ?? "As many as your season calls for")
+                                        .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                                        .foregroundStyle(AppTheme.ink)
+                                }
+                                .frame(minHeight: 56)
+                                .scheduleRowCard()
+                                Text("The app places them on days without practice or games.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.secondaryText)
                             }
-                            Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : "\(settings.weekdays.count) gym day\(settings.weekdays.count == 1 ? "" : "s") a week, always on these days.")
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
-                        } else {
-                            Stepper(value: Binding(get: { settings.sessionsPerWeek ?? 0 }, set: { settings.sessionsPerWeek = $0 == 0 ? nil : $0 }), in: 0...6) {
-                                Text(settings.sessionsPerWeek.map { "\($0) gym day\($0 == 1 ? "" : "s") a week" } ?? "As many as your season calls for")
-                                    .font(.headline)
-                            }
-                            Text("The app places them on days without practice or games.")
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
                         }
-                    }
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionHeader("Free time on a gym day", subtitle: settings.freeMinutes.map {
-                            "A \(PlanSettings.sessionMinutes(freeMinutes: $0))-min session, with time to get there, warm up and cool down."
-                        })
-                        WrapLayout(spacing: 8) {
-                            chip("Automatic", selected: settings.effectiveMinutesPerSession == nil) {
-                                settings.freeMinutes = nil
-                                settings.minutesPerSession = nil
-                            }
-                            ForEach(PlanSettings.freeChoices, id: \.self) { minutes in
-                                chip(minutes < 120 ? "\(minutes) min" : "2 h+", selected: settings.freeMinutes == minutes) {
-                                    settings.freeMinutes = minutes
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            SectionHeader("Free time on a gym day", subtitle: settings.freeMinutes.map {
+                                "A \(PlanSettings.sessionMinutes(freeMinutes: $0))-min session, with time to get there, warm up and cool down."
+                            })
+                            WrapLayout(spacing: Space.xs) {
+                                chip("Automatic", selected: settings.effectiveMinutesPerSession == nil) {
+                                    settings.freeMinutes = nil
                                     settings.minutesPerSession = nil
+                                }
+                                ForEach(PlanSettings.freeChoices, id: \.self) { minutes in
+                                    chip(minutes < 120 ? "\(minutes) min" : "2 h+", selected: settings.freeMinutes == minutes) {
+                                        settings.freeMinutes = minutes
+                                        settings.minutesPerSession = nil
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -463,12 +481,11 @@ struct PlanSettingsSheet: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 42)
+                .padding(.horizontal, Space.m)
+                .frame(minHeight: 44)
                 .foregroundStyle(selected ? AppTheme.onAccent : AppTheme.ink)
                 .background(selected ? AppTheme.accent : AppTheme.glass, in: Capsule())
                 .overlay { Capsule().strokeBorder(selected ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                .frame(minHeight: 44)
                 .contentShape(Capsule())
         }
         .buttonStyle(.pressable)
@@ -497,21 +514,23 @@ struct ShareWorkoutSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Share “\(workout.title)”."), .soft(" Anyone with the code, link or QR code gets a copy — \(workout.items.count) exercises, about \(workout.estimatedMinutes) min.")], size: 30)
                     if let code {
                         CodeShareView(link: .workout(code), message: "Try my workout “\(workout.title)” in AthleteOS")
                     } else if !ProAccess.isPro {
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: Space.s) {
                             Label("Sharing workouts is part of AthleteOS Pro", systemImage: "square.and.arrow.up")
-                                .font(.headline)
+                                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                                 .foregroundStyle(AppTheme.ink)
                             Text("Anyone can open a shared workout for free — sharing your own takes Pro.")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
-                            Button("See Pro") { showingPaywall = true }.buttonStyle(.primary)
+                            Button("See Pro") { showingPaywall = true }
+                                .buttonStyle(.primary)
+                                .padding(.top, Space.xs)
                         }
-                        .cardStyle(padding: 18)
+                        .cardStyle()
                     } else {
                         if let message {
                             Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
@@ -525,9 +544,9 @@ struct ShareWorkoutSheet: View {
                         .disabled(working)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .padding(.bottom, 24)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -585,8 +604,10 @@ struct SharedWorkoutSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                // Title block → 24 → the field; the field, message and action 12 apart.
+                VStack(alignment: .leading, spacing: Space.s) {
                     Headline([.strong("Add a workout."), .soft(" Got a code from a teammate or coach? Enter it, paste the link or scan the QR code.")], size: 30)
+                        .padding(.bottom, Space.s)
                     CodeField(placeholder: "ABC234", text: $code)
                     if let message {
                         Text(message).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.danger)
@@ -603,9 +624,9 @@ struct SharedWorkoutSheet: View {
                         .disabled(DeepLink.normalize(code) == nil || loading)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .padding(.bottom, 24)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -627,12 +648,12 @@ struct SharedWorkoutSheet: View {
 
     private func preview(_ shared: APIClient.SharedWorkout) -> some View {
         let workout = shared.workout
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             // V8: the workout on the training (ember) card, its minutes big.
             AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 190) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text(shared.title)
-                        .scaledFont(size: 26, weight: .regular, relativeTo: .title2)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     BigFigure("\(workout.estimatedMinutes)", unit: "min", size: 56)
@@ -643,20 +664,21 @@ struct SharedWorkoutSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .combine)
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 ForEach(Array(workout.items.enumerated()), id: \.offset) { index, item in
-                    HStack(spacing: 12) {
+                    HStack(spacing: Space.s) {
                         Text("\(index + 1)").font(.headline.monospacedDigit()).foregroundStyle(AppTheme.secondaryText).frame(width: 24)
                         ItemThumbnail(item: catalogue.item(item.itemSlug), size: 44)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
-                                .font(.headline).foregroundStyle(AppTheme.ink)
-                            Text(DoseFormatter.text(item.dose)).font(.caption).foregroundStyle(AppTheme.secondaryText)
+                                .scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
+                            Text(DoseFormatter.text(item.dose)).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                         }
+                        Spacer(minLength: 0)
                     }
                 }
             }
-            .cardStyle(padding: 16)
+            .cardStyle()
             ButtonRow {
                 Button {
                     if canKeep {

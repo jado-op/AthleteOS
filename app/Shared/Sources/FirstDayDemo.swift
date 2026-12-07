@@ -29,25 +29,19 @@ struct FirstDayDemo: View {
     ]
 
     var body: some View {
-        VStack(spacing: 24) {
-            HStack {
-                CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
-                Text("Your first day").font(.headline).foregroundStyle(AppTheme.secondaryText)
-                Spacer()
-            }
+        VStack(spacing: 0) {
+            SheetTopBar(title: "Your first day", onLeading: { dismiss() })
             TabView(selection: $page) {
                 ForEach(Self.moments) { moment in
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: Space.m) {
                         Text(moment.time)
-                            .scaledFont(size: 17, weight: .semibold, relativeTo: .body, monospacedDigit: true)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .body, monospacedDigit: true)
                             .foregroundStyle(AppTheme.secondaryText)
                         Image(systemName: moment.icon)
-                            .font(.system(size: 44, weight: .semibold))
+                            .font(.system(size: 44, weight: .light))
                             .foregroundStyle(AppTheme.brand)
                             .accessibilityHidden(true)
-                        Text(moment.title)
-                            .scaledFont(size: 32, weight: .semibold, relativeTo: .largeTitle)
-                            .foregroundStyle(AppTheme.ink)
+                        ScreenTitle(moment.title)
                         Text(moment.body)
                             .font(.title3)
                             .foregroundStyle(AppTheme.secondaryText)
@@ -55,6 +49,8 @@ struct FirstDayDemo: View {
                         Spacer()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Layout.page)
+                    .padding(.top, Layout.titleTop)
                     .contentShape(Rectangle())
                     .onTapGesture { next() }
                     .tag(moment.id)
@@ -66,8 +62,10 @@ struct FirstDayDemo: View {
             #endif
             Button(page == Self.moments.count - 1 ? "Start" : "Next") { next() }
                 .buttonStyle(.primary)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xl)
+                .padding(.bottom, Layout.actionBottom)
         }
-        .padding(24)
         .appScreen()
         .task(id: page) {
             if Motion.reduced || Motion.voiceOver { return }

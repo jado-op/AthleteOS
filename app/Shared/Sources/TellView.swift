@@ -36,7 +36,7 @@ struct TellView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     if let applied {
                         done(applied)
                     } else {
@@ -44,7 +44,9 @@ struct TellView: View {
                         proposals
                     }
                 }
-                .padding(24)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
             .background(AppBackground(.subtle).ignoresSafeArea())
@@ -84,36 +86,40 @@ struct TellView: View {
 
     private var editor: some View {
         // V8: calm — one big question, then a big, quiet place to write.
-        VStack(alignment: .leading, spacing: 14) {
-            Headline([.strong("What's going on?"), .soft(" Practice, tired legs, games, no gym, time, pain, exams — in your words. The app adjusts.")], size: 30)
-            ZStack(alignment: .topLeading) {
-                if text.isEmpty {
-                    Text("e.g. Practice was brutal, tons of sprints, my legs are cooked. Only 30 minutes tomorrow. Match on Saturday at 4pm.")
+        // The question as every flow asks one (`QuestionTitle`), then the field and what helps fill it.
+        VStack(alignment: .leading, spacing: Space.xl) {
+            QuestionTitle("What's going on?", hint: "Practice, tired legs, games, no gym, time, pain, exams — in your words. The app adjusts.")
+            VStack(alignment: .leading, spacing: Space.s) {
+                ZStack(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text("e.g. Practice was brutal, tons of sprints, my legs are cooked. Only 30 minutes tomorrow. Match on Saturday at 4pm.")
+                            .font(.title3)
+                            .foregroundStyle(AppTheme.mutedText)
+                            // Optical: on the field's first line of text.
+                            .padding(.top, 2)
+                            .accessibilityHidden(true)
+                    }
+                    TextField("", text: $text, axis: .vertical)
+                        .accessibilityLabel("What's going on")
+                        .lineLimit(5...12)
                         .font(.title3)
-                        .foregroundStyle(AppTheme.mutedText)
-                        .padding(.top, 2)
-                        .accessibilityHidden(true)
+                        .foregroundStyle(AppTheme.ink)
+                        .focused($writing)
+                        .onChange(of: text) { skipped = [] }
                 }
-                TextField("", text: $text, axis: .vertical)
-                    .accessibilityLabel("What's going on")
-                    .lineLimit(5...12)
-                    .font(.title3)
-                    .foregroundStyle(AppTheme.ink)
-                    .focused($writing)
-                    .onChange(of: text) { skipped = [] }
+                .padding(Space.xxs)
+                .frame(minHeight: 144, alignment: .topLeading)
+                // V9: the one place to write is a field — frosted glass with its bright edge, the control radius.
+                .fieldSurface(cornerRadius: Radius.control)
+                HStack(spacing: Space.xs) {
+                    if reading { ProgressView().controlSize(.small) }
+                    Text(reading ? "Reading…" : "Read on your phone. Nothing is sent anywhere.")
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.quietText)
+                }
+                if text.isEmpty { starters }
+                if text.isEmpty, !remembered.isEmpty { rememberedList }
             }
-            .padding(4)
-            .frame(minHeight: 146, alignment: .topLeading)
-            // V9: the one place to write is a field — frosted glass with its bright edge.
-            .fieldSurface(cornerRadius: 24)
-            HStack(spacing: 8) {
-                if reading { ProgressView().controlSize(.small) }
-                Text(reading ? "Reading…" : "Read on your phone. Nothing is sent anywhere.")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.quietText)
-            }
-            if text.isEmpty { starters }
-            if text.isEmpty, !remembered.isEmpty { rememberedList }
         }
     }
 
@@ -132,7 +138,7 @@ struct TellView: View {
             ("bed.double.fill", "Sick", "I'm sick today"),
         ]
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.xs) {
                 ForEach(items, id: \.1) { item in
                     Button {
                         text = item.2
@@ -141,7 +147,7 @@ struct TellView: View {
                         Label(item.1, systemImage: item.0)
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 12)
+                            .padding(.horizontal, Space.s)
                             .frame(height: 36)
                             .glassCapsule()
                             // A 44 pt target around the 36 pt pill.
@@ -157,15 +163,15 @@ struct TellView: View {
     /// What the app is going by right now, from earlier: told once, used until it
     /// ends — and removable when it's wrong or over.
     private var rememberedList: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text("AthleteOS remembers")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
-                .padding(.top, 14)
+                .padding(.top, Space.s)
             ForEach(remembered) { event in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Circle().fill(event.kind == .fatigue ? AuraTone.body.mark : AuraTone.training.mark).frame(width: 8, height: 8)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(event.reported.first ?? "")
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.ink)
@@ -174,7 +180,7 @@ struct TellView: View {
                             .font(.caption)
                             .foregroundStyle(AppTheme.quietText)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: Space.xs)
                     Button {
                         AthleteContextStore.remove(event.id)
                         withAnimation { remembered = AthleteContextStore.remembered() }
@@ -239,10 +245,9 @@ struct TellView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if !all.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 // V8: the whole change in one sentence, then a row per day or thing.
                 Headline(summary(chosen.isEmpty ? all : chosen), size: 28)
-                    .padding(.top, 6)
                 SectionLabel("What changes") { Text("\(chosen.count) of \(all.count)") }
                 VStack(spacing: 0) {
                     ForEach(Array(all.enumerated()), id: \.offset) { index, proposal in
@@ -253,7 +258,7 @@ struct TellView: View {
                 }
                 if chosen.contains(where: { awayKind($0) != nil }) {
                     Toggle(isOn: $remind) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text("Remind me")
                                 .font(.body.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
@@ -265,7 +270,7 @@ struct TellView: View {
                     }
                     // V9: system controls are charcoal.
                     .tint(AppTheme.accent)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, Space.xs)
                 }
                 Button { apply(chosen) } label: {
                     HeroCTALabel(chosen.count == 1 ? "Apply" : "Apply \(chosen.count) changes")
@@ -279,7 +284,7 @@ struct TellView: View {
             }
         }
         if !parsed.unread.isEmpty && !reading {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text(parsed.proposals.isEmpty ? "Nothing the app can change from that yet" : "Not used")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -300,12 +305,12 @@ struct TellView: View {
     /// One change: its colour mark, what changes, what that day looks like, a tick.
     private func changeRow(_ proposal: TellParser.Proposal, on: Bool, toggle: @escaping () -> Void) -> some View {
         Button(action: toggle) {
-            HStack(alignment: .center, spacing: 14) {
+            HStack(alignment: .center, spacing: Space.s) {
                 Capsule()
                     .fill(color(proposal).opacity(on ? 1 : 0.3))
                     .frame(width: 4, height: 38)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(title(proposal))
                         .font(.body.weight(.medium))
                         .foregroundStyle(on ? AppTheme.ink : AppTheme.mutedText)
@@ -320,7 +325,8 @@ struct TellView: View {
                 // V9: the check puck, as on every other choice.
                 CheckPuck(on: on)
             }
-            .padding(.vertical, 10)
+            .padding(.vertical, Space.s)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
@@ -388,7 +394,7 @@ struct TellView: View {
     }
 
     private func done(_ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.m) {
             Headline([.strong("Done. "), .soft("The app follows it from now on.")], size: 34)
             ForEach(lines, id: \.self) { line in
                 Label(line, systemImage: "checkmark")
@@ -403,16 +409,16 @@ struct TellView: View {
             }
             if let adjusted {
                 // V8: one card, the change in two lines and the reason under it.
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("Plan adjusted")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AuraTone.training.mark)
                     if adjusted.before != adjusted.now {
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text("Before").font(.caption.weight(.medium)).foregroundStyle(AppTheme.quietText)
                             Text(adjusted.before).font(.body).foregroundStyle(AppTheme.secondaryText).strikethrough(true, color: AppTheme.mutedText)
                         }
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text("Now").font(.caption.weight(.medium)).foregroundStyle(AppTheme.quietText)
                             Text(adjusted.now).font(.title3.weight(.medium)).foregroundStyle(AppTheme.ink)
                         }
@@ -429,7 +435,7 @@ struct TellView: View {
             }
             Button { dismiss() } label: { HeroCTALabel("Close") }
                 .buttonStyle(.primary)
-                .padding(.top, 8)
+                .padding(.top, Space.xs)
         }
     }
 

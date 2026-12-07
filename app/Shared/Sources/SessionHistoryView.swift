@@ -26,31 +26,32 @@ public struct SessionHistoryView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                // The sentence, then one group per week (24 apart); a week's label → its rows 12, rows 12 apart.
+                LazyVStack(alignment: .leading, spacing: Space.xl) {
                     // V8: the whole history in one sentence.
                     Headline([.strong(countedNoun(sessions.count, "session")), .soft(", "),
                               .strong("\(sessions.reduce(0) { $0 + $1.minutes }) minutes"), .soft(" of training.")], size: 32)
-                        .padding(.bottom, 4)
                     if sessions.isEmpty {
                         EmptyNote(systemImage: "figure.strengthtraining.traditional", title: "No sessions yet.",
                                   detail: "Start today's session and it lands here the moment you finish.")
                     }
                     ForEach(weeks, id: \.start) { week in
-                        Text("Week of \(week.start.formatted(.dateTime.month(.abbreviated).day()))")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(AppTheme.secondaryText)
-                            .padding(.top, 8)
-                        ForEach(week.sessions) { session in
-                            HStack(spacing: 6) {
-                                NavigationLink {
-                                    SessionDetailView(session: session, catalogue: catalogue)
-                                } label: {
-                                    SessionRow(session: session)
-                                }
-                                .buttonStyle(.pressable)
-                                // The pencil at its side: change what was logged (owner, 2026-12-03).
-                                if session.endedAt != nil {
-                                    EditPencil { editing = session }
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Text("Week of \(week.start.formatted(.dateTime.month(.abbreviated).day()))")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                            ForEach(week.sessions) { session in
+                                HStack(spacing: Space.xs) {
+                                    NavigationLink {
+                                        SessionDetailView(session: session, catalogue: catalogue)
+                                    } label: {
+                                        SessionRow(session: session)
+                                    }
+                                    .buttonStyle(.pressable)
+                                    // The pencil at its side: change what was logged (owner, 2026-12-03).
+                                    if session.endedAt != nil {
+                                        EditPencil { editing = session }
+                                    }
                                 }
                             }
                         }
@@ -61,10 +62,11 @@ public struct SessionHistoryView: View {
                             title: "\(sessions.count - visibleSessions.count) older sessions",
                             message: "Free shows your last \(ProLimits.freeHistoryDays) days. Nothing is deleted — Pro shows your whole history."
                         )
-                        .padding(.top, 8)
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .task { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
@@ -128,10 +130,10 @@ struct SessionDetailView: View {
     /// V8: the minutes big on the training (ember) card, sets and effort beside them.
     private var summaryCard: some View {
         AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 200) {
-            HStack(alignment: .lastTextBaseline, spacing: 16) {
+            HStack(alignment: .lastTextBaseline, spacing: Space.m) {
                 BigFigure(session.minutes > 0 ? "\(session.minutes)" : "—", unit: "min", size: 72)
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 6) {
+                Spacer(minLength: Space.xs)
+                VStack(alignment: .trailing, spacing: Space.xs) {
                     summaryLine("\(session.sets.count)", session.sets.count == 1 ? "set" : "sets")
                     summaryLine(session.sessionRPE.map { "\($0)/10" } ?? "—", "effort")
                 }
@@ -143,7 +145,7 @@ struct SessionDetailView: View {
     }
 
     private func summaryLine(_ value: String, _ label: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.xxs) {
             Text(value)
                 .scaledFont(size: 22, weight: .light, relativeTo: .title2, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
@@ -155,21 +157,23 @@ struct SessionDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            // Title block → 24 → the summary; the cards 12 apart; the delete footer 40 below them.
+            VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .top) {
                     Headline([.strong(session.startedAt.formatted(.dateTime.weekday(.wide).month().day())),
                               .soft(" · " + session.startedAt.formatted(date: .omitted, time: .shortened))], size: 32)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: Space.xs)
                     if session.endedAt != nil { EditPencil { editing = true } }
                 }
+                .padding(.bottom, Space.s)
                 summaryCard
                 if HealthWorkoutInbox.isImported(session) {
                     // From Apple Health or told in Tell AthleteOS: what it was, and that it stays on this phone.
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(HealthWorkoutInbox.activity(of: session))
-                            .font(.title3.weight(.semibold))
+                            .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                             .foregroundStyle(AppTheme.ink)
-                        HStack(spacing: 8) {
+                        HStack(spacing: Space.xs) {
                             Image(systemName: HealthWorkoutInbox.isTold(session) ? "text.bubble" : "heart.text.square")
                                 .accessibilityHidden(true)
                             Text(HealthWorkoutInbox.isTold(session)
@@ -179,19 +183,21 @@ struct SessionDetailView: View {
                         .font(.caption.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     }
+                    .padding(.vertical, Space.xs)
                 } else {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.xs) {
                         Image(systemName: session.syncedAt != nil ? "checkmark.icloud" : "icloud.slash")
                             .accessibilityHidden(true)
                         Text(session.syncedAt != nil ? "Backed up" : "Saved on this phone — backs up next time you're online")
                     }
                     .font(.caption.weight(.medium))
                     .foregroundStyle(session.syncedAt != nil ? AppTheme.green : AppTheme.secondaryText)
+                    .padding(.vertical, Space.xxs)
                 }
 
                 ForEach(byItem, id: \.slug) { entry in
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        HStack(spacing: Space.s) {
                             ItemThumbnail(item: catalogue.item(entry.slug), size: 48)
                             Text(catalogue.item(entry.slug)?.name ?? displayName(forSlug: entry.slug))
                                 .font(.headline)
@@ -210,18 +216,18 @@ struct SessionDetailView: View {
                             }
                         }
                     }
-                    .cardStyle(padding: 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cardStyle()
                 }
 
                 Button(role: .destructive) { confirmingDelete = true } label: {
                     Label("Delete this workout", systemImage: "trash")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.danger)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 8)
+                .padding(.top, Space.xxxl - Space.s)
                 .confirmationDialog("Delete this workout?", isPresented: $confirmingDelete, titleVisibility: .visible) {
                     Button("Delete", role: .destructive, action: deleteSession)
                     Button("Cancel", role: .cancel) {}
@@ -229,7 +235,9 @@ struct SessionDetailView: View {
                     Text("Its sets leave your history, progress and the twin's analysis. This can't be undone.")
                 }
             }
-            .padding(20)
+            .pageMargins()
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
         }
         .appScreen()
         .sheet(isPresented: $editing) { SessionEditSheet(session: session, catalogue: catalogue) }
@@ -241,16 +249,7 @@ struct EditPencil: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            // V9: a round glass button with a thin glyph.
-            Image(systemName: "pencil")
-                .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 44, height: 44)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-        }
-        .buttonStyle(.pressable)
-        .accessibilityLabel("Edit this workout")
+        // V9: the app's one round glass button (44 pt, same glyph weight as every ✕ and ‹).
+        CircleIconButton(systemImage: "pencil", accessibilityLabel: "Edit this workout", action: action)
     }
 }

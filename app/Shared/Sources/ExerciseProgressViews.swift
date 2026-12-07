@@ -47,10 +47,10 @@ struct ExerciseProgressListView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
-                    // V8: one sentence carries it; each row opens the exercise's chart.
+                LazyVStack(alignment: .leading, spacing: Space.s) {
+                    // V8: one sentence carries it; each row opens the exercise's chart. Sentence → rows 24.
                     Headline(headline, size: 32)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, Space.s)
                     if summaries.isEmpty {
                         EmptyNote(systemImage: "chart.line.uptrend.xyaxis", title: "No exercises logged yet.",
                                   detail: "Log a session and every exercise you do shows up here with its own progress chart.")
@@ -59,15 +59,15 @@ struct ExerciseProgressListView: View {
                         NavigationLink {
                             ExerciseProgressDetailView(slug: summary.slug, name: summary.name, sessions: sessions, item: catalogue.item(summary.slug))
                         } label: {
-                            HStack(spacing: 14) {
+                            HStack(spacing: Space.s) {
                                 ItemThumbnail(item: catalogue.item(summary.slug), size: 56)
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: Space.xxs) {
                                     Text(summary.name)
-                                        .font(.headline)
+                                        .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                         .foregroundStyle(AppTheme.ink)
                                         .multilineTextAlignment(.leading)
                                     Text("\(countedNoun(summary.sessionCount, "session")) · \(countedNoun(summary.totalSets, "set"))")
-                                        .font(.caption)
+                                        .font(.subheadline)
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }
                                 Spacer(minLength: 0)
@@ -77,17 +77,19 @@ struct ExerciseProgressListView: View {
                                             .font(.subheadline.weight(.medium).monospacedDigit())
                                             .foregroundStyle(AppTheme.ink)
                                         Text("best")
-                                            .font(.caption2)
+                                            .font(.caption)
                                             .foregroundStyle(AppTheme.secondaryText)
                                     }
                                 }
                             }
-                            .cardStyle(padding: 12)
+                            .cardStyle(padding: Layout.tile)
                         }
                         .buttonStyle(.pressable)
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -160,9 +162,9 @@ struct ExerciseProgressDetailView: View {
     /// V8: the latest best, big on the training card, with how far it moved.
     private var latestCard: some View {
         AuraCard(.training, focus: UnitPoint(x: 0.25, y: 0.55), radius: 200) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Last session")
-                    .font(.subheadline.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 BigFigure((points.last?.value ?? 0).formatted(.number.precision(.fractionLength(0...1))), unit: unit, size: 64)
                 Text(changeLine)
@@ -182,12 +184,14 @@ struct ExerciseProgressDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            // Title → 24 → the cards (12 apart) → 32 → History.
+            VStack(alignment: .leading, spacing: Space.s) {
                 Headline([.strong(name), .soft(" · \(countedNoun(points.count, "session"))")], size: 32)
+                    .padding(.bottom, Space.s)
                 latestCard
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("Best set each session")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     Chart(points) { point in
                         LineMark(x: .value("Date", point.date), y: .value("Best", point.value))
@@ -207,44 +211,41 @@ struct ExerciseProgressDetailView: View {
                     NavigationLink {
                         ItemDetailView(item: item)
                     } label: {
-                        HStack {
-                            Label {
-                                Text("How to do it").foregroundStyle(AppTheme.ink)
-                            } icon: {
-                                Image(systemName: "play.circle").foregroundStyle(AppTheme.secondaryText)
-                            }
-                            .font(.headline)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .accessibilityHidden(true)
-                        }
-                        .cardStyle(padding: 16)
+                        ListRow(systemImage: "play.circle", color: AppTheme.secondaryText, title: "How to do it")
+                            .scheduleRowCard()
                     }
                     .buttonStyle(.pressable)
                 }
 
-                SectionLabel("History")
-                ForEach(points.reversed()) { point in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(point.date.formatted(.dateTime.weekday(.abbreviated).month().day()))
-                                .font(.subheadline.weight(.semibold))
+                SectionHeader("History")
+                    .padding(.top, Layout.section - Space.s)
+                // One list card, one row per session, hairlines between.
+                VStack(spacing: 0) {
+                    ForEach(Array(points.reversed().enumerated()), id: \.element.id) { index, point in
+                        if index > 0 { Divider().overlay(AppTheme.hairline) }
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(point.date.formatted(.dateTime.weekday(.abbreviated).month().day()))
+                                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                                    .foregroundStyle(AppTheme.ink)
+                                Text(countedNoun(point.sets, "set"))
+                                    .font(.subheadline)
+                                    .foregroundStyle(AppTheme.secondaryText)
+                            }
+                            Spacer()
+                            Text("\(point.value.formatted(.number.precision(.fractionLength(0...1)))) \(unit)")
+                                .font(.headline.monospacedDigit())
                                 .foregroundStyle(AppTheme.ink)
-                            Text(countedNoun(point.sets, "set"))
-                                .font(.caption)
-                                .foregroundStyle(AppTheme.secondaryText)
                         }
-                        Spacer()
-                        Text("\(point.value.formatted(.number.precision(.fractionLength(0...1)))) \(unit)")
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(AppTheme.ink)
+                        .padding(.vertical, Space.xs)
+                        .frame(minHeight: 56)
                     }
-                    .cardStyle(padding: 14)
                 }
+                .scheduleRowCard()
             }
-            .padding(20)
+            .pageMargins()
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
         }
         .appScreen()
     }

@@ -9,18 +9,18 @@ struct DayChoicePicker: View {
     var gameWord: String = "Game"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.xl) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
                 ForEach(DayChoice.order) { choice in
                     tile(choice)
                 }
             }
             if answer.choices.contains(.practice) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("How hard is practice?")
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
-                    WrapLayout(spacing: 8) {
+                    WrapLayout(spacing: Space.xs) {
                         ForEach(PracticeIntensity.choices, id: \.self) { level in
                             Button {
                                 answer = DayAnswer(choices: answer.choices, practice: level)
@@ -44,7 +44,7 @@ struct DayChoicePicker: View {
         return Button {
             withAnimation(.easeInOut(duration: 0.15)) { answer = answer.toggling(choice) }
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Image(systemName: choice.systemImage)
                     .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                     .foregroundStyle(selected ? AppTheme.ink : AppTheme.secondaryText)
@@ -54,9 +54,9 @@ struct DayChoicePicker: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
-            .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
+            .padding(Layout.tile)
+            .frame(maxWidth: .infinity, minHeight: 88, alignment: .topLeading)
+            .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -101,7 +101,7 @@ struct TodayChoiceSheet: View {
                      onClose: { dismiss() }, onButton: { onSave(answer) }, tone: .training) {
             DayChoicePicker(answer: $answer, gameWord: gameWord)
             Button { onOtherKindOfDay() } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: Space.s) {
                     Image(systemName: "bed.double")
                         .foregroundStyle(AppTheme.secondaryText)
                         .accessibilityHidden(true)
@@ -118,7 +118,6 @@ struct TodayChoiceSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.top, 6)
         }
     }
 }

@@ -140,7 +140,7 @@ struct MentalSkillsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Mental skills", subtitle: "Optional practice. Say no thanks any time.")
                     let _ = revision
                     VStack(spacing: 0) {
@@ -150,7 +150,7 @@ struct MentalSkillsView: View {
                                         detail: MentalSkillFeedback.isRetired(skill) ? "You said it didn't help — set aside" : skill.oneLine)
                             }
                             .buttonStyle(.pressable)
-                            Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 42)
+                            Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                         }
                         Button { drafting = true } label: {
                             ListRow(systemImage: "text.bubble", color: AppTheme.secondaryText, title: "Talking to your coach or a parent",
@@ -158,10 +158,14 @@ struct MentalSkillsView: View {
                         }
                         .buttonStyle(.pressable)
                     }
-                    .cardStyle(padding: 12)
+                    // A list card: rows 16 in from the edge, like every other list card.
+                    .padding(.horizontal, Layout.tile)
+                    .padding(.vertical, Space.xs)
+                    .cardStyle(padding: 0)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -185,11 +189,12 @@ struct MentalSkillSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     ScreenTitle(skill.title, subtitle: skill.oneLine)
-                    VStack(alignment: .leading, spacing: 12) {
+                        .padding(.bottom, Space.xs) // the title block → the first section: 24
+                    VStack(alignment: .leading, spacing: Space.s) {
                         ForEach(Array(skill.steps.enumerated()), id: \.offset) { index, step in
-                            HStack(alignment: .top, spacing: 12) {
+                            HStack(alignment: .top, spacing: Space.s) {
                                 // A quiet numbered disc: charcoal stays for the one action.
                                 Text("\(index + 1)")
                                     .font(.subheadline.weight(.medium).monospacedDigit())
@@ -206,7 +211,7 @@ struct MentalSkillSheet: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardStyle(padding: 18)
+                    .cardStyle()
                     Text("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How AthleteOS decides).")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -219,7 +224,7 @@ struct MentalSkillSheet: View {
                         Text("Tried it? Did it help?")
                             .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                             .foregroundStyle(AppTheme.ink)
-                            .padding(.top, 8)
+                            .padding(.top, Space.xs)
                         ButtonRow {
                             Button("It helped") { MentalSkillFeedback.record(skill, helped: true); answered = true }
                                 .buttonStyle(.secondary)
@@ -239,8 +244,9 @@ struct MentalSkillSheet: View {
                             .frame(maxWidth: .infinity)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
@@ -268,9 +274,10 @@ struct ConversationDraftsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     ScreenTitle("Talking it through", subtitle: "Pick what it's about, make the words yours, send it yourself.")
-                    WrapLayout(spacing: 8) {
+                        .padding(.bottom, Space.xs) // the title block → the first section: 24
+                    WrapLayout(spacing: Space.xs) {
                         ForEach(Self.drafts.indices, id: \.self) { index in
                             Button {
                                 situation = index
@@ -294,8 +301,9 @@ struct ConversationDraftsView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()

@@ -35,7 +35,7 @@ struct ParentConsentCard: View {
     private var status: ParentConsentStore.Status { ParentConsentStore.Status(rawValue: statusRaw) ?? .notAsked }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(line)
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
@@ -51,7 +51,7 @@ struct ParentConsentCard: View {
                     .buttonStyle(.secondary)
             }
         }
-        .cardStyle(padding: 16)
+        .cardStyle()
         .sheet(isPresented: $asking) { AskParentSheet() }
         .task(id: scenePhase) {
             if scenePhase == .active { await check(force: false) }
@@ -92,11 +92,13 @@ struct AskParentSheet: View {
     private var trimmedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Headline([.strong("Ask a parent."), .soft(" They get one email that explains what AthleteOS keeps, and decide with one tap.")], size: 30)
-                    VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    ScreenTitle("Ask a parent", subtitle: "They get one email that explains what AthleteOS keeps, and decide with one tap.")
+                        .padding(.bottom, Space.s)
+                    VStack(alignment: .leading, spacing: Space.xs) {
                         Text("With their OK")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(AppTheme.ink)
@@ -121,7 +123,7 @@ struct AskParentSheet: View {
                         .autocorrectionDisabled()
                         .font(.title3)
                         .fieldSurface()
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Space.xs) {
                         TextField("Your first name (optional)", text: $firstName)
                             #if os(iOS)
                             .textContentType(.givenName)
@@ -141,15 +143,13 @@ struct AskParentSheet: View {
                         .buttonStyle(.primary)
                         .disabled(sending || !trimmedEmail.contains("@") || !trimmedEmail.contains("."))
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-            }
         }
+        .appScreen()
     }
 
     private func send() async {

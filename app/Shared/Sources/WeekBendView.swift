@@ -26,9 +26,9 @@ struct WeekBendView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Your week. "), .soft("Tap a day to change it and watch the plan adapt.")], size: 30)
-                    VStack(spacing: 10) {
+                    VStack(spacing: Space.s) {
                         ForEach(Array(days.enumerated()), id: \.offset) { index, day in
                             Button { picked = index } label: { row(day, items: words.indices.contains(index) ? words[index] : [], change: changes[index]) }
                                 .buttonStyle(.pressable)
@@ -49,9 +49,12 @@ struct WeekBendView: View {
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)
                         .fixedSize(horizontal: false, vertical: true)
+                        // A footer: 40 above (24 of the stack + 16).
+                        .padding(.top, Space.m)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .pageMargins()
+                .padding(.top, Space.s)
+                .padding(.bottom, Space.xxl)
             }
             .appScreen()
             .navigationTitle("Edit week")
@@ -75,8 +78,8 @@ struct WeekBendView: View {
         let isToday = calendar.isDateInToday(day.date)
         let main = items.first
         let line = items.count > 1 ? TrainingCalendar.line(Array(items.dropFirst())) : main?.detail
-        return HStack(alignment: .center, spacing: 14) {
-            VStack(spacing: 2) {
+        return HStack(alignment: .center, spacing: Space.s) {
+            VStack(spacing: Space.xxs) {
                 Text(isToday ? "Today" : day.date.formatted(.dateTime.weekday(.abbreviated)))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(isToday ? AuraTone.training.mark : AppTheme.secondaryText)
@@ -87,15 +90,15 @@ struct WeekBendView: View {
             .frame(width: 44)
             Capsule()
                 .fill(main.map { ProgressColors.color($0.kind) } ?? AppTheme.ink.opacity(0.15))
-                .frame(width: 5)
+                .frame(width: 4)   // drawing: the day's colour bar
                 .frame(maxHeight: .infinity)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                HStack(spacing: Space.xs) {
                     Text(main?.title ?? "Rest")
                         .font(.headline)
                         .foregroundStyle(main == nil || main?.kind == .off ? AppTheme.secondaryText : AppTheme.ink)
-                    HStack(spacing: 3) {
+                    HStack(spacing: Space.xxs) {
                         ForEach(TrainingCalendar.marks(items)) { CalendarMark(item: $0, size: 8) }
                     }
                 }
@@ -114,14 +117,14 @@ struct WeekBendView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .padding(.vertical, Space.s)
+        .padding(.horizontal, Layout.tile)
         .frame(minHeight: 64)
         // V9: glass rows; a day that just changed is the brighter plate with a training-mark edge (no tone wash).
         .background(change != nil ? AppTheme.selectedPlate : AppTheme.tile,
-                    in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                 .strokeBorder(change != nil ? AuraTone.training.mark.opacity(0.7) : AppTheme.glassEdge, lineWidth: change != nil ? 1.5 : 1)
         }
         .opacity(calendar.startOfDay(for: day.date) < calendar.startOfDay(for: .now) ? 0.45 : 1)

@@ -237,7 +237,8 @@ struct CheckInSheet: View {
                          buttonTitle: hasPain == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .pain ? nil : { back() },
                          onButton: { next(from: .pain) },
                          tone: .body) {
-                ChoiceGrid([false, true], title: { (answer: Bool) -> String in answer ? "Yes" : "No" },
+                // One answer from a few: a column of answer rows, like every scale in the check-in.
+                AnswerList([false, true], title: { (answer: Bool) -> String in answer ? "Yes" : "No" },
                            isSelected: { (answer: Bool) -> Bool in answer == hasPain }) { (answer: Bool) in
                     hasPain = answer
                     if !answer {
@@ -255,10 +256,7 @@ struct CheckInSheet: View {
                            isSelected: { (area: PainArea) -> Bool in painAreas.contains(area) }) { (area: PainArea) in
                     if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
                 }
-                Text("How much?")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(AppTheme.ink)
-                    .padding(.top, 6)
+                QuestionSubtitle("How much?")
                 ChoiceGrid(PainLevel.allCases, title: { (level: PainLevel) -> String in level.title },
                            isSelected: { (level: PainLevel) -> Bool in level == painLevel }) { (level: PainLevel) in painLevel = level }
                 if painAreas.contains(.head) {
@@ -270,7 +268,7 @@ struct CheckInSheet: View {
                          hint: "By a doctor, athletic trainer or coach. Not sure is a fine answer.",
                          buttonTitle: illness == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .illness) },
                          tone: .body) {
-                ChoiceGrid(IllnessAnswer.allCases, title: { (answer: IllnessAnswer) -> String in answer.title },
+                AnswerList(IllnessAnswer.allCases, title: { (answer: IllnessAnswer) -> String in answer.title },
                            isSelected: { (answer: IllnessAnswer) -> Bool in answer == illness }) { (answer: IllnessAnswer) in
                     illness = answer
                     advance(from: .illness)
@@ -295,7 +293,7 @@ struct CheckInSheet: View {
                          hint: [question.eyebrow, question.context].compactMap { $0 }.joined(separator: " · "),
                          buttonTitle: chosen == nil ? nil : "Next", onClose: { dismiss() },
                          onBack: backAction, onButton: { next(from: current) }, tone: .body) {
-                ChoiceGrid(question.options.map(\.answer), title: { (answer: ContextQuestion.Answer) -> String in
+                AnswerList(question.options.map(\.answer), title: { (answer: ContextQuestion.Answer) -> String in
                     question.options.first { $0.answer == answer }?.title ?? ""
                 }, isSelected: { (answer: ContextQuestion.Answer) -> Bool in answer == chosen }) { (answer: ContextQuestion.Answer) in
                     answerContext(question, answer)
@@ -316,7 +314,7 @@ struct CheckInSheet: View {
     @ViewBuilder
     private var contextSummary: some View {
         ForEach(contextQuestions) { question in
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 if let context = question.context {
                     Text("\(question.eyebrow) · \(context)")
                         .font(.caption)
@@ -324,7 +322,7 @@ struct CheckInSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(question.question).font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach(question.options, id: \.self) { option in
                         Button { answerContext(question, option.answer) } label: {
                             Chip(option.title, isSelected: contextAnswers[question.id] == option.answer)
@@ -506,7 +504,8 @@ struct CheckInSheet: View {
                             detail: sleepQuality.map { "Quality: \($0.title.lowercased())" + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
                 }
                 .buttonStyle(.plain)
-                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 42)
+                // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.
+                Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                 Button { edit(from: .energy) } label: {
                     ListRow(systemImage: "bolt", color: AppTheme.secondaryText,
                             title: energy.map { "Energy · \($0.title)" } ?? "Energy",
@@ -514,13 +513,13 @@ struct CheckInSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            .cardStyle(padding: 12)
+            .cardStyle(padding: Layout.tile)
             }
             compactRow("Soreness", hint: legsAsked && contextAnswered ? "from your answer above" : lastCheckIn == nil ? nil : "like yesterday — tap to change",
                        CheckInOptions.soreness, selection: $soreness)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Any pain or discomfort?").font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach([false, true], id: \.self) { answer in
                         Button {
                             hasPain = answer
@@ -530,9 +529,9 @@ struct CheckInSheet: View {
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Ill, or told to hold back?").font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach(IllnessAnswer.allCases, id: \.self) { answer in
                         Button { illness = answer } label: { Chip(answer.title, isSelected: illness == answer) }
                             .buttonStyle(.plain)
@@ -540,9 +539,9 @@ struct CheckInSheet: View {
                 }
             }
             compactRow("Mood", hint: lastCheckIn == nil ? nil : "like yesterday — tap to change", CheckInOptions.mood, selection: $mood)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("What's on today?").font(.headline).foregroundStyle(AppTheme.ink)
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach(DayChoice.order) { choice in
                         Button { dayAnswer = dayAnswer.toggling(choice) } label: {
                             Chip(choice == .game ? gameWord : choice.title, isSelected: dayAnswer.choices.contains(choice))
@@ -551,7 +550,7 @@ struct CheckInSheet: View {
                     }
                 }
                 if dayAnswer.choices.contains(.practice) {
-                    WrapLayout(spacing: 8) {
+                    WrapLayout(spacing: Space.xs) {
                         ForEach(PracticeIntensity.choices, id: \.self) { level in
                             Button { dayAnswer = DayAnswer(choices: dayAnswer.choices, practice: level) } label: {
                                 Chip("Practice: \(level.choiceTitle.lowercased())", isSelected: dayAnswer.practice == level)
@@ -576,31 +575,30 @@ struct CheckInSheet: View {
     /// The heart's two signs, said where the athlete answers how they feel:
     /// a sentence to read, not fine print next to a title.
     private func heartNote(_ note: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             Image(systemName: "heart.fill")
                 .font(.subheadline)
                 .foregroundStyle(AuraTone.body.mark)
-                .padding(.top, 2)
                 .accessibilityHidden(true)
             Text(note)
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
+        .padding(Layout.tile)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface()
     }
 
     private func compactRow(_ title: String, hint: String?, _ options: [CheckInOption], selection: Binding<CheckInOption?>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                 Text(title).font(.headline).foregroundStyle(AppTheme.ink)
                 if let hint {
                     Text(hint).font(.caption).foregroundStyle(AppTheme.secondaryText)
                 }
             }
-            WrapLayout(spacing: 8) {
+            WrapLayout(spacing: Space.xs) {
                 ForEach(options, id: \.self) { option in
                     Button { selection.wrappedValue = option } label: {
                         Chip(option.title, isSelected: selection.wrappedValue == option)
@@ -721,7 +719,7 @@ struct ReadinessBlock: View {
 
     var body: some View {
         AuraCard(.body, focus: UnitPoint(x: 0.25, y: 0.3), radius: 200) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.m) {
                 Text(level.title)
                     // V9: the big word is light, like the app's big figures.
                     .font(.system(size: 44, weight: .light))
@@ -798,40 +796,28 @@ enum QuickCheckIn {
 }
 
 
+
 /// An ordered scale as one column of full-width rows (easier check-ins: in
 /// thumb reach, read top to bottom, low to high). Each row shows where it sits
-/// on the scale (small level bars); the pick lights up in the flow's colour.
-/// The usual shows as a small marker, never as a preselected answer.
+/// on the scale (small level bars, in ink); the pick gets the brighter plate and
+/// the check puck. The usual shows as a small marker, never as a preselected
+/// answer. An `unscaled` answer ("Didn't go") is no step on the scale: its bars stay empty.
 struct ScaleList: View {
     let options: [CheckInOption]
     let selected: CheckInOption?
     var usual: CheckInOption? = nil
-    var tone: AuraTone = .body
+    var unscaled: CheckInOption? = nil
     let pick: (CheckInOption) -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
-            ForEach(Array(options.enumerated()), id: \.element) { index, option in
+        let scaled = options.filter { $0 != unscaled }
+        VStack(spacing: Space.s) {
+            ForEach(options, id: \.self) { option in
                 let isSelected = option == selected
                 Button { pick(option) } label: {
-                    HStack(spacing: 14) {
-                        LevelBars(level: index + 1, of: options.count, lit: tone.mark)
-                        Text(option.title)
-                            .font(.title3.weight(isSelected ? .semibold : .medium))
-                            .foregroundStyle(AppTheme.ink)
-                        Spacer(minLength: 8)
-                        if option == usual {
-                            Text("your usual")
-                                .font(.footnote)
-                                .foregroundStyle(AppTheme.secondaryText)
-                        }
-                        // V9: an answer is glass; the chosen one gets the brighter plate, an ink edge and a check puck.
-                        CheckPuck(on: isSelected)
+                    AnswerRow(title: option.title, note: option == usual ? "your usual" : nil, isSelected: isSelected) {
+                        LevelBars(level: (scaled.firstIndex(of: option) ?? -1) + 1, of: scaled.count)
                     }
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, minHeight: 60)
-                    .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .animation(.easeOut(duration: 0.15), value: isSelected)
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel(option.title + (option == usual ? ", your usual" : ""))
@@ -842,17 +828,97 @@ struct ScaleList: View {
     }
 }
 
-/// Where a row sits on its scale: four small bars, the first `level` lit.
+/// One answer from a few (yes / no, not sure…): the same rows as `ScaleList`, without the level bars.
+/// Many answers, or several at once, stay a `ChoiceGrid`.
+struct AnswerList<Option: Hashable>: View {
+    let options: [Option]
+    let title: (Option) -> String
+    let isSelected: (Option) -> Bool
+    let pick: (Option) -> Void
+
+    init(_ options: [Option], title: @escaping (Option) -> String, isSelected: @escaping (Option) -> Bool,
+         pick: @escaping (Option) -> Void) {
+        self.options = options
+        self.title = title
+        self.isSelected = isSelected
+        self.pick = pick
+    }
+
+    var body: some View {
+        VStack(spacing: Space.s) {
+            ForEach(options, id: \.self) { option in
+                let selected = isSelected(option)
+                Button { pick(option) } label: {
+                    AnswerRow(title: title(option), isSelected: selected) { EmptyView() }
+                }
+                .buttonStyle(.pressable)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .sensoryFeedback(Haptics.pick, trigger: options.firstIndex(where: isSelected))
+    }
+}
+
+/// An answer row of a question flow: an optional glyph, the answer, an optional quiet note, the check puck.
+struct AnswerRow<Leading: View>: View {
+    let title: String
+    var note: String? = nil
+    let isSelected: Bool
+    @ViewBuilder var leading: () -> Leading
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            leading()
+            Text(title)
+                .scaledFont(size: 18, weight: .medium, relativeTo: .body)
+                .foregroundStyle(AppTheme.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: Space.xs)
+            if let note {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            // V9: an answer is glass; the chosen one gets the brighter plate, an ink edge and a check puck.
+            CheckPuck(on: isSelected)
+        }
+        .padding(.horizontal, Layout.tile)
+        .padding(.vertical, Space.s)
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .contentShape(Rectangle())
+        .animation(.easeOut(duration: 0.15), value: isSelected)
+    }
+}
+
+/// A second question on a question page ("How much?" under "Where does it hurt?"): card-title size, so it
+/// reads as part of the page, under the page's own question. The same in every flow.
+struct QuestionSubtitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+            .foregroundStyle(AppTheme.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Where a row sits on its scale: small bars in ink, the first `level` filled (0: none — an answer off the scale).
 struct LevelBars: View {
     let level: Int
     let of: Int
-    let lit: Color
 
     var body: some View {
+        // Drawing geometry: 4 pt bars, 3 pt apart, each 4 pt taller.
         HStack(alignment: .bottom, spacing: 3) {
             ForEach(0..<max(of, 1), id: \.self) { bar in
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(bar < level ? lit : lit.opacity(0.22))
+                    .fill(bar < level ? AppTheme.ink : AppTheme.ink.opacity(0.16))
                     .frame(width: 4, height: CGFloat(8 + bar * 4))
             }
         }

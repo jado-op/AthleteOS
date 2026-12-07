@@ -22,22 +22,33 @@ struct BenchmarksView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                // Title block → 24 → the cards (12 apart); sections 32 apart; the note 40 below the last one.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Tests."), .soft(" The same few every 6–8 weeks show how far you've come.")], size: 32)
-                    statusCard
-                    seasonChart
-                    SectionHeader("Body", subtitle: "Power, speed, strength.")
-                    ForEach(tests.filter { $0.level == .body }) { testRow($0) }
-                    if let sportTest = tests.first(where: { $0.level == .sport }) {
-                        SectionHeader("Your sport", subtitle: "One test of a skill that matters in your sport.")
-                        testRow(sportTest)
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            statusCard
+                            seasonChart
+                        }
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            SectionHeader("Body", subtitle: "Power, speed, strength.")
+                            ForEach(tests.filter { $0.level == .body }) { testRow($0) }
+                        }
+                        if let sportTest = tests.first(where: { $0.level == .sport }) {
+                            VStack(alignment: .leading, spacing: Space.s) {
+                                SectionHeader("Your sport", subtitle: "One test of a skill that matters in your sport.")
+                                testRow(sportTest)
+                            }
+                        }
+                        Text("Test on a fresh day — not after a hard workout or a game — after a proper warm-up.")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .padding(.top, Space.xxxl - Layout.section)
                     }
-                    Text("Test on a fresh day — not after a hard workout or a game — after a proper warm-up.")
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.secondaryText)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -65,7 +76,7 @@ struct BenchmarksView: View {
         }()
         // V8: the training (ember) card, the days until the next tests big when there's a count.
         return AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.45), radius: 200) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 if case .notYet(let days) = status {
                     BigFigure("\(days)", unit: days == 1 ? "day to your next tests" : "days to your next tests", size: 72)
                         .accessibilityLabel(title)
@@ -97,8 +108,8 @@ struct BenchmarksView: View {
     private var seasonChart: some View {
         let series = BenchmarkMath.seasonSeries(results, tests: tests)
         if Set(series.map(\.test)).count >= 1 {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Your season").font(.headline).foregroundStyle(AppTheme.ink)
+            VStack(alignment: .leading, spacing: Space.s) {
+                Text("Your season").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                 Chart(series) { point in
                     LineMark(x: .value("Date", point.date), y: .value("Change", point.percent))
                         .foregroundStyle(by: .value("Test", point.test))
@@ -121,18 +132,18 @@ struct BenchmarksView: View {
 
     private func testRow(_ test: BenchmarkTest) -> some View {
         let change = BenchmarkMath.change(results, test: test)
-        return HStack(spacing: 14) {
+        return HStack(spacing: Space.s) {
             Button { detail = test } label: {
-                HStack(spacing: 14) {
-                    // V9: the glyph on its own, no tinted tile.
+                HStack(alignment: .top, spacing: Space.s) {
+                    // V9: the glyph on its own, no tinted tile (the rows' 28 pt glyph column), on the name's line.
                     Image(systemName: test.systemImage)
-                        .font(.system(size: 20, weight: .regular))
+                        .font(.system(size: 19, weight: .regular))
                         .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 32)
+                        .frame(width: 28, height: 22)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(test.name)
-                            .font(.headline)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
                         if let change {
                             BigFigure(test.unit.format(change.latest.value), size: 30)
@@ -163,7 +174,7 @@ struct BenchmarksView: View {
                 .buttonStyle(.secondaryCompact)
                 .accessibilityLabel("Test \(test.name)")
         }
-        .cardStyle(padding: 14)
+        .cardStyle(padding: Layout.tile)
     }
 }
 
@@ -186,8 +197,8 @@ struct BenchmarkHistoryView: View {
     @ViewBuilder
     private var goalCard: some View {
         if editingGoal {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Your goal").font(.headline).foregroundStyle(AppTheme.ink)
+            VStack(alignment: .leading, spacing: Space.m) {
+                Text("Your goal").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                 BigStepper(label: "Target", value: test.unit.format(target),
                            onMinus: { target = max(test.unit.goalStep(near: target), target - test.unit.goalStep(near: target)) },
                            onPlus: { target += test.unit.goalStep(near: target) })
@@ -207,7 +218,7 @@ struct BenchmarkHistoryView: View {
             .cardStyle()
         } else if let goal {
             let progress = goal.progress(best: best, higherIsBetter: test.higherIsBetter)
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 HStack {
                     Label("Goal: \(test.unit.format(goal.target)) by \(goal.by.formatted(.dateTime.month(.abbreviated).day()))", systemImage: "flag")
                         .font(.headline)
@@ -244,14 +255,16 @@ struct BenchmarkHistoryView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                // Title block → 24 → the cards (12 apart) → 32 → How to do it.
+                VStack(alignment: .leading, spacing: Space.s) {
                     Headline([.strong(test.name), .soft(test.higherIsBetter ? ". Higher is better." : ". Lower is better.")], size: 32)
+                        .padding(.bottom, Space.s)
                     if let best = BenchmarkMath.best(results, test: test) {
                         // V8: the best, big on the training card.
                         AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 190) {
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Space.xs) {
                                 Text("Your best")
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.footnote.weight(.medium))
                                     .foregroundStyle(AppTheme.secondaryText)
                                 BigFigure(test.unit.format(best.value), size: 64)
                                 Text(best.date.formatted(date: .abbreviated, time: .omitted))
@@ -274,8 +287,10 @@ struct BenchmarkHistoryView: View {
                         .cardStyle()
                     }
                     goalCard
+                    // One list card of results, hairlines between.
                     VStack(spacing: 0) {
-                        ForEach(results.reversed()) { result in
+                        ForEach(Array(results.reversed().enumerated()), id: \.element.id) { index, result in
+                            if index > 0 { Divider().overlay(AppTheme.hairline) }
                             HStack {
                                 Text(result.date.formatted(date: .abbreviated, time: .omitted))
                                     .foregroundStyle(AppTheme.secondaryText)
@@ -291,15 +306,17 @@ struct BenchmarkHistoryView: View {
                                 .buttonStyle(.plain)
                                 .accessibilityLabel("Delete this result")
                             }
-                            .padding(.vertical, 4)
+                            .frame(minHeight: 56)
                         }
                     }
-                    .cardStyle(padding: 14)
+                    .scheduleRowCard()
                     SectionHeader("How to do it")
+                        .padding(.top, Layout.section - Space.s)
                     HowToSteps(steps: test.howTo)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
@@ -329,9 +346,9 @@ struct HowToSteps: View {
     let steps: [String]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: Space.s) {
                     // V9: a glass step number (charcoal stays for the action).
                     Text("\(index + 1)")
                         .font(.subheadline.weight(.medium).monospacedDigit())
@@ -348,7 +365,7 @@ struct HowToSteps: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 16)
+        .cardStyle()
     }
 }
 
@@ -386,8 +403,10 @@ struct BenchmarkRunView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                // Title block → 24 → the steps and the tool, 12 apart.
+                VStack(alignment: .leading, spacing: Space.s) {
                     Headline([.strong(test.name), .soft(test.higherIsBetter ? ". Do your best — higher is better." : ". Do your best — faster is better.")], size: 32)
+                        .padding(.bottom, Space.s)
                     if let saved {
                         savedCard(saved, test: savedTest ?? test)
                     } else {
@@ -399,12 +418,13 @@ struct BenchmarkRunView: View {
                             Button("I measured it another way — type it in") { typing = true }
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
-                                .frame(minHeight: 44)
+                                .frame(maxWidth: .infinity, minHeight: 44)
                         }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
@@ -454,7 +474,7 @@ struct BenchmarkRunView: View {
     }
 
     private var entry: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text("Your result (\(unitLabel))")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -505,7 +525,7 @@ struct BenchmarkRunView: View {
         let goalReached = goal.map { $0.progress(best: value, higherIsBetter: test.higherIsBetter).reached } ?? false
         // V8: the result, big on the training card.
         return AuraCard(.training, focus: UnitPoint(x: 0.5, y: 0.4), radius: 220) {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.s) {
                 Image(systemName: newBest ? "trophy.fill" : "checkmark.circle.fill")
                     .font(.system(size: 40, weight: .light))
                     .foregroundStyle(AppTheme.ink)
@@ -561,7 +581,7 @@ struct SprintStopwatch: View {
     @State private var finished: Double?
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.m) {
             TimelineView(.animation(minimumInterval: 0.02, paused: startedAt == nil || finished != nil)) { context in
                 let elapsed = finished ?? startedAt.map { context.date.timeIntervalSince($0) } ?? 0
                 Text(String(format: "%.2f s", elapsed))
@@ -606,7 +626,7 @@ struct TestStopwatch: View {
     @State private var finished: Double?
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.m) {
             TimelineView(.animation(minimumInterval: 0.05, paused: startedAt == nil || finished != nil)) { context in
                 let elapsed = finished ?? startedAt.map { context.date.timeIntervalSince($0) } ?? 0
                 Text(elapsed >= 100 ? BenchmarkUnit.seconds.format(elapsed) : String(format: "%.1f s", elapsed))
@@ -640,7 +660,7 @@ struct TestCounter: View {
     @State private var timeUp = false
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.m) {
             if let timeLimit {
                 TimelineView(.periodic(from: .now, by: 0.2)) { context in
                     let left = timerStart.map { max(0, Double(timeLimit) - context.date.timeIntervalSince($0)) } ?? Double(timeLimit)
@@ -664,7 +684,7 @@ struct TestCounter: View {
                     .font(.system(size: 80, weight: .thin).monospacedDigit())
                     .foregroundStyle(AppTheme.onAccent)
                     .frame(maxWidth: .infinity, minHeight: 200)
-                    .background(timeUp ? AppTheme.secondaryText : AppTheme.accent, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                    .background(timeUp ? AppTheme.secondaryText : AppTheme.accent, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Count: \(count). Tap to add one.")
@@ -697,9 +717,10 @@ private func bigButton(_ title: String, primary: Bool = true, action: @escaping 
             .font(.title.weight(.medium))
             .foregroundStyle(primary ? AppTheme.onAccent : AppTheme.ink)
             .frame(maxWidth: .infinity, minHeight: 88)
-            .background(primary ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            // Nested in a card: the tile radius (card 28 → tile 20).
+            .background(primary ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                     .strokeBorder(primary ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
             }
     }

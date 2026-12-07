@@ -34,18 +34,22 @@ struct ScheduleSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                // Page rhythm: title block → first section 24, sections 32 apart.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     header
-                    calendarsSection
-                    practiceSection
-                    extraTrainingSection
-                    gameTimeSection
-                    examsSection
-                    SchoolHoursSection(onChanged: onChanged)
-                    if !upcoming.isEmpty { upcomingSection }
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        calendarsSection
+                        practiceSection
+                        extraTrainingSection
+                        gameTimeSection
+                        examsSection
+                        SchoolHoursSection(onChanged: onChanged)
+                        if !upcoming.isEmpty { upcomingSection }
+                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -97,17 +101,16 @@ struct ScheduleSheet: View {
 
     /// V8: the week this screen sets up, in one sentence; how it's used, small.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text("Your schedule")
-                .font(.subheadline.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Headline(headlineParts, size: 30)
             Text("Short workouts after practice, gym on free days, nothing heavy before games, lighter weeks during exams.")
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 8)
     }
 
     private var headlineParts: [Headline.Part] {
@@ -129,7 +132,7 @@ struct ScheduleSheet: View {
     // MARK: - Calendars
 
     private var calendarsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Team & school calendars", subtitle: "Connect a calendar link once. Games with their times, away trips, practices (and cancelled ones) and exams come in by themselves and stay up to date.")
             ForEach(feeds) { feed in
                 feedRow(feed)
@@ -166,16 +169,16 @@ struct ScheduleSheet: View {
             events.contains { $0.kind == .practice } ? "\(events.filter { $0.kind == .practice }.count) practices" : nil,
             events.contains { $0.kind == .exam } ? "\(events.filter { $0.kind == .exam }.count) exams" : nil,
         ].compactMap { $0 }
-        return HStack(spacing: 14) {
-            // V9: the glyph stands on its own, no tinted tile.
+        return HStack(spacing: Self.rowGap) {
+            // V9: the glyph stands on its own, no tinted tile (ListRow's glyph column).
             Image(systemName: feed.role == .team ? "sportscourt" : "graduationcap")
-                .font(.system(size: 20, weight: .regular))
+                .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 32)
+                .frame(width: 28)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(feed.name)
-                    .font(.headline)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                 Text(parts.isEmpty ? "Nothing found yet in the next months" : parts.joined(separator: " · "))
                     .font(.subheadline)
@@ -183,7 +186,7 @@ struct ScheduleSheet: View {
                 if let fetched = imported.fetchedAt {
                     Text("Updated \(fetched.formatted(.relative(presentation: .named)))")
                         .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
+                        .foregroundStyle(AppTheme.quietText)
                 }
             }
             Spacer(minLength: 0)
@@ -198,8 +201,11 @@ struct ScheduleSheet: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Disconnect \(feed.name)")
         }
-        .cardStyle(padding: 14)
+        .cardStyle(padding: Layout.tile)
     }
+
+    /// ListRow's gap between its glyph column and its text (14, set by the shared row): rows built here match it.
+    fileprivate static let rowGap: CGFloat = Space.m
 
     private func remove(_ feed: CalendarFeed) {
         feeds.removeAll { $0.id == feed.id }
@@ -214,34 +220,16 @@ struct ScheduleSheet: View {
 
     private var practiceSection: some View {
         let fromCalendar = imported.events.contains { $0.kind == .practice }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Practice days", subtitle: fromCalendar
                 ? "Your team calendar sets practice days and times — a cancelled practice turns that day into a gym day. These days are used for weeks the calendar has no practices in."
                 : "Days with team practice get a short after-practice workout; gym sessions go on the other days.")
             Button { editingPracticeDays = true } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "calendar")
-                        .font(.system(size: 20, weight: .regular))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .frame(width: 32)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(practiceDays.isEmpty ? "Set my practice days" : practiceDayNames)
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.ink)
-                        Text("Tap to change")
-                            .font(.subheadline)
-                            .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .accessibilityHidden(true)
-                }
-                .cardStyle(padding: 14)
+                ListRow(systemImage: "calendar", color: AppTheme.secondaryText,
+                        title: practiceDays.isEmpty ? "Set my practice days" : practiceDayNames, detail: "Tap to change")
+                    .scheduleRowCard()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pressable)
             practiceKindsRows
         }
     }
@@ -259,13 +247,13 @@ struct ScheduleSheet: View {
             VStack(spacing: 0) {
                 ForEach(Array([2, 3, 4, 5, 6, 7, 1].filter(practiceDays.contains).enumerated()), id: \.element) { index, weekday in
                     if index > 0 { Divider().overlay(AppTheme.hairline) }
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.s) {
                         Text(symbols[weekday - 1])
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
                             .frame(width: 44, alignment: .leading)
                         ScrollView(.horizontal) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Space.xs) {
                                 ForEach(words.kinds, id: \.name) { kind in
                                     let on = (words.kind(named: practiceKinds[weekday]) ?? words.kinds.first) == kind
                                     Button {
@@ -276,7 +264,7 @@ struct ScheduleSheet: View {
                                         Text(kind.name)
                                             .font(.subheadline.weight(on ? .semibold : .regular))
                                             .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
-                                            .padding(.horizontal, 12)
+                                            .padding(.horizontal, Space.s)
                                             .frame(minHeight: 36)
                                             // V9: a compact choice — charcoal for the pick, glass for the rest.
                                             .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
@@ -292,10 +280,10 @@ struct ScheduleSheet: View {
                         }
                         .scrollIndicators(.hidden)
                     }
-                    .padding(.vertical, 8)
+                    .frame(minHeight: 56)
                 }
             }
-            .cardStyle(padding: 12)
+            .scheduleRowCard()
         }
     }
 
@@ -306,18 +294,18 @@ struct ScheduleSheet: View {
     private var extraTrainingSection: some View {
         let today = DayKey.of(.now, calendar: calendar)
         let coming = extras.filter { $0.day >= today }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Extra trainings", subtitle: "A one-off team session counts as a practice day.")
             if !coming.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(coming.enumerated()), id: \.element.id) { index, extra in
-                        HStack(spacing: 12) {
+                        HStack(spacing: Space.s) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(extra.title)
-                                    .font(.subheadline.weight(.semibold))
+                                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)
                                 Text([dayLabel(extra.day), extra.time?.label].compactMap { $0 }.joined(separator: " · "))
-                                    .font(.caption)
+                                    .font(.subheadline)
                                     .foregroundStyle(AppTheme.secondaryText)
                             }
                             Spacer(minLength: 0)
@@ -333,10 +321,11 @@ struct ScheduleSheet: View {
                             .buttonStyle(.plain)
                             .accessibilityLabel("Remove \(extra.title)")
                         }
+                        .frame(minHeight: 56)
                         if index < coming.count - 1 { Divider().overlay(AppTheme.hairline) }
                     }
                 }
-                .cardStyle(padding: 14)
+                .scheduleRowCard()
             }
             Button { addingTraining = true } label: { Label("Add a training", systemImage: "plus") }
                 .buttonStyle(.secondary)
@@ -355,11 +344,14 @@ struct ScheduleSheet: View {
     /// Games from a calendar without a clock time (and games added by hand)
     /// start at this time: Home's game day and the reminders count from it.
     private var gameTimeSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Usual game start", subtitle: "Used when a game has no time of its own.")
             DatePicker("Usual game start", selection: gameStartBinding, displayedComponents: .hourAndMinute)
+                .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                .foregroundStyle(AppTheme.ink)
                 .tint(AppTheme.accent)
-                .cardStyle(padding: 14)
+                .frame(minHeight: 56)
+                .scheduleRowCard()
                 .onChange(of: gameStartMinutes) { onChanged() }
         }
     }
@@ -386,14 +378,19 @@ struct ScheduleSheet: View {
 
     private var examsSection: some View {
         let calendarExams = imported.events.filter { $0.kind == .exam && !$0.cancelled && $0.start >= calendar.startOfDay(for: .now) }
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Exams", subtitle: "Exam weeks get at most two shorter gym sessions, so you keep your strength and still have time to study and sleep.")
-            examToggle("Exams this week", isOn: $examThisWeek, week: .now)
-            examToggle("Exams next week", isOn: $examNextWeek, week: nextWeek)
+            // Both weeks in one list card: one switch per row, the divider at the text's edge.
+            VStack(spacing: 0) {
+                examToggle("Exams this week", isOn: $examThisWeek, week: .now)
+                Divider().overlay(AppTheme.hairline)
+                examToggle("Exams next week", isOn: $examNextWeek, week: nextWeek)
+            }
+            .scheduleRowCard()
             if !calendarExams.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text("From your school calendar")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     ForEach(calendarExams.prefix(4)) { exam in
                         Label("\(exam.title) · \(exam.start.formatted(.dateTime.weekday(.abbreviated).month().day()))", systemImage: "book.closed.fill")
@@ -402,7 +399,7 @@ struct ScheduleSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle(padding: 14)
+                .cardStyle()
             }
         }
     }
@@ -417,26 +414,28 @@ struct ScheduleSheet: View {
             }
         )) {
             Text(title)
-                .font(.headline)
+                .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                 .foregroundStyle(AppTheme.ink)
         }
         .tint(AppTheme.accent)
-        .padding(.vertical, 6)
-        .cardStyle(padding: 14)
+        .frame(minHeight: 56)
     }
 
     // MARK: - Coming up
 
     private var upcomingSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Coming up from your calendars")
             VStack(spacing: 0) {
                 ForEach(Array(upcoming.enumerated()), id: \.element.id) { index, event in
                     ScheduleEventRow(event: event)
-                    if index < upcoming.count - 1 { Divider().overlay(AppTheme.hairline) }
+                    if index < upcoming.count - 1 {
+                        // The divider starts at the text, never under the glyph.
+                        Divider().overlay(AppTheme.hairline).padding(.leading, 28 + Space.s)
+                    }
                 }
             }
-            .cardStyle(padding: 14)
+            .scheduleRowCard()
         }
     }
 }
@@ -461,20 +460,20 @@ struct ScheduleEventRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s) {
             // V9: a plain glyph, no tinted tile.
             Image(systemName: icon)
-                .font(.system(size: 17, weight: .regular))
+                .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(event.cancelled ? AppTheme.quietText : AppTheme.secondaryText)
                 .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.title)
-                    .font(.subheadline.weight(.semibold))
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(event.cancelled ? AppTheme.secondaryText : AppTheme.ink)
                     .strikethrough(event.cancelled)
                 Text(when)
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
             Spacer(minLength: 0)
@@ -484,7 +483,18 @@ struct ScheduleEventRow: View {
                 Tag(event.isAway ? "Away" : "Home", color: event.isAway ? AppTheme.orange : AppTheme.green)
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, Space.xs)
+        .frame(minHeight: 56)
+    }
+}
+
+extension View {
+    /// A list card of rows (schedule, school hours, history): glass, 16 at the sides, the rows set their own 56 pt
+    /// height, so a one-row card and a many-row card look the same.
+    func scheduleRowCard() -> some View {
+        padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.xxs)
+            .glassSurface()
     }
 }
 
@@ -578,7 +588,7 @@ struct AddCalendarSheet: View {
                 }
             }
         ) {
-            VStack(spacing: 10) {
+            VStack(spacing: Space.s) {
                 Button { role = .team; found = nil } label: {
                     OptionRow(title: "Team calendar", subtitle: "Games, away trips and practices", systemImage: "sportscourt.fill", isSelected: role == .team)
                 }
@@ -591,7 +601,7 @@ struct AddCalendarSheet: View {
 
             phoneSection
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text(phoneChoices?.isEmpty == false ? "Or paste a calendar link" : "Calendar link")
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
@@ -615,13 +625,18 @@ struct AddCalendarSheet: View {
                 foundSummary(found)
             }
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text("Where do I find the link?")
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
-                ForEach(Guide.allCases) { guide in
-                    guideCard(guide)
+                // One list card of guides; each opens in place.
+                VStack(spacing: 0) {
+                    ForEach(Array(Guide.allCases.enumerated()), id: \.element) { index, guide in
+                        if index > 0 { Divider().overlay(AppTheme.hairline) }
+                        guideCard(guide)
+                    }
                 }
+                .scheduleRowCard()
             }
         }
     }
@@ -630,7 +645,7 @@ struct AddCalendarSheet: View {
     @ViewBuilder
     private var phoneSection: some View {
         #if os(iOS)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if let choices = phoneChoices {
                 Text("Calendars on this phone")
                     .font(.headline)
@@ -693,7 +708,7 @@ struct AddCalendarSheet: View {
             live.contains { $0.kind == .practice } ? "\(live.filter { $0.kind == .practice }.count) practices" : nil,
             live.contains { $0.kind == .exam } ? "\(live.filter { $0.kind == .exam }.count) exams" : nil,
         ].compactMap { $0 }
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: Space.xs) {
             Label(lines.isEmpty ? "The link works, but nothing is on it for the next months." : "Found in the next months:", systemImage: "checkmark.circle.fill")
                 .font(.headline)
                 .foregroundStyle(AppTheme.green)
@@ -707,15 +722,15 @@ struct AddCalendarSheet: View {
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 16)
+        .cardStyle()
     }
 
     private func guideCard(_ guide: Guide) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Button { openGuide = openGuide == guide ? nil : guide } label: {
                 HStack {
                     Text(guide.title)
-                        .font(.body.weight(.semibold))
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
                     Image(systemName: openGuide == guide ? "chevron.up" : "chevron.down")
@@ -723,18 +738,18 @@ struct AddCalendarSheet: View {
                         .foregroundStyle(AppTheme.secondaryText)
                         .accessibilityHidden(true)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(openGuide == guide ? "Shown" : "Hidden")
             if openGuide == guide {
                 ForEach(Array(guide.steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .top, spacing: Space.s) {
                         Text("\(index + 1)")
                             .font(.subheadline.weight(.medium).monospacedDigit())
                             .foregroundStyle(AppTheme.ink)
-                            .frame(width: 26, height: 26)
+                            .frame(width: 24, height: 24)
                             .background(AppTheme.glass, in: Circle())
                             .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                         Text(step)
@@ -745,7 +760,7 @@ struct AddCalendarSheet: View {
                 }
             }
         }
-        .cardStyle(padding: 14)
+        .padding(.bottom, openGuide == guide ? Space.m : 0)
     }
 
     private func check() {
@@ -780,18 +795,24 @@ struct ExtraPracticeSheet: View {
     var body: some View {
         StepScaffold(title: "Add a training", subtitle: "An extra team session. It counts as a practice day, so your gym workout moves off it.",
                      onClose: { dismiss() }, onConfirm: save) {
-            DatePicker("Day", selection: $date, displayedComponents: .date)
-                .font(.headline)
-                .tint(AppTheme.accent)
             TextField("What is it?", text: $title)
                 .font(.title3)
                 .fieldSurface()
-            HStack {
+            // Day, from and to as one list card of rows (side by side the two times squeezed their labels).
+            VStack(spacing: 0) {
+                DatePicker("Day", selection: $date, displayedComponents: .date)
+                    .frame(minHeight: 56)
+                Divider().overlay(AppTheme.hairline)
                 DatePicker("From", selection: $start, displayedComponents: .hourAndMinute)
+                    .frame(minHeight: 56)
+                Divider().overlay(AppTheme.hairline)
                 DatePicker("To", selection: $end, displayedComponents: .hourAndMinute)
+                    .frame(minHeight: 56)
             }
-            .font(.subheadline.weight(.semibold))
+            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+            .foregroundStyle(AppTheme.ink)
             .tint(AppTheme.accent)
+            .scheduleRowCard()
         }
     }
 

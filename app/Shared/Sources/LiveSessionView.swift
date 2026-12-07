@@ -145,7 +145,7 @@ public struct LiveSessionView: View {
                 // what comes next. Details open on a tap.
                 // One hero per state (W1): the set's values on the card; the
                 // steppers only after a tap on them.
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     itemHeader(current)
                     figurePanel
                         .frame(minHeight: 96, maxHeight: .infinity)
@@ -155,8 +155,8 @@ public struct LiveSessionView: View {
                             .transition(.moving(.opacity.combined(with: .move(edge: .top))))
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 8)
+                .pageMargins()
+                .padding(.bottom, Space.xs)
                 .animation(.easeInOut(duration: 0.3), value: restRemaining > 0)
                 .animation(.easeInOut(duration: 0.3), value: index)
                 .animation(.easeInOut(duration: 0.25), value: editingDose)
@@ -208,10 +208,11 @@ public struct LiveSessionView: View {
                 Label(voiceNote, systemImage: "waveform")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.onAccent)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Space.m)
                     .frame(minHeight: 40)
                     .background(AppTheme.accent.opacity(0.92), in: Capsule())
-                    .padding(.top, 64)
+                    // Just under the top bar.
+                    .padding(.top, Layout.barTop + Layout.barButton + Space.xs)
                     .transition(.moving(.move(edge: .top).combined(with: .opacity)))
                     .accessibilityAddTraits(.isStaticText)
             }
@@ -287,22 +288,15 @@ public struct LiveSessionView: View {
 
     /// One exit, the clock, the options (W6, W12); the segments open the list.
     private var topBar: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 12) {
-                CircleIconButton(systemImage: "xmark", accessibilityLabel: "End session") {
-                    if totalLogged == 0 {
-                        discard()
-                    } else {
-                        showingEndOptions = true
-                    }
+        VStack(spacing: Space.xxs) {
+            // The popup bar every flow shares: ✕ left (the only exit), ⋯ right, the clock where a title would sit.
+            SheetTopBar(leading: .close, leadingLabel: "End session", onLeading: {
+                if totalLogged == 0 {
+                    discard()
+                } else {
+                    showingEndOptions = true
                 }
-                TimelineView(.periodic(from: startedAt, by: 1)) { context in
-                    Text(elapsedText(context.date))
-                        .scaledFont(size: 20, weight: .regular, relativeTo: .title3, monospacedDigit: true)
-                        .foregroundStyle(AppTheme.ink)
-                        .accessibilityLabel("Time")
-                        .accessibilityValue(elapsedText(context.date))
-                }
+            }) {
                 #if os(iOS) && !APP_EXTENSION
                 if voice.isListening {
                     // Only while listening: a small pill, tap to stop.
@@ -310,8 +304,8 @@ public struct LiveSessionView: View {
                         Label("Listening", systemImage: "waveform")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 32)
+                            .padding(.horizontal, Space.s)
+                            .frame(minHeight: 36)
                             .background(AppTheme.glass, in: Capsule())
                             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                             .frame(minHeight: 44)
@@ -322,10 +316,21 @@ public struct LiveSessionView: View {
                     .transition(.opacity)
                 }
                 #endif
-                Spacer()
                 if current != nil {
                     exerciseMenu(done: setsLogged[index, default: 0])
                 }
+            }
+            .overlay(alignment: .top) {
+                TimelineView(.periodic(from: startedAt, by: 1)) { context in
+                    Text(elapsedText(context.date))
+                        .scaledFont(size: 20, weight: .regular, relativeTo: .title3, monospacedDigit: true)
+                        .foregroundStyle(AppTheme.ink)
+                        .accessibilityLabel("Time")
+                        .accessibilityValue(elapsedText(context.date))
+                }
+                .frame(height: Layout.barButton)
+                .padding(.top, Layout.barTop)
+                .allowsHitTesting(false)
             }
             if !queue.isEmpty {
                 Button { showingList = true } label: {
@@ -336,16 +341,15 @@ public struct LiveSessionView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("All exercises")
                 .accessibilityValue("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done")
+                .pageMargins()
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .padding(.bottom, Space.xs)
     }
 
     /// One bar per exercise, filling set by set; the current one in ember.
     private var segments: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.xxs) {
             ForEach(Array(queue.enumerated()), id: \.offset) { position, item in
                 let fraction = Double(min(setsLogged[position, default: 0], max(item.dose.sets, 1))) / Double(max(item.dose.sets, 1))
                 GeometryReader { geo in
@@ -356,7 +360,7 @@ public struct LiveSessionView: View {
                             .frame(width: geo.size.width * (skipped.contains(position) && fraction < 1 ? 1 : fraction))
                     }
                 }
-                .frame(height: 5)
+                .frame(height: 4)   // drawing: the progress track, as thin as StepProgressBar
             }
         }
         .animation(.easeOut(duration: 0.4), value: totalLogged)
@@ -373,9 +377,9 @@ public struct LiveSessionView: View {
     /// set (a target or last time). A new best shows in the rest (W10).
     private func itemHeader(_ current: GeneratedPlannedItem) -> some View {
         let done = setsLogged[index, default: 0]
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
+        return HStack(alignment: .top, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                HStack(spacing: Space.xxs) {
                     Text("\(index + 1) of \(queue.count)")
                         .foregroundStyle(AppTheme.secondaryText)
                     if let whyLine {
@@ -434,12 +438,7 @@ public struct LiveSessionView: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 44, height: 44)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            CircleIconFace(systemImage: "ellipsis")
         }
         .accessibilityLabel("Exercise options")
         #else
@@ -463,9 +462,9 @@ public struct LiveSessionView: View {
     private var figurePanel: some View {
         Button { showingCues = true } label: {
             ZStack(alignment: .bottomLeading) {
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
                     .fill(AppTheme.tile)
-                    .overlay { RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .overlay { RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                 Group {
                     if let pattern = currentItem?.posePattern {
                         RigPoseView(pattern: pattern, muscles: currentItem?.muscles ?? [:])
@@ -474,11 +473,12 @@ public struct LiveSessionView: View {
                         Color.clear
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.top, 12)
-                .padding(.bottom, 34)
+                .padding(.horizontal, Layout.tile)
+                .padding(.top, Space.s)
+                // Room for the cue line under the figure.
+                .padding(.bottom, Space.xxl)
                 if let cue = currentItem?.cues.first {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.xxs) {
                         Text(cue)
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
@@ -488,8 +488,9 @@ public struct LiveSessionView: View {
                     }
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    // On the card's text edge, like the set card's values under it.
+                    .padding(.horizontal, Layout.card)
+                    .padding(.bottom, Space.m)
                 }
             }
             .id(current?.itemSlug)
@@ -506,14 +507,14 @@ public struct LiveSessionView: View {
     @ViewBuilder
     private func statusCard(_ current: GeneratedPlannedItem) -> some View {
         if allDone {
-            AuraCard(.game, focus: UnitPoint(x: 0.15, y: 0.5), radius: 160, padding: 18) {
-                HStack(spacing: 16) {
+            AuraCard(.game, focus: UnitPoint(x: 0.15, y: 0.5), radius: 160) {
+                HStack(spacing: Space.m) {
                     Image(systemName: "checkmark")
                         .font(.system(size: 34, weight: .light))
                         .foregroundStyle(AppTheme.ink)
                         .frame(width: 76, height: 76)
                         .background(AppTheme.ink.opacity(0.18), in: Circle())
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text("Every set done.")
                             .font(.title2)
                             .foregroundStyle(AppTheme.ink)
@@ -557,7 +558,7 @@ public struct LiveSessionView: View {
         return Button {
             editingDose.toggle()
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                 Text(text)
                     .scaledFont(size: size, weight: .light, relativeTo: .title, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
@@ -584,15 +585,15 @@ public struct LiveSessionView: View {
         let done = setsLogged[index, default: 0]
         let sets = max(current.dose.sets, 1)
         let finished = done >= current.dose.sets
-        return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170, padding: 18) {
-            HStack(spacing: 18) {
+        return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170) {
+            HStack(spacing: Space.m) {
                 if LiveSet.showsRing(sets: current.dose.sets) {
                     RingTimer(progress: Double(min(done, sets)) / Double(sets),
                               value: finished ? "✓" : "\(min(done + 1, sets))",
                               unit: finished ? "" : "/\(sets)",
                               caption: "Set", size: 104)
                 }
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     valuesButton(current, size: 30)
                     if let effort = current.effort {
                         Text(effort)
@@ -626,11 +627,11 @@ public struct LiveSessionView: View {
             caption = clock.perSide ? (side == 0 ? "Side 1" : "Side 2") : "Hold"
             title = clock.perSide ? (side == 0 ? "First side." : "Second side.") : "Keep going."
         }
-        return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170, padding: 18) {
-            HStack(spacing: 18) {
+        return AuraCard(.training, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170) {
+            HStack(spacing: Space.m) {
                 RingTimer(progress: reading.total > 0 ? Double(reading.remaining) / Double(reading.total) : 0,
                           value: LiveSet.clock(reading.remaining), caption: caption, size: 112, countdown: true)
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(title)
                         .font(.title2)
                         .foregroundStyle(AppTheme.ink)
@@ -678,12 +679,12 @@ public struct LiveSessionView: View {
 
     /// The rest: calm blue, the countdown inside the ring.
     private var restCard: some View {
-        AuraCard(.body, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170, padding: 18) {
-            HStack(spacing: 18) {
+        AuraCard(.body, focus: UnitPoint(x: 0.18, y: 0.5), radius: 170) {
+            HStack(spacing: Space.m) {
                 RingTimer(progress: restTotal > 0 ? Double(restRemaining) / Double(restTotal) : 0,
                           value: String(format: "%d:%02d", restRemaining / 60, restRemaining % 60),
                           caption: "Rest", size: 112, countdown: true)
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     // A new best is told here, between sets (W10).
                     if let bestNote {
                         Label(bestNote, systemImage: "trophy.fill")
@@ -703,7 +704,7 @@ public struct LiveSessionView: View {
                     if let current {
                         valuesButton(current, size: 22)
                     }
-                    HStack(spacing: 8) {
+                    HStack(spacing: Space.xs) {
                         restAdjustButton(-15)
                         restAdjustButton(15)
                     }
@@ -728,7 +729,7 @@ public struct LiveSessionView: View {
             Text(delta < 0 ? "\u{2212}15 s" : "+15 s")
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(AppTheme.ink)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, Space.s)
                 .frame(minWidth: 64, minHeight: 44)
                 .background(AppTheme.glass, in: Capsule())
                 .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
@@ -743,8 +744,8 @@ public struct LiveSessionView: View {
         switch current.dose.kind {
         case "reps":
             let weightRow = showsWeightRow(current)
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack(spacing: Space.s) {
                     DoseStepper(label: "Reps", value: "\(reps)", onMinus: { reps = max(1, reps - 1) }, onPlus: { reps = min(100, reps + 1) })
                     if weightRow {
                         DoseStepper(label: "Weight", value: weightKg < 0.1 ? "None" : unit.format(kg: weightKg),
@@ -760,7 +761,8 @@ public struct LiveSessionView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .padding(.leading, 6)
+                    // On the steppers' label edge.
+                    .padding(.leading, Space.xs)
                 }
             }
         case "time":
@@ -777,155 +779,167 @@ public struct LiveSessionView: View {
     /// "Something hurts?": where, head first; then the same stop prompt as
     /// pain said out loud — never a diagnosis (W11).
     private var painPickerSheet: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Where does it hurt?")
-                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
-                    .tracking(-0.7)
-                    .foregroundStyle(AppTheme.ink)
-                Text("Pain means stop. Pick the place and the next workouts leave it alone.")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 12)
-                ForEach(PainArea.allCases) { area in
-                    Button {
-                        painPicked = area
-                        showingPainPicker = false
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text(area == .head ? "Head \u{2014} a knock or feeling dizzy" : area.title)
-                                .font(.body.weight(area == .head ? .semibold : .regular))
-                                .foregroundStyle(area == .head ? AppTheme.danger : AppTheme.ink)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.medium))
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { showingPainPicker = false })
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionTitle("Where does it hurt?",
+                                  hint: "Pain means stop. Pick the place and the next workouts leave it alone.")
+                        .padding(.bottom, Space.s)
+                    ForEach(PainArea.allCases) { area in
+                        Button {
+                            painPicked = area
+                            showingPainPicker = false
+                        } label: {
+                            HStack(spacing: Space.s) {
+                                Text(area == .head ? "Head \u{2014} a knock or feeling dizzy" : area.title)
+                                    .font(.body.weight(area == .head ? .semibold : .regular))
+                                    .foregroundStyle(area == .head ? AppTheme.danger : AppTheme.ink)
+                                    .multilineTextAlignment(.leading)
+                                Spacer(minLength: Space.xs)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.medium))
+                                    .foregroundStyle(AppTheme.secondaryText)
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(.horizontal, Layout.tile)
+                            .frame(minHeight: 56)
+                            .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                            .overlay { RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                            .contentShape(Rectangle())
                         }
-                        .padding(.horizontal, 16)
-                        .frame(minHeight: 52)
-                        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
-                        .overlay { RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+                .pageMargins()
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xxl)
             }
-            .padding(24)
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
         .background(AppTheme.background.ignoresSafeArea())
     }
 
     /// Every cue and mistake for the current exercise, with the figure.
     private var howToSheet: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(currentItem?.name ?? "How to do it")
-                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
-                    .tracking(-0.7)
-                    .foregroundStyle(AppTheme.ink)
-                if let currentItem {
-                    if let pattern = currentItem.posePattern {
-                        HStack(spacing: 8) {
-                            RigPoseView(pattern: pattern, muscles: currentItem.muscles, detailed: true)
-                                .frame(maxWidth: .infinity)
-                            if !currentItem.muscles.isEmpty {
-                                MuscleMapView(side: .front, weights: currentItem.muscles)
-                                    .frame(width: 80)
-                                    .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { showingCues = false })
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    ScreenTitle(currentItem?.name ?? "How to do it")
+                    if let currentItem {
+                        VStack(alignment: .leading, spacing: Layout.section) {
+                            if let pattern = currentItem.posePattern {
+                                HStack(spacing: Space.xs) {
+                                    RigPoseView(pattern: pattern, muscles: currentItem.muscles, detailed: true)
+                                        .frame(maxWidth: .infinity)
+                                    if !currentItem.muscles.isEmpty {
+                                        MuscleMapView(side: .front, weights: currentItem.muscles)
+                                            .frame(width: 80)
+                                            .accessibilityHidden(true)
+                                    }
+                                }
+                                .frame(height: 220)
                             }
-                        }
-                        .frame(height: 220)
-                    }
-                    if !currentItem.cues.isEmpty {
-                        SectionLabel("Do")
-                        ForEach(currentItem.cues, id: \.self) { cue in
-                            Label(cue, systemImage: "checkmark")
-                                .font(.body)
-                                .foregroundStyle(AppTheme.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    if !currentItem.mistakes.isEmpty {
-                        SectionLabel("Avoid")
-                        ForEach(currentItem.mistakes, id: \.self) { mistake in
-                            Label(mistake, systemImage: "xmark")
-                                .font(.body)
-                                .foregroundStyle(AppTheme.ink.opacity(0.85))
-                                .fixedSize(horizontal: false, vertical: true)
+                            if !currentItem.cues.isEmpty {
+                                VStack(alignment: .leading, spacing: Space.s) {
+                                    SectionHeader("Do")
+                                    ForEach(currentItem.cues, id: \.self) { cue in
+                                        Label(cue, systemImage: "checkmark")
+                                            .font(.body)
+                                            .foregroundStyle(AppTheme.ink)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            if !currentItem.mistakes.isEmpty {
+                                VStack(alignment: .leading, spacing: Space.s) {
+                                    SectionHeader("Avoid")
+                                    ForEach(currentItem.mistakes, id: \.self) { mistake in
+                                        Label(mistake, systemImage: "xmark")
+                                            .font(.body)
+                                            .foregroundStyle(AppTheme.ink.opacity(0.85))
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
+                .pageMargins()
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xxl)
             }
-            .padding(24)
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
         .background(AppTheme.background.ignoresSafeArea())
     }
 
     /// All exercises: tap one to go there; add another at the end.
     private var exerciseListSheet: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("This workout")
-                    .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
-                    .tracking(-0.7)
-                    .foregroundStyle(AppTheme.ink)
-                    .padding(.bottom, 12)
-                ForEach(Array(queue.enumerated()), id: \.offset) { position, item in
-                    let done = setsLogged[position, default: 0]
-                    let finished = done >= item.dose.sets
-                    Button {
-                        jump(to: position)
-                        showingList = false
-                    } label: {
-                        HStack(spacing: 14) {
-                            // V9: done = green, here = the charcoal puck, the rest glass.
-                            ZStack {
-                                Circle()
-                                    .fill(finished ? AppTheme.green : (position == index ? AppTheme.accent : AppTheme.glass))
-                                Circle()
-                                    .strokeBorder(finished || position == index ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
-                                if finished {
-                                    Image(systemName: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(AppTheme.onAccent)
-                                } else {
-                                    Text("\(position + 1)").font(.footnote.weight(.medium).monospacedDigit())
-                                        .foregroundStyle(position == index ? AppTheme.onAccent : AppTheme.ink)
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { showingList = false })
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ScreenTitle("This workout")
+                        .padding(.bottom, Space.xl)
+                    ForEach(Array(queue.enumerated()), id: \.offset) { position, item in
+                        let done = setsLogged[position, default: 0]
+                        let finished = done >= item.dose.sets
+                        Button {
+                            jump(to: position)
+                            showingList = false
+                        } label: {
+                            HStack(spacing: Space.m) {
+                                // V9: done = green, here = the charcoal puck, the rest glass.
+                                ZStack {
+                                    Circle()
+                                        .fill(finished ? AppTheme.green : (position == index ? AppTheme.accent : AppTheme.glass))
+                                    Circle()
+                                        .strokeBorder(finished || position == index ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
+                                    if finished {
+                                        Image(systemName: "checkmark").font(.caption.weight(.semibold)).foregroundStyle(AppTheme.onAccent)
+                                    } else {
+                                        Text("\(position + 1)").font(.footnote.weight(.medium).monospacedDigit())
+                                            .foregroundStyle(position == index ? AppTheme.onAccent : AppTheme.ink)
+                                    }
                                 }
+                                // The rows' one glyph column.
+                                .frame(width: 28, height: 28)
+                                .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
+                                        .font(.body.weight(position == index ? .semibold : .regular))
+                                        .foregroundStyle(AppTheme.ink)
+                                        .lineLimit(1)
+                                    Text(skipped.contains(position) && !finished ? "Skipped" : "\(DoseFormatter.text(item.dose)) · \(done) of \(countedNoun(item.dose.sets, "set"))")
+                                        .font(.footnote)
+                                        .foregroundStyle(AppTheme.secondaryText)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
                             }
-                            .frame(width: 30, height: 30)
-                            .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
-                                    .font(.body.weight(position == index ? .semibold : .regular))
-                                    .foregroundStyle(AppTheme.ink)
-                                    .lineLimit(1)
-                                Text(skipped.contains(position) && !finished ? "Skipped" : "\(DoseFormatter.text(item.dose)) · \(done) of \(countedNoun(item.dose.sets, "set"))")
-                                    .font(.footnote)
-                                    .foregroundStyle(AppTheme.secondaryText)
-                                    .lineLimit(1)
-                            }
-                            Spacer()
+                            .padding(.vertical, Space.xs)
+                            .frame(minHeight: 56)
+                            .contentShape(Rectangle())
                         }
-                        .padding(.vertical, 10)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    Button {
+                        showingList = false
+                        showingPicker = true
+                    } label: {
+                        Label("Add an exercise", systemImage: "plus")
+                    }
+                    .buttonStyle(.secondary)
+                    .padding(.top, Space.m)
                 }
-                Button {
-                    showingList = false
-                    showingPicker = true
-                } label: {
-                    Label("Add an exercise", systemImage: "plus")
-                }
-                .buttonStyle(.secondary)
-                .padding(.top, 16)
+                .pageMargins()
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xxl)
             }
-            .padding(24)
+            .scrollIndicators(.hidden)
         }
-        .scrollIndicators(.hidden)
         .background(AppTheme.background.ignoresSafeArea())
     }
 
@@ -933,14 +947,14 @@ public struct LiveSessionView: View {
     /// always one tap away (W11), "Saved · Undo" for a moment after a set.
     /// Moving between exercises goes through the list (W7).
     private func bottomBar(_ current: GeneratedPlannedItem) -> some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 12) {
+        VStack(spacing: Space.xs) {
+            HStack(spacing: Space.s) {
                 if undoable != nil {
                     Button { undoLastSet() } label: {
                         Label("Saved \u{00B7} Undo", systemImage: "arrow.uturn.backward")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
-                            .padding(.horizontal, 14)
+                            .padding(.horizontal, Space.s)
                             .frame(minHeight: 36)
                             .background(AppTheme.glass, in: Capsule())
                             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
@@ -982,15 +996,15 @@ public struct LiveSessionView: View {
                     .buttonStyle(.primary)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 4)
-        .padding(.bottom, 12)
+        .pageMargins()
+        .padding(.top, Space.xxs)
+        .padding(.bottom, Layout.actionBottom)
     }
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             Spacer()
-            Headline([.strong("Log a workout. "), .soft("Add exercises as you go — every set is saved the moment you log it, even offline.")], size: 34)
+            Headline([.strong("Log a workout. "), .soft("Add exercises as you go — every set is saved the moment you log it, even offline.")], size: 30)
             Button {
                 showingPicker = true
             } label: {
@@ -999,7 +1013,7 @@ public struct LiveSessionView: View {
             .buttonStyle(.primary)
             Spacer()
         }
-        .padding(.horizontal, 24)
+        .pageMargins()
     }
 
     // MARK: - Actions
@@ -1523,7 +1537,7 @@ struct BigStepper: View {
         HStack {
             StepCircle(kind: .minus, size: 56, label: "Decrease \(label.lowercased())", action: onMinus)
             Spacer()
-            VStack(spacing: 2) {
+            VStack(spacing: Space.xxs) {
                 Text(value)
                     .scaledFont(size: 38, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                     .foregroundStyle(AppTheme.ink)
@@ -1537,7 +1551,7 @@ struct BigStepper: View {
             Spacer()
             StepCircle(kind: .plus, size: 56, label: "Increase \(label.lowercased())", action: onPlus)
         }
-        .cardStyle(padding: 14)
+        .cardStyle(padding: Layout.tile)
         .accessibilityElement(children: .contain)
         .accessibilityValue(value)
     }
@@ -1552,14 +1566,15 @@ struct DoseStepper: View {
     let onPlus: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Text(label)
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
-                .padding(.leading, 6)
+                // Optically on the capsule's inner edge.
+                .padding(.leading, Space.xs)
             HStack(spacing: 0) {
                 StepCircle(kind: .minus, size: 40, label: "Decrease \(label.lowercased())", action: onMinus)
-                    .padding(.leading, 4)
+                    .padding(.leading, Space.xxs)
                 Text(value)
                     .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                     .contentTransition(.numericText())
@@ -1569,9 +1584,9 @@ struct DoseStepper: View {
                     .accessibilityLabel(label)
                     .accessibilityValue(value)
                 StepCircle(kind: .plus, size: 40, label: "Increase \(label.lowercased())", action: onPlus)
-                    .padding(.trailing, 4)
+                    .padding(.trailing, Space.xxs)
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Space.xxs)
             .foregroundStyle(AppTheme.ink)
             .background(AppTheme.glass, in: Capsule())
             .overlay(Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1))
@@ -1602,17 +1617,19 @@ struct ExercisePickerSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: Space.s) {
                     ScreenTitle("Add exercise")
-                    HStack(spacing: 10) {
+                        .padding(.bottom, Space.s)
+                    HStack(spacing: Space.xs) {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(AppTheme.secondaryText)
                             .accessibilityHidden(true)
                         TextField("Search", text: $searchText)
                     }
                     .fieldSurface()
+                    // The chips scroll edge to edge and start on the page margin.
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: Space.xs) {
                             Button { group = nil } label: { Chip("All", isSelected: group == nil) }
                                 .buttonStyle(.plain)
                             ForEach(QualityGroup.allCases, id: \.self) { value in
@@ -1620,7 +1637,9 @@ struct ExercisePickerSheet: View {
                                     .buttonStyle(.plain)
                             }
                         }
+                        .pageMargins()
                     }
+                    .padding(.horizontal, -Layout.page)
                     ForEach(items) { item in
                         Button {
                             onPick(item)
@@ -1631,7 +1650,9 @@ struct ExercisePickerSheet: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xxl)
             }
             .appScreen()
             .toolbar {
@@ -1700,7 +1721,7 @@ struct RPEPromptView: View {
     }
 
     private func recapFigure(_ value: String, unit: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             BigFigure(value, unit: unit, size: 34)
             Text(label)
                 .font(.caption.weight(.semibold))
@@ -1711,21 +1732,21 @@ struct RPEPromptView: View {
     }
 
     private func recapCard(_ recap: SessionRecap) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.m) {
             HStack(alignment: .top, spacing: 0) {
                 recapFigure("\(recap.minutes)", unit: "min", label: "Time")
                 recapFigure("\(recap.sets)", unit: "", label: "Sets")
                 recapFigure("\(recap.bests)", unit: "", label: recap.bests == 1 ? "New best" : "New bests")
             }
             if !recap.lines.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ForEach(recap.lines) { line in
-                        HStack(spacing: 10) {
+                        HStack(spacing: Space.xs) {
                             Text(line.name)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink)
                                 .lineLimit(1)
-                            Spacer(minLength: 8)
+                            Spacer(minLength: Space.xs)
                             Text(line.today)
                                 .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -1733,8 +1754,8 @@ struct RPEPromptView: View {
                                 Text(change)
                                     .font(.caption.weight(.semibold).monospacedDigit())
                                     .foregroundStyle(line.up ? AppTheme.onAccent : AppTheme.secondaryText)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
+                                    .padding(.horizontal, Space.xs)
+                                    .padding(.vertical, Space.xxs)
                                     .background(line.up ? AppTheme.accent : AppTheme.glass, in: Capsule())
                             }
                         }
@@ -1747,7 +1768,7 @@ struct RPEPromptView: View {
 
     var body: some View {
         StepScaffold(title: "How hard was that?", subtitle: "1 = very easy, 10 = the hardest you could do. It tells us how to plan your next days.", buttonTitle: "Save session", onBack: onKeepTraining, onContinue: onDone) {
-            VStack(spacing: 18) {
+            VStack(spacing: Space.m) {
                 if let heartRate {
                     Label("Heart rate \(heartRate.average) bpm on average, \(heartRate.max) at the top", systemImage: "heart.fill")
                         .font(.subheadline.weight(.medium).monospacedDigit())
@@ -1756,7 +1777,7 @@ struct RPEPromptView: View {
                 }
                 // V8: the one number on an ember card, its meaning under it.
                 AuraCard(.training, focus: UnitPoint(x: 0.5, y: 0.4), radius: 170) {
-                    VStack(spacing: 6) {
+                    VStack(spacing: Space.xs) {
                         BigFigure("\(rpe)", unit: "of 10", size: 88)
                             .contentTransition(.numericText())
                         Text(description(rpe))
@@ -1767,7 +1788,7 @@ struct RPEPromptView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 5), spacing: 8) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 5), spacing: Space.s) {
                     ForEach(1...10, id: \.self) { value in
                         Button {
                             withAnimation(.snappy) { rpe = value }
@@ -1786,11 +1807,12 @@ struct RPEPromptView: View {
                     }
                 }
                 if let recap {
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionLabel("This session")
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionHeader("This session")
                         recapCard(recap)
                     }
-                    .padding(.top, 12)
+                    // A new section: 32 above (16 of the stack + 16).
+                    .padding(.top, Space.m)
                 }
             }
         }

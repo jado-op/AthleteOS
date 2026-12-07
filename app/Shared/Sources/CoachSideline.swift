@@ -52,8 +52,8 @@ struct ReadinessTile: View {
         let paused = member.health?.paused == true
         let band: String? = member.checkedInToday ? member.readiness : nil
         let tint: Color = paused ? AppTheme.danger : BoardBand.color(band)
-        VStack(alignment: .leading, spacing: large ? 10 : 6) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: large ? Space.s : Space.xs) {
+            HStack(spacing: Space.xs) {
                 Circle().fill(tint).frame(width: large ? 18 : 14, height: large ? 18 : 14)
                 Text(paused ? "Paused" : (member.checkedInToday ? BoardBand.label(band) : "No check-in"))
                     .font((large ? Font.headline : Font.subheadline).weight(.medium))
@@ -80,9 +80,9 @@ struct ReadinessTile: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: large ? 170 : 130, alignment: .topLeading)
-        .padding(large ? 20 : 16)
-        // V9: glass tile; the band shows as its dot and word, never a colour wash.
-        .cardStyle(padding: 0)
+        .padding(large ? Layout.card : Layout.tile)
+        // V9: glass tile (a grid tile: the tile radius); the band shows as its dot and word, never a colour wash.
+        .glassSurface(cornerRadius: Radius.tile)
         .accessibilityElement(children: .combine)
     }
 }
@@ -93,7 +93,7 @@ struct ReadinessGrid: View {
     var large = false
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: large ? 240 : 200), spacing: 14)], spacing: 14) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: large ? 240 : 200), spacing: Space.s)], spacing: Space.s) {
             ForEach(Array(BoardBand.sorted(members).enumerated()), id: \.offset) { _, member in
                 ReadinessTile(member: member, large: large)
             }
@@ -112,16 +112,15 @@ struct SidelineView: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
+        VStack(spacing: 0) {
+        SheetTopBar(onLeading: { dismiss() })
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Sideline").font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                        Text(team.name).font(.system(size: 44, weight: .light)).foregroundStyle(AppTheme.ink)
-                    }
-                    Spacer()
-                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close sideline mode") { dismiss() }
+            VStack(alignment: .leading, spacing: Space.l) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text("Sideline").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                    Text(team.name).font(.system(size: 44, weight: .light)).foregroundStyle(AppTheme.ink)
                 }
+                .padding(.bottom, Space.xxs)
                 summary
                 if let members = board?.members, !members.isEmpty {
                     ReadinessGrid(members: members, large: true)
@@ -132,7 +131,10 @@ struct SidelineView: View {
                 }
                 Text(footer).font(.footnote).foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
             }
-            .padding(28)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Layout.titleTop)
+            .padding(.bottom, Space.xl)
+        }
         }
         .appScreen()
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
@@ -154,14 +156,15 @@ struct SidelineView: View {
             ("Paused", members.filter { $0.health?.paused == true }.count, AppTheme.danger),
             ("No check-in", members.filter { !$0.checkedInToday }.count, AppTheme.secondaryText),
         ]
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 12)], spacing: 12) {
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: Space.s)], spacing: Space.s) {
             ForEach(counts, id: \.0) { item in
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(item.1)").font(.system(size: 40, weight: .light).monospacedDigit()).foregroundStyle(item.2)
                     Text(item.0).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .cardStyle(padding: 14)
+                .padding(Layout.tile)
+                .glassSurface(cornerRadius: Radius.tile)
             }
         }
     }

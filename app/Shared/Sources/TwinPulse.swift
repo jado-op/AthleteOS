@@ -85,11 +85,12 @@ struct TwinPulseLine: View {
 
     var body: some View {
         if let message = pulse.current(for: sources) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: Space.s) {
                 // No sparkles (unslop pass): the twin is the body.
                 Image(systemName: "figure.stand")
                     .font(.subheadline)
                     .foregroundStyle(AuraTone.mind.mark)
+                    // Optically centred on the first line of text.
                     .padding(.top, 2)
                     .accessibilityHidden(true)
                 Button {
@@ -115,7 +116,7 @@ struct TwinPulseLine: View {
                 .buttonStyle(.pressable)
                 .accessibilityLabel("Dismiss")
             }
-            .padding(16)
+            .padding(Layout.tile)
             .frame(maxWidth: .infinity, alignment: .leading)
             .glassSurface()
             .transition(.opacity)

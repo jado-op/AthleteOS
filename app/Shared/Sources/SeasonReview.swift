@@ -95,21 +95,26 @@ struct SeasonReviewSheet: View {
         let current = report
         return NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 34) {
+                // Page rhythm: title → first section 24, sections 32 apart, the footer 40 above.
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Season review", subtitle: "\(sportName) · what it was like for you.")
-                    numbersSection(current)
-                    if let sport { questionsSection(sport) }
-                    if !pastReviews.isEmpty { pastSection }
-                    #if os(iOS)
-                    shareSection(current)
-                    #endif
-                    Text("Your answers are private: only you see them, and they're never in the PDF. A season counts as a success when you stayed healthy and want to carry on — not only when you won.")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        numbersSection(current)
+                        if let sport { questionsSection(sport) }
+                        if !pastReviews.isEmpty { pastSection }
+                        #if os(iOS)
+                        shareSection(current)
+                        #endif
+                        Text("Your answers are private: only you see them, and they're never in the PDF. A season counts as a success when you stayed healthy and want to carry on — not only when you won.")
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, Space.xxxl - Layout.section)
+                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -134,14 +139,14 @@ struct SeasonReviewSheet: View {
     // MARK: Numbers
 
     private func numbersSection(_ current: AthleteReport) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SpaceSection(1, "Your season") {
                 Text("since \(current.from.formatted(.dateTime.month(.abbreviated).day()))")
             }
             // V8: a reflection, so the mind card — the season's work as one big
             // figure, the rest in one line.
             AuraCard(.mind, focus: UnitPoint(x: 0.22, y: 0.45), radius: 200) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     BigFigure("\(current.workouts)", unit: current.workouts == 1 ? "workout" : "workouts", size: 76)
                     Text("\(current.minutes / 60) h trained · \(current.practices) \(current.practices == 1 ? "practice" : "practices") logged")
                         .font(.subheadline)
@@ -156,31 +161,33 @@ struct SeasonReviewSheet: View {
     // MARK: Questions
 
     private func questionsSection(_ sport: AthleteSport) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SpaceSection(2, "Looking back") {
                 if let savedAt { Text("saved \(savedAt.formatted(.dateTime.month(.abbreviated).day()))") }
             }
-            question("What did you learn this season?", text: $learned, hint: "One thing is plenty.")
-            chips("What did you enjoy?", SeasonReviewStore.enjoyedOptions, $enjoyed)
-            chips("What felt like too much?", SeasonReviewStore.tooMuchOptions, $tooMuch)
-            question("What do you want next?", text: $next, hint: "A goal, a break, another sport — anything.")
-            Button {
-                let review = SeasonReview(season: SeasonReviewStore.season(for: sport), learned: learned.trimmingCharacters(in: .whitespacesAndNewlines),
-                                          enjoyed: SeasonReviewStore.enjoyedOptions.filter { enjoyed.contains($0) },
-                                          tooMuch: SeasonReviewStore.tooMuchOptions.filter { tooMuch.contains($0) },
-                                          next: next.trimmingCharacters(in: .whitespacesAndNewlines), writtenAt: .now)
-                SeasonReviewStore.save(review)
-                reviews = SeasonReviewStore.all
-                savedAt = review.writtenAt
-            } label: {
-                HeroCTALabel(savedAt == nil ? "Save my review" : "Save changes")
+            VStack(alignment: .leading, spacing: Space.xl) {
+                question("What did you learn this season?", text: $learned, hint: "One thing is plenty.")
+                chips("What did you enjoy?", SeasonReviewStore.enjoyedOptions, $enjoyed)
+                chips("What felt like too much?", SeasonReviewStore.tooMuchOptions, $tooMuch)
+                question("What do you want next?", text: $next, hint: "A goal, a break, another sport — anything.")
+                Button {
+                    let review = SeasonReview(season: SeasonReviewStore.season(for: sport), learned: learned.trimmingCharacters(in: .whitespacesAndNewlines),
+                                              enjoyed: SeasonReviewStore.enjoyedOptions.filter { enjoyed.contains($0) },
+                                              tooMuch: SeasonReviewStore.tooMuchOptions.filter { tooMuch.contains($0) },
+                                              next: next.trimmingCharacters(in: .whitespacesAndNewlines), writtenAt: .now)
+                    SeasonReviewStore.save(review)
+                    reviews = SeasonReviewStore.all
+                    savedAt = review.writtenAt
+                } label: {
+                    HeroCTALabel(savedAt == nil ? "Save my review" : "Save changes")
+                }
+                .buttonStyle(.primary)
             }
-            .buttonStyle(.primary)
         }
     }
 
     private func question(_ title: String, text: Binding<String>, hint: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
             TextField(hint, text: text, axis: .vertical)
                 .lineLimit(2...5)
@@ -189,9 +196,9 @@ struct SeasonReviewSheet: View {
     }
 
     private func chips(_ title: String, _ options: [String], _ selection: Binding<Set<String>>) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(title).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
-            WrapLayout(spacing: 8) {
+            WrapLayout(spacing: Space.xs) {
                 ForEach(options, id: \.self) { option in
                     Button {
                         if selection.wrappedValue.contains(option) { selection.wrappedValue.remove(option) } else { selection.wrappedValue.insert(option) }
@@ -205,10 +212,10 @@ struct SeasonReviewSheet: View {
     // MARK: Past reviews
 
     private var pastSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             SpaceSection(3, "Past seasons") { Text("\(pastReviews.count)") }
             ForEach(pastReviews) { review in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(review.writtenAt.formatted(.dateTime.month(.wide).year()))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
@@ -223,7 +230,7 @@ struct SeasonReviewSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 10)
+                .padding(.vertical, Space.s)
                 .overlay(alignment: .bottom) { Rectangle().fill(AppTheme.hairline).frame(height: 1) }
             }
         }
@@ -235,7 +242,7 @@ struct SeasonReviewSheet: View {
     /// The season as a one-page PDF for a coach or parent, and (Pro) the
     /// recruiting profile for college coaches. Numbers only, never the answers above.
     private func shareSection(_ current: AthleteReport) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SpaceSection(pastReviews.isEmpty ? 3 : 4, "Share")
             if let pdf = ReportRenderer.pdf(ReportPage(report: current), fileName: "AthleteOS report.pdf") {
                 ShareLink(item: pdf) {
@@ -243,13 +250,15 @@ struct SeasonReviewSheet: View {
                 }
                 .buttonStyle(.secondary)
             }
-            Text("Recruiting profile")
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
-                .padding(.top, 6)
-            Text("Tests, training and your details, for college coaches.")
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text("Recruiting profile")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                Text("Tests, training and your details, for college coaches.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+            }
+            .padding(.top, Space.s)
             if ProAccess.isPro {
                 recruitingCard(current)
             } else {
@@ -260,7 +269,7 @@ struct SeasonReviewSheet: View {
     }
 
     private func recruitingCard(_ current: AthleteReport) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Stepper(value: Binding(get: { details.graduationYear ?? Calendar.current.component(.year, from: .now) + 1 },
                                    set: { details.graduationYear = $0 }), in: 2024...2040) {
                 Text("Class of \(details.graduationYear.map(String.init) ?? "—")")
@@ -283,7 +292,7 @@ struct SeasonReviewSheet: View {
             }
         }
         .foregroundStyle(AppTheme.ink)
-        .padding(18)
+        .padding(Layout.card)
         .glassSurface()
         .onChange(of: details) { _, new in RecruitingDetails.saved = new }
     }

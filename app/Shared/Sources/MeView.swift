@@ -76,15 +76,24 @@ struct MeView: View {
         AthleteStats.streak(checkInDates: athlete.checkIns.map(\.date), sessionDates: sessions.map(\.startedAt))
     }
 
+    /// ✕ only when Me is a sheet with somewhere to go back to.
+    private var barLeading: SheetTopBar<CircleIconButton>.Leading { onClose == nil ? .none : .close }
+
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+            // The same bar as every popup: ✕ left, the one edit button right (owner, 2026-12-07).
+            SheetTopBar(leading: barLeading, onLeading: { onClose?() }) {
+                CircleIconButton(systemImage: "pencil", accessibilityLabel: "Edit sport and position") { activeSheet = .sport }
+            }
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 0) {
                     profileCard
-                        .padding(.bottom, 16)
+                        .padding(.bottom, Space.xl)
+                    VStack(alignment: .leading, spacing: Layout.section) {
                     goalsCard
 
-                    SectionHeader("Training setup")
+                    meSection("Training setup") {
                     menuCard {
                         menuRow(athlete.sports.count > 1 ? "Sports" : "Sport & position", icon: sportInfo.map { SportIcon.name(for: $0.slug) } ?? "sportscourt.fill", tint: AppTheme.brand,
                                 detail: athlete.sports.count > 1
@@ -105,8 +114,9 @@ struct MeView: View {
                         menuDivider
                         coachToggleRow
                     }
+                    }
 
-                    SectionHeader("Health & safety")
+                    meSection("Health & safety") {
                     menuCard {
                         menuRow("Apple Health", icon: "heart.fill", tint: AppTheme.red,
                                 detail: !HealthKitManager.shared.isAvailable ? "Unavailable"
@@ -118,8 +128,9 @@ struct MeView: View {
                         menuDivider
                         menuRow("How AthleteOS decides", icon: "list.bullet.rectangle", tint: AppTheme.ink, detail: "Rules and sources") { activeSheet = .decisions }
                     }
+                    }
 
-                    SectionHeader("Team & family")
+                    meSection("Team & family") {
                     menuCard {
                         menuRow("My team", icon: "person.3.fill", tint: AppTheme.brand, detail: "Join with a code") { activeSheet = .team }
                         menuDivider
@@ -127,8 +138,9 @@ struct MeView: View {
                         menuDivider
                         menuRow("Coach mode", icon: "whistle.fill", tint: AppTheme.orange, detail: "For coaches") { activeSheet = .coach }
                     }
+                    }
 
-                    SectionHeader("Settings")
+                    meSection("Settings") {
                     menuCard {
                         menuRow("Help & app tour", icon: "questionmark.circle.fill", tint: AppTheme.ink, detail: "") { activeSheet = .help }
                         menuDivider
@@ -140,34 +152,34 @@ struct MeView: View {
                             weightUnitRaw = weightUnitRaw == WeightUnit.lb.rawValue ? WeightUnit.kg.rawValue : WeightUnit.lb.rawValue
                         }
                     }
+                    }
 
                     #if os(iOS) && !APP_EXTENSION
-                    SectionHeader("Subscription")
-                    SubscriptionRow(athlete: athlete)
-                        .cardStyle(padding: 16)
+                    meSection("Subscription") {
+                        SubscriptionRow(athlete: athlete)
+                            .padding(.horizontal, Layout.tile)
+                            .padding(.vertical, Space.xs)
+                            .glassSurface()
+                    }
                     #endif
 
-                    SectionHeader("Your data", subtitle: "It's yours: export it any time.")
+                    meSection("Your data", subtitle: "It's yours: export it any time.") {
                     menuCard {
                         menuRow("Export my data", icon: "square.and.arrow.up", tint: AppTheme.green, detail: "JSON") { activeSheet = .dataExport }
                         menuDivider
                         menuRow("Shared workouts", icon: "qrcode", tint: AppTheme.ink, detail: "Stop sharing") { activeSheet = .shared }
                         menuDivider
-                        HStack(spacing: 14) {
-                            menuIcon("icloud.fill", tint: AppTheme.blue)
-                            Text("Backed up online")
-                                .font(.body)
-                                .foregroundStyle(AppTheme.ink)
-                            Spacer()
-                            let pending = sessions.filter { $0.syncedAt == nil }.count + athlete.checkIns.filter { $0.syncedAt == nil }.count
+                        let pending = sessions.filter { $0.syncedAt == nil }.count + athlete.checkIns.filter { $0.syncedAt == nil }.count
+                        rowContent("Backed up online", icon: "icloud.fill", tint: AppTheme.blue) {
                             Text(pending == 0 ? "All saved" : "\(pending) waiting to upload")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .lineLimit(1)
                         }
-                        .padding(.vertical, 12)
+                    }
                     }
 
-                    SectionHeader("About")
+                    meSection("About") {
                     menuCard {
                         linkRow("Privacy policy", icon: "hand.raised.fill", url: AppConfig.backendBaseURL.appending(path: "privacy"))
                         menuDivider
@@ -175,11 +187,12 @@ struct MeView: View {
                         menuDivider
                         linkRow("Support", icon: "questionmark.circle.fill", url: AppConfig.backendBaseURL.appending(path: "support"))
                     }
+                    }
 
                     if athlete.isGuest {
                         guestAccount
                     } else {
-                    SectionHeader("Account", subtitle: "Logging out keeps your account, backed up online. Deleting removes it for good.")
+                    meSection("Account", subtitle: "Logging out keeps your account, backed up online. Deleting removes it for good.") {
                     if consent.isNeeded {
                         ParentConsentCard()
                     }
@@ -201,20 +214,25 @@ struct MeView: View {
                     .buttonStyle(.secondary)
                     .disabled(isLoggingOut || isDeleting)
                     }
+                    }
+                    }
 
                     Text("AthleteOS \(BuildEvidence().version) (\(BuildEvidence().build))")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
+                        .padding(.top, Space.xxxl)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 // Exactly as wide as the screen, so nothing on it (a chart's
                 // axis labels, big text) can make the page drift sideways.
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            }
             .appScreen(.hero, sportSlug: athleteSport?.sportSlug)
             .toolbar(.hidden, for: .navigationBar)
             .task {
@@ -298,41 +316,30 @@ struct MeView: View {
     /// right now (sport, position, age, season); the one streak quietly under it.
     private var profileCard: some View {
         let hasName = athlete.displayName?.isEmpty == false
-        return VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center) {
+        return VStack(alignment: .leading, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Athlete profile")
-                    .font(.subheadline.weight(.medium))
+                    .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
-                // V9: round glass icon buttons with thin glyphs (the reference's side rail).
-                CircleIconButton(systemImage: "pencil", accessibilityLabel: "Edit sport and position") { activeSheet = .sport }
-                if let onClose {
-                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close", action: onClose)
+                Button { activeSheet = .name } label: {
+                    Text(athlete.displayName.flatMap { $0.isEmpty ? nil : $0 } ?? "Add your name")
+                        .font(.system(size: hasName ? 48 : 30, weight: hasName ? .light : .regular))
+                        .foregroundStyle(hasName ? AppTheme.ink : AppTheme.secondaryText)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .multilineTextAlignment(.leading)
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Edit your first name")
+                Headline(profileLine, size: 22)
             }
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Button { activeSheet = .name } label: {
-                        Text(athlete.displayName.flatMap { $0.isEmpty ? nil : $0 } ?? "Add your name")
-                            .font(.system(size: hasName ? 48 : 30, weight: hasName ? .light : .regular))
-                            .foregroundStyle(hasName ? AppTheme.ink : AppTheme.secondaryText)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.6)
-                            .multilineTextAlignment(.leading)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Edit your first name")
-                    Headline(profileLine, size: 22)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             // The one streak (rest never breaks it), there quietly.
             Text(streak == 1 ? "1-day streak · rest days never break it" : "\(streak)-day streak · rest days never break it")
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(.top, 8)
     }
 
     /// "Soccer · goalkeeper · 16. In-season." — the strong words white.
@@ -349,12 +356,12 @@ struct MeView: View {
     /// My Development Goals: what the plan leans towards.
     private var goalsCard: some View {
         Button { activeSheet = .struggles } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
+            VStack(alignment: .leading, spacing: Space.s) {
+                HStack(alignment: .firstTextBaseline) {
                     Text("My Development Goals")
-                        .font(.title3.weight(.medium))
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    Spacer()
+                    Spacer(minLength: Space.xs)
                     Text("Edit")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
@@ -370,98 +377,119 @@ struct MeView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle(padding: 20)
+            .cardStyle()
         }
         .buttonStyle(.plain)
     }
 
     // MARK: - Menu rows
 
+    /// A section of the page: its title, 12 to its content.
+    private func meSection<Content: View>(_ title: String, subtitle: String? = nil,
+                                          @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader(title, subtitle: subtitle)
+            content()
+        }
+    }
+
+    /// A list card: rows 16 from the card's sides, the glass card's own corner.
     private func menuCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 0) {
             content()
         }
-        .cardStyle(padding: 16)
+        .padding(.horizontal, Layout.tile)
+        .padding(.vertical, Space.xxs)
+        .glassSurface()
     }
 
+    /// Glyph column (28) + gap (12): the divider starts where the text does.
+    private static let textInset: CGFloat = 28 + Space.s
+
     private var menuDivider: some View {
-        Divider().overlay(AppTheme.hairline).padding(.leading, 50)
+        Divider().overlay(AppTheme.hairline).padding(.leading, Self.textInset)
     }
 
     /// Unslop (2026-12-01): one quiet icon colour for every row; only a warning keeps its red.
     private func menuIcon(_ name: String, tint: Color) -> some View {
         let color = tint == AppTheme.danger ? AppTheme.danger : AppTheme.secondaryText
         return Image(systemName: name)
-            .font(.system(size: 15, weight: .regular))
+            .font(.system(size: 17, weight: .regular))
             .foregroundStyle(color)
-            .frame(width: 32, height: 32)
-            // V9: a glass circle, the same as every other quiet icon.
-            .background(AppTheme.glass, in: Circle())
-            .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            .frame(width: 28)
             .accessibilityHidden(true)
+    }
+
+    /// One row of a list card: glyph column, title (and an optional line under it), what's on the right.
+    private func rowContent<Trailing: View>(_ title: String, icon: String, tint: Color, subtitle: String? = nil,
+                                            @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack(spacing: Space.s) {
+            menuIcon(icon, tint: tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                    .foregroundStyle(AppTheme.ink)
+                    .lineLimit(1)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+            }
+            .layoutPriority(1)
+            Spacer(minLength: Space.xs)
+            trailing()
+        }
+        .padding(.vertical, Space.xs)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right")
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(AppTheme.secondaryText)
     }
 
     private func menuRow(_ title: String, icon: String, tint: Color, detail: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 14) {
-                menuIcon(icon, tint: tint)
-                Text(title)
-                    .font(.body)
-                    .foregroundStyle(AppTheme.ink)
-                Spacer()
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .lineLimit(1)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(AppTheme.secondaryText)
+            rowContent(title, icon: icon, tint: tint) {
+                HStack(spacing: Space.xs) {
+                    Text(detail)
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .lineLimit(1)
+                    chevron
+                }
             }
-            .padding(.vertical, 12)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
     private func linkRow(_ title: String, icon: String, url: URL) -> some View {
         Link(destination: url) {
-            HStack(spacing: 14) {
-                menuIcon(icon, tint: AppTheme.secondaryText)
-                Text(title)
-                    .font(.body)
-                    .foregroundStyle(AppTheme.ink)
-                Spacer()
+            rowContent(title, icon: icon, tint: AppTheme.secondaryText) {
                 Image(systemName: "arrow.up.right")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            .padding(.vertical, 12)
         }
     }
 
+    /// The same row as the others, the switch where their chevron is.
     private var coachToggleRow: some View {
-        Toggle(isOn: Binding(
-            get: { athlete.trainsUnderCoach },
-            set: { newValue in
-                athlete.trainsUnderCoach = newValue
-                try? modelContext.save()
-                onPlanInputsChanged()
-            }
-        )) {
-            HStack(spacing: 14) {
-                menuIcon("person.2.fill", tint: AppTheme.green)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Train under a coach")
-                        .font(.body)
-                        .foregroundStyle(AppTheme.ink)
-                    Text("Unlocks coached lifts")
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.secondaryText)
+        rowContent("Train under a coach", icon: "person.2.fill", tint: AppTheme.green, subtitle: "Unlocks coached lifts") {
+            Toggle("Train under a coach", isOn: Binding(
+                get: { athlete.trainsUnderCoach },
+                set: { newValue in
+                    athlete.trainsUnderCoach = newValue
+                    try? modelContext.save()
+                    onPlanInputsChanged()
                 }
-            }
+            ))
+            .labelsHidden()
+            .tint(AppTheme.accent)
         }
-        .tint(AppTheme.accent)
-        .padding(.vertical, 8)
     }
 
     // MARK: - No account yet
@@ -469,12 +497,11 @@ struct MeView: View {
     /// Using the app without an account: what signing in adds, the button,
     /// and deleting everything on this phone.
     private var guestAccount: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("Account", subtitle: "You're using AthleteOS without an account — everything is on this phone only.")
+        meSection("Account", subtitle: "You're using AthleteOS without an account — everything is on this phone only.") {
             if consent.isNeeded {
                 ParentConsentCard()
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("Sign in to back up everything, use it on a new phone, join your coach's team, send a parent summary and share workouts.")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.ink)
@@ -495,7 +522,7 @@ struct MeView: View {
                         .clipShape(Capsule())
                     }
                 }
-                .cardStyle(padding: 16)
+                .cardStyle()
             }
             Button(role: .destructive) {
                 showingGuestDelete = true
@@ -725,7 +752,7 @@ struct ExperienceEditorSheet: View {
     var body: some View {
         StepScaffold(title: "Training experience", subtitle: "Your plan's sets, reps and jumps follow this.", 
                      onClose: { dismiss() }, onConfirm: save) {
-            VStack(spacing: 10) {
+            VStack(spacing: Space.s) {
                 ForEach(TrainingExperience.allCases, id: \.self) { level in
                     Button { selection = level } label: {
                         OptionRow(title: level.title, subtitle: level.detail, isSelected: selection == level)
@@ -782,22 +809,24 @@ struct CheckInHistoryView: View {
     private var sorted: [CheckIn] { checkIns.sorted { $0.date > $1.date } }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ScreenTitle("Check-ins", subtitle: "\(countedNoun(checkIns.count, "morning")) logged")
+                        .padding(.bottom, Space.xl)
                     if sorted.isEmpty {
                         EmptyNote(systemImage: "sun.max", title: "No check-ins yet.",
                                   detail: "Your first one takes a few taps on Home.")
                     }
                     // V8: each morning in words, not a grid of numbers.
                     ForEach(sorted) { checkIn in
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(checkIn.date.formatted(.dateTime.weekday(.wide).month().day()))
-                                    .font(.body.weight(.medium))
+                                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)
-                                Spacer()
+                                Spacer(minLength: Space.xs)
                                 if let band = checkIn.readinessBand {
                                     Text(Self.word(band))
                                         .font(.subheadline.weight(.medium))
@@ -809,18 +838,18 @@ struct CheckInHistoryView: View {
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.vertical, 12)
+                        .padding(.vertical, Space.s)
+                        .frame(minHeight: 56)
                         .accessibilityElement(children: .combine)
                         Divider().overlay(AppTheme.hairline)
                     }
                 }
-                .padding(20)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
         }
+        .appScreen()
     }
 
     /// Readiness as a word, never a score.
@@ -904,37 +933,39 @@ struct DataExportView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Export my data", subtitle: "Everything you've logged, in a file you own.")
-                    HStack(spacing: 12) {
+                    HStack(spacing: Space.s) {
                         exportStat("\(sessions.count)", "sessions")
                         exportStat("\(sessions.reduce(0) { $0 + $1.sets.count })", "sets")
                         exportStat("\(athlete.checkIns.count)", "check-ins")
                     }
-                    if !UsageCounts.all.isEmpty {
-                        ShareLink(item: "AthleteOS app usage (counted on this phone only)\n\n" + UsageCounts.summary) {
-                            Label("Share app usage with support", systemImage: "chart.bar")
+                    VStack(spacing: Space.s) {
+                        ShareLink(item: exportText, preview: SharePreview("AthleteOS export")) {
+                            Label("Share export", systemImage: "square.and.arrow.up")
                         }
-                        .buttonStyle(.secondary)
+                        .buttonStyle(.primary)
+                        if !UsageCounts.all.isEmpty {
+                            ShareLink(item: "AthleteOS app usage (counted on this phone only)\n\n" + UsageCounts.summary) {
+                                Label("Share app usage with support", systemImage: "chart.bar")
+                            }
+                            .buttonStyle(.secondary)
+                        }
                     }
-                    ShareLink(item: exportText, preview: SharePreview("AthleteOS export")) {
-                        Label("Share export", systemImage: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.primary)
                 }
-                .padding(20)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
         }
+        .appScreen()
     }
 
     private func exportStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Space.xxs) {
             Text(value)
                 .scaledFont(size: 30, weight: .light, relativeTo: .title2, monospacedDigit: true)
                 .foregroundStyle(AppTheme.ink)
@@ -943,6 +974,7 @@ struct DataExportView: View {
                 .foregroundStyle(AppTheme.secondaryText)
         }
         .frame(maxWidth: .infinity)
-        .cardStyle(padding: 14)
+        .padding(.vertical, Layout.tile)
+        .glassSurface(cornerRadius: Radius.tile)
     }
 }

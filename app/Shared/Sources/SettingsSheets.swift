@@ -14,122 +14,122 @@ struct RemindersSheet: View {
     @State private var healthNotes = PushSettings.healthNotesOn
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() }) {
+                ConfirmCircleButton(action: save)
+            }
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    Headline([.strong("Reminders."), .soft(" A nudge at the right moment — never spam.")], size: 32)
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    ScreenTitle("Reminders", subtitle: "A nudge at the right moment — never spam.")
 
-                    VStack(spacing: 0) {
-                        Toggle(isOn: $settings.checkInEnabled) {
-                            row("Morning check-in", "Four taps to start the day", "sun.max.fill", AuraTone.body.mark)
-                        }
-                        .tint(AppTheme.accent)
-                        .padding(.vertical, 8)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                    listCard {
+                        toggleRow($settings.checkInEnabled, "Morning check-in", "Four taps to start the day", "sun.max.fill", AuraTone.body.mark)
                         if settings.checkInEnabled {
-                            Divider().overlay(AppTheme.hairline)
-                            DatePicker("Time", selection: $time, displayedComponents: .hourAndMinute)
-                                .foregroundStyle(AppTheme.ink)
-                                .tint(AppTheme.accent)
-                                .padding(.vertical, 10)
+                            divider
+                            timeRow($time)
                         }
-                        Divider().overlay(AppTheme.hairline)
-                        Toggle(isOn: $settings.reflectionEnabled) {
-                            row("Evening reflection", "Tomorrow's plan and 45 seconds on today", "moon.stars.fill", AuraTone.mind.mark)
-                        }
-                        .tint(AppTheme.accent)
-                        .padding(.vertical, 8)
+                        divider
+                        toggleRow($settings.reflectionEnabled, "Evening reflection", "Tomorrow's plan and 45 seconds on today", "moon.stars.fill", AuraTone.mind.mark)
                         if settings.reflectionEnabled {
-                            Divider().overlay(AppTheme.hairline)
-                            DatePicker("Time", selection: $reflectionTime, displayedComponents: .hourAndMinute)
-                                .foregroundStyle(AppTheme.ink)
-                                .tint(AppTheme.accent)
-                                .padding(.vertical, 10)
+                            divider
+                            timeRow($reflectionTime)
                         }
-                        Divider().overlay(AppTheme.hairline)
-                        Toggle(isOn: $settings.gameRemindersEnabled) {
-                            row("Game eve", "The evening before each game", "sportscourt.fill", AuraTone.game.mark)
-                        }
-                        .tint(AppTheme.accent)
-                        .padding(.vertical, 8)
-                        Divider().overlay(AppTheme.hairline)
-                        Toggle(isOn: $settings.bedtimeEnabled) {
-                            row("Bedtime", "In the evening message, or a silent nudge before bed", "bed.double.fill", AuraTone.body.mark)
-                        }
-                        .tint(AppTheme.accent)
-                        .padding(.vertical, 8)
-                        Divider().overlay(AppTheme.hairline)
-                        Toggle(isOn: $settings.smartTiming) {
-                            row("Smart timing", "Check-in near when you usually do it, reflection after practice", "wand.and.stars", AppTheme.ink)
-                        }
-                        .tint(AppTheme.accent)
-                        .padding(.vertical, 8)
+                        divider
+                        toggleRow($settings.gameRemindersEnabled, "Game eve", "The evening before each game", "sportscourt.fill", AuraTone.game.mark)
+                        divider
+                        toggleRow($settings.bedtimeEnabled, "Bedtime", "In the evening message, or a silent nudge before bed", "bed.double.fill", AuraTone.body.mark)
+                        divider
+                        toggleRow($settings.smartTiming, "Smart timing", "Check-in near when you usually do it, reflection after practice", "wand.and.stars", AppTheme.ink)
                     }
-                    .cardStyle(padding: 16)
 
                     if PushSettings.hasTeam {
-                        VStack(spacing: 0) {
-                            Toggle(isOn: $teamUpdates) {
-                                row("Team updates", "A new workout, a note or a return-to-play step", "person.3.fill", AuraTone.game.mark)
-                            }
-                            .tint(AppTheme.accent)
-                            .padding(.vertical, 8)
+                        listCard {
+                            toggleRow($teamUpdates, "Team updates", "A new workout, a note or a return-to-play step", "person.3.fill", AuraTone.game.mark)
                             if PushSettings.isStaff {
-                                Divider().overlay(AppTheme.hairline)
-                                Toggle(isOn: $healthNotes) {
-                                    row("Pain reports", "When an athlete shares a new one — no names on the lock screen", "cross.case.fill", AppTheme.danger)
-                                }
-                                .tint(AppTheme.accent)
-                                .padding(.vertical, 8)
+                                divider
+                                toggleRow($healthNotes, "Pain reports", "When an athlete shares a new one — no names on the lock screen", "cross.case.fill", AppTheme.danger)
                             }
                         }
-                        .cardStyle(padding: 16)
                     }
 
                     if denied {
-                        HStack(alignment: .top, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                             Image(systemName: "bell.slash")
+                                .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .frame(width: 28)
                                 .accessibilityHidden(true)
                             Text("Notifications are turned off for AthleteOS. Turn them on in the Settings app → Notifications.")
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .cardStyle(padding: 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Layout.tile)
+                        .glassSurface()
                     }
-
+                    }
                 }
-                .padding(20)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
-                ConfirmToolbarItem(action: save)
-            }
-            .onAppear {
-                time = Calendar.current.date(bySettingHour: settings.checkInHour, minute: settings.checkInMinute, second: 0, of: .now) ?? .now
-                reflectionTime = Calendar.current.date(bySettingHour: settings.reflectionHour, minute: settings.reflectionMinute, second: 0, of: .now) ?? .now
-            }
+        }
+        .appScreen()
+        .onAppear {
+            time = Calendar.current.date(bySettingHour: settings.checkInHour, minute: settings.checkInMinute, second: 0, of: .now) ?? .now
+            reflectionTime = Calendar.current.date(bySettingHour: settings.reflectionHour, minute: settings.reflectionMinute, second: 0, of: .now) ?? .now
         }
     }
 
-    private func row(_ title: String, _ detail: String, _ icon: String, _ tint: Color) -> some View {
-        HStack(spacing: 14) {
-            // V9 / unslop: one quiet icon colour on a glass tile; only a warning keeps its red.
+    /// Glyph column (28) + gap (12): dividers and the time rows start where the text does.
+    private static let textInset: CGFloat = 28 + Space.s
+
+    private var divider: some View {
+        Divider().overlay(AppTheme.hairline).padding(.leading, Self.textInset)
+    }
+
+    private func listCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(spacing: 0) { content() }
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.xxs)
+            .glassSurface()
+    }
+
+    private func toggleRow(_ isOn: Binding<Bool>, _ title: String, _ detail: String, _ icon: String, _ tint: Color) -> some View {
+        HStack(spacing: Space.s) {
+            // Unslop: one quiet icon colour; only a warning keeps its red.
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .regular))
+                .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(tint == AppTheme.danger ? AppTheme.danger : AppTheme.secondaryText)
-                .frame(width: 34, height: 34)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                 Text(detail)
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            Spacer(minLength: Space.xs)
+            Toggle(title, isOn: isOn)
+                .labelsHidden()
+                .tint(AppTheme.accent)
         }
+        .padding(.vertical, Space.s)
+        .frame(minHeight: 56)
+    }
+
+    private func timeRow(_ selection: Binding<Date>) -> some View {
+        DatePicker("Time", selection: selection, displayedComponents: .hourAndMinute)
+            .foregroundStyle(AppTheme.ink)
+            .tint(AppTheme.accent)
+            .padding(.leading, Self.textInset)
+            .padding(.vertical, Space.xs)
+            .frame(minHeight: 56)
     }
 
     private func save() {

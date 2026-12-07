@@ -88,8 +88,10 @@ public struct LibraryView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14, pinnedViews: []) {
+                // Title block → 24 → the rest, 12 apart.
+                LazyVStack(alignment: .leading, spacing: Space.s, pinnedViews: []) {
                     ScreenTitle("Library", subtitle: "\(allItems.count) exercises and drills, all offline.")
+                        .padding(.bottom, Space.s)
                     TipCard(id: "library", icon: "play.rectangle.fill", title: "Every move, step by step",
                             message: "Tap an exercise to see its key positions.")
                     searchRow
@@ -98,8 +100,9 @@ public struct LibraryView: View {
                         activeRegionRow(region)
                     }
                     Text(countedNoun(filteredItems.count, "result"))
-                        .font(.caption.weight(.semibold))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
+                        .padding(.top, Space.xs)
                     if catalogue.itemsBySlug.isEmpty {
                         emptyState
                     } else {
@@ -113,8 +116,9 @@ public struct LibraryView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
             .appScreen()
@@ -131,14 +135,16 @@ public struct LibraryView: View {
     }
 
     private var searchRow: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 10) {
+        HStack(spacing: Space.xs) {
+            HStack(spacing: Space.xs) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
                 TextField("Search exercises", text: $searchText)
                     .foregroundStyle(AppTheme.ink)
             }
+            // 24 + the field's 12 above and below = 48, the height of the two buttons beside it.
+            .frame(minHeight: 24)
             .fieldSurface()
 
             Button {
@@ -148,7 +154,7 @@ public struct LibraryView: View {
                 Image(systemName: "figure.stand")
                     .font(.system(size: 18, weight: .regular))
                     .foregroundStyle(region == nil ? AppTheme.ink : AppTheme.onAccent)
-                    .frame(width: 50, height: 50)
+                    .frame(width: 48, height: 48)
                     .background(region == nil ? AppTheme.glass : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
@@ -166,7 +172,7 @@ public struct LibraryView: View {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 18, weight: .regular))
                         .foregroundStyle(activeFilterCount == 0 ? AppTheme.ink : AppTheme.onAccent)
-                        .frame(width: 50, height: 50)
+                        .frame(width: 48, height: 48)
                         .background(activeFilterCount == 0 ? AppTheme.glass : AppTheme.accent, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                         .overlay {
                             RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous)
@@ -191,7 +197,7 @@ public struct LibraryView: View {
 
     private var groupChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.xs) {
                 Button { group = nil; mySportOnly = false } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
                     .buttonStyle(.plain)
                 if let sportName {
@@ -217,7 +223,8 @@ public struct LibraryView: View {
             Button("Clear") { self.region = nil }
                 .buttonStyle(.quiet)
         }
-        .cardStyle(padding: 14)
+        .frame(minHeight: 56)
+        .scheduleRowCard()
     }
 
     private var emptyState: some View {
@@ -230,11 +237,11 @@ struct LibraryRow: View {
     let item: CatalogueItem
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Space.s) {
             ItemThumbnail(item: item)
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(item.name)
-                    .font(.headline)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                     .lineLimit(2)
@@ -257,7 +264,7 @@ struct LibraryRow: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
         }
-        .cardStyle(padding: 12)
+        .cardStyle(padding: Layout.tile)
     }
 }
 
@@ -276,9 +283,10 @@ struct MusclePickerSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ScreenTitle("Filter by muscle", subtitle: "Pick a body area to see what trains it.")
-                    HStack(spacing: 12) {
+                        .padding(.bottom, Space.s)
+                    HStack(spacing: Space.s) {
                         MuscleMapView(side: .front, weights: highlight)
                             .frame(height: 220)
                         MuscleMapView(side: .back, weights: highlight)
@@ -288,7 +296,7 @@ struct MusclePickerSheet: View {
                     .cardStyle()
                     .accessibilityHidden(true)
 
-                    FlowLayout(spacing: 8) {
+                    FlowLayout(spacing: Space.xs) {
                         ForEach(MuscleRegion.allCases, id: \.self) { region in
                             Button {
                                 pending = pending == region ? nil : region
@@ -299,7 +307,9 @@ struct MusclePickerSheet: View {
                         }
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -324,7 +334,7 @@ struct LibraryFilterSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Filters")
                     filterGroup("Equipment") {
                         ForEach(EquipmentFilter.allCases) { value in
@@ -357,7 +367,9 @@ struct LibraryFilterSheet: View {
                         .buttonStyle(.secondary)
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .appScreen()
             .toolbar {
@@ -368,11 +380,11 @@ struct LibraryFilterSheet: View {
     }
 
     private func filterGroup<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
-            FlowLayout(spacing: 8) {
+            FlowLayout(spacing: Space.xs) {
                 content()
             }
         }
@@ -380,7 +392,7 @@ struct LibraryFilterSheet: View {
 }
 
 /// Wraps chips onto as many lines as they need.
-struct FlowLayout: Layout {
+struct FlowLayout: SwiftUI.Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -434,7 +446,8 @@ struct ItemDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            // The cards 12 apart; the title block 24 from what follows it.
+            VStack(alignment: .leading, spacing: Space.s) {
                 ZStack(alignment: .topLeading) {
                     ZStack {
                         // V9: the figure stands on frosted glass in a soft lemon light, the one focal point.
@@ -443,22 +456,22 @@ struct ItemDetailView: View {
                                        startRadius: 0, endRadius: 190)
                         if let pattern = item.posePattern {
                             RigPoseView(pattern: pattern, muscles: item.muscles, detailed: true)
-                                .padding(24)
+                                .padding(Space.xl)
                         }
                     }
                     .frame(height: 300)
-                    .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 34, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     CircleIconButton(systemImage: closes ? "xmark" : "chevron.left", accessibilityLabel: closes ? "Close" : "Back") { dismiss() }
-                        .padding(14)
+                        .padding(Space.s)
                 }
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text(item.name)
                         .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
                         .tracking(-0.7)
                         .foregroundStyle(AppTheme.ink)
-                    FlowLayout(spacing: 6) {
+                    FlowLayout(spacing: Space.xs) {
                         Tag(item.kind == "drill" ? "Sport drill" : "Exercise", color: AppTheme.ink)
                         ForEach(item.qualities.sorted { $0.value > $1.value }.prefix(3), id: \.key) { entry in
                             if let quality = qualitiesBySlug[entry.key] {
@@ -470,24 +483,28 @@ struct ItemDetailView: View {
                         }
                     }
                 }
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.s)
 
                 if item.profile != nil { trainsCard }
 
                 StartWorkoutButton("Try it now", session: .single(item))
 
-                VStack(spacing: 12) {
+                VStack(spacing: Space.s) {
                     factCard(DoseFormatter.text(item.defaultDose), "Suggested start", "repeat")
-                    HStack(spacing: 12) {
+                    // Two equal tiles, the same height whatever their text.
+                    HStack(alignment: .top, spacing: Space.s) {
                         factCard(DoseFormatter.duration(item.restSeconds), "Rest between sets", "timer")
                         factCard(item.surface.capitalized, "Where", "mappin.and.ellipse")
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("Muscles worked")
-                        .font(.headline)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    HStack(spacing: 12) {
+                    HStack(spacing: Space.s) {
                         MuscleMapView(side: .front, weights: item.muscles)
                             .frame(height: 190)
                         MuscleMapView(side: .back, weights: item.muscles)
@@ -519,8 +536,11 @@ struct ItemDetailView: View {
                     listCard("Swap for", item.substitutes.map(displayName(forSlug:)), icon: "arrow.left.arrow.right.circle")
                 }
                 ReviewNote(reviewed: KnowledgeReleaseStore.current.isReviewed(item: item.slug), subject: "exercise")
+                    .padding(.top, Space.xl - Space.s)
             }
-            .padding(20)
+            .pageMargins()
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
         }
         .scrollIndicators(.hidden)
         .appScreen()
@@ -534,8 +554,8 @@ struct ItemDetailView: View {
         let profile = item.planProfile
         let main = profile.primaryMuscles.map(FocusMuscle.title)
         let helps = profile.secondaryMuscles.map(FocusMuscle.title)
-        return AuraCard(.training, focus: UnitPoint(x: 0.2, y: 0.3), radius: 170, padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
+        return AuraCard(.training, focus: UnitPoint(x: 0.2, y: 0.3), radius: 170) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Trains")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
@@ -561,7 +581,7 @@ struct ItemDetailView: View {
     }
 
     private func factCard(_ value: String, _ label: String, _ icon: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Image(systemName: icon)
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -575,26 +595,29 @@ struct ItemDetailView: View {
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
+        // A compact glass tile (16 inside, the tile radius), filling its row's height.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(Layout.tile)
+        .glassSurface(cornerRadius: Radius.tile)
     }
 
     @ViewBuilder
     private func listCard(_ title: String, _ lines: [String], icon: String) -> some View {
         if !lines.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Label {
                     Text(title).foregroundStyle(AppTheme.ink)
                 } icon: {
                     Image(systemName: icon).fontWeight(.regular).foregroundStyle(AppTheme.secondaryText)
                 }
-                .font(.headline)
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                         Circle()
                             .fill(AppTheme.quietText)
                             .frame(width: 5, height: 5)
-                            .padding(.top, 7)
+                            // Optically centred on the line's x-height: its centre 4 pt above the baseline.
+                            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
                             .accessibilityHidden(true)
                         Text(line)
                             .font(.subheadline)

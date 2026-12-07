@@ -21,16 +21,19 @@ struct GymSetupView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    Headline([.strong("Gym. "), .soft("What do you want to train?")], size: 34)
-                    adviceCard
-                    focusGrid
-                    lengthPicker
-                    summary
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    // The same size as every question in a flow (QuestionTitle, 30).
+                    Headline([.strong("Gym. "), .soft("What do you want to train?")], size: 30)
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        adviceCard
+                        focusGrid
+                        lengthPicker
+                        summary
+                    }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
             .safeAreaInset(edge: .bottom) { startBar }
@@ -49,13 +52,13 @@ struct GymSetupView: View {
     private var adviceCard: some View {
         if let advice {
             Button { withAnimation(.easeInOut(duration: 0.2)) { focus = .auto } } label: {
-                AuraCard(.training, focus: UnitPoint(x: 0.15, y: 0.3), radius: 200, padding: 20) {
-                    VStack(alignment: .leading, spacing: 8) {
+                AuraCard(.training, focus: UnitPoint(x: 0.15, y: 0.3), radius: 200) {
+                    VStack(alignment: .leading, spacing: Space.xs) {
                         HStack {
                             Label("You pick", systemImage: GymFocus.auto.symbol)
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(AppTheme.ink.opacity(0.85))
-                            Spacer()
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                            Spacer(minLength: Space.xs)
                             CheckPuck(on: focus == .auto)
                         }
                         Text(advice.focus.title)
@@ -71,7 +74,7 @@ struct GymSetupView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .overlay {
-                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                    RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
                         .strokeBorder(AppTheme.ink.opacity(focus == .auto ? 0.85 : 0), lineWidth: 1.5)
                 }
             }
@@ -82,9 +85,9 @@ struct GymSetupView: View {
     }
 
     private var focusGrid: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel("Or choose yourself")
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader("Or choose yourself")
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
                 ForEach(GymFocus.choices) { option in
                     Button { withAnimation(.easeInOut(duration: 0.2)) { focus = option } } label: {
                         focusTile(option)
@@ -100,34 +103,38 @@ struct GymSetupView: View {
         let selected = focus == option
         let warning = advice?.notToday[option]
         // V9: a choice tile — glass, the chosen one the brighter plate with an ink edge and a check puck.
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top) {
+        return VStack(alignment: .leading, spacing: Space.xxs) {
+            HStack(alignment: .center) {
+                // One glyph box for every tile, so the glyphs (of different widths) start at the text's edge and
+                // sit on the check puck's centre line.
                 Image(systemName: option.symbol)
                     .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                     .foregroundStyle(selected ? AppTheme.ink : AppTheme.secondaryText)
+                    .frame(height: 28, alignment: .leading)
                     .accessibilityHidden(true)
                 Spacer(minLength: 0)
                 CheckPuck(on: selected)
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: Space.m)
             Text(option.title)
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
+            // Always two lines' room, so the titles of a row line up whatever the detail's length.
             Text(warning ?? anchorsLine(option))
                 .font(.caption)
                 .foregroundStyle(warning == nil ? AppTheme.secondaryText : AppTheme.ink)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(2, reservesSpace: true)
+                .multilineTextAlignment(.leading)
         }
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
-        .padding(16)
-        .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(Layout.tile)
+        .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
     private func anchorsLine(_ option: GymFocus) -> String {
         switch option {
-        case .upper: "Press, row, pull-up, overhead"
+        case .upper: "Press, row, pull‑up, overhead"
         case .lower: "Squat, hinge, one leg"
         case .core: "Anti-arch, anti-twist, carries"
         case .full: "Squat, press, row, hinge"
@@ -136,12 +143,12 @@ struct GymSetupView: View {
     }
 
     private var lengthPicker: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionLabel("How long")
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            SectionHeader("How long")
+            HStack(spacing: Space.s) {
                 ForEach(GymLength.allCases) { option in
                     Button { withAnimation(.easeInOut(duration: 0.2)) { length = option } } label: {
-                        VStack(spacing: 2) {
+                        VStack(spacing: Space.xxs) {
                             Text("\(option.minutes)")
                                 .scaledFont(size: 28, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                             Text(option.title)
@@ -151,9 +158,9 @@ struct GymSetupView: View {
                         .frame(maxWidth: .infinity, minHeight: 72)
                         // V9: a compact value grid — charcoal for the pick, glass for the rest.
                         .background(length == option ? AppTheme.accent : AppTheme.glass,
-                                    in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                                    in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                                 .strokeBorder(length == option ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
                         }
                     }
@@ -172,8 +179,8 @@ struct GymSetupView: View {
     @ViewBuilder
     private var summary: some View {
         if let session {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionLabel(session.title) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                SectionHeader(session.title) {
                     Text("\(session.estimatedMinutes) min")
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
@@ -184,15 +191,15 @@ struct GymSetupView: View {
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 let items = showingAll ? session.items : Array(session.items.prefix(6))
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ForEach(items, id: \.order) { item in
                         let anchor = item.rationale.hasPrefix("Anchor")
-                        HStack(spacing: 12) {
+                        HStack(spacing: Space.s) {
                             Circle()
                                 .fill(anchor ? AuraTone.training.mark : AppTheme.ink.opacity(0.25))
                                 .frame(width: 8, height: 8)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 1) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
                                     .font(.body.weight(anchor ? .semibold : .regular))
                                     .foregroundStyle(AppTheme.ink)
@@ -204,7 +211,7 @@ struct GymSetupView: View {
                                         .foregroundStyle(AuraTone.training.mark)
                                 }
                             }
-                            Spacer(minLength: 8)
+                            Spacer(minLength: Space.xs)
                             Text(DoseFormatter.text(item.dose))
                                 .font(.footnote.monospacedDigit())
                                 .foregroundStyle(AppTheme.secondaryText)
@@ -218,8 +225,11 @@ struct GymSetupView: View {
                     }
                     .buttonStyle(.quiet)
                 }
-                HStack(spacing: 8) {
+                // The dot in the same 8 pt column as the list's, beside the note's first line.
+                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     Circle().fill(AuraTone.training.mark).frame(width: 8, height: 8)
+                        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 3 }
+                        .accessibilityHidden(true)
                     Text("Anchor lifts stay the same for four weeks, so you can see them go up. The rest changes every time.")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -251,16 +261,16 @@ struct GymSetupView: View {
                 .disabled(session == nil)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
+        .pageMargins()
+        .padding(.top, Space.s)
+        .padding(.bottom, Layout.actionBottom)
         // Solid, with a short fade above it: the length picker scrolling
         // underneath must never read through the buttons.
         .background(AppTheme.background.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) {
             LinearGradient(colors: [AppTheme.background.opacity(0), AppTheme.background], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24)
-                .offset(y: -24)
+                .frame(height: Space.xl)
+                .offset(y: -Space.xl)
                 .allowsHitTesting(false)
         }
     }

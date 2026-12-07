@@ -131,7 +131,7 @@ struct HeroCTALabel: View {
     init(_ title: String) { self.title = title }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.xs) {
             Text(title)
             Image(systemName: "arrow.right").font(.subheadline.weight(.medium))
         }
@@ -148,7 +148,7 @@ struct ReadinessScale: View {
     private static let order: [TodayReadiness] = [.recovery, .reduced, .normal]
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.xxs) {
             ForEach(Self.order, id: \.rawValue) { step in
                 let lit = step == level
                 Capsule()
@@ -257,10 +257,10 @@ struct GlanceTile: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 // Quiet tiles (unslop, 2026-12-01): the now slot above carries the screen's one aura; a tile's
                 // colour is only the small dot that says what it is about.
-                HStack(spacing: 8) {
+                HStack(spacing: Space.xs) {
                     Circle().fill(tone.mark).frame(width: 6, height: 6).accessibilityHidden(true)
                     Text(label)
                         .font(.caption.weight(.medium))
@@ -284,12 +284,12 @@ struct GlanceTile: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: 104, maxHeight: .infinity, alignment: .topLeading)
+            .padding(Layout.tile)
             .background(AppTheme.tile)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                     .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
             }
         }
@@ -310,22 +310,23 @@ struct HomeDetailRow<Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Space.s) {
+            // The same 28 pt glyph column as the plan's step rows, so the titles line up.
             Circle()
                 .fill(color)
                 .frame(width: 8, height: 8)
-                .frame(width: 14)
+                .frame(width: 28)
                 .accessibilityHidden(true)
             Text(title)
                 .font(.body.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             trailing
                 .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .frame(minHeight: 50)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
     }
 }
@@ -363,7 +364,7 @@ struct PlanStepRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Space.s) {
             marker
                 .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.65), value: row.state)
             Text(title)
@@ -371,7 +372,7 @@ struct PlanStepRow: View {
                 .foregroundStyle(row.state == .done ? AppTheme.secondaryText : AppTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             if let detail {
                 Text(detail)
                     .font(.subheadline.weight(.medium).monospacedDigit())
@@ -385,7 +386,7 @@ struct PlanStepRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(minHeight: 50)
+        .frame(minHeight: 56)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)

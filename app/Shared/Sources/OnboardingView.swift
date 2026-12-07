@@ -64,24 +64,18 @@ public struct OnboardingView: View {
 
     private var signInStep: some View {
         VStack(spacing: 0) {
-            HStack {
-                CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Back") { step = .ageGate }
-                StepProgressBar(progress: 0.3)
-                    .padding(.leading, 16)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
+            SheetTopBar(leading: .back, progress: 0.3, onLeading: { step = .ageGate })
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     // V9: the first screen's one aura card (training lemon) carries the promise.
                     AuraCard(.training, focus: .topTrailing) {
-                        VStack(alignment: .leading, spacing: 20) {
+                        VStack(alignment: .leading, spacing: Space.l) {
                             Image("Logo")
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 64, height: 64)
-                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                                 .accessibilityHidden(true)
                             Headline([.strong("Train smarter for your sport."), .soft(" A plan built around your season, your position and your next game.")], size: 32)
                         }
@@ -90,17 +84,19 @@ public struct OnboardingView: View {
                         Label("See your first day · 1 min", systemImage: "play.circle.fill")
                     }
                     .buttonStyle(.secondary)
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: Space.m) {
                         feature("calendar", AuraTone.game.mark, "A weekly plan that knows your season", "Build in the off-season, stay sharp in-season, peak for game day.")
                         feature("figure.run", AuraTone.training.mark, "1 tap to start, every set logged", "Step-by-step pictures with the muscles each exercise trains.")
                         feature("eye", AuraTone.mind.mark, "A coach that notices", "Readiness, muscle balance and what to train next — every week.")
                         feature("hand.raised.fill", AuraTone.body.mark, "Private by design", "Sign in with Apple only. No email, no ads, no tracking.")
                     }
                 }
-                .padding(24)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
 
-            VStack(spacing: 12) {
+            VStack(spacing: Space.s) {
                 if let errorMessage {
                     Text(errorMessage)
                         .font(.footnote)
@@ -144,8 +140,8 @@ public struct OnboardingView: View {
                         .multilineTextAlignment(.center)
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 16)
+            .padding(.horizontal, Layout.page)
+            .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
         .sheet(isPresented: $showingDemo) { FirstDayDemo() }
@@ -153,48 +149,44 @@ public struct OnboardingView: View {
     }
 
     private func feature(_ icon: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            // V9: a thin glyph in a glass circle (no tinted icon tiles); the tone stays a small dot.
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            // The same quiet glyph column as every list in the app (28 pt), on the title's first line.
             Image(systemName: icon)
                 .font(.system(size: 17, weight: .regular))
                 .foregroundStyle(AppTheme.secondaryText)
-                .frame(width: 44, height: 44)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                .overlay(alignment: .topTrailing) {
-                    Circle().fill(tint).frame(width: 6, height: 6).offset(x: -3, y: 3)
-                }
+                .frame(width: 28)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(title)
-                    .font(.body.weight(.medium))
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                 Text(detail)
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private var downloadingStep: some View {
         // V8: one big sentence while the library downloads.
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: Space.l) {
             Spacer()
             Headline([.strong("Getting your library ready."),
                       .soft(" Exercises, drills and their pictures — downloaded once, then everything works offline.")], size: 34)
-                .padding(.horizontal, 28)
+                .padding(.horizontal, Layout.page)
             if let errorMessage {
                 Text(errorMessage)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, Layout.page)
                 Button("Continue offline") { onComplete() }
                     .buttonStyle(.primary)
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, Layout.page)
             } else {
                 ProgressView()
                     .tint(AppTheme.ink)
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, Layout.page)
             }
             Spacer()
         }

@@ -37,7 +37,7 @@ struct CodeShareView: View {
     @State private var copied: String?
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: Space.m) {
             Text(link.code)
                 .font(.system(size: 44, weight: .light, design: .monospaced))
                 .tracking(4)
@@ -52,8 +52,9 @@ struct CodeShareView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: 240)
-                    .padding(14)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    // The QR code's quiet zone: white on any background (an exception to the ink-token rule).
+                    .padding(Space.m)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
                     .accessibilityLabel("QR code for \(link.code)")
                 Text("Scan with the iPhone Camera to open it in AthleteOS.")
                     .font(.footnote)
@@ -109,21 +110,20 @@ struct CodeShareSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ScreenTitle(title, subtitle: subtitle)
+                        .padding(.bottom, Space.s)
                     CodeShareView(link: link, message: message)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .padding(.bottom, 24)
-            }
-            .appScreen()
-            .toolbar {
-                CloseToolbarItem { dismiss() }
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
         }
+        .appScreen()
     }
 }
 
@@ -134,7 +134,7 @@ struct CodeField: View {
     @State private var scanning = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.s) {
             TextField(placeholder, text: $text)
                 .font(.title3.monospaced())
                 .autocorrectionDisabled()
@@ -154,6 +154,7 @@ struct CodeField: View {
                     Image(systemName: "qrcode.viewfinder")
                         .font(.title2.weight(.regular))
                         .foregroundStyle(AppTheme.ink)
+                        // As tall as the code field beside it (title3 line + the field's 12 + 12).
                         .frame(width: 54, height: 54)
                         .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                         .overlay {

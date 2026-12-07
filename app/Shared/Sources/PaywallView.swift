@@ -45,17 +45,11 @@ public struct PaywallView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
-                Spacer()
-                Button("Restore") { Task { await store.restore() } }
-                    .buttonStyle(.quiet)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
+            // The same bar as every popup; Restore Purchases sits once, in the footer with the terms.
+            SheetTopBar(onLeading: { dismiss() })
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     header
                     // Prices first: what it costs is never below the fold.
                     planCards
@@ -63,8 +57,9 @@ public struct PaywallView: View {
                     featureList
                     freeForeverNote
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
             .scrollIndicators(.hidden)
 
@@ -115,18 +110,20 @@ public struct PaywallView: View {
     }
 
     private var featureList: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.s) {
             ForEach(features, id: \.self) { feature in
-                HStack(spacing: 12) {
+                // The tick sits on the first line, also when the line wraps.
+                HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                     // V9: a thin ink tick — the charcoal stays for the one action below.
                     Image(systemName: "checkmark")
-                        .font(.system(size: 13, weight: .regular))
+                        .font(.footnote.weight(.regular))
                         .foregroundStyle(AppTheme.ink)
-                        .frame(width: 24, height: 24)
+                        .frame(width: 16, alignment: .leading)
                         .accessibilityHidden(true)
                     Text(feature.proDescription)
                         .font(.subheadline.weight(feature == highlight ? .semibold : .regular))
                         .foregroundStyle(AppTheme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
             }
@@ -135,14 +132,19 @@ public struct PaywallView: View {
     }
 
     private var freeForeverNote: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             Image(systemName: "heart")
+                .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 16, alignment: .leading)
                 .accessibilityHidden(true)
             Text("Always free: check-in, your plan, every workout, logging, Watch, short lessons daily, the Academy in the beta, teams.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        // Lined up with the feature list's text above it.
+        .padding(.horizontal, Layout.card)
     }
 
     @ViewBuilder
@@ -152,12 +154,12 @@ public struct PaywallView: View {
                 .frame(maxWidth: .infinity, minHeight: 120)
         } else if store.products.isEmpty && DemoData.isEnabled {
             // Screenshot runs have no StoreKit: show the real App Store prices.
-            VStack(spacing: 12) {
+            VStack(spacing: Space.s) {
                 demoPlan("Yearly", "$24.99 per year · $2.08/month", badge: "Save 30%", selected: false)
                 demoPlan("Monthly", "$0.99/month for your first 3 months, then $2.99/month", badge: "−67%", selected: true)
             }
         } else if store.products.isEmpty {
-            VStack(spacing: 10) {
+            VStack(spacing: Space.s) {
                 Text("Prices aren't available right now. Check your connection, then try again.")
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -167,7 +169,7 @@ public struct PaywallView: View {
             .frame(maxWidth: .infinity)
             .cardStyle()
         } else {
-            VStack(spacing: 12) {
+            VStack(spacing: Space.s) {
                 ForEach(store.products, id: \.id) { product in
                     planCard(product)
                 }
@@ -177,10 +179,10 @@ public struct PaywallView: View {
 
     private func demoPlan(_ title: String, _ price: String, badge: String?, selected: Bool) -> some View {
         // V9: the same glass choice as the real plan cards — brighter plate, ink edge, check puck.
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Text(title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+        HStack(spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                    Text(title).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
                     if let badge {
                         Text(badge)
                             .font(.footnote.monospacedDigit())
@@ -192,8 +194,9 @@ public struct PaywallView: View {
             Spacer(minLength: 0)
             CheckPuck(on: selected, size: 26)
         }
-        .padding(18)
-        .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
     }
 
     private func planCard(_ product: Product) -> some View {
@@ -203,11 +206,11 @@ public struct PaywallView: View {
             selectedID = product.id
             pickedByHand = true
         } label: {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
+            HStack(spacing: Space.m) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                         Text(isYearly ? "Yearly" : "Monthly")
-                            .font(.body.weight(.medium))
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
                         // Unslop (2026-12-01): the saving is quiet text, not a coloured badge.
                         if let offer = offer(for: product), let reduced = reductionText(offer, regular: product) {
@@ -228,7 +231,8 @@ public struct PaywallView: View {
                                 .scaledFont(size: 24, weight: .light, relativeTo: .title2)
                                 .foregroundStyle(AppTheme.ink)
                         } else {
-                            HStack(spacing: 6) {
+                            // Old price, offer and unit on one baseline.
+                            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
                                 Text(product.displayPrice)
                                     .strikethrough()
                                     .foregroundStyle(AppTheme.secondaryText)
@@ -259,9 +263,10 @@ public struct PaywallView: View {
                 Spacer(minLength: 0)
                 CheckPuck(on: isSelected, size: 26)
             }
-            .padding(18)
+            .padding(Layout.card)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // V9: glass choice; the picked plan gets the brighter plate and an ink edge.
-            .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(offer(for: product).map { "\(isYearly ? "Yearly" : "Monthly"), \(offerTerms($0, regular: product))" }
@@ -316,21 +321,24 @@ public struct PaywallView: View {
     private var statusBanner: some View {
         switch store.purchaseState {
         case .pending:
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
                 Image(systemName: "hourglass")
-                    .font(.title3.weight(.light))
+                    .font(.body.weight(.light))
                     .foregroundStyle(AppTheme.amber)
+                    .frame(width: 28)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Waiting for approval")
-                        .font(.body.weight(.medium))
+                        .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                         .foregroundStyle(AppTheme.ink)
                     Text("A parent needs to approve this. Pro unlocks as soon as they do.")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                Spacer(minLength: 0)
             }
-            .cardStyle(padding: 16)
+            .cardStyle()
         case .failed(let message):
             Text(message)
                 .font(.footnote)
@@ -352,7 +360,7 @@ public struct PaywallView: View {
     }
 
     private var footer: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Space.s) {
             Button {
                 guard let product = selectedProduct else { return }
                 Task { await store.purchase(product, athleteId: athlete.id) }
@@ -371,23 +379,27 @@ public struct PaywallView: View {
                 .font(.caption2)
                 .foregroundStyle(AppTheme.secondaryText)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 18) {
+            HStack(spacing: Space.l) {
                 Link("Terms of Use", destination: AppConfig.backendBaseURL.appending(path: "terms"))
                 Link("Privacy Policy", destination: AppConfig.backendBaseURL.appending(path: "privacy"))
                 Button("Restore Purchases") { Task { await store.restore() } }
             }
             .font(.caption.weight(.medium))
             .foregroundStyle(AppTheme.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.85)
             .frame(minHeight: 44)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Layout.page)
+        .padding(.top, Space.s)
+        .padding(.bottom, Space.xxs)
         .background(AppTheme.background)
         .overlay(alignment: .top) {
             LinearGradient(colors: [AppTheme.background.opacity(0), AppTheme.background], startPoint: .top, endPoint: .bottom)
-                .frame(height: 20)
-                .offset(y: -20)
+                .frame(height: Space.l)
+                .offset(y: -Space.l)
                 .allowsHitTesting(false)
         }
     }
@@ -407,51 +419,56 @@ public struct SubscriptionRow: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             Button {
                 if store.isPro { showingManage = true } else { showingPaywall = true }
             } label: {
-                HStack(spacing: 14) {
-                    // V9: a thin glyph in a glass circle, no tinted tile.
+                // The same row as Me's list cards: 28 pt glyph column, title 17 medium, a line under it.
+                HStack(spacing: Space.s) {
                     Image(systemName: "crown")
-                        .font(.system(size: 14, weight: .regular))
+                        .font(.system(size: 17, weight: .regular))
                         .foregroundStyle(store.isPro ? AppTheme.amber : AppTheme.secondaryText)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.glass, in: Circle())
-                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                        .frame(width: 28)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(store.isPro ? "AthleteOS Pro" : "Upgrade to Pro")
-                            .font(.body)
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
                         Text(statusLine)
-                            .font(.caption)
+                            .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
+                    Spacer(minLength: Space.xs)
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                .padding(.vertical, 8)
+                .padding(.vertical, Space.xs)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
             if store.isInBillingRetry {
                 Label("Payment problem: Pro stays on while Apple retries. Update it in Settings.", systemImage: "exclamationmark.circle.fill")
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(AppTheme.amber)
+                    .padding(.leading, 28 + Space.s)
             }
             if store.purchaseState == .pending {
                 Label("Waiting for a parent to approve your purchase.", systemImage: "hourglass")
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
+                    .padding(.leading, 28 + Space.s)
             }
             if !store.isPro {
                 // Team plans: a club or school gets codes for its players.
                 Button("Redeem a team or gift code") { redeeming = true }
                     .buttonStyle(.quiet)
+                    // Starts on the row's text edge (glyph column 28 + 12).
+                    .padding(.leading, 28 + Space.s)
+                    .padding(.bottom, Space.xs)
             }
         }
         .paywallSheet(isPresented: $showingPaywall, athlete: athlete)

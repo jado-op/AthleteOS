@@ -315,18 +315,17 @@ public struct SpaceSection<Trailing: View>: View {
 
     public var body: some View {
         // V8: a plain big label — the number and the hairline are gone.
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
             Text(title)
-                .scaledFont(size: 24, weight: .medium, relativeTo: .title2)
-                .tracking(-0.4)
+                .scaledFont(size: 22, weight: .medium, relativeTo: .title2)
+                .tracking(-0.3)
                 .foregroundStyle(AppTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             trailing
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(.top, 6)
     }
 }
 
@@ -342,7 +341,7 @@ private struct CardBackground: ViewModifier {
 
 public extension View {
     /// A frosted glass panel: the light behind shows through.
-    func cardStyle(padding: CGFloat = 16) -> some View {
+    func cardStyle(padding: CGFloat = Layout.card) -> some View {
         modifier(CardBackground(padding: padding))
     }
 
@@ -452,7 +451,7 @@ public struct PrimaryButtonStyle: ButtonStyle {
                 // buttons that still doesn't fit stacks instead (ButtonRow).
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 18)
+                .padding(.horizontal, Space.l)
                 // V9: a charcoal pill with white type ("Next step →" in the reference) — the one thing on
                 // the screen to press; white with dark type on a dark card.
                 .foregroundStyle(AppTheme.onAccent)
@@ -477,7 +476,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
             .font(.headline)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, Space.l)
             .foregroundStyle(AppTheme.ink)
             .tint(AppTheme.ink)
             .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 54)
@@ -499,7 +498,7 @@ public struct QuietButtonStyle: ButtonStyle {
             .font(.subheadline.weight(.medium))
             .lineLimit(1)
             .foregroundStyle(AppTheme.ink.opacity(0.88))
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Space.m)
             .frame(minHeight: 44)
             .background(AppTheme.glass.opacity(configuration.isPressed ? 0.6 : 1), in: Capsule())
             .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
@@ -605,7 +604,7 @@ public struct ButtonRow<Content: View>: View {
     let spacing: CGFloat
     let content: Content
 
-    public init(spacing: CGFloat = 12, @ViewBuilder content: () -> Content) {
+    public init(spacing: CGFloat = Space.s, @ViewBuilder content: () -> Content) {
         self.spacing = spacing
         self.content = content()
     }
@@ -613,7 +612,7 @@ public struct ButtonRow<Content: View>: View {
     public var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: spacing) { content }
-            VStack(spacing: 10) { content }
+            VStack(spacing: Space.s) { content }
         }
     }
 }
@@ -646,14 +645,7 @@ public struct CloseToolbarItem: ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             // V9: the same glass circle as every other ✕ in the app.
             Button(action: action) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppTheme.ink)
-                    .frame(width: 36, height: 36)
-                    .background(AppTheme.glass, in: Circle())
-                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+                ToolbarGlyph(systemImage: "xmark")
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close")
@@ -677,17 +669,41 @@ public struct ConfirmToolbarItem: ToolbarContent {
         ToolbarItem(placement: .confirmationAction) {
             // V9: a charcoal circle when it can save, a quiet one when not.
             Button(action: action) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(enabled ? AppTheme.onAccent : AppTheme.mutedText)
-                    .frame(width: 36, height: 36)
-                    .background(enabled ? AppTheme.accent : AppTheme.fill, in: Circle())
-                    .frame(width: 44, height: 44)
-                    .contentShape(Circle())
+                ToolbarGlyph(systemImage: "checkmark", prominent: true, enabled: enabled)
             }
             .buttonStyle(.plain)
             .disabled(!enabled)
             .accessibilityLabel(accessibilityLabel)
+        }
+    }
+}
+
+/// A toolbar button's face. On iOS 26 the navigation bar puts its own glass around every item, so the glyph stands
+/// alone there (a ✓ that can save gets the charcoal fill inside that glass); before iOS 26 it draws the same glass
+/// circle as `CircleIconButton`. Either way it looks like the ✕ of the custom popups (`SheetTopBar`).
+struct ToolbarGlyph: View {
+    let systemImage: String
+    var prominent = false
+    var enabled = true
+
+    var body: some View {
+        let glyph = Image(systemName: systemImage)
+            .font(.system(size: 16, weight: prominent ? .semibold : .medium))
+            .foregroundStyle(prominent ? (enabled ? AppTheme.onAccent : AppTheme.mutedText) : AppTheme.ink)
+        if #available(iOS 26.0, *) {
+            if prominent {
+                glyph
+                    .frame(width: 36, height: 36)
+                    .background(enabled ? AppTheme.accent : Color.clear, in: Circle())
+            } else {
+                glyph.frame(width: 36, height: 36)
+            }
+        } else {
+            glyph
+                .frame(width: Layout.barButton, height: Layout.barButton)
+                .background(prominent && enabled ? AppTheme.accent : AppTheme.glass, in: Circle())
+                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: prominent && enabled ? 0 : 1) }
+                .contentShape(Circle())
         }
     }
 }
@@ -705,9 +721,9 @@ public struct ConfirmCircleButton: View {
     public var body: some View {
         Button(action: action) {
             Image(systemName: "checkmark")
-                .font(.system(size: 17, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(enabled ? AppTheme.onAccent : AppTheme.secondaryText)
-                .frame(width: 46, height: 46)
+                .frame(width: Layout.barButton, height: Layout.barButton)
                 .background(enabled ? AppTheme.accent : AppTheme.fill, in: Circle())
         }
         .buttonStyle(.plain)
@@ -730,17 +746,32 @@ public struct CircleIconButton: View {
 
     public var body: some View {
         Button(action: action) {
-            // V9: a round glass button with a thin glyph (the reference's side rail).
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .regular))
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 46, height: 46)
-                .background(AppTheme.glass, in: Circle())
-                .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-                .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 4)
+            CircleIconFace(systemImage: systemImage)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+/// The face of `CircleIconButton` without the button — for a Menu's label, so a ⋯ menu
+/// looks exactly like the round buttons beside it.
+public struct CircleIconFace: View {
+    let systemImage: String
+
+    public init(systemImage: String) {
+        self.systemImage = systemImage
+    }
+
+    public var body: some View {
+        // V9: a round glass button with a thin glyph (the reference's side rail).
+        Image(systemName: systemImage)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(AppTheme.ink)
+            .frame(width: Layout.barButton, height: Layout.barButton)
+            .background(AppTheme.glass, in: Circle())
+            .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+            .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 4)
+            .contentShape(Circle())
     }
 }
 
@@ -774,17 +805,18 @@ public struct OptionRow: View {
     }
 
     public var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Space.m) {
             if let systemImage {
                 Image(systemName: systemImage)
                     .font(.system(size: 19, weight: .regular))
                     .frame(width: 44, height: 44)
-                    .background(isSelected ? AppTheme.selectedPlate : AppTheme.glass, in: Circle())
+                    // The selected row's plate is bright, so its glyph sits on a faint ink disc instead of vanishing.
+                    .background(isSelected ? AppTheme.ink.opacity(0.07) : AppTheme.glass, in: Circle())
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(title)
-                    .font(.title3.weight(isSelected ? .semibold : .medium))
+                    .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                 if let subtitle {
                     Text(subtitle)
                         .font(.subheadline)
@@ -796,9 +828,9 @@ public struct OptionRow: View {
             CheckPuck(on: isSelected)
         }
         .foregroundStyle(AppTheme.ink)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Layout.tile)
+        .padding(.vertical, Layout.tile)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .selectableSurface(isSelected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -826,14 +858,14 @@ public struct ListRow<Trailing: View>: View {
     public var body: some View {
         // V8: the glyph stands on its own in its colour — no tinted tile —
         // and the title carries the row.
-        HStack(spacing: 14) {
+        HStack(spacing: Space.m) {
             Image(systemName: systemImage)
                 .font(.system(size: 19, weight: .regular))
                 .foregroundStyle(color)
                 .frame(width: 28)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs / 2) {
                 Text(title)
-                    .scaledFont(size: 18, weight: .medium, relativeTo: .body)
+                    .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.leading)
                 if let detail {
@@ -843,11 +875,11 @@ public struct ListRow<Trailing: View>: View {
                         .multilineTextAlignment(.leading)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             trailing
         }
         // Room above and below, so two-line rows never touch the next one.
-        .padding(.vertical, 6)
+        .padding(.vertical, Space.xs)
         .frame(minHeight: 56)
         .contentShape(Rectangle())
     }
@@ -869,7 +901,7 @@ public struct ChoiceGrid<Option: Hashable>: View {
     }
 
     public var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 10)], spacing: 10) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.s)], spacing: Space.s) {
             ForEach(options, id: \.self) { option in
                 let selected = isSelected(option)
                 Button { onTap(option) } label: {
@@ -877,7 +909,7 @@ public struct ChoiceGrid<Option: Hashable>: View {
                         .font(.headline)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(AppTheme.ink)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, Space.s)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                 }
@@ -922,52 +954,62 @@ public struct QuestionPage<Content: View>: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                if let onBack {
-                    CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: onBack)
-                } else {
-                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close", action: onClose)
-                }
-                StepProgressBar(progress: progress, tint: tone?.mark)
-            }
-            .frame(minHeight: 44)
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
+            SheetTopBar(leading: onBack == nil ? .close : .back, progress: progress, progressTint: tone?.mark,
+                        onLeading: { (onBack ?? onClose)() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        if !question.isEmpty {
-                            Text(question)
-                                .scaledFont(size: tone == nil ? 26 : 34, weight: .semibold, relativeTo: .title)
-                                .tracking(tone == nil ? 0 : -0.7)
-                                .foregroundStyle(AppTheme.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityAddTraits(.isHeader)
-                        }
-                        if let hint {
-                            Text(hint)
-                                .font(.subheadline)
-                                .foregroundStyle(AppTheme.secondaryText)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    if !question.isEmpty || hint != nil {
+                        QuestionTitle(question, hint: hint)
                     }
                     content
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, 28)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
             if let buttonTitle {
                 Button(buttonTitle, action: onButton)
                     .buttonStyle(.primary)
                     .disabled(!buttonEnabled)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 16)
+                    .padding(.horizontal, Layout.page)
+                    .padding(.bottom, Layout.actionBottom)
             }
         }
         // Unslop (2026-12-01): no wash behind the question; the flow's colour lives in its progress bar.
         .appScreen()
+    }
+}
+
+/// The question of a one-question-at-a-time flow (check-in, reflection, workout check, interview): one size and
+/// weight everywhere, its hint a quiet line under it.
+struct QuestionTitle: View {
+    let question: String
+    let hint: String?
+
+    init(_ question: String, hint: String? = nil) {
+        self.question = question
+        self.hint = hint
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            if !question.isEmpty {
+                Text(question)
+                    .scaledFont(size: 30, weight: .medium, relativeTo: .title)
+                    .tracking(-0.6)
+                    .foregroundStyle(AppTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if let hint {
+                Text(hint)
+                    .font(.subheadline)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -980,13 +1022,13 @@ struct FlowChips: View {
     }
 
     var body: some View {
-        WrapLayout(spacing: 8) {
+        WrapLayout(spacing: Space.xs) {
             ForEach(titles, id: \.self) { title in
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(AppTheme.ink)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
+                    .padding(.horizontal, Space.s)
+                    .padding(.vertical, Space.xs)
                     .background(AppTheme.fill, in: Capsule())
             }
         }
@@ -1008,8 +1050,9 @@ public struct Chip: View {
             .font(.headline)
             .lineLimit(1)
             .foregroundStyle(AppTheme.ink)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
+            .padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
+            .frame(minHeight: 44)
             .selectableSurface(isSelected, shape: Capsule())
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -1027,7 +1070,7 @@ public struct Tag: View {
 
     public var body: some View {
         // V9: text is always ink (a tone colour as small text fails on the mist); the colour is a dot and a wash.
-        HStack(spacing: 5) {
+        HStack(spacing: Space.xxs) {
             Circle().fill(color).frame(width: 5, height: 5)
             Text(title)
                 .font(.caption.weight(.semibold))
@@ -1053,7 +1096,7 @@ public struct ScreenTitle: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             // V3 type scale: page 32 bold, section 22 semibold, card 18–20,
             // body 15–17, secondary 14–15.
             Text(title)
@@ -1088,9 +1131,9 @@ public struct SectionHeader<Trailing: View>: View {
     public var body: some View {
         // Space: each section starts on a hairline, the title calm, the
         // subtitle a quiet line — the content carries the screen.
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             HStack(alignment: .lastTextBaseline) {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(title)
                         .scaledFont(size: 22, weight: .medium, relativeTo: .title2)
                         .tracking(-0.3)
@@ -1103,11 +1146,12 @@ public struct SectionHeader<Trailing: View>: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: Space.xs)
                 trailing
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
             }
         }
-        .padding(.top, 10)
     }
 }
 
@@ -1194,41 +1238,34 @@ public struct StepScaffold<Content: View>: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 16) {
-                if let onBack {
-                    CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: onBack)
-                } else if let onClose {
-                    CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close", action: onClose)
-                }
-                if let progress {
-                    StepProgressBar(progress: progress)
-                } else {
-                    Spacer(minLength: 0)
-                }
+            SheetTopBar(leading: onBack != nil ? .back : (onClose != nil ? .close : .none), progress: progress,
+                        onLeading: { (onBack ?? onClose ?? {})() }) {
                 if let onConfirm {
                     ConfirmCircleButton(enabled: buttonEnabled, action: onConfirm)
                 }
             }
-            .frame(minHeight: 44)
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    ScreenTitle(title, subtitle: subtitle)
+                VStack(alignment: .leading, spacing: Space.xl) {
+                    // A question reads as a question in every flow (QuestionTitle); a page name is a ScreenTitle.
+                    if title.hasSuffix("?") {
+                        QuestionTitle(title, hint: subtitle)
+                    } else {
+                        ScreenTitle(title, subtitle: subtitle)
+                    }
                     content
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 24)
-                .padding(.bottom, 24)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
             }
 
             if let onContinue {
                 Button(buttonTitle, action: onContinue)
                     .buttonStyle(.primary)
                     .disabled(!buttonEnabled)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 16)
+                    .padding(.horizontal, Layout.page)
+                    .padding(.bottom, Layout.actionBottom)
             }
         }
         .appScreen()
@@ -1248,7 +1285,7 @@ public struct ItemThumbnail: View {
 
     public var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                 .fill(AppTheme.fill)
             if let pattern = item?.posePattern {
                 RigStillView(pattern: pattern)

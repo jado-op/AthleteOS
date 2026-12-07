@@ -11,7 +11,7 @@ struct PlanHero: View {
     /// V8: the training (ember) card — the title, the minutes big, the one-sentence why.
     var body: some View {
         AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.5), radius: 210) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 Text(session.title)
                     .scaledFont(size: 30, weight: .regular, relativeTo: .largeTitle)
                     .tracking(-0.6)
@@ -31,7 +31,6 @@ struct PlanHero: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.bottom, 12)
     }
 
     private var typeTitle: String? {
@@ -57,9 +56,9 @@ struct BlockedSessionList: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 26) {
+        VStack(alignment: .leading, spacing: Space.xl) {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(group.block.title)
                             .font(.subheadline.weight(.medium))
@@ -74,7 +73,7 @@ struct BlockedSessionList: View {
                             .font(.footnote)
                             .foregroundStyle(AppTheme.quietText)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.bottom, 4)
+                            .padding(.bottom, Space.xxs)
                     }
                     ForEach(group.items, id: \.order) { item in row(item) }
                 }
@@ -90,9 +89,9 @@ struct BlockedSessionList: View {
     private func row(_ item: GeneratedPlannedItem) -> some View {
         let catalogueItem = catalogue.item(item.itemSlug)
         return Button { if let catalogueItem { onOpen(catalogueItem) } } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: Space.s) {
                 ItemThumbnail(item: catalogueItem)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(catalogueItem?.name ?? displayName(forSlug: item.itemSlug))
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
@@ -104,7 +103,7 @@ struct BlockedSessionList: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, Space.xs)
             .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
@@ -147,9 +146,9 @@ struct WhyThisPlanPanel: View {
             }
             .buttonStyle(.pressable)
             if open {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     ForEach(explanation.parts, id: \.question) { part in
-                        VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text(part.question)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink)
@@ -159,7 +158,7 @@ struct WhyThisPlanPanel: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             if part.question == PlanExplanation.twinQuestion, let openTwin {
                                 Button(action: openTwin) {
-                                    HStack(spacing: 6) {
+                                    HStack(spacing: Space.xs) {
                                         Text("See what your twin knows")
                                         Image(systemName: "arrow.right")
                                             .accessibilityHidden(true)
@@ -173,11 +172,10 @@ struct WhyThisPlanPanel: View {
                         }
                     }
                 }
-                .padding(.top, 16)
+                .padding(.top, Space.m)
             }
         }
-        .padding(20)
+        .padding(Layout.card)
         .glassSurface()
-        .padding(.top, 20)
     }
 }

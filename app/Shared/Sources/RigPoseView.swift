@@ -50,9 +50,9 @@ public struct RigPoseView: View {
         let words = Self.phaseWords(count: stills.count, loops: pattern.loops)
         if reduceMotion && stills.count > 1 {
             // Reduce Motion: every position at once, side by side, nothing moves.
-            HStack(spacing: 6) {
+            HStack(spacing: Space.xs) {
                 ForEach(Array(stills.enumerated()), id: \.offset) { entry in
-                    VStack(spacing: 6) {
+                    VStack(spacing: Space.xs) {
                         picture(entry.element, playback: playback)
                         if detailed, entry.offset < words.count { phaseLabel(words[entry.offset]) }
                     }
@@ -61,7 +61,7 @@ public struct RigPoseView: View {
             .accessibilityHidden(true)
         } else {
             let visible = shown < stills.count ? shown : 0
-            VStack(spacing: 8) {
+            VStack(spacing: Space.xs) {
                 ZStack {
                     ForEach(Array(stills.enumerated()), id: \.offset) { entry in
                         picture(entry.element, playback: playback)
@@ -75,8 +75,8 @@ public struct RigPoseView: View {
                     holdToken += 1
                 }
                 if detailed && stills.count > 1 {
-                    HStack(spacing: 8) {
-                        HStack(spacing: 4) {
+                    HStack(spacing: Space.xs) {
+                        HStack(spacing: Space.xxs) {
                             ForEach(0..<stills.count, id: \.self) { i in
                                 Capsule()
                                     .fill(AppTheme.ink.opacity(i == visible ? 0.9 : 0.25))

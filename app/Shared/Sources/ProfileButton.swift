@@ -33,13 +33,14 @@ struct ProfileButton: View {
             Button { openMe() } label: {
                 Group {
                     if let initial {
-                        Text(initial).font(.headline.weight(.semibold))
+                        Text(initial).font(.headline.weight(.medium))
                     } else {
-                        Image(systemName: "person.fill").font(.system(size: 16, weight: .semibold))
+                        Image(systemName: "person.fill").font(.system(size: 16, weight: .medium))
                     }
                 }
                 .foregroundStyle(AppTheme.ink)
-                .frame(width: 40, height: 40)
+                // The same 44 pt round button as every other top-bar button.
+                .frame(width: Layout.barButton, height: Layout.barButton)
                 .glassCapsule()
                 .overlay { Circle().strokeBorder(AppTheme.brightRed.opacity(0.35), lineWidth: 1) }
             }

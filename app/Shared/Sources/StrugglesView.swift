@@ -18,7 +18,7 @@ struct StrugglesSheet: View {
                 dismiss()
             }
         ) {
-            VStack(spacing: 10) {
+            VStack(spacing: Space.s) {
                 ForEach(Struggle.allCases) { struggle in
                     let isOn = selected.contains(struggle)
                     Button {

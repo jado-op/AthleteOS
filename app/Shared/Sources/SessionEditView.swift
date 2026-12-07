@@ -62,24 +62,31 @@ struct SessionEditSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.strong("Edit"), .soft(" · " + session.startedAt.formatted(.dateTime.weekday(.wide).month().day()))], size: 30)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("How hard was it?").font(.headline).foregroundStyle(AppTheme.ink)
-                        EffortScale(rating: $effort)
-                    }
-                    minutesRow
-                    if !imported {
-                        ForEach(groups, id: \.slug) { group in exercise(group.slug, group.indices) }
-                    }
-                    if rows.contains(where: \.removed) {
-                        Button("Bring back removed sets") {
-                            withAnimation { for index in rows.indices { rows[index].removed = false } }
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            Text("How hard was it?").font(.headline).foregroundStyle(AppTheme.ink)
+                            EffortScale(rating: $effort)
                         }
-                        .buttonStyle(.quiet)
+                        // The workout's numbers: one group of cards, 12 apart.
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            minutesRow
+                            if !imported {
+                                ForEach(groups, id: \.slug) { group in exercise(group.slug, group.indices) }
+                            }
+                            if rows.contains(where: \.removed) {
+                                Button("Bring back removed sets") {
+                                    withAnimation { for index in rows.indices { rows[index].removed = false } }
+                                }
+                                .buttonStyle(.quiet)
+                            }
+                        }
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.top, Space.s)
+                .padding(.bottom, Space.xxl)
             }
             .scrollDismissesKeyboard(.interactively)
             .appScreen()
@@ -100,10 +107,10 @@ struct SessionEditSheet: View {
     }
 
     private var minutesRow: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text("Minutes").font(.headline).foregroundStyle(AppTheme.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text("\(minutes)")
                         .scaledFont(size: 28, weight: .light, relativeTo: .title, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
@@ -112,24 +119,24 @@ struct SessionEditSheet: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            Spacer()
+            Spacer(minLength: 0)
             // V9: the app's round − / + (glass minus, charcoal plus), 5 min a step.
-            HStack(spacing: 10) {
-                StepCircle(kind: .minus, size: 40, label: "Decrease minutes") {
+            HStack(spacing: Space.s) {
+                StepCircle(kind: .minus, size: 44, label: "Decrease minutes") {
                     withAnimation(.snappy(duration: 0.2)) { minutes = max(0, minutes - 5) }
                 }
                 .disabled(minutes <= 0)
-                StepCircle(kind: .plus, size: 40, label: "Increase minutes") {
+                StepCircle(kind: .plus, size: 44, label: "Increase minutes") {
                     withAnimation(.snappy(duration: 0.2)) { minutes = min(max(300, session.minutes), minutes + 5) }
                 }
             }
         }
-        .cardStyle(padding: 16)
+        .cardStyle()
     }
 
     private func exercise(_ slug: String, _ indices: [Int]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(spacing: Space.s) {
                 ItemThumbnail(item: catalogue.item(slug), size: 40)
                 Text(catalogue.item(slug)?.name ?? displayName(forSlug: slug))
                     .font(.headline)
@@ -139,11 +146,11 @@ struct SessionEditSheet: View {
                 setRow(number + 1, index)
             }
         }
-        .cardStyle(padding: 16)
+        .cardStyle()
     }
 
     private func setRow(_ number: Int, _ index: Int) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Space.xs) {
             Text("Set \(number)")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
@@ -184,7 +191,7 @@ struct SessionEditSheet: View {
     }
 
     private func field(_ text: Binding<String>, unit: String, decimal: Bool = false) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Space.xxs) {
             TextField("–", text: text)
                 #if os(iOS)
                 .keyboardType(decimal ? .decimalPad : .numberPad)
@@ -195,11 +202,12 @@ struct SessionEditSheet: View {
                 .frame(width: decimal ? 56 : 44)
             Text(unit).font(.footnote).foregroundStyle(AppTheme.secondaryText)
         }
-        .padding(.horizontal, 10)
-        .frame(minHeight: 40)
+        .padding(.horizontal, Space.xs)
+        // As tall as the remove button beside it.
+        .frame(minHeight: 44)
         // V9: a field is glass with a bright edge (fieldSurface's look, kept compact to fit three in a row).
-        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
     }
 
     private func save() {

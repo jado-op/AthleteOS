@@ -18,14 +18,16 @@ struct WebLoginApproveSheet: View {
     private let apiClient = APIClient(baseURL: AppConfig.backendBaseURL)
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTopBar(onLeading: { dismiss() })
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ScreenTitle(title, subtitle: subtitle)
+                        .padding(.bottom, Space.s)
                     if let info, done == nil, info.status == "pending" {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Computer").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-                            Text(info.device ?? "A web browser").font(.title2).foregroundStyle(AppTheme.ink)
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text("Computer").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+                            Text(info.device ?? "A web browser").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                             Text("Only approve if you're at that computer right now. It stays signed in for 12 hours, or until you sign out there.")
                                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -49,14 +51,14 @@ struct WebLoginApproveSheet: View {
                         Button("Done") { dismiss() }.buttonStyle(.secondary)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
-            .appScreen()
-            .toolbar { CloseToolbarItem { dismiss() } }
             .task { await load() }
         }
+        .appScreen()
     }
 
     private var title: String {
@@ -107,9 +109,9 @@ struct WebLoginApproveSheet: View {
 /// Coach mode → "On a computer": how to open the dashboard.
 struct CoachDashboardCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("On a computer").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
-            Text("The coach dashboard").font(.title3.weight(.medium)).foregroundStyle(AppTheme.ink)
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text("On a computer").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
+            Text("The coach dashboard").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             Text("Open \(CoachDashboard.shortURL) and scan the code with your iPhone camera. No password.")
                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

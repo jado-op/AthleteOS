@@ -245,8 +245,9 @@ struct SegmentSwitch<Option: Hashable>: View {
                         .foregroundStyle(picked ? AppTheme.onAccent : AppTheme.ink.opacity(0.8))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 38)
+                        .padding(.horizontal, Space.m)
+                        // Thumb 38 + the 3 pt track inset on each side = a 44 pt control.
+                        .frame(minHeight: Layout.barButton - 6)
                         .background {
                             if picked {
                                 Capsule().fill(AppTheme.accent).matchedGeometryEffect(id: "thumb", in: thumb)
@@ -258,7 +259,7 @@ struct SegmentSwitch<Option: Hashable>: View {
                 .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(3)
+        .padding(3) // track inset: the thumb floats 3 pt inside the glass
         .glassCapsule()
         .sensoryFeedback(Haptics.pick, trigger: selection)
     }
@@ -270,8 +271,8 @@ extension View {
     /// A text field or editor on the mist: frosted glass, a bright edge, the control corner radius.
     func fieldSurface(cornerRadius: CGFloat = AppTheme.controlCornerRadius) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        return padding(.horizontal, 14)
-            .padding(.vertical, 12)
+        return padding(.horizontal, Space.m)
+            .padding(.vertical, Space.s)
             .background(AppTheme.glass, in: shape)
             .overlay { shape.strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
     }
@@ -313,8 +314,8 @@ struct EmptyNote<Action: View>: View {
             action
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .padding(.horizontal, 20)
+        .padding(.vertical, Space.xxl)
+        .padding(.horizontal, Layout.card)
     }
 }
 
@@ -346,4 +347,116 @@ struct StepCircle: View {
         .buttonStyle(.pressable)
         .accessibilityLabel(label)
     }
+}
+
+// MARK: - Rhythm (owner, 2026-12-07: "uneven spacing and stuff like this is all over the app … everything really
+// thought through")
+//
+// One spacing scale and one set of radii for the whole app. Every padding, stack spacing and corner radius comes
+// from here; a number outside the scale needs a reason in a comment. Rules: docs/DESIGN-V9.md, "Rhythm".
+
+/// The spacing scale: 4, 8, 12, 16, 20, 24, 32, 40.
+enum Space {
+    /// Inside a text pair (title → its one-line detail, a number → its label).
+    static let xxs: CGFloat = 4
+    /// Between small related things (chips, an icon and its label, lines of a meta row).
+    static let xs: CGFloat = 8
+    /// Between rows, tiles and cards that belong together; a section title → its content.
+    static let s: CGFloat = 12
+    /// Inside compact tiles and rows; between groups inside a card.
+    static let m: CGFloat = 16
+    /// The page margin and the inside of every card.
+    static let l: CGFloat = 20
+    /// Between a page's title block and its first section.
+    static let xl: CGFloat = 24
+    /// Between sections of a page.
+    static let xxl: CGFloat = 32
+    /// Above a page's footer (help text, privacy notes, delete links).
+    static let xxxl: CGFloat = 40
+}
+
+/// Fixed measures every screen shares.
+enum Layout {
+    /// The side margin of every screen, sheet and flow.
+    static let page: CGFloat = Space.l
+    /// The inside of every card (glass or aura).
+    static let card: CGFloat = Space.l
+    /// The inside of a compact tile or a row inside a card.
+    static let tile: CGFloat = Space.m
+    /// Between the sections of a page.
+    static let section: CGFloat = Space.xxl
+    /// Top of a popup's bar (✕, ‹, progress, ✓) below the sheet's edge.
+    static let barTop: CGFloat = Space.s
+    /// Every round top-bar button (✕, ‹, ✓, ⋯, ✎): one size everywhere.
+    static let barButton: CGFloat = 44
+    /// From the bar to the page's title.
+    static let titleTop: CGFloat = Space.xl
+    /// Under the bottom action button.
+    static let actionBottom: CGFloat = Space.m
+}
+
+/// The corner radii: cards, tiles inside a card or in a grid, controls, small marks.
+enum Radius {
+    static let card: CGFloat = AppTheme.cardCornerRadius   // 28
+    static let tile: CGFloat = 20
+    static let control: CGFloat = AppTheme.controlCornerRadius   // 14
+    static let small: CGFloat = 8
+}
+
+/// The bar at the top of every custom popup and flow: one leading round button (✕ closes, ‹ goes back), then either
+/// a progress bar, a centred title or nothing, then up to one trailing round button. Same size and place everywhere,
+/// so the ✕ never jumps between screens.
+struct SheetTopBar<Trailing: View>: View {
+    enum Leading { case close, back, none }
+    var leading: Leading = .close
+    var title: String? = nil
+    var progress: Double? = nil
+    var progressTint: Color? = nil
+    /// What VoiceOver says for the leading button when "Close"/"Back" isn't enough ("Quit lesson").
+    var leadingLabel: String? = nil
+    var onLeading: () -> Void = {}
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: Space.m) {
+            switch leading {
+            case .close: CircleIconButton(systemImage: "xmark", accessibilityLabel: leadingLabel ?? "Close", action: onLeading)
+            case .back: CircleIconButton(systemImage: "chevron.left", accessibilityLabel: leadingLabel ?? "Back", action: onLeading)
+            case .none: EmptyView()
+            }
+            if let progress {
+                StepProgressBar(progress: progress, tint: progressTint)
+            } else {
+                Spacer(minLength: 0)
+            }
+            trailing()
+        }
+        .frame(height: Layout.barButton)
+        // The title sits in the middle of the screen, whatever sits left and right of it.
+        .overlay {
+            if let title, progress == nil {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, Layout.barButton + Space.m)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .padding(.horizontal, Layout.page)
+        .padding(.top, Layout.barTop)
+    }
+}
+
+extension SheetTopBar where Trailing == EmptyView {
+    init(leading: Leading = .close, title: String? = nil, progress: Double? = nil, progressTint: Color? = nil,
+         leadingLabel: String? = nil, onLeading: @escaping () -> Void) {
+        self.init(leading: leading, title: title, progress: progress, progressTint: progressTint, leadingLabel: leadingLabel,
+                  onLeading: onLeading) { EmptyView() }
+    }
+}
+
+extension View {
+    /// The page's side margin.
+    func pageMargins() -> some View { padding(.horizontal, Layout.page) }
 }

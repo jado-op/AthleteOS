@@ -136,27 +136,32 @@ struct WorkoutTabView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 0) {
                     ProfileButtonBar(name: athlete.displayName)
-                    // Sport first: today's training, then the drills of the athlete's skill plans.
-                    recommendedCard
-                        .padding(.bottom, skillPlanDays.isEmpty ? 24 : 4)
-                    skillDrillsToday
-                    // Owner, 2026-11-29: the push-up counter sits above "This week", one scroll from the top.
-                    PushUpCard()
-                        .padding(.bottom, 12)
-                    weekSection
-                    calendarRow
-                    moreWorkouts
-                    // What the athlete's training has done to their body so far (gym second).
-                    MuscleTrainingSection(athlete: athlete, catalogue: catalogue)
-                        .padding(.top, 12)
-                    myWorkoutsSection
-                    customizeSection
+                    // Rhythm: the bar → the first section 24, then 32 between sections.
+                    VStack(alignment: .leading, spacing: Layout.section) {
+                        // Sport first: today's training, then the drills of the athlete's skill plans.
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            recommendedCard
+                            skillDrillsToday
+                        }
+                        // Owner, 2026-11-29: the push-up counter sits above "This week", one scroll from the top.
+                        PushUpCard()
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            weekSection
+                            calendarRow
+                        }
+                        moreWorkouts
+                        // What the athlete's training has done to their body so far (gym second).
+                        MuscleTrainingSection(athlete: athlete, catalogue: catalogue)
+                        myWorkoutsSection
+                        customizeSection
+                    }
+                    .padding(.top, Space.xl)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .padding(.bottom, 20)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xxl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -318,23 +323,25 @@ struct WorkoutTabView: View {
         let rec = recommendation
         // V8: the training card is ember; its aura sits on the minutes.
         return AuraCard(.training, focus: UnitPoint(x: 0.22, y: 0.42), radius: 210) {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Today's training")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.ink.opacity(0.8))
-                .accessibilityAddTraits(.isHeader)
-            Text(status == .active && TodayEngine.workoutDone(athlete) ? "Training done"
-                 : recommendedSession?.decision != nil ? (recommendedSession?.title ?? "Rest today")
-                 : (rec.mode.map { $0 == .gymDay ? (recommendedSession?.title ?? gymSession?.session.title ?? $0.title) : $0.title } ?? "Rest today"))
-                .scaledFont(size: 38, weight: .regular, relativeTo: .largeTitle)
-                .tracking(-1)
-                .foregroundStyle(AppTheme.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
+        VStack(alignment: .leading, spacing: Space.m) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Today's training")
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .accessibilityAddTraits(.isHeader)
+                Text(status == .active && TodayEngine.workoutDone(athlete) ? "Training done"
+                     : recommendedSession?.decision != nil ? (recommendedSession?.title ?? "Rest today")
+                     : (rec.mode.map { $0 == .gymDay ? (recommendedSession?.title ?? gymSession?.session.title ?? $0.title) : $0.title } ?? "Rest today"))
+                    .scaledFont(size: 38, weight: .regular, relativeTo: .largeTitle)
+                    .tracking(-1)
+                    .foregroundStyle(AppTheme.ink)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+            }
             if let session = recommendedSession, session.decision?.gymFocus != nil {
                 // A gym day: why this focus, and one tap to change focus or length.
                 Button { showingGym = true } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.xs) {
                         Text(session.decision?.gymNote ?? "Change what you train")
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -355,10 +362,10 @@ struct WorkoutTabView: View {
                     Headline([.soft("Builds "), .strong(PlanExplanation.list(builds))], size: 22)
                         .accessibilityRemoveTraits(.isHeader)
                 }
-                HStack(alignment: .lastTextBaseline, spacing: 16) {
+                HStack(alignment: .lastTextBaseline, spacing: Space.m) {
                     BigFigure("\(session.estimatedMinutes)", unit: "min", size: 68)
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
+                    Spacer(minLength: Space.xs)
+                    VStack(alignment: .trailing, spacing: Space.xxs) {
                         Text(band == nil ? "Normal" : "Lighter")
                             .font(.title3.weight(.semibold))
                             .foregroundStyle(AppTheme.ink)
@@ -374,7 +381,7 @@ struct WorkoutTabView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // What's in it and why: two quiet taps on one line, not two paragraphs.
-            HStack(spacing: 20) {
+            HStack(spacing: Space.l) {
                 if let session = recommendedSession, !session.items.isEmpty {
                     disclosure("\(session.items.count) exercises", open: showingContents) {
                         showingContents.toggle()
@@ -389,17 +396,17 @@ struct WorkoutTabView: View {
             }
             if showingContents, let session = recommendedSession {
                 sessionContents(session)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -Space.xs)))
             }
             if showingReason {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.xs) {
                     Text(recommendedSession?.explanation?.summary ?? reason)
                     if !focusTags.isEmpty { Text(focusTags.joined(separator: " · ")).font(.footnote) }
                 }
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-                .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -Space.xs)))
             }
             if let mode = rec.mode, let session = recommendedSession {
                 ButtonRow {
@@ -418,7 +425,7 @@ struct WorkoutTabView: View {
                     .buttonStyle(.secondary)
                     .accessibilityLabel("View workout")
                 }
-                .padding(.top, 4)
+                .padding(.top, Space.xs)
             } else if rec.mode != nil {
                 Text(catalogue.itemsBySlug.isEmpty ? "Loading your exercises…" : "Nothing fits your equipment yet. Add some in Me → Equipment.")
                     .font(.subheadline)
@@ -434,17 +441,19 @@ struct WorkoutTabView: View {
                 .sensoryFeedback(Haptics.pick, trigger: overrideTaps)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(AppTheme.ink.opacity(0.8))
-                .frame(minHeight: 44)
+                // A secondary text action sits centred under the button pair, 44 pt tall.
+                .frame(maxWidth: .infinity, minHeight: 44)
+                // The card's 16 between groups would leave it floating; it belongs to the buttons above.
+                .padding(.top, -Space.xs)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.top, 12)
     }
 
     private func disclosure(_ title: String, open: Bool, toggle: @escaping () -> Void) -> some View {
         Button { withAnimation(.easeInOut(duration: 0.22)) { toggle() } } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: Space.xxs) {
                 Text(title)
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.medium))
@@ -480,14 +489,14 @@ struct WorkoutTabView: View {
                 summaryRow(session.items.contains { $0.block == .cooldown } ? "Cool-down" : "Mobility", coolDown)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Space.xxs)
     }
 
     private func exerciseRow(_ item: CatalogueItem, _ planned: GeneratedPlannedItem) -> some View {
         let profile = item.planProfile
         let trains = planned.block == .skill ? "Your sport · \(profile.trains.title.lowercased())" : profile.trainsLabel
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
+        return HStack(alignment: .top, spacing: Space.s) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(item.name)
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
@@ -506,14 +515,14 @@ struct WorkoutTabView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Space.xs)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
-                .padding(.top, 4)
+                .padding(.top, Space.xxs)   // optically on the name's line
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Space.s)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows how it's done")
@@ -521,7 +530,7 @@ struct WorkoutTabView: View {
 
     private func summaryRow(_ title: String, _ items: [GeneratedPlannedItem]) -> some View {
         let names = items.compactMap { catalogue.item($0.itemSlug)?.name }
-        return VStack(alignment: .leading, spacing: 3) {
+        return VStack(alignment: .leading, spacing: Space.xxs) {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
@@ -530,7 +539,7 @@ struct WorkoutTabView: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, Space.s)
         .accessibilityElement(children: .combine)
     }
 
@@ -595,22 +604,22 @@ struct WorkoutTabView: View {
         let source = CalendarSource(athlete: athlete, sessions: athlete.sessions, week: week, catalogue: catalogue, calendar: mondayFirst)
         let start = mondayFirst.dateInterval(of: .weekOfYear, for: .now)?.start ?? mondayFirst.startOfDay(for: .now)
         let days = (0..<7).compactMap { mondayFirst.date(byAdding: .day, value: $0, to: start) }
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("This week", subtitle: week.map { isDeloadWeek($0) } == true
                           ? "Deload week: lighter on purpose, so you come back stronger." : nil)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: Space.s) {
                         ForEach(Array(days.enumerated()), id: \.element) { position, day in
                             weekTile(day, items: source.items(on: day))
                                 .riseIn(position)
                                 .id(DayKey.of(day))
                         }
                     }
-                    .padding(.horizontal, 20)
+                    .pageMargins()
                 }
                 .scrollIndicators(.hidden)
-                .padding(.horizontal, -20)
+                .padding(.horizontal, -Layout.page)
                 .onAppear { proxy.scrollTo(DayKey.of(.now), anchor: .center) }
             }
             // One week, one place to change it (owner, 2026-11-27): a game moved,
@@ -643,8 +652,8 @@ struct WorkoutTabView: View {
                 weekDay = ProgressTabView.DayBox(date: day)
             }
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                HStack(spacing: Space.xxs) {
                     Text(isToday ? "Today" : day.formatted(.dateTime.weekday(.abbreviated).day()))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(isToday ? AppTheme.ink : AppTheme.secondaryText)
@@ -652,7 +661,7 @@ struct WorkoutTabView: View {
                         Text("· yours").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
                     }
                 }
-                HStack(spacing: 3) {
+                HStack(spacing: Space.xxs) {
                     ForEach(TrainingCalendar.marks(items)) { CalendarMark(item: $0, size: 8) }
                 }
                 .frame(height: 8)
@@ -664,7 +673,7 @@ struct WorkoutTabView: View {
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
                 if let workout, main?.kind == .workout, main?.state == .planned {
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text("\(workout.session.estimatedMinutes)")
                             .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
                         Text("min · \(workout.session.items.count) exercises")
@@ -682,13 +691,13 @@ struct WorkoutTabView: View {
             }
             .frame(width: 152, alignment: .topLeading)
             .frame(minHeight: 140, alignment: .topLeading)
-            .padding(16)
+            .padding(Layout.tile)
             // V9: glass tiles; today is the selected plate with an ink edge (the past keeps full contrast,
             // its title just steps back).
             .background(isToday ? AppTheme.selectedPlate : AppTheme.tile)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                     .strokeBorder(isToday ? AppTheme.ink.opacity(0.85) : AppTheme.glassEdge, lineWidth: isToday ? 1.5 : 1)
             }
         }
@@ -734,9 +743,10 @@ struct WorkoutTabView: View {
                     .buttonStyle(.pressable)
                 }
             }
-            .padding(12)
+            // A list card: rows 16 from the card's edge, their own 8 above and below.
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.xs)
             .glassSurface()
-            .padding(.bottom, 20)
         }
     }
 
@@ -744,34 +754,37 @@ struct WorkoutTabView: View {
         let recommended = recommendation.mode
         let all: [WorkoutMode] = [.afterPractice, .gymDay, .mobility, .travel]
         let others: [WorkoutMode] = all.filter { mode in mode != recommended }
-        return VStack(alignment: .leading, spacing: 14) {
-            SectionHeader("Other workouts")
-            // V8: one small tile per workout, lit in its activity colour.
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(others, id: \.self) { mode in
-                    let modeSession = session(for: mode)
-                    Button {
-                        // The gym: pick what to train and for how long.
-                        if mode == .gymDay { showingGym = true }
-                        else if let modeSession { preview = PreviewBox(session: modeSession, kind: kind(mode), slot: slot(for: mode, session: modeSession)) }
-                    } label: {
-                        workoutTile(mode, modeSession)
+        return VStack(alignment: .leading, spacing: Layout.section) {
+            VStack(alignment: .leading, spacing: Space.s) {
+                SectionHeader("Other workouts")
+                // V8: one small tile per workout, lit in its activity colour.
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
+                    ForEach(others, id: \.self) { mode in
+                        let modeSession = session(for: mode)
+                        Button {
+                            // The gym: pick what to train and for how long.
+                            if mode == .gymDay { showingGym = true }
+                            else if let modeSession { preview = PreviewBox(session: modeSession, kind: kind(mode), slot: slot(for: mode, session: modeSession)) }
+                        } label: {
+                            workoutTile(mode, modeSession)
+                        }
+                        .buttonStyle(.pressable)
+                        .disabled(modeSession == nil && mode != .gymDay)
                     }
-                    .buttonStyle(.pressable)
-                    .disabled(modeSession == nil && mode != .gymDay)
                 }
             }
-            SectionHeader("Build and explore")
-                .padding(.top, 12)
-            VStack(spacing: 4) {
-                Button { showingImprove = true } label: {
-                    ListRow(systemImage: "target", color: AppTheme.secondaryText, title: "Skill plans")
+            VStack(alignment: .leading, spacing: Space.s) {
+                SectionHeader("Build and explore")
+                VStack(spacing: 0) {
+                    Button { showingImprove = true } label: {
+                        ListRow(systemImage: "target", color: AppTheme.secondaryText, title: "Skill plans")
+                    }
+                    .buttonStyle(.pressable)
+                    Button { showingLibrary = true } label: {
+                        ListRow(systemImage: "books.vertical", color: AppTheme.secondaryText, title: "Exercise library")
+                    }
+                    .buttonStyle(.pressable)
                 }
-                .buttonStyle(.pressable)
-                Button { showingLibrary = true } label: {
-                    ListRow(systemImage: "books.vertical", color: AppTheme.secondaryText, title: "Exercise library")
-                }
-                .buttonStyle(.pressable)
             }
         }
         .sheet(isPresented: $navigation.showingCalendar) {
@@ -786,7 +799,7 @@ struct WorkoutTabView: View {
     /// name, and the length as a big light number.
     private func workoutTile(_ mode: WorkoutMode, _ session: GeneratedSession?) -> some View {
         let tint = color(mode)
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: Space.xs) {
             Image(systemName: icon(mode))
                 .scaledFont(size: 20, weight: .regular, relativeTo: .title3)
                 .foregroundStyle(tint)
@@ -799,7 +812,7 @@ struct WorkoutTabView: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             if let session {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text("\(session.estimatedMinutes)")
                         .scaledFont(size: 30, weight: .light, relativeTo: .largeTitle, monospacedDigit: true)
                         .foregroundStyle(AppTheme.ink)
@@ -814,11 +827,11 @@ struct WorkoutTabView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 140, alignment: .leading)
-        .padding(16)
+        .padding(Layout.tile)
         // V9: a glass tile like the week strip's; colour stays in the glyph (no tone wash on the mist).
-        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
                 .strokeBorder(AppTheme.glassEdge, lineWidth: 1)
         }
         .opacity(session == nil ? 0.5 : 1)
@@ -927,7 +940,7 @@ struct WorkoutTabView: View {
             settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { "\($0) gym days a week" } ?? "Gym days picked for you") : days,
             settings.effectiveMinutesPerSession.map { "\($0) min each" } ?? "length picked for you",
         ].joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Your plan")
             VStack(spacing: 0) {
                 Button { showingPlanSettings = true } label: {
@@ -936,7 +949,8 @@ struct WorkoutTabView: View {
                 .buttonStyle(.pressable)
                 // Only for athletes who built a new plan before that sheet was cut (focus cut).
                 if planVariant > 0 {
-                    Divider().padding(.leading, 54)
+                    // The hairline starts at the row's text: glyph column 28 + 16.
+                    Divider().padding(.leading, 28 + Space.m)
                     Button {
                         PlanVariant.backToOriginal()
                         onPlanInputsChanged()
@@ -946,14 +960,16 @@ struct WorkoutTabView: View {
                     .buttonStyle(.pressable)
                 }
             }
-            .cardStyle(padding: 12)
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.xs)
+            .glassSurface()
             let edited = custom.sessions.keys.sorted()
             if !edited.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text("Workouts you changed").font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
                     ForEach(edited, id: \.self) { key in
                         if let slot = slotFromKey(key), let workout = custom.sessions[key] {
-                            HStack(spacing: 10) {
+                            HStack(spacing: Space.s) {
                                 Text(label(slot)).font(.headline).foregroundStyle(AppTheme.ink)
                                 Text(workout.title).font(.subheadline).foregroundStyle(AppTheme.secondaryText).lineLimit(1)
                                 Spacer()
@@ -963,7 +979,7 @@ struct WorkoutTabView: View {
                         }
                     }
                 }
-                .cardStyle(padding: 14)
+                .cardStyle()
             }
         }
     }
@@ -983,7 +999,7 @@ struct WorkoutTabView: View {
 
     /// Workouts the athlete built, or added with a code.
     private var myWorkoutsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("My workouts")
             ForEach(myWorkouts) { workout in
                 myWorkoutCard(workout)
@@ -1004,15 +1020,17 @@ struct WorkoutTabView: View {
     }
 
     private func myWorkoutCard(_ workout: CustomWorkout) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(workout.title).font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+        VStack(alignment: .leading, spacing: Space.m) {
+            HStack(spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(workout.title)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                        .foregroundStyle(AppTheme.ink)
                     Text("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min\(workout.shareCode.map { " · shared as \($0)" } ?? "")")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 #if os(iOS)
                 Menu {
                     Button { editing = EditorTarget(heading: "Change workout", workout: workout) } label: { Label("Change it", systemImage: "slider.horizontal.3") }
@@ -1022,12 +1040,7 @@ struct WorkoutTabView: View {
                         myWorkouts = MyWorkoutsStore.load()
                     } label: { Label("Delete", systemImage: "trash") }
                 } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(width: 44, height: 44)
-                        .background(AppTheme.glass, in: Circle())
-                        .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    CircleIconFace(systemImage: "ellipsis")
                 }
                 .accessibilityLabel("More for \(workout.title)")
                 #endif
@@ -1043,6 +1056,6 @@ struct WorkoutTabView: View {
                 .buttonStyle(.secondary)
             }
         }
-        .cardStyle(padding: 18)
+        .cardStyle()
     }
 }

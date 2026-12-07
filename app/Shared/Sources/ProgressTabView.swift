@@ -204,17 +204,16 @@ struct ProgressTabView: View {
         let source = source
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 36) {
+                VStack(alignment: .leading, spacing: Layout.section) {
                     // The week lives once, in the Workout tab's strip (owner, 2026-11-27).
                     calendarCard(source)
-                        .padding(.top, 16)
                     practiceSection
                     statsSection
                     workoutsSection
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-                .padding(.bottom, 20)
+                .pageMargins()
+                .padding(.top, Space.xl)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .scrollIndicators(.hidden)
@@ -254,27 +253,12 @@ struct ProgressTabView: View {
     // MARK: Calendar
 
     private func calendarCard(_ source: CalendarSource) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                ForEach(Zoom.allCases) { value in
-                    // Month is free; the whole season and year are Pro.
-                    let locked = value != .month && !ProAccess.isPro
-                    Button {
-                        if locked { paywall = .fullSeasonCalendar } else { withAnimation(.easeInOut(duration: 0.2)) { zoom = value } }
-                    } label: {
-                        // V9: the segment look — charcoal for the open zoom, glass for the others.
-                        Text(value.rawValue)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(zoom == value ? AppTheme.onAccent : AppTheme.ink)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(zoom == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                        .overlay { Capsule().strokeBorder(zoom == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
-                    }
-                    .buttonStyle(.pressable)
-                    .accessibilityLabel(value.rawValue)
-                    .accessibilityAddTraits(zoom == value ? .isSelected : [])
-                }
-            }
+        VStack(alignment: .leading, spacing: Space.m) {
+            // The app's one segmented switch. Month is free; the whole season and year are Pro.
+            SegmentSwitch(options: Zoom.allCases, selection: Binding(get: { zoom }, set: { value in
+                if value != .month && !ProAccess.isPro { paywall = .fullSeasonCalendar } else { zoom = value }
+            })) { $0.rawValue }
+            .frame(maxWidth: .infinity)
             switch zoom {
             case .month: monthView(source)
             case .season: overview(months: seasonMonths, source)
@@ -282,17 +266,17 @@ struct ProgressTabView: View {
             }
             legend
         }
-        .cardStyle(padding: 16)
+        .cardStyle()
     }
 
     /// The sport's own words on the legend ("Race", "Training").
     private var words: SportLanguage { SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug) }
 
     private var legend: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(spacing: Space.s) {
                 ForEach([TrainingCalendar.Item.Kind.workout, .practice, .game, .mobility], id: \.self) { kind in
-                    HStack(spacing: 5) {
+                    HStack(spacing: Space.xxs) {
                         Circle().fill(ProgressColors.color(kind)).frame(width: 8, height: 8)
                         Text(kind == .workout ? "Workout" : kind == .practice ? words.Practice : kind == .game ? words.Event : "Mobility")
                             .font(.caption)
@@ -301,10 +285,10 @@ struct ProgressTabView: View {
                     }
                 }
             }
-            HStack(spacing: 14) {
-                HStack(spacing: 5) { Circle().fill(AppTheme.ink).frame(width: 8, height: 8); Text("Done") }
-                HStack(spacing: 5) { Circle().strokeBorder(AppTheme.ink, lineWidth: 1.5).frame(width: 8, height: 8); Text("Coming up") }
-                HStack(spacing: 5) { Capsule().fill(AppTheme.mutedText).frame(width: 11, height: 2); Text("Day off") }
+            HStack(spacing: Space.s) {
+                HStack(spacing: Space.xxs) { Circle().fill(AppTheme.ink).frame(width: 8, height: 8); Text("Done") }
+                HStack(spacing: Space.xxs) { Circle().strokeBorder(AppTheme.ink, lineWidth: 1.5).frame(width: 8, height: 8); Text("Coming up") }
+                HStack(spacing: Space.xxs) { Capsule().fill(AppTheme.mutedText).frame(width: 11, height: 2); Text("Day off") }
             }
             .font(.caption)
             .foregroundStyle(AppTheme.secondaryText)
@@ -328,17 +312,17 @@ struct ProgressTabView: View {
     }
 
     private func monthView(_ source: CalendarSource) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: Space.xxs), count: 7)
         let blanks = leadingBlanks(month)
         let monthDays = days(in: month)
-        return VStack(spacing: 10) {
+        return VStack(spacing: Space.s) {
             HStack {
                 CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Previous month") {
                     month = calendar.date(byAdding: .month, value: -1, to: month) ?? month
                 }
                 Spacer()
                 Text(month.formatted(.dateTime.month(.wide).year()))
-                    .font(.title3.weight(.semibold))
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 Spacer()
                 CircleIconButton(systemImage: "chevron.right", accessibilityLabel: "Next month") {
@@ -346,7 +330,7 @@ struct ProgressTabView: View {
                 }
             }
             .foregroundStyle(AppTheme.ink)
-            LazyVGrid(columns: columns, spacing: 6) {
+            LazyVGrid(columns: columns, spacing: Space.xs) {
                 ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol).font(.caption.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                 }
@@ -355,7 +339,7 @@ struct ProgressTabView: View {
                     let isToday = calendar.isDateInToday(day)
                     let items = source.items(on: day)
                     Button { selectedDay = DayBox(date: day) } label: {
-                        VStack(spacing: 5) {
+                        VStack(spacing: Space.xxs) {
                             Text("\(calendar.component(.day, from: day))")
                                 .font(.subheadline.weight(isToday ? .semibold : .regular).monospacedDigit())
                                 .foregroundStyle(isToday ? AppTheme.onAccent : AppTheme.ink)
@@ -399,15 +383,15 @@ struct ProgressTabView: View {
 
     /// Zoomed out: every month as a small grid, one mark per day (its most important thing).
     private func overview(months: [Date], _ source: CalendarSource) -> some View {
-        let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
-        return VStack(alignment: .leading, spacing: 10) {
+        let columns = [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)]
+        return VStack(alignment: .leading, spacing: Space.s) {
             if zoom == .year {
                 HStack {
                     CircleIconButton(systemImage: "chevron.left", accessibilityLabel: "Previous year") {
                         month = calendar.date(byAdding: .year, value: -1, to: month) ?? month
                     }
                     Spacer()
-                    Text(String(calendar.component(.year, from: month))).font(.title3.weight(.semibold))
+                    Text(String(calendar.component(.year, from: month))).scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     Spacer()
                     CircleIconButton(systemImage: "chevron.right", accessibilityLabel: "Next year") {
                         month = calendar.date(byAdding: .year, value: 1, to: month) ?? month
@@ -415,19 +399,19 @@ struct ProgressTabView: View {
                 }
                 .foregroundStyle(AppTheme.ink)
             } else {
-                Text("Your season").font(.title3.weight(.semibold)).foregroundStyle(AppTheme.ink)
+                Text("Your season").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             }
-            LazyVGrid(columns: columns, spacing: 16) {
+            LazyVGrid(columns: columns, spacing: Space.m) {
                 ForEach(months, id: \.self) { monthStart in
                     Button {
                         month = monthStart
                         withAnimation { zoom = .month }
                     } label: {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
                             Text(monthStart.formatted(.dateTime.month(.abbreviated)))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(calendar.isDate(monthStart, equalTo: .now, toGranularity: .month) ? AppTheme.brand : AppTheme.ink)
-                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: 3) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 7), spacing: Space.xxs) {
                                 ForEach(0..<leadingBlanks(monthStart), id: \.self) { _ in Color.clear.frame(height: 10) }
                                 ForEach(days(in: monthStart), id: \.self) { day in
                                     if let first = TrainingCalendar.marks(source.items(on: day)).first {
@@ -451,28 +435,15 @@ struct ProgressTabView: View {
         let todayKey = DayKey.of(.now, calendar: calendar)
         let loggedToday = PracticeLogStore.log(on: todayKey, sportSlug: sportSlug) != nil
         let practiceToday = PracticeSchedule.hasPractice(on: .now, calendar: calendar)
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Practice log")
-            // V8: two capsules and one line, not two boxes.
-            HStack(spacing: 8) {
-                ForEach(TrackingLevel.allCases, id: \.self) { level in
-                    let locked = level == .exact && !ProAccess.isPro
-                    Button {
-                        if locked {
-                            paywall = .detailedTracking
-                        } else {
-                            tracking = level
-                            TrackingLevel.current = level
-                        }
-                    } label: {
-                        Chip(level.title, isSelected: tracking == level)
-                    }
-                    .buttonStyle(.pressable)
-                }
+            // The app's one segmented switch and one line, not two boxes.
+            VStack(alignment: .leading, spacing: Space.xs) {
+                SegmentSwitch(options: TrackingLevel.allCases, selection: trackingSelection) { $0.title }
+                Text(tracking == .easy ? "Time, effort, mood and result." : "Plus each part of your sport.")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
             }
-            Text(tracking == .easy ? "Time, effort, mood and result." : "Plus each part of your sport.")
-                .font(.footnote)
-                .foregroundStyle(AppTheme.secondaryText)
             if loggedToday {
                 Label("Today's practice is logged", systemImage: "checkmark.circle.fill")
                     .font(.headline)
@@ -483,6 +454,18 @@ struct ProgressTabView: View {
             }
             .buttonStyle(.primary)
         }
+    }
+
+    /// Quick Log is free; Detailed Log is Pro (a locked pick opens the paywall and keeps the switch where it was).
+    private var trackingSelection: Binding<TrackingLevel> {
+        Binding(get: { tracking }, set: { level in
+            if level == .exact && !ProAccess.isPro {
+                paywall = .detailedTracking
+            } else {
+                tracking = level
+                TrackingLevel.current = level
+            }
+        })
     }
 
     private var statsSince: String? {
@@ -500,27 +483,19 @@ struct ProgressTabView: View {
         let ratings = PracticeStats.ratings(logs, since: statsSince)
         let top = counts.first?.count ?? 1
         let insight = PracticeStats.insight(counts, allTypes: SportPractice.types(for: sportSlug))
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("What you practised")
-            WrapLayout(spacing: 8) {
-                ForEach(StatsPeriod.allCases) { period in
-                    // The last 30 days are free; longer is Pro.
-                    let locked = period != .month && !ProAccess.isPro
-                    Button {
-                        if locked { paywall = .fullHistory } else { statsPeriod = period }
-                    } label: {
-                        Chip(period.rawValue, isSelected: statsPeriod == period)
-                    }
-                    .buttonStyle(.pressable)
-                }
-            }
+            // The last 30 days are free; longer is Pro.
+            SegmentSwitch(options: StatsPeriod.allCases, selection: Binding(get: { statsPeriod }, set: { period in
+                if period != .month && !ProAccess.isPro { paywall = .fullHistory } else { statsPeriod = period }
+            })) { $0.rawValue }
             if counts.isEmpty {
                 EmptyNote(systemImage: "list.bullet.clipboard", title: "Nothing logged yet.",
                           detail: "Log a practice and pick what you worked on.")
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ForEach(counts, id: \.type) { entry in
-                        HStack(spacing: 10) {
+                        HStack(spacing: Space.s) {
                             Text(entry.type)
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(AppTheme.ink)
@@ -541,7 +516,7 @@ struct ProgressTabView: View {
                             Label(insight, systemImage: "lightbulb")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.ink)
-                                .padding(.top, 4)
+                                .padding(.top, Space.xxs)
                         } else {
                             Button { paywall = .detailedTracking } label: {
                                 Label("See what you practise least", systemImage: "lightbulb")
@@ -549,16 +524,16 @@ struct ProgressTabView: View {
                                     .foregroundStyle(AppTheme.ink)
                             }
                             .buttonStyle(.pressable)
-                            .padding(.top, 4)
+                            .padding(.top, Space.xxs)
                         }
                     }
                 }
-                .cardStyle(padding: 16)
+                .cardStyle()
             }
             if !ratings.isEmpty, ProAccess.isPro {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Text(SportPractice.components(for: sportSlug).title)
-                        .font(.headline)
+                        .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                     ForEach(ratings, id: \.item) { entry in
                         HStack {
@@ -570,7 +545,7 @@ struct ProgressTabView: View {
                         }
                     }
                 }
-                .cardStyle(padding: 16)
+                .cardStyle()
             }
         }
     }
@@ -579,38 +554,52 @@ struct ProgressTabView: View {
 
     private var workoutsSection: some View {
         let kinds = SessionKinds.all
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Training history", subtitle: "\(countedNoun(sessions.count, "workout")) so far.")
-            ForEach(sessions.prefix(3)) { session in
-                let kind = kinds[session.clientId] ?? .gym
-                HStack(spacing: 12) {
-                    Circle().fill(color(kind)).frame(width: 14, height: 14).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(label(kind)).font(.headline).foregroundStyle(AppTheme.ink)
-                        Text(session.startedAt.formatted(.dateTime.weekday(.abbreviated).month().day()) + " · " + HealthWorkoutInbox.historyLine(session, effort: false))
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.secondaryText)
-                    }
-                    Spacer()
-                }
-                .padding(.vertical, 4)
-            }
-            // Every look back lives here (docs/CLARITY-PLAN.md): one list.
+            // One list card: the last three workouts, then every look back (docs/CLARITY-PLAN.md). Every row shares
+            // ListRow's glyph column (28) and text edge; dividers start at the text.
             VStack(spacing: 0) {
+                ForEach(sessions.prefix(3)) { session in
+                    let kind = kinds[session.clientId] ?? .gym
+                    HStack(spacing: Self.rowGap) {
+                        Circle().fill(color(kind)).frame(width: 10, height: 10).frame(width: 28).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(label(kind)).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
+                            Text(session.startedAt.formatted(.dateTime.weekday(.abbreviated).month().day()) + " · " + HealthWorkoutInbox.historyLine(session, effort: false))
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 56)
+                    .accessibilityElement(children: .combine)
+                    historyDivider
+                }
                 Button { sheet = .history } label: {
                     ListRow(systemImage: "clock.arrow.circlepath", color: AppTheme.secondaryText, title: "All workouts", detail: "\(sessions.count)")
                 }
                 .buttonStyle(.pressable)
+                historyDivider
                 Button { sheet = .checkIns } label: {
                     ListRow(systemImage: "sun.max", color: AppTheme.secondaryText, title: "Past check-ins", detail: "\(athlete.checkIns.count)")
                 }
                 .buttonStyle(.pressable)
+                historyDivider
                 Button { sheet = .seasonReview } label: {
                     ListRow(systemImage: "flag.checkered", color: AppTheme.secondaryText, title: "Season review", detail: "Your season, PDF, recruiting")
                 }
                 .buttonStyle(.pressable)
             }
+            .scheduleRowCard()
         }
+    }
+
+    /// ListRow's gap between its glyph column and its text (14, set by the shared row).
+    private static let rowGap: CGFloat = Space.m
+
+    /// A hairline that starts at the rows' text edge (glyph column 28 + the row's gap), never under the glyph.
+    private var historyDivider: some View {
+        Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Self.rowGap)
     }
 
     private func color(_ kind: WorkoutKind) -> Color {
@@ -652,7 +641,7 @@ struct DayDetailSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle(date.formatted(.dateTime.weekday(.wide).month(.wide).day()),
                                 subtitle: calendar.isDateInToday(date) ? "Today" : isFuture ? "Coming up" : nil)
                     if items.isEmpty {
@@ -677,7 +666,8 @@ struct DayDetailSheet: View {
                         .buttonStyle(.secondary)
                     }
                 }
-                .padding(20)
+                .pageMargins()
+                .padding(.vertical, Space.l)
             }
             .appScreen()
             .toolbar { CloseToolbarItem { dismiss() } }
@@ -687,31 +677,36 @@ struct DayDetailSheet: View {
 
     @ViewBuilder
     private func group(_ title: String, _ items: [TrainingCalendar.Item]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if !title.isEmpty {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.secondaryText)
+                Text(title).font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
             }
             ForEach(items) { row($0, mark: true) }
         }
     }
 
     private func row(_ item: TrainingCalendar.Item, mark: Bool) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            if mark {
-                CalendarMark(item: item, size: 14).padding(.top, 4)
-            } else {
-                Image(systemName: "sun.max").font(.footnote).foregroundStyle(AppTheme.secondaryText).frame(width: 14).padding(.top, 3)
-                    .accessibilityHidden(true)
+        HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+            // The mark sits optically centred on the title's first line.
+            Group {
+                if mark {
+                    CalendarMark(item: item, size: 12)
+                } else {
+                    Image(systemName: "sun.max").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                        .accessibilityHidden(true)
+                }
             }
+            .frame(width: 16)
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.headline).foregroundStyle(AppTheme.ink)
+                Text(item.title).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
                 if let detail = item.detail {
                     Text(detail).font(.subheadline).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 0)
         }
-        .cardStyle(padding: 14)
+        .cardStyle(padding: Layout.tile)
         .accessibilityElement(children: .combine)
     }
 
@@ -779,7 +774,7 @@ struct PracticeLogSheet: View {
             onConfirm: save
         ) {
             if athlete.sports.count > 1 {
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach(athlete.sports, id: \.id) { sport in
                         Button { sportSlug = sport.sportSlug; types = [] } label: {
                             Chip(allSportsBySlug[sport.sportSlug]?.name ?? sport.sportSlug, isSelected: sportSlug == sport.sportSlug)
@@ -788,26 +783,19 @@ struct PracticeLogSheet: View {
                     }
                 }
             }
-            HStack(spacing: 8) {
-                ForEach(TrackingLevel.allCases, id: \.self) { value in
-                    let locked = value == .exact && !ProAccess.isPro
-                    Button {
-                        if locked {
-                            showingPaywall = true
-                        } else {
-                            level = value
-                            TrackingLevel.current = value
-                        }
-                    } label: {
-                        Chip(value.title, isSelected: level == value)
-                    }
-                    .buttonStyle(.pressable)
+            // The same switch as the calendar's practice log; Detailed Log is Pro.
+            SegmentSwitch(options: TrackingLevel.allCases, selection: Binding(get: { level }, set: { value in
+                if value == .exact && !ProAccess.isPro {
+                    showingPaywall = true
+                } else {
+                    level = value
+                    TrackingLevel.current = value
                 }
-            }
+            })) { $0.title }
 
             section("How long? \(minutes) min") {
                 // V9: the app's round − / + (glass minus, charcoal plus), 15 min a step.
-                HStack(spacing: 12) {
+                HStack(spacing: Space.s) {
                     StepCircle(kind: .minus, label: "Decrease minutes") { minutes = max(15, minutes - 15) }
                         .disabled(minutes <= 15)
                     StepCircle(kind: .plus, label: "Increase minutes") { minutes = min(300, minutes + 15) }
@@ -816,7 +804,7 @@ struct PracticeLogSheet: View {
             }
             scale("Effort", low: "Easy", high: "Max", value: $hard)
             section("Mood afterwards") {
-                HStack(spacing: 8) {
+                HStack(spacing: Space.xs) {
                     ForEach(1...5, id: \.self) { value in
                         let faces = ["😣", "😕", "😐", "🙂", "😄"]
                         // Selected: a solid ring, the others faded — a
@@ -827,7 +815,7 @@ struct PracticeLogSheet: View {
                             Text(faces[value - 1])
                                 .scaledFont(size: 30, relativeTo: .largeTitle)
                                 .opacity(selected ? 1 : 0.45)
-                                .frame(maxWidth: .infinity, minHeight: 54)
+                                .frame(maxWidth: .infinity, minHeight: 56)
                                 .selectableSurface(selected, shape: RoundedRectangle(cornerRadius: AppTheme.controlCornerRadius, style: .continuous))
                                 .contentShape(Rectangle())
                         }
@@ -839,7 +827,7 @@ struct PracticeLogSheet: View {
             }
             scale("Result: how did it go?", low: "Badly", high: "Great", value: $went)
             section("What kind of practice?") {
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach(PracticeIntent.keys, id: \.self) { key in
                         Button { intent = intent == key ? nil : key } label: { Chip(PracticeIntent.title(key), isSelected: intent == key) }
                             .buttonStyle(.pressable)
@@ -847,7 +835,7 @@ struct PracticeLogSheet: View {
                 }
             }
             section("Enjoyed it? (optional)") {
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach([1, 2, 3], id: \.self) { value in
                         Button { enjoyment = enjoyment == value ? nil : value } label: {
                             Chip(value == 1 ? "Not much" : (value == 2 ? "It was OK" : "A lot"), isSelected: enjoyment == value)
@@ -857,7 +845,7 @@ struct PracticeLogSheet: View {
                 }
             }
             section("Worked on (optional)") {
-                WrapLayout(spacing: 8) {
+                WrapLayout(spacing: Space.xs) {
                     ForEach(SportPractice.types(for: sportSlug), id: \.self) { type in
                         Button {
                             if types.contains(type) { types.remove(type) } else { types.insert(type) }
@@ -869,7 +857,7 @@ struct PracticeLogSheet: View {
 
             if level == .exact {
                 section("What feels worked?") {
-                    WrapLayout(spacing: 8) {
+                    WrapLayout(spacing: Space.xs) {
                         ForEach(MuscleRegion.allCases, id: \.self) { region in
                             Button {
                                 if tiredMuscles.contains(region.rawValue) { tiredMuscles.remove(region.rawValue) } else { tiredMuscles.insert(region.rawValue) }
@@ -880,11 +868,11 @@ struct PracticeLogSheet: View {
                 }
                 let components = SportPractice.components(for: sportSlug)
                 section(components.title) {
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: Space.m) {
                         ForEach(components.items, id: \.self) { component in
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Space.xs) {
                                 Text(component).font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.ink)
-                                HStack(spacing: 6) {
+                                HStack(spacing: Space.xs) {
                                     ForEach(1...4, id: \.self) { value in
                                         Button {
                                             ratings[component] = ratings[component] == value ? nil : value
@@ -924,7 +912,7 @@ struct PracticeLogSheet: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
             Text(title).font(.headline).foregroundStyle(AppTheme.ink)
             content()
         }
@@ -932,18 +920,18 @@ struct PracticeLogSheet: View {
 
     private func scale(_ title: String, low: String, high: String, value: Binding<Int>) -> some View {
         section(title) {
-            VStack(spacing: 6) {
-                HStack(spacing: 8) {
+            VStack(spacing: Space.xs) {
+                HStack(spacing: Space.xs) {
                     ForEach(1...5, id: \.self) { option in
                         Button { value.wrappedValue = option } label: {
                             // V9: a compact value grid — charcoal for the pick, glass for the rest.
                             Text("\(option)")
                                 .font(.headline.monospacedDigit())
                                 .foregroundStyle(value.wrappedValue == option ? AppTheme.onAccent : AppTheme.ink)
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .background(value.wrappedValue == option ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(value.wrappedValue == option ? AppTheme.accent : AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                                 .overlay {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                                         .strokeBorder(value.wrappedValue == option ? Color.clear : AppTheme.glassEdge, lineWidth: 1)
                                 }
                         }
@@ -953,7 +941,7 @@ struct PracticeLogSheet: View {
                     }
                 }
                 HStack { Text(low); Spacer(); Text(high) }
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
             }
         }

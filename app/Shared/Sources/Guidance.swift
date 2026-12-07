@@ -132,14 +132,11 @@ struct AppTourView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
+            SheetTopBar(leading: .none, onLeading: {}) {
                 Button("Skip") { onFinish() }
                     .buttonStyle(.quiet)
                     .opacity(page < Self.pages.count - 1 ? 1 : 0)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
 
             TabView(selection: $page) {
                 ForEach(Array(Self.pages.enumerated()), id: \.offset) { index, page in
@@ -150,7 +147,7 @@ struct AppTourView: View {
             .tabViewStyle(.page(indexDisplayMode: .never))
             #endif
 
-            HStack(spacing: 8) {
+            HStack(spacing: Space.xs) {
                 ForEach(0..<Self.pages.count, id: \.self) { index in
                     Capsule()
                         .fill(index == page ? AppTheme.accent : AppTheme.hairline)
@@ -158,7 +155,8 @@ struct AppTourView: View {
                 }
             }
             .animation(.snappy, value: page)
-            .padding(.bottom, 20)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.l)
             .accessibilityHidden(true)
 
             Button(page < Self.pages.count - 1 ? "Next" : "Let's go") {
@@ -169,22 +167,22 @@ struct AppTourView: View {
                 }
             }
             .buttonStyle(.primary)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
+            .padding(.horizontal, Layout.page)
+            .padding(.bottom, Layout.actionBottom)
         }
         .appScreen()
     }
 
     private func pageView(_ page: Page) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: Space.xl) {
                 // V8: one coloured card per place — its tone says what it is
                 // about (Home body blue, Academy mind magenta, Workout ember).
                 AuraCard(tone(for: page), focus: UnitPoint(x: 0.8, y: 0.2), radius: 220) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         HStack {
                             Text(page.place)
-                                .font(.subheadline.weight(.medium))
+                                .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                             Spacer()
                             Image(systemName: page.icon)
@@ -201,11 +199,11 @@ struct AppTourView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.top, 12)
+                .padding(.top, Layout.titleTop)
 
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     ForEach(Array(page.steps.enumerated()), id: \.offset) { index, step in
-                        HStack(spacing: 14) {
+                        HStack(spacing: Space.s) {
                             // A quiet numbered disc: charcoal stays for "Next".
                             Text("\(index + 1)")
                                 .font(.subheadline.weight(.medium).monospacedDigit())
@@ -222,9 +220,11 @@ struct AppTourView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 4)
+                // The steps start where the card's text starts.
+                .padding(.horizontal, Layout.card)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Layout.page)
+            .padding(.bottom, Space.xl)
         }
         .scrollIndicators(.hidden)
     }
@@ -267,7 +267,7 @@ struct TipCard: View {
 
     var body: some View {
         if !dismissed {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: Space.s) {
                 // V9: a thin glyph in a glass circle, no charcoal tile.
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .regular))
@@ -276,7 +276,7 @@ struct TipCard: View {
                     .background(AppTheme.glass, in: Circle())
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(title)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
@@ -303,7 +303,7 @@ struct TipCard: View {
                 .accessibilityLabel("Got it")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardStyle(padding: 14)
+            .cardStyle(padding: Layout.tile)
             .transition(.moving(.opacity.combined(with: .move(edge: .top))))
         }
     }
@@ -347,10 +347,10 @@ struct HelpCenterView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: Space.xl) {
                     ScreenTitle("Help", subtitle: "How the app works, in plain words.")
 
-                    VStack(spacing: 10) {
+                    VStack(spacing: Space.s) {
                         Button { showingTour = true } label: {
                             Label("Replay the app tour", systemImage: "play.circle")
                         }
@@ -364,46 +364,51 @@ struct HelpCenterView: View {
                         .buttonStyle(.secondary)
                     }
 
-                    SectionTitle("Questions")
-                    VStack(spacing: 0) {
-                        ForEach(Array(faqs.enumerated()), id: \.offset) { index, faq in
-                            Button {
-                                withAnimation(.snappy) { expanded = expanded == faq.q ? nil : faq.q }
-                            } label: {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    HStack {
-                                        Text(faq.q)
-                                            .font(.subheadline.weight(.medium))
-                                            .foregroundStyle(AppTheme.ink)
-                                            .multilineTextAlignment(.leading)
-                                        Spacer()
-                                        Image(systemName: expanded == faq.q ? "chevron.up" : "chevron.down")
-                                            .font(.footnote.weight(.medium))
-                                            .foregroundStyle(AppTheme.secondaryText)
-                                            .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Space.s) {
+                        SectionHeader("Questions")
+                        VStack(spacing: 0) {
+                            ForEach(Array(faqs.enumerated()), id: \.offset) { index, faq in
+                                Button {
+                                    withAnimation(.snappy) { expanded = expanded == faq.q ? nil : faq.q }
+                                } label: {
+                                    VStack(alignment: .leading, spacing: Space.xs) {
+                                        HStack {
+                                            Text(faq.q)
+                                                .font(.subheadline.weight(.medium))
+                                                .foregroundStyle(AppTheme.ink)
+                                                .multilineTextAlignment(.leading)
+                                            Spacer()
+                                            Image(systemName: expanded == faq.q ? "chevron.up" : "chevron.down")
+                                                .font(.footnote.weight(.medium))
+                                                .foregroundStyle(AppTheme.secondaryText)
+                                                .accessibilityHidden(true)
+                                        }
+                                        if expanded == faq.q {
+                                            Text(faq.a)
+                                                .font(.footnote)
+                                                .foregroundStyle(AppTheme.secondaryText)
+                                                .multilineTextAlignment(.leading)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
                                     }
-                                    if expanded == faq.q {
-                                        Text(faq.a)
-                                            .font(.footnote)
-                                            .foregroundStyle(AppTheme.secondaryText)
-                                            .multilineTextAlignment(.leading)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
+                                    .padding(.vertical, Space.m)
+                                    .frame(minHeight: 56)
+                                    .contentShape(Rectangle())
                                 }
-                                .padding(.vertical, 12)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(expanded == faq.q ? .isSelected : [])
-                            if index < faqs.count - 1 {
-                                Rectangle().fill(AppTheme.hairline).frame(height: 1)
+                                .buttonStyle(.plain)
+                                .accessibilityAddTraits(expanded == faq.q ? .isSelected : [])
+                                if index < faqs.count - 1 {
+                                    Rectangle().fill(AppTheme.hairline).frame(height: 1)
+                                }
                             }
                         }
+                        // The rows carry their own vertical room; the card adds the tile inset at the sides.
+                        .padding(.horizontal, Layout.tile)
+                        .glassSurface()
                     }
-                    .cardStyle(padding: 16)
+                    .padding(.top, Layout.section - Space.xl)
                 }
-                .padding(20)
+                .padding(Layout.page)
             }
             .scrollIndicators(.hidden)
             .appScreen()
@@ -468,7 +473,7 @@ struct ProFeatureSheet: View {
     @State private var showingPaywall = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Space.s) {
             // V9: a thin glyph in a glass circle; "Upgrade" is the one charcoal action.
             Image(systemName: "lightbulb")
                 .font(.system(size: 20, weight: .light))
@@ -487,13 +492,15 @@ struct ProFeatureSheet: View {
             Text("Available with AthleteOS Pro.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
-            Spacer(minLength: 0)
+            Spacer(minLength: Space.s)
             Button("Upgrade") { showingPaywall = true }
                 .buttonStyle(.primary)
             Button("Not now") { dismiss() }
                 .buttonStyle(.secondary)
         }
-        .padding(24)
+        .padding(.horizontal, Layout.page)
+        .padding(.top, Layout.titleTop)
+        .padding(.bottom, Layout.actionBottom)
         .presentationDetents([.medium])
         .appScreen()
         .proPaywall(isPresented: $showingPaywall, athlete: athlete, feature: feature)
@@ -522,8 +529,8 @@ struct ProLockCard: View {
     @State private var showingPaywall = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(spacing: Space.s) {
                 Image(systemName: "lightbulb")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
@@ -532,7 +539,7 @@ struct ProLockCard: View {
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
                     .accessibilityHidden(true)
                 Text(title)
-                    .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 Spacer(minLength: 0)
             }
@@ -547,7 +554,7 @@ struct ProLockCard: View {
                 .buttonStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle(padding: 16)
+        .cardStyle()
         .proPaywall(isPresented: $showingPaywall, athlete: context?.athlete, feature: feature)
     }
 }

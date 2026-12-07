@@ -241,10 +241,7 @@ struct ReflectionSheet: View {
     private var page: some View {
         switch step {
         case .hardness:
-            VStack(spacing: 0) {
-                scale("How hard did today feel?", EveningOptions.hardness, selection: $hardness)
-                skipFooter(.hardness)
-            }
+            scale("How hard did today feel?", EveningOptions.hardness, selection: $hardness) { skipFooter(.hardness) }
         case .pain:
             QuestionPage(progress: progress, question: "Where does it hurt?", hint: "Tap every place, then how much.",
                          buttonTitle: "Next", buttonEnabled: !painAreas.isEmpty && painLevel != nil,
@@ -253,10 +250,7 @@ struct ReflectionSheet: View {
                            isSelected: { (area: PainArea) -> Bool in painAreas.contains(area) }) { (area: PainArea) in
                     if painAreas.contains(area) { painAreas.remove(area) } else { painAreas.insert(area) }
                 }
-                Text("How much?")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(AppTheme.ink)
-                    .padding(.top, 6)
+                QuestionSubtitle("How much?")
                 ChoiceGrid(PainLevel.allCases, title: { (level: PainLevel) -> String in level.title },
                            isSelected: { (level: PainLevel) -> Bool in level == painLevel }) { (level: PainLevel) in painLevel = level }
                 if painAreas.contains(.head) {
@@ -276,35 +270,28 @@ struct ReflectionSheet: View {
                 }
             }
         case .body:
-            VStack(spacing: 0) {
-                scale("How did your body feel?", EveningOptions.body, selection: $bodyFeel)
-                skipFooter(.body)
-            }
+            scale("How did your body feel?", EveningOptions.body, selection: $bodyFeel) { skipFooter(.body) }
         case .practice:
-            VStack(spacing: 0) {
-                // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
-                scale("How did \(practiceKind?.noun ?? words.practice) go?", EveningOptions.practice + [EveningOptions.skippedPractice], selection: $practice)
+            // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
+            // "Didn't go" is no step on the scale: its bars stay empty.
+            scale("How did \(practiceKind?.noun ?? words.practice) go?", EveningOptions.practice + [EveningOptions.skippedPractice],
+                  unscaled: EveningOptions.skippedPractice, selection: $practice) {
                 kindSwitch
                 skipFooter(.practice)
             }
         case .practiceEffort:
             practiceEffortPage
         case .gameRating:
-            VStack(spacing: 0) {
-                // The sport's words (`SportLanguage`): "How did the race go?" — never "How did you play?" to a skier.
-                scale(words.howDidItGo, GameEvening.ratings, selection: $gameRating)
-                skipFooter(.gameRating)
-            }
+            // The sport's words (`SportLanguage`): "How did the race go?" — never "How did you play?" to a skier.
+            scale(words.howDidItGo, GameEvening.ratings, selection: $gameRating) { skipFooter(.gameRating) }
         case .gamePlayed:
-            VStack(spacing: 0) {
-                QuestionPage(progress: progress, question: words.didYou, hint: "How much of the \(gameToRate?.event ?? "game") you were on.",
-                             buttonTitle: gamePlayed == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
-                             onButton: { next(from: .gamePlayed) }, tone: .mind) {
-                    ChoiceGrid(GameEvening.Played.allCases, title: { (played: GameEvening.Played) -> String in played.title },
-                               isSelected: { (played: GameEvening.Played) -> Bool in played == gamePlayed }) { (played: GameEvening.Played) in
-                        gamePlayed = played
-                        advance(from: .gamePlayed)
-                    }
+            QuestionPage(progress: progress, question: words.didYou, hint: "How much of the \(gameToRate?.event ?? "game") you were on.",
+                         buttonTitle: gamePlayed == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
+                         onButton: { next(from: .gamePlayed) }, tone: .mind) {
+                AnswerList(GameEvening.Played.allCases, title: { (played: GameEvening.Played) -> String in played.title },
+                           isSelected: { (played: GameEvening.Played) -> Bool in played == gamePlayed }) { (played: GameEvening.Played) in
+                    gamePlayed = played
+                    advance(from: .gamePlayed)
                 }
                 skipFooter(.gamePlayed)
             }
@@ -323,7 +310,7 @@ struct ReflectionSheet: View {
             QuestionPage(progress: progress, question: "Next week looks…", hint: "Exams or a busy school week: two shorter gym sessions at most, and the twin won't compare that week's sleep with your usual.",
                          buttonTitle: busyNextWeek == nil ? nil : "Save", onClose: { dismiss() }, onBack: { back() },
                          onButton: { next(from: .nextWeek) }, tone: .mind) {
-                ChoiceGrid([false, true], title: { (busy: Bool) -> String in busy ? "Exams or busy with school" : "Normal" },
+                AnswerList([false, true], title: { (busy: Bool) -> String in busy ? "Exams or busy with school" : "Normal" },
                            isSelected: { (busy: Bool) -> Bool in busy == busyNextWeek }) { (busy: Bool) in
                     busyNextWeek = busy
                     advance(from: .nextWeek)
@@ -343,7 +330,7 @@ struct ReflectionSheet: View {
             // Calm, not a trophy: rest days finish the same way.
             // V8: one sentence says it; what today showed sits on the mind card.
             QuestionPage(progress: 1, question: "", buttonTitle: nil, onClose: { dismiss() }, tone: .mind) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Space.l) {
                     Headline([.icon("checkmark"), .strong(restDay ? " Rest day done." : " Day done."),
                               .soft(" Your answers shape tomorrow's plan.")])
                     if bodyFeel == 4, painAreas.contains(.head) {
@@ -353,9 +340,9 @@ struct ReflectionSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let insight {
                         AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.3), radius: 200) {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: Space.xs) {
                                 Text("What today shows")
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.footnote.weight(.medium))
                                     .foregroundStyle(AppTheme.secondaryText)
                                 Text(insight)
                                     .font(.title3)
@@ -374,7 +361,6 @@ struct ReflectionSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
             }
         }
     }
@@ -390,14 +376,14 @@ struct ReflectionSheet: View {
     @ViewBuilder
     private var kindSwitch: some View {
         if words.hasKinds {
-            HStack(spacing: 8) {
+            HStack(spacing: Space.xs) {
                 ForEach(words.kinds, id: \.name) { kind in
                     let on = practiceKind == kind
                     Button { practiceKindName = kind.name } label: {
                         Text(kind.name)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(on ? AppTheme.onAccent : AppTheme.ink)
-                            .padding(.horizontal, 16)
+                            .padding(.horizontal, Space.m)
                             .frame(minHeight: 44)
                             // V9: charcoal for the pick, glass for the rest.
                             .background(on ? AppTheme.accent : AppTheme.glass, in: Capsule())
@@ -407,21 +393,19 @@ struct ReflectionSheet: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     /// Reflection is never forced (Backend Knowledge System §20): the first
-    /// question, whichever it is, can skip the evening.
+    /// question, whichever it is, can skip the evening. A quiet text action
+    /// under the answers, centred, on the page's own background.
     @ViewBuilder
     private func skipFooter(_ current: Step) -> some View {
         if current == steps.first {
             Button("Skip today") { saveNothing() }
                 .buttonStyle(.quiet)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .padding(.bottom, 8)
-                .background(AppTheme.background)
+                .frame(maxWidth: .infinity)
         }
     }
 
@@ -433,8 +417,8 @@ struct ReflectionSheet: View {
                      onButton: { next(from: .practiceEffort) }, tone: .training) {
             EffortScale(rating: $practiceRPE, estimate: practiceEstimate,
                         estimateNote: practiceEstimate.map { "Your watch suggests about \($0) (the dot). How it felt decides." })
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Space.s) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(minutesKnown ? "About \(practiceMinutes) min" : "How long was it?")
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
@@ -446,8 +430,8 @@ struct ReflectionSheet: View {
                 minutesButton("minus", by: -15)
                 minutesButton("plus", by: 15)
             }
-            .padding(14)
-            .glassSurface(cornerRadius: AppTheme.controlCornerRadius)
+            .padding(Layout.tile)
+            .glassSurface(cornerRadius: Radius.control)
         }
     }
 
@@ -472,8 +456,8 @@ struct ReflectionSheet: View {
         return QuestionPage(progress: 1, question: "One quick question", hint: prompt,
                             buttonTitle: reviewAnswer == nil ? nil : "Next", onClose: { dismiss() }, onButton: { finishReview(review, right: reviewAnswer == answer) },
                             tone: .mind) {
-            VStack(alignment: .leading, spacing: 12) {
-                ChoiceGrid(Array(options.indices), title: { (index: Int) -> String in options[index] },
+            VStack(alignment: .leading, spacing: Space.m) {
+                AnswerList(Array(options.indices), title: { (index: Int) -> String in options[index] },
                            isSelected: { (index: Int) -> Bool in reviewAnswer == index }) { (index: Int) in
                     if reviewAnswer == nil { reviewAnswer = index }
                 }
@@ -487,6 +471,7 @@ struct ReflectionSheet: View {
                     // Optional: the day is already saved.
                     Button("Not now") { closeReview() }
                         .buttonStyle(.quiet)
+                        .frame(maxWidth: .infinity)
                 }
             }
         }
@@ -508,7 +493,13 @@ struct ReflectionSheet: View {
         }
     }
 
-    private func scale(_ question: String, _ options: [String], selection: Binding<Int?>) -> some View {
+    private func scale(_ question: String, _ options: [String], unscaled: String? = nil, selection: Binding<Int?>) -> some View {
+        scale(question, options, unscaled: unscaled, selection: selection) { EmptyView() }
+    }
+
+    /// A scale page with what belongs under the answers (the kind switch, "Skip today") inside the page.
+    private func scale<Extra: View>(_ question: String, _ options: [String], unscaled: String? = nil, selection: Binding<Int?>,
+                                    @ViewBuilder extra: () -> Extra) -> some View {
         let current = step
         let backAction: (() -> Void)? = current == steps.first ? nil : { back() }
         let buttonTitle: String? = selection.wrappedValue == nil ? nil : "Next"
@@ -516,10 +507,12 @@ struct ReflectionSheet: View {
         let rows = options.enumerated().map { CheckInOption($0.element, Double($0.offset + 1)) }
         return QuestionPage(progress: progress, question: question, buttonTitle: buttonTitle,
                             onClose: { dismiss() }, onBack: backAction, onButton: { next(from: current) }, tone: .mind) {
-            ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } }, tone: .mind) { option in
+            ScaleList(options: rows, selected: selection.wrappedValue.flatMap { value in rows.first { $0.scale == value } },
+                      unscaled: unscaled.flatMap { title in rows.first { $0.title == title } }) { option in
                 selection.wrappedValue = option.scale
                 advance(from: current)
             }
+            extra()
         }
     }
 
@@ -538,21 +531,25 @@ struct ReflectionSheet: View {
         return QuestionPage(progress: progress, question: "How did it go?", hint: "Optional — tap any that fit.",
                             buttonTitle: last ? (empty ? "Skip and save" : "Save") : (empty ? "Skip" : "Next"),
                             onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: .wentWell) }, tone: .mind) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Went well").font(.headline).foregroundStyle(AppTheme.ink)
-                ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
-                           isSelected: { (area: String) -> Bool in wentWell.contains(area) }) { (area: String) in
-                    if wentWell.contains(area) { wentWell.remove(area) } else { wentWell.insert(area) }
+            VStack(alignment: .leading, spacing: Space.xl) {
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionSubtitle("Went well")
+                    ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
+                               isSelected: { (area: String) -> Bool in wentWell.contains(area) }) { (area: String) in
+                        if wentWell.contains(area) { wentWell.remove(area) } else { wentWell.insert(area) }
+                    }
                 }
-                Text("To improve").font(.headline).foregroundStyle(AppTheme.ink).padding(.top, 6)
-                ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
-                           isSelected: { (area: String) -> Bool in needsWork.contains(area) }) { (area: String) in
-                    if needsWork.contains(area) { needsWork.remove(area) } else { needsWork.insert(area) }
+                VStack(alignment: .leading, spacing: Space.s) {
+                    QuestionSubtitle("To improve")
+                    ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
+                               isSelected: { (area: String) -> Bool in needsWork.contains(area) }) { (area: String) in
+                        if needsWork.contains(area) { needsWork.remove(area) } else { needsWork.insert(area) }
+                    }
+                    TextField("One small thing to try next time (optional)", text: $improveNote, axis: .vertical)
+                        .lineLimit(1...3)
+                        .font(.body)
+                        .fieldSurface()
                 }
-                TextField("One small thing to try next time (optional)", text: $improveNote, axis: .vertical)
-                    .lineLimit(1...3)
-                    .font(.body)
-                    .fieldSurface()
             }
         }
     }
@@ -564,7 +561,7 @@ struct ReflectionSheet: View {
         return QuestionPage(progress: progress, question: question, hint: "Tap any that fit.",
                             buttonTitle: last ? "Save" : (empty ? "Skip" : "Next"),
                             onClose: { dismiss() }, onBack: { back() }, onButton: { next(from: current) }, tone: .mind) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: Space.s) {
                 ChoiceGrid(EveningOptions.areas, title: { (area: String) -> String in area },
                            isSelected: { (area: String) -> Bool in selection.wrappedValue.contains(area) }) { (area: String) in
                     if selection.wrappedValue.contains(area) { selection.wrappedValue.remove(area) } else { selection.wrappedValue.insert(area) }
@@ -742,18 +739,28 @@ struct BreathingView: View {
     private var total: Double { Double(minutes * 60) }
 
     var body: some View {
-        VStack(spacing: 24) {
-            HStack {
-                CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
-                Spacer()
-            }
+        VStack(spacing: 0) {
+            SheetTopBar(leading: .close, onLeading: { dismiss() })
+            content
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Layout.actionBottom)
+        }
+        .appScreen()
+        // A new breathing phase: a soft tap (see `Haptics`).
+        .sensoryFeedback(Haptics.breath, trigger: lastPhase)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        VStack(spacing: Space.xl) {
             if let startedAt, !finished {
                 TimelineView(.animation) { context in
                     let elapsed = min(total, context.date.timeIntervalSince(startedAt))
                     let phase = pattern.phase(at: elapsed)
                     let hold = phase.label == "Hold"
                     let scale = hold ? (phase.expand ? 1 : 0.5) : (phase.expand ? 0.5 + 0.5 * phase.progress : 1 - 0.5 * phase.progress)
-                    VStack(spacing: 28) {
+                    VStack(spacing: Space.xl) {
                         Spacer()
                         ZStack {
                             Circle()
@@ -767,7 +774,7 @@ struct BreathingView: View {
                                 .font(.title.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.center)
-                                .padding(40)
+                                .padding(Space.xxxl)
                         }
                         .onChange(of: phase.index) { _, index in phaseChanged(index) }
                         Text(remainingText(total - elapsed))
@@ -804,42 +811,41 @@ struct BreathingView: View {
                 Spacer()
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: Space.xl) {
                         ScreenTitle("Breathing", subtitle: "Sit or stand still, relax your shoulders, and follow the circle.")
-                        ForEach(BreathingPattern.allCases) { value in
-                            Button { pattern = value } label: {
-                                OptionRow(title: value.title, subtitle: value.explanation, systemImage: value == .calm ? "wind" : "square", isSelected: pattern == value)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        Text("How long?")
-                            .font(.headline)
-                            .foregroundStyle(AppTheme.ink)
-                        HStack(spacing: 10) {
-                            ForEach([1, 2, 3], id: \.self) { value in
-                                Button { minutes = value } label: {
-                                    Text("\(value) min")
-                                        .font(.headline)
-                                        .foregroundStyle(minutes == value ? AppTheme.onAccent : AppTheme.ink)
-                                        .frame(maxWidth: .infinity, minHeight: 52)
-                                        // V9: charcoal for the pick, glass for the rest.
-                                        .background(minutes == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
-                                        .overlay { Capsule().strokeBorder(minutes == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                        VStack(spacing: Space.s) {
+                            ForEach(BreathingPattern.allCases) { value in
+                                Button { pattern = value } label: {
+                                    OptionRow(title: value.title, subtitle: value.explanation, systemImage: value == .calm ? "wind" : "square", isSelected: pattern == value)
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityAddTraits(minutes == value ? .isSelected : [])
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            QuestionSubtitle("How long?")
+                            HStack(spacing: Space.s) {
+                                ForEach([1, 2, 3], id: \.self) { value in
+                                    Button { minutes = value } label: {
+                                        Text("\(value) min")
+                                            .font(.headline)
+                                            .foregroundStyle(minutes == value ? AppTheme.onAccent : AppTheme.ink)
+                                            .frame(maxWidth: .infinity, minHeight: 56)
+                                            // V9: charcoal for the pick, glass for the rest.
+                                            .background(minutes == value ? AppTheme.accent : AppTheme.glass, in: Capsule())
+                                            .overlay { Capsule().strokeBorder(minutes == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityAddTraits(minutes == value ? .isSelected : [])
+                                }
                             }
                         }
                     }
                 }
+                .scrollIndicators(.hidden)
                 Button { startedAt = .now } label: { Label("Start", systemImage: "play.fill") }
                     .buttonStyle(.primary)
             }
         }
-        .padding(24)
-        .appScreen()
-        // A new breathing phase: a soft tap (see `Haptics`).
-        .sensoryFeedback(Haptics.breath, trigger: lastPhase)
     }
 
     private func remainingText(_ seconds: Double) -> String {
@@ -867,18 +873,25 @@ struct VisualizationView: View {
     private var steps: [VisualizationStep] { GameDayVisualization.steps(sportName: sportName, cueWord: cueWord) }
 
     var body: some View {
-        VStack(spacing: 24) {
-            HStack(spacing: 14) {
-                CircleIconButton(systemImage: "xmark", accessibilityLabel: "Close") { dismiss() }
-                if let step { StepProgressBar(progress: Double(step + 1) / Double(steps.count)) }
-                Spacer(minLength: 0)
-            }
+        VStack(spacing: 0) {
+            SheetTopBar(leading: .close, progress: step.map { Double($0 + 1) / Double(steps.count) }, onLeading: { dismiss() })
+            content
+                .padding(.horizontal, Layout.page)
+                .padding(.top, Layout.titleTop)
+                .padding(.bottom, Layout.actionBottom)
+        }
+        .appScreen()
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        VStack(spacing: Space.xl) {
             if let step, step < steps.count {
                 let current = steps[step]
                 Spacer()
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Space.m) {
                     Text("Step \(step + 1) of \(steps.count)")
-                        .font(.subheadline.weight(.medium))
+                        .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     Text(current.title)
                         .font(.largeTitle)
@@ -927,24 +940,22 @@ struct VisualizationView: View {
                 Spacer()
             } else {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: Space.xl) {
                         ScreenTitle("Game-day visualization", subtitle: "About 5 minutes, somewhere quiet. Picture the game going well, and bouncing back from a mistake.")
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Your reset word")
-                                .font(.headline)
-                                .foregroundStyle(AppTheme.ink)
+                        VStack(alignment: .leading, spacing: Space.s) {
+                            QuestionSubtitle("Your reset word")
                             Text("One word you say in your head after a mistake, to let it go and play the next play.")
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
                             TextField("Next", text: $cueWord)
                                 .font(.title3)
                                 .fieldSurface()
-                            WrapLayout(spacing: 8) {
+                            WrapLayout(spacing: Space.xs) {
                                 ForEach(["Next", "Reset", "Attack", "Smooth", "Breathe"], id: \.self) { word in
                                     Button(word) { cueWord = word }
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(cueWord == word ? AppTheme.onAccent : AppTheme.ink)
-                                        .padding(.horizontal, 14)
+                                        .padding(.horizontal, Space.m)
                                         .frame(minHeight: 44)
                                         // V9: charcoal for the pick, glass for the rest.
                                         .background(cueWord == word ? AppTheme.accent : AppTheme.glass, in: Capsule())
@@ -967,8 +978,6 @@ struct VisualizationView: View {
                 .buttonStyle(.primary)
             }
         }
-        .padding(24)
-        .appScreen()
     }
 
     private func advance() {

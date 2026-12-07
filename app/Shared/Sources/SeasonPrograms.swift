@@ -68,12 +68,15 @@ struct SchoolHoursSection: View {
     @State private var ends = SchoolHours.ends
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("School hours", subtitle: "A long school day keeps added training short.")
             VStack(spacing: 0) {
                 ForEach([2, 3, 4, 5, 6], id: \.self) { weekday in
+                    if weekday > 2 { Divider().overlay(AppTheme.hairline) }
                     HStack {
-                        Text(Calendar.current.weekdaySymbols[weekday - 1]).font(.body).foregroundStyle(AppTheme.ink)
+                        Text(Calendar.current.weekdaySymbols[weekday - 1])
+                            .scaledFont(size: 17, weight: .medium, relativeTo: .body)
+                            .foregroundStyle(AppTheme.ink)
                         Spacer()
                         Picker("", selection: Binding(
                             get: { ends[weekday] ?? 0 },
@@ -90,10 +93,10 @@ struct SchoolHoursSection: View {
                         }
                         .labelsHidden()
                     }
-                    .frame(minHeight: 48)
+                    .frame(minHeight: 56)
                 }
             }
-            .cardStyle(padding: 12)
+            .scheduleRowCard()
         }
     }
 }
@@ -118,8 +121,10 @@ struct TournamentModeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                // Title → first card 24; the cards are one section, 12 apart; the action 24 below them.
+                VStack(alignment: .leading, spacing: Space.s) {
                     ScreenTitle("Tournament & travel", subtitle: "Everything for a trip with games, in one place.")
+                        .padding(.bottom, Space.s)
                     section("Where are you going?") {
                         Picker("Time zone", selection: $timeZoneID) {
                             Text("Same time zone").tag(TimeZone.current.identifier)
@@ -145,9 +150,11 @@ struct TournamentModeView: View {
                     }
                     Button("Hotel-room workout") { dismiss(); onHotelWorkout() }
                         .buttonStyle(.secondary)
+                        .padding(.top, Space.s)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                .pageMargins()
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.xl)
                 .containerRelativeFrame(.horizontal)
             }
             .appScreen()
@@ -164,8 +171,8 @@ struct TournamentModeView: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.headline).foregroundStyle(AppTheme.ink)
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text(title).scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -173,7 +180,7 @@ struct TournamentModeView: View {
     }
 
     private func bullets(_ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Space.xs) {
             ForEach(lines, id: \.self) { line in
                 Text("• " + line).font(.subheadline).foregroundStyle(AppTheme.ink).fixedSize(horizontal: false, vertical: true)
             }
