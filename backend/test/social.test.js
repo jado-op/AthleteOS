@@ -1,3 +1,4 @@
+import { signedUp } from './helpers/signedUp.js';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import test from 'node:test';
@@ -110,7 +111,7 @@ async function serve(prisma, extra = {}) {
 }
 
 test('teams: the coach sees readiness and training, never more; members get assignments', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const { team } = await (await call('coach', 'POST', '/teams', { name: 'Varsity Soccer' })).json();
@@ -152,7 +153,7 @@ test('teams: the coach sees readiness and training, never more; members get assi
 });
 
 test('parent link: a private weekly summary page that can be switched off', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, call, close } = await serve(prisma);
   try {
     const today = new Date();
@@ -178,7 +179,7 @@ test('parent link: a private weekly summary page that can be switched off', asyn
 });
 
 test('teams: health is shared only with consent, with the coach and the athletic trainer', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   // Pain shows for 14 days, so it is reported today; the pause below is weeks old and still shows.
   const day = new Date().toISOString().slice(0, 10);
@@ -247,7 +248,7 @@ test('teams: health is shared only with consent, with the coach and the athletic
 });
 
 test('teams: announcements are one-way, moderated and only for members', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const { team } = await (await call('coach', 'POST', '/teams', { name: 'JV Volleyball' })).json();
@@ -270,7 +271,7 @@ test('teams: announcements are one-way, moderated and only for members', async (
 });
 
 test('parent email: confirmed by the parent first, stopped with one link', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, call, close } = await serve(prisma);
   try {
     assert.equal((await call('ath1', 'POST', '/parent-email', { email: 'not an email' })).status, 400);
@@ -304,7 +305,7 @@ test('parent email: confirmed by the parent first, stopped with one link', async
 });
 
 test('teams: coach notes are private; free coaches send one a week per athlete, Pro coaches more', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const { team } = await (await call('coach', 'POST', '/teams', { name: 'Golf' })).json();
@@ -324,7 +325,7 @@ test('teams: coach notes are private; free coaches send one a week per athlete, 
 });
 
 test('training together: code, join, progress, nicknames only', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const items = [{ itemSlug: 'goblet-squat', sets: 3, reps: 8 }, { itemSlug: 'plank', sets: 2, seconds: 30 }];
@@ -345,7 +346,7 @@ test('training together: code, join, progress, nicknames only', async () => {
 });
 
 test('training together: sessions older than a day are cleared from the database', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const old = new Date(Date.now() - 2 * 86_400_000);
   prisma._db.partnerSession.push({ code: 'OLDOLD', title: 'Old', items: [], createdBy: 'a9', createdAt: old, expiresAt: new Date(old.getTime() + 86_400_000) });
   const { call, close } = await serve(prisma);
@@ -366,7 +367,7 @@ async function until(check) {
 }
 
 test('push: devices register per athlete; team events reach the right people, never with names', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const sent = [];
   const apns = { async send(token, payload) { sent.push({ token, payload }); return { ok: true, status: 200 }; } };
   const { call, close } = await serve(prisma, { apns });

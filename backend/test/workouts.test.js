@@ -1,3 +1,4 @@
+import { signedUp } from './helpers/signedUp.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -56,7 +57,7 @@ const legDay = {
 };
 
 test('shared workouts: a free account can\'t share (Pro, checked on the server)', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const refused = await call('free1', 'POST', '/workouts/shared', legDay);
@@ -68,7 +69,7 @@ test('shared workouts: a free account can\'t share (Pro, checked on the server)'
 });
 
 test('shared workouts: share under a code, anyone opens it, only the owner stops sharing', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const created = await call('a1', 'POST', '/workouts/shared', legDay);
@@ -95,7 +96,7 @@ test('shared workouts: share under a code, anyone opens it, only the owner stops
 });
 
 test('shared workouts: sign-in required to share, and bad workouts are refused', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     assert.equal((await call(null, 'POST', '/workouts/shared', legDay)).status, 401);
@@ -117,7 +118,7 @@ test('cleanItems keeps only known dose fields', () => {
 });
 
 test('codes: one lookup for teams and workouts (leagues are gone)', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   prisma._db.team.push({ id: 't1', code: 'TEAM22', name: 'Varsity' });
   // A leftover league row must never be found by a code any more.
   prisma.league = { async findUnique() { return { id: 'l1', code: 'GRPS22', name: 'U17 Girls' }; } };
@@ -138,7 +139,7 @@ test('codes: one lookup for teams and workouts (leagues are gone)', async () => 
 
 test('links: the page a link opens, and Apple\'s app-links file', async () => {
   process.env.APPLE_APP_IDS = 'TEAMID1234.com.studentathlete.app';
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   prisma._db.team.push({ id: 't1', code: 'TEAM22', name: 'Varsity <b>' });
   const { call, close } = await serve(prisma);
   try {

@@ -1,3 +1,4 @@
+import { signedUp } from './helpers/signedUp.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -10,6 +11,11 @@ function fakePrisma() {
   const states = new Map(); // `${athleteId}|${key}` → row
   const athletes = new Map([['athlete-1', { id: 'athlete-1', appleRefreshToken: 'refresh-1' }]]);
   return {
+    // The one raw query: what an athlete's documents take up (JSON length stands in for Postgres's size).
+    async $queryRaw(_strings, athleteId) {
+      const n = [...states.values()].filter((r) => r.athleteId === athleteId).reduce((sum, r) => sum + JSON.stringify(r.value).length, 0);
+      return [{ n: BigInt(n) }];
+    },
     syncedState: {
       async findMany({ where: { athleteId } }) {
         return [...states.values()].filter((r) => r.athleteId === athleteId);
@@ -77,7 +83,7 @@ async function serve(app) {
 const auth = (id) => ({ authorization: `Bearer ${signSessionToken(id, { secret: SESSION_SECRET })}`, 'content-type': 'application/json' });
 
 test('state: newer writes win, older ones get the server copy back', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     const put = (body) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify(body) }).then((r) => r.json());
@@ -99,6 +105,22 @@ test('state: newer writes win, older ones get the server copy back', async () =>
   }
 });
 
+test('state: an account keeps at most 200 documents; replacing one always works', async () => {
+  const prisma = signedUp(fakePrisma());
+  const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
+  try {
+    const put = (states) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth('athlete-1'), body: JSON.stringify({ states }) });
+    const batch = (from) => Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`doc${from + i}`, { value: { n: i }, updatedAt: '2026-09-25T10:00:00.000Z' }]));
+    for (const from of [0, 50, 100, 150]) assert.equal((await put(batch(from))).status, 200);
+    const full = await put({ extra: { value: 1, updatedAt: '2026-09-25T10:00:00.000Z' } });
+    assert.equal(full.status, 409);
+    assert.deepEqual(await full.json(), { error: 'limit_reached', limit: 'stateKeys' });
+    assert.equal((await put({ doc7: { value: 2, updatedAt: '2026-09-26T10:00:00.000Z' } })).status, 200, 'an existing document still updates');
+  } finally {
+    await close();
+  }
+});
+
 test('state: bad keys, missing timestamps and anonymous requests are refused', async () => {
   const { url, close } = await serve(createApp({ prisma: fakePrisma(), sessionSecret: SESSION_SECRET }));
   try {
@@ -113,7 +135,7 @@ test('state: bad keys, missing timestamps and anonymous requests are refused', a
 });
 
 test('state: deleting a document removes it for real, only the owner\'s', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     const put = (id) => fetch(`${url}/sync/state`, { method: 'PUT', headers: auth(id), body: JSON.stringify({ states: { 'settings.academyTwin': { value: { sealed: 'x' }, updatedAt: '2026-09-25T10:00:00.000Z' } } }) });
@@ -146,7 +168,7 @@ test('restore: check-ins and sessions with their sets come back for the owner', 
 });
 
 test('account deletion revokes Sign in with Apple first, then deletes', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const revoked = [];
   const appleRevoker = { async revoke(token) { revoked.push(token); return true; }, async refreshTokenFor() { return null; } };
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET, appleRevoker }));

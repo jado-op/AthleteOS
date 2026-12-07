@@ -1,3 +1,4 @@
+import { signedUp } from './helpers/signedUp.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -17,6 +18,9 @@ function fakePrisma() {
 
   return {
     session: {
+      async count({ where: { athleteId } }) {
+        return [...sessionsByClientId.values()].filter((r) => r.athleteId === athleteId).length;
+      },
       async findUnique({ where: { clientId } }) {
         return sessionsByClientId.get(clientId) ?? null;
       },
@@ -97,7 +101,7 @@ const validSets = [
 ];
 
 test('a first sync creates a session and its sets', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     const res = await post(url, '/sync/sessions', { session: validSession, sets: validSets }, authHeader('athlete-1'));
@@ -114,7 +118,7 @@ test('a first sync creates a session and its sets', async () => {
 });
 
 test('§21 sync idempotency: draining the same queued session twice produces one row, not two', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     const first = await post(url, '/sync/sessions', { session: validSession, sets: validSets }, authHeader('athlete-1'));
@@ -133,7 +137,7 @@ test('§21 sync idempotency: draining the same queued session twice produces one
 });
 
 test('last-write-wins: re-syncing the same clientId with RPE/endedAt added later updates the same row', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     await post(url, '/sync/sessions', { session: validSession, sets: [] }, authHeader('athlete-1'));
@@ -152,7 +156,7 @@ test('last-write-wins: re-syncing the same clientId with RPE/endedAt added later
 });
 
 test('a request with no Authorization header is rejected before touching the database', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     const res = await post(url, '/sync/sessions', { session: validSession, sets: [] }, {});
@@ -164,7 +168,7 @@ test('a request with no Authorization header is rejected before touching the dat
 });
 
 test('replaying another athlete\'s session clientId is rejected as a conflict, not silently overwritten', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     await post(url, '/sync/sessions', { session: validSession, sets: [] }, authHeader('athlete-1'));
@@ -179,7 +183,7 @@ test('replaying another athlete\'s session clientId is rejected as a conflict, n
 });
 
 test('a set clientId already tied to a different session is rejected as a conflict', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     await post(url, '/sync/sessions', { session: validSession, sets: validSets }, authHeader('athlete-1'));
@@ -197,7 +201,7 @@ test('a set clientId already tied to a different session is rejected as a confli
 });
 
 test('invalid session payloads are rejected 400 without ever calling prisma', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     const cases = [
@@ -219,7 +223,7 @@ test('invalid session payloads are rejected 400 without ever calling prisma', as
 });
 
 test('a plannedSessionId from an older app is ignored, not stored', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     const session = { ...validSession, plannedSessionId: 'planned-1' };
@@ -239,7 +243,7 @@ test('the /sync router is not mounted at all when required config is missing (fa
 });
 
 test('DELETE /sync/sessions/:clientId removes only the caller\'s own workout and its sets', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     const created = await post(url, '/sync/sessions', { session: validSession, sets: validSets }, authHeader('athlete-1'));
@@ -259,7 +263,7 @@ test('DELETE /sync/sessions/:clientId removes only the caller\'s own workout and
 });
 
 test('an edited workout that no longer has a set drops it from the backup; an empty set list never wipes sets', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(buildApp(prisma));
   try {
     await post(url, '/sync/sessions', { session: validSession, sets: validSets }, authHeader('athlete-1'));

@@ -49,7 +49,7 @@ export function deviceName(userAgent = '') {
  */
 export function webLoginRouter({ prisma, sessionSecret, now = () => new Date(), publicBase = 'https://api.lejacob.dev/athleteos' }) {
   const router = express.Router();
-  const auth = requireAuth({ sessionSecret, allowDashboard: true });
+  const auth = requireAuth({ sessionSecret, prisma, allowDashboard: true });
   const created = new Map();
 
   function limited(ip) {

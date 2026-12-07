@@ -1,5 +1,6 @@
 import express from 'express';
 
+import { LIMITS, overLimit } from '../lib/limits.js';
 import { requireAuth } from '../lib/requireAuth.js';
 
 /** A state key: short, lower-camel or dotted (e.g. "sports", "campus", "mindset.goals"). */
@@ -23,7 +24,7 @@ const MAX_VALUE_BYTES = 512 * 1024;
  */
 export function stateRouter({ prisma, sessionSecret }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret }));
+  router.use(requireAuth({ sessionSecret, prisma }));
 
   router.get('/state', async (req, res) => {
     const rows = await prisma.syncedState.findMany({ where: { athleteId: req.athleteId } });
@@ -47,6 +48,19 @@ export function stateRouter({ prisma, sessionSecret }) {
         res.status(400).json({ error, key });
         return;
       }
+    }
+
+    // New documents only count against the account's room; replacing one never fails on it.
+    const known = new Set((await prisma.syncedState.findMany({ where: { athleteId: req.athleteId }, select: { key: true } })).map((r) => r.key));
+    const added = entries.filter(([key]) => !known.has(key)).length;
+    if (added > 0 && known.size + added > LIMITS.stateKeys) {
+      overLimit(res, 'stateKeys');
+      return;
+    }
+    const incoming = entries.reduce((sum, [, doc]) => sum + Buffer.byteLength(JSON.stringify(doc.value), 'utf8'), 0);
+    if (incoming > 0 && (await storedBytes(prisma, req.athleteId)) + incoming > LIMITS.stateBytes) {
+      overLimit(res, 'stateBytes');
+      return;
     }
 
     const result = {};
@@ -149,4 +163,10 @@ function validateDoc(key, doc) {
   if (!('value' in doc)) return 'missing_value';
   if (Buffer.byteLength(JSON.stringify(doc.value) ?? 'null', 'utf8') > MAX_VALUE_BYTES) return 'value_too_large';
   return null;
+}
+
+/** What the account's backup documents take up now (Postgres's own size of each value). */
+async function storedBytes(prisma, athleteId) {
+  const rows = await prisma.$queryRaw`SELECT COALESCE(SUM(pg_column_size("value")), 0)::bigint AS n FROM "SyncedState" WHERE "athleteId" = ${athleteId}`;
+  return Number(rows?.[0]?.n ?? 0);
 }

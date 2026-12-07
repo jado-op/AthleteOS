@@ -1,5 +1,6 @@
 import express from 'express';
 
+import { LIMITS, overLimit } from '../lib/limits.js';
 import { requireAuth } from '../lib/requireAuth.js';
 
 const SOURCES = new Set(['PHONE', 'WATCH']);
@@ -17,7 +18,7 @@ const SOURCES = new Set(['PHONE', 'WATCH']);
  */
 export function syncRouter({ prisma, sessionSecret }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret }));
+  router.use(requireAuth({ sessionSecret, prisma }));
 
   // The athlete deleted a logged workout: remove it (and its sets, by
   // cascade) so a restore on a new phone doesn't bring it back. Idempotent,
@@ -59,6 +60,10 @@ export function syncRouter({ prisma, sessionSecret }) {
     const existingSession = await prisma.session.findUnique({ where: { clientId: session.clientId } });
     if (existingSession && existingSession.athleteId !== req.athleteId) {
       res.status(409).json({ error: 'client_id_conflict' });
+      return;
+    }
+    if (!existingSession && await prisma.session.count({ where: { athleteId: req.athleteId } }) >= LIMITS.sessions) {
+      overLimit(res, 'sessions');
       return;
     }
     const sessionFields = {
@@ -132,6 +137,11 @@ export function syncRouter({ prisma, sessionSecret }) {
     // (edited, or made on a second device) updates that day's row rather
     // than creating a duplicate that would corrupt every rolling baseline.
     const date = new Date(`${checkIn.date}T00:00:00.000Z`);
+    const sameDay = await prisma.checkIn.findUnique({ where: { athleteId_date: { athleteId: req.athleteId, date } } });
+    if (!sameDay && await prisma.checkIn.count({ where: { athleteId: req.athleteId } }) >= LIMITS.checkIns) {
+      overLimit(res, 'checkIns');
+      return;
+    }
     const fields = {
       sleepQuality: checkIn.sleepQuality,
       sleepHours: checkIn.sleepHours ?? null,

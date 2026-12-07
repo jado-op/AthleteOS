@@ -1,3 +1,4 @@
+import { signedUp } from './helpers/signedUp.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -13,6 +14,9 @@ function fakePrisma() {
   const key = (athleteId, date) => `${athleteId}|${date.toISOString()}`;
   return {
     checkIn: {
+      async count({ where: { athleteId } }) {
+        return rows.filter((r) => r.athleteId === athleteId).length;
+      },
       async findUnique({ where }) {
         if (where.clientId) return rows.find((r) => r.clientId === where.clientId) ?? null;
         const { athleteId, date } = where.athleteId_date;
@@ -62,7 +66,7 @@ const valid = {
 };
 
 test('a check-in is stored for the day', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     const res = await post(url, { checkIn: valid }, auth('athlete-1'));
@@ -77,7 +81,7 @@ test('a check-in is stored for the day', async () => {
 });
 
 test('re-sending (retry) and editing the same day update one row, never two (§14)', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     await post(url, { checkIn: valid }, auth('athlete-1'));
@@ -92,7 +96,7 @@ test('re-sending (retry) and editing the same day update one row, never two (§1
 });
 
 test('different days are different rows', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     await post(url, { checkIn: valid }, auth('athlete-1'));
@@ -104,7 +108,7 @@ test('different days are different rows', async () => {
 });
 
 test("another athlete's clientId is rejected 409", async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     await post(url, { checkIn: valid }, auth('athlete-1'));
@@ -117,7 +121,7 @@ test("another athlete's clientId is rejected 409", async () => {
 });
 
 test('invalid check-ins are rejected 400', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     const cases = [
@@ -140,7 +144,7 @@ test('invalid check-ins are rejected 400', async () => {
 });
 
 test('unauthenticated check-ins are rejected', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(createApp({ prisma, sessionSecret: SESSION_SECRET }));
   try {
     const res = await post(url, { checkIn: valid }, {});

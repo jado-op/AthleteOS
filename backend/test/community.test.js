@@ -1,3 +1,4 @@
+import { signedUp } from './helpers/signedUp.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -52,7 +53,7 @@ test('the name filter blocks insults, even disguised, and lets ordinary names th
 });
 
 test('objectionable names are refused where other people would see them', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { call, close } = await serve(prisma);
   try {
     const workout = await call('a1', 'POST', '/workouts/shared', {
@@ -66,7 +67,7 @@ test('objectionable names are refused where other people would see them', async 
 });
 
 test('reports are stored; a workout three people report stops being shared', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   prisma._db.sharedWorkout.push({ code: 'ABC234', ownerId: 'x', title: 'Leg day', items: [] });
   const { call, close } = await serve(prisma);
   try {
@@ -91,7 +92,7 @@ test('reports are stored; a workout three people report stops being shared', asy
 });
 
 test('the support page form stores the message and says thanks', async () => {
-  const prisma = fakePrisma();
+  const prisma = signedUp(fakePrisma());
   const { url, close } = await serve(prisma);
   try {
     const res = await fetch(`${url}/support/messages`, {

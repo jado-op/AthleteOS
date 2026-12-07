@@ -1,5 +1,6 @@
 import express from 'express';
 
+import { LIMITS, overLimit } from '../lib/limits.js';
 import { requireAuth } from '../lib/requireAuth.js';
 import { uniqueCode, CODE } from '../lib/codes.js';
 import { isObjectionable } from '../lib/moderation.js';
@@ -36,7 +37,7 @@ function cleanItems(items) {
  */
 export function partnerRouter({ prisma, sessionSecret, now = () => new Date() }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret }));
+  router.use(requireAuth({ sessionSecret, prisma }));
 
   // Sessions expire after a day; starting or joining one clears the expired
   // ones (their progress cascades), so "gone after a day" holds in the
@@ -65,6 +66,10 @@ export function partnerRouter({ prisma, sessionSecret, now = () => new Date() })
       return;
     }
     await sweep();
+    if (await prisma.partnerSession.count({ where: { createdBy: req.athleteId } }) >= LIMITS.partnerSessionsOpen) {
+      overLimit(res, 'partnerSessionsOpen');
+      return;
+    }
     const code = await uniqueCode(prisma);
     await prisma.partnerSession.create({ data: { code, title, items, createdBy: req.athleteId, expiresAt: new Date(now().getTime() + DAY_MS) } });
     await prisma.partnerProgress.create({ data: { code, athleteId: req.athleteId, nickname, done: 0, total: items.length, finished: false } });

@@ -1,6 +1,7 @@
 import { clientIp } from '../lib/rateLimit.js';
 import express from 'express';
 
+import { accountIsLive } from '../lib/requireAuth.js';
 import { verifySessionToken } from '../lib/sessionToken.js';
 
 const KINDS = new Set(['workout', 'team', 'assignment']);
@@ -18,10 +19,15 @@ const AUTO_HIDE_AT = 3;
 export function communityRouter({ prisma, sessionSecret }) {
   const router = express.Router();
   /** Who is reporting, when signed in (guests can report too). */
-  const optionalAuth = (req, _res, next) => {
+  // A deleted account's token or a coach-dashboard sign-in reports as a guest (never a vote).
+  const optionalAuth = async (req, _res, next) => {
     const match = /^Bearer (.+)$/.exec(req.get('authorization') ?? '');
+    req.athleteId = null;
     try {
-      req.athleteId = match ? verifySessionToken(match[1], { secret: sessionSecret }).athleteId : null;
+      if (match) {
+        const { athleteId, scope, issuedAt } = verifySessionToken(match[1], { secret: sessionSecret });
+        if (scope !== 'dashboard' && await accountIsLive(prisma, athleteId, issuedAt)) req.athleteId = athleteId;
+      }
     } catch {
       req.athleteId = null;
     }

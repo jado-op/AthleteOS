@@ -37,7 +37,7 @@ function escape(value) {
  */
 export function parentRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos', now = () => new Date() }) {
   const router = express.Router();
-  const auth = requireAuth({ sessionSecret });
+  const auth = requireAuth({ sessionSecret, prisma });
   const urlFor = (token) => `${publicBaseURL.replace(/\/$/, '')}/parent/${token}`;
   const stopURL = (token) => `${publicBaseURL.replace(/\/$/, '')}/parent-email/stop/${token}`;
 

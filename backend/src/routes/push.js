@@ -13,7 +13,7 @@ const MAX_DEVICES = 5;
  */
 export function pushRouter({ prisma, sessionSecret }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret }));
+  router.use(requireAuth({ sessionSecret, prisma }));
 
   router.put('/device', async (req, res) => {
     const token = typeof req.body?.token === 'string' ? req.body.token.toLowerCase() : '';

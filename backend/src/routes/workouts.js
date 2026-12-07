@@ -58,7 +58,7 @@ export function cleanTitle(value) {
  */
 export function workoutsRouter({ prisma, sessionSecret, publicBaseURL = process.env.PUBLIC_BASE_URL ?? 'https://api.lejacob.dev/athleteos' }) {
   const router = express.Router();
-  const auth = requireAuth({ sessionSecret });
+  const auth = requireAuth({ sessionSecret, prisma });
   const urlFor = (code) => `${publicBaseURL.replace(/\/$/, '')}/workout/${code}`;
 
   router.post('/shared', auth, async (req, res) => {

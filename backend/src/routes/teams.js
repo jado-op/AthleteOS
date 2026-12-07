@@ -1,5 +1,6 @@
 import express from 'express';
 
+import { LIMITS, overLimit } from '../lib/limits.js';
 import { requireAuth } from '../lib/requireAuth.js';
 import { uniqueCode } from '../lib/codes.js';
 import { isObjectionable } from '../lib/moderation.js';
@@ -95,7 +96,7 @@ function assignmentJSON(a, teamName) {
  */
 export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () => new Date() }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret, allowDashboard: true }));
+  router.use(requireAuth({ sessionSecret, prisma, allowDashboard: true }));
 
   /** When an athlete shares health with no team any more, the server forgets the notes it kept for them
    *  (leaving, being removed or a deleted team end sharing the same as switching it off). */
@@ -107,6 +108,9 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
   };
 
   const notify = (ids, message) => notifier?.notify(ids, message);
+  // A team's posts of one kind in the last 24 hours have reached the limit.
+  const postedToday = async (model, teamId) =>
+    (await model.count({ where: { teamId, createdAt: { gte: new Date(now().getTime() - DAY_MS) } } })) >= LIMITS.teamPostsPerDay;
 
   async function memberIds(teamId) {
     const rows = await prisma.teamMember.findMany({ where: { teamId } });
@@ -216,6 +220,10 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       res.json({ team: { id: team.id, name: team.name, nickname } });
       return;
     }
+    if (await prisma.teamMember.count({ where: { athleteId: req.athleteId } }) >= LIMITS.teamsJoined) {
+      overLimit(res, 'teamsJoined');
+      return;
+    }
     if (team._count.members >= MAX_MEMBERS) {
       res.status(409).json({ error: 'team_full' });
       return;
@@ -241,6 +249,10 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
     }
     const areas = Array.isArray(req.body?.areas) ? req.body.areas.filter((a) => PAIN_AREAS.has(a)).slice(0, 12) : [];
     const level = PAIN_LEVELS.has(req.body?.level) ? req.body.level : null;
+    if (await prisma.healthNote.count({ where: { athleteId: req.athleteId, day: date } }) >= LIMITS.healthNotesPerDay) {
+      overLimit(res, 'healthNotesPerDay');
+      return;
+    }
     const already = await prisma.healthNote.count({ where: { athleteId: req.athleteId, day: date, kind } });
     await prisma.healthNote.create({ data: { athleteId: req.athleteId, day: date, kind, areas, level } });
     res.status(201).json({ ok: true });
@@ -417,6 +429,10 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       res.status(400).json({ error: 'inappropriate' });
       return;
     }
+    if (await postedToday(prisma.rtpEntry, team.id)) {
+      overLimit(res, 'teamPostsPerDay');
+      return;
+    }
     await prisma.rtpEntry.create({ data: { teamId: team.id, athleteId: memberId, step, note, recordedBy: req.athleteId } });
     res.status(201).json({ ok: true });
     notify([memberId], { kind: 'rtp', teamId: team.id, title: team.name, body: 'Your return-to-play step was updated.' });
@@ -526,6 +542,10 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
       res.status(400).json({ error: 'inappropriate' });
       return;
     }
+    if (await postedToday(prisma.announcement, team.id)) {
+      overLimit(res, 'teamPostsPerDay');
+      return;
+    }
     const created = await prisma.announcement.create({ data: { teamId: team.id, text } });
     res.status(201).json({ announcement: announcementJSON(created, team.name) });
     notify(await memberIds(team.id), { kind: 'announcement', teamId: team.id, title: team.name, body: text.length > 110 ? `${text.slice(0, 107)}…` : text });
@@ -624,6 +644,10 @@ export function teamsRouter({ prisma, sessionSecret, notifier = null, now = () =
     const coach = await prisma.athlete.findUnique({ where: { id: req.athleteId } });
     if (!(coach?.proUntil && coach.proUntil > now())) {
       res.status(402).json({ error: 'pro_required' });
+      return;
+    }
+    if (await postedToday(prisma.assignment, team.id)) {
+      overLimit(res, 'teamPostsPerDay');
       return;
     }
     const created = await prisma.assignment.create({ data: { teamId: team.id, date, title, note, items } });

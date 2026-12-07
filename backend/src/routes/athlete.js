@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { requireAuth } from '../lib/requireAuth.js';
+import { forgetAccount, requireAuth } from '../lib/requireAuth.js';
 
 /**
  * §20/§4: "Account deletion must never sit behind the paywall" and must be
@@ -12,7 +12,7 @@ import { requireAuth } from '../lib/requireAuth.js';
  */
 export function athleteRouter({ prisma, sessionSecret, appleRevoker = null }) {
   const router = express.Router();
-  router.use(requireAuth({ sessionSecret, allowDashboard: true }));
+  router.use(requireAuth({ sessionSecret, prisma, allowDashboard: true }));
   // The coach dashboard may read who is signed in (GET /athlete/me), nothing else here (never delete or change the account).
   router.use((req, res, next) => {
     if (req.tokenScope === 'dashboard' && req.method !== 'GET') {
@@ -68,6 +68,8 @@ export function athleteRouter({ prisma, sessionSecret, appleRevoker = null }) {
       prisma.webLogin.deleteMany({ where: { athleteId: id } }),
       prisma.athlete.deleteMany({ where: { id } }),
     ]);
+    // Every sign-in of this account ends now, on every device and the coach dashboard.
+    forgetAccount(id);
     res.status(204).end();
   });
 
