@@ -17,7 +17,7 @@ set -eu
 
 MODE=${1:-check}
 ROOT=/root/fitness
-REPO_URL=${REPO_URL:-https://github.com/jado-op/athleteos.git}
+REPO_URL=${REPO_URL:-https://github.com/jado-op/athle.git}
 API=student-athlete-api-1
 DB=student-athlete-db-1
 VOLUME=student-athlete_db-data
