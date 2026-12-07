@@ -120,7 +120,9 @@ public enum AuraTone: String, Sendable, CaseIterable {
         case .body: [Color(rgb: 0x6A6684), Color(rgb: 0x6C5BC0), Color(rgb: 0x5243B8)]
         case .mind: [Color(rgb: 0xB8502C), Color(rgb: 0xB23E78), Color(rgb: 0x8E36AA)]
         case .game: [Color(rgb: 0x34506A), Color(rgb: 0x2D5E57), Color(rgb: 0x2F8A5C)]
-        case .calm: [Color.white.opacity(0.7), Color.white.opacity(0.52)]
+        // Frosted glass follows the app's mode: a white plate on the mist, a whisper of white in dark mode.
+        case .calm: [Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.7, dark: 0xFFFFFF, darkAlpha: 0.1),
+                     Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.52, dark: 0xFFFFFF, darkAlpha: 0.06)]
         }
     }
 
@@ -134,7 +136,7 @@ public enum AuraTone: String, Sendable, CaseIterable {
         case .body: [Color(rgb: 0xA493F0).opacity(0.42), Color(rgb: 0x8E7FE8).opacity(0.2), .clear]
         case .mind: [Color(rgb: 0xE0805C).opacity(0.42), Color(rgb: 0xD9609E).opacity(0.2), .clear]
         case .game: [Color(rgb: 0x4FB37E).opacity(0.42), Color(rgb: 0x3E9E6C).opacity(0.2), .clear]
-        case .calm: [Color.white.opacity(0.6), .clear]
+        case .calm: [Color.dynamic(light: 0xFFFFFF, lightAlpha: 0.6, dark: 0xFFFFFF, darkAlpha: 0.06), .clear]
         }
     }
 
@@ -162,7 +164,10 @@ public enum AuraTone: String, Sendable, CaseIterable {
 }
 
 /// The light canvas (V9): a pale lilac-grey with a white bloom high up and a breath of lilac low down.
+/// In dark mode (only when the athlete switches it on in Me → Settings) the same mist at night: near-black with a
+/// faint violet bloom high up and a breath of magenta low down.
 public struct MistBackground: View {
+    @Environment(\.colorScheme) private var scheme
     public init() {}
 
     public var body: some View {
@@ -170,12 +175,19 @@ public struct MistBackground: View {
             let w = proxy.size.width, h = proxy.size.height
             ZStack {
                 AppTheme.background
-                RadialGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0)], center: UnitPoint(x: 0.5, y: 0.08),
-                               startRadius: 0, endRadius: max(w, 1) * 0.95)
-                RadialGradient(colors: [Color(rgb: 0xD8D0F0).opacity(0.55), .clear], center: UnitPoint(x: 0.1, y: 0.92),
-                               startRadius: 0, endRadius: max(w, 1) * 0.9)
-                RadialGradient(colors: [Color(rgb: 0xF3EFD2).opacity(0.5), .clear], center: UnitPoint(x: 0.95, y: 0.55),
-                               startRadius: 0, endRadius: max(w, 1) * 0.6)
+                if scheme == .dark {
+                    RadialGradient(colors: [Color(rgb: 0x6C5BC0).opacity(0.2), .clear], center: UnitPoint(x: 0.5, y: 0.04),
+                                   startRadius: 0, endRadius: max(w, 1) * 0.95)
+                    RadialGradient(colors: [Color(rgb: 0xB23E78).opacity(0.12), .clear], center: UnitPoint(x: 0.08, y: 0.96),
+                                   startRadius: 0, endRadius: max(w, 1) * 0.85)
+                } else {
+                    RadialGradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0)], center: UnitPoint(x: 0.5, y: 0.08),
+                                   startRadius: 0, endRadius: max(w, 1) * 0.95)
+                    RadialGradient(colors: [Color(rgb: 0xD8D0F0).opacity(0.55), .clear], center: UnitPoint(x: 0.1, y: 0.92),
+                                   startRadius: 0, endRadius: max(w, 1) * 0.9)
+                    RadialGradient(colors: [Color(rgb: 0xF3EFD2).opacity(0.5), .clear], center: UnitPoint(x: 0.95, y: 0.55),
+                                   startRadius: 0, endRadius: max(w, 1) * 0.6)
+                }
             }
             .frame(width: w, height: h)
         }
@@ -239,6 +251,7 @@ public struct AuraBackground: View {
 /// A coloured card: one job, one focal point, tap for more. A dark tone sets the dark scheme on its content, so
 /// every ink token reads white on it; a light tone keeps the canvas's dark ink.
 public struct AuraCard<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
     let tone: AuraTone
     let focus: UnitPoint
     let radius: CGFloat
@@ -258,12 +271,13 @@ public struct AuraCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity)
-            .environment(\.colorScheme, tone.isDark ? .dark : .light)
+            // A coloured card sets its own scheme (dark tones white ink, lemon dark ink); frosted glass follows the app.
+            .environment(\.colorScheme, tone == .calm ? scheme : (tone.isDark ? .dark : .light))
             .background(AuraBackground(tone, focus: focus, radius: radius))
             .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                    .strokeBorder(LinearGradient(colors: [Color.white.opacity(tone.isDark ? 0.35 : 0.9), Color.white.opacity(0.08)],
+                    .strokeBorder(LinearGradient(colors: [Color.white.opacity(tone.isDark ? 0.35 : (tone == .calm && scheme == .dark ? 0.16 : 0.9)), Color.white.opacity(0.08)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
             }
             .shadow(color: Color.black.opacity(tone == .calm ? 0.05 : 0.1), radius: 22, x: 0, y: 12)

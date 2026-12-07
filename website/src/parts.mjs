@@ -1,21 +1,39 @@
 // Shared pieces of the AthleteOS website: layout, icons and the frames for
 // real screenshots of the app (no stock art, no drawn mockups).
 
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { MAP, PLACES } from './world.mjs';
 
 export const SITE = 'https://athleteos.lejacob.dev';
+
+// Pictures live under /assets/ with a year-long cache: a version from the file's own bytes makes a new picture load at once.
+const versions = new Map();
+function assetVersion(rel) {
+  if (!versions.has(rel)) {
+    const file = fileURLToPath(new URL(`./assets/${rel}`, import.meta.url));
+    versions.set(rel, fs.existsSync(file) ? crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 8) : '0');
+  }
+  return versions.get(rel);
+}
 export const APP_STORE = 'https://apps.apple.com/app/id6814844837';
 export const DASHBOARD = '/coach/';
 export const TESTFLIGHT = 'https://testflight.apple.com/join/ye1XKGSr';
 
-// The app icon: a doubled ascending chevron on the ember training card (tools/generate-app-icon.py).
-export const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="aos-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E1404"/><stop offset=".55" stop-color="#D9480F"/><stop offset="1" stop-color="#F97316"/></linearGradient><radialGradient id="aos-a" cx=".5" cy=".66" r=".5"><stop offset="0" stop-color="#FFB45C" stop-opacity=".85"/><stop offset=".5" stop-color="#FF7A1A" stop-opacity=".35"/><stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" rx="22" fill="url(#aos-g)"/><rect width="100" height="100" rx="22" fill="url(#aos-a)"/><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28.5 47.3 50 32.3l21.5 15"/><path d="M28.5 67.8 50 52.8l21.5 15" stroke-opacity=".55"/></g></svg>';
+// The app icon as Apple renders it (Icon Composer + ictool, tools/icon-renders.py), light and dark.
+export const LOGO = '<img class="logo-mark" src="/assets/icon/logo-64.png" alt="" width="32" height="32"><img class="logo-mark dark" src="/assets/icon/logo-dark-64.png" alt="" width="32" height="32">';
 
 const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.32-3.5zM14.2 6.16c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.96-.49 2.56-1.23z"/></svg>';
 
 export function appStoreButton(extra = '') {
   return `<a class="btn primary appstore ${extra}" href="${APP_STORE}" rel="noopener">${APPLE}<span><small>Download on the</small><b>App Store</b></span></a>`;
 }
+
+// Header switches: the pixel world (a side feature, off by default) and dark mode (light by default).
+const PIXEL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M4 18h2v-6h2V9h2V6h4v3h2v3h2v6h2v2H4z" opacity=".35"/><path d="M10 6h4v2h-4zM8 9h2v2H8zm6 0h2v2h-2zM6 12h2v6H6zm10 0h2v6h-2zm-6 3h4v3h-4z"/></svg>';
+const THEME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>';
 
 const NAV = [
   ['/features/', 'How it works'],
@@ -37,7 +55,7 @@ export function worldStage(path) {
   const edges = (place.edges ?? []).map((e) => `<a class="edge ${e.side}" href="${e.to}" style="--ey:${e.y}%">${e.side === 'left' ? '<i aria-hidden="true">←</i>' : ''}${esc(e.label)}${e.side === 'right' ? '<i aria-hidden="true">→</i>' : ''}</a>`).join('');
   return `<div class="world" data-scene="${place.scene}" style="--fx:${place.fx}">
   <div class="world-frame">
-    <img class="world-still" src="/assets/world/${place.scene}.png" alt="" width="252" height="168" fetchpriority="high">
+    <img class="world-still" data-src="/assets/world/${place.scene}.png" alt="" width="252" height="168">
     <nav class="world-spots" aria-label="Doors from here">${spots}</nav>
   </div>
 </div>
@@ -49,7 +67,7 @@ function mapDialog() {
     const place = PLACES[p];
     return `<a class="map-place" href="${p}"><img src="/assets/world/${place.scene}.png" alt="" width="252" height="168" loading="lazy"><span>${esc(place.name)}</span></a>`;
   };
-  return `<dialog class="map" id="map" aria-label="Map">
+  return `<dialog class="map" id="map" aria-label="Map" data-lenis-prevent>
   <div class="map-head"><p class="say m"><span></span>Where to?</p><button class="map-close" type="button" aria-label="Close map">×</button></div>
   ${MAP.map(([title, paths]) => `<h2 class="map-group">${title}</h2><div class="map-grid">${paths.map(card).join('')}</div>`).join('')}
 </dialog>`;
@@ -69,8 +87,8 @@ export function layout({ path, title, description, body, ogTitle, noindex = fals
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
-<meta name="theme-color" content="#030304">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#ecebf1">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-itunes-app" content="app-id=6814844837">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AthleteOS">
@@ -87,7 +105,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=__V__">
-<script>document.documentElement.classList.add('js', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'still' : 'motion')</script>
+<script>(()=>{const h=document.documentElement,g=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}};h.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');if(g('aos-theme')==='dark'){h.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0c0b10'}if(g('aos-world')==='on')h.classList.add('world-on')})()</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'AthleteOS', operatingSystem: 'iOS', applicationCategory: 'HealthApplication', url: SITE, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })}</script>
 ${head}</head>
 <body${stage ? ' class="has-world"' : ''}>
@@ -97,12 +115,14 @@ ${head}</head>
     <a class="logo" href="/" aria-label="AthleteOS home">${LOGO}<span>AthleteOS</span></a>
     <span class="place" aria-live="polite">${esc(placeName(path))}</span>
     <nav class="menu" aria-label="Main">${nav}</nav>
+    <button class="icon-btn world-toggle" type="button" aria-pressed="false" title="Walk the campus (pixel world)" aria-label="Walk the campus">${PIXEL_ICON}</button>
     <button class="btn small map-open" type="button" aria-haspopup="dialog" aria-controls="map">Map</button>
+    <button class="icon-btn theme-toggle" type="button" aria-pressed="false" title="Dark mode" aria-label="Dark mode">${THEME_ICON}</button>
     <a class="btn small primary" href="${APP_STORE}" rel="noopener">Get the app</a>
     <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav"><span></span></button>
   </div>
 </header>
-<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile">${nav}<a href="${DASHBOARD}">Coach dashboard</a><a class="btn primary" href="${APP_STORE}" rel="noopener">Get AthleteOS</a></nav>
+<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" data-lenis-prevent>${nav}<a href="${DASHBOARD}">Coach dashboard</a><a class="btn primary" href="${APP_STORE}" rel="noopener">Get AthleteOS</a></nav>
 ${stage}
 ${mapDialog()}
 <main id="main">
@@ -142,5 +162,5 @@ ${body}
 // with website/screens.py after UI changes.
 
 export function phoneShot(name, alt, eager = false) {
-  return `<div class="phone"><img src="/assets/screens/${name}.webp" alt="${alt}" width="660" height="1434" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+  return `<div class="phone"><img src="/assets/screens/${name}.webp?v=${assetVersion(`screens/${name}.webp`)}" alt="${alt}" width="660" height="1434" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }

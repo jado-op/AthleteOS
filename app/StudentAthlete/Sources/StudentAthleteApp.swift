@@ -4,6 +4,8 @@ import SwiftUI
 @main
 struct StudentAthleteApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    /// Light by default; dark only when the athlete turns it on (Me → Settings → Dark mode).
+    @AppStorage(AppAppearance.storageKey) private var darkMode = false
     private let container: ModelContainer
 
     init() {
@@ -33,8 +35,8 @@ struct StudentAthleteApp: App {
                     if let url = activity.webpageURL { DeepLinkCenter.shared.open(url) }
                 }
                 .tint(AppTheme.accent)
-                // V5: always the dark, cinematic look.
-                .preferredColorScheme(.light)
+                // V9: the light mist, unless the athlete switched dark mode on.
+                .preferredColorScheme(darkMode ? .dark : .light)
                 // The system's standard text size and up (V3: calmer type; the
                 // athlete's own larger sizes still work).
                 .dynamicTypeSize(.large ... .accessibility3)

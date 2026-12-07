@@ -7,6 +7,11 @@ import UIKit
 /// violet light behind frosted glass, oversized type, precise data. Violet
 /// behaves like light (glows, reflections, selected marks), not like paint.
 /// Always dark (the app forces the dark appearance).
+/// The app's appearance: the light V9 mist by default; dark only when the athlete switches it on (Me → Settings).
+public enum AppAppearance {
+    public static let storageKey = "ui.darkMode"
+}
+
 public enum AppTheme {
     // V9 (owner, 2026-12-07: "redesign the whole app after these pictures"): a light, misty canvas, dark ink,
     // pastel aura cards. Every ink token is dynamic: a dark aura card sets the dark scheme on its content

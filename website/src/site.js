@@ -15,6 +15,37 @@
   $$('.mobile-nav a').forEach((a) => a.addEventListener('click', close));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
+  // Two switches, remembered on this device: dark mode (light by default) and the
+  // pixel world (a side feature, off by default). Both are set before the first
+  // paint by the inline script in <head>, so nothing flashes.
+  const save = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private mode */ } };
+  const themeBtn = $('.theme-toggle');
+  const worldBtn = $('.world-toggle');
+  const sync = () => {
+    themeBtn?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    worldBtn?.setAttribute('aria-pressed', String(root.classList.contains('world-on')));
+  };
+  sync();
+  themeBtn?.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = dark ? '#0c0b10' : '#ecebf1';
+    save('aos-theme', dark ? 'dark' : null);
+    sync();
+  });
+  worldBtn?.addEventListener('click', () => {
+    const on = !root.classList.contains('world-on');
+    root.classList.toggle('world-on', on);
+    save('aos-world', on ? 'on' : null);
+    sync();
+    if (on) {
+      window.AOSWorld?.start();
+      if (window.AOS?.lenis) window.AOS.lenis.scrollTo(0, { duration: 0.8 }); else scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (window.ScrollTrigger) requestAnimationFrame(() => window.ScrollTrigger.refresh());
+  });
+
   // Reveal once: blocks fade up as they come in. Runs again for every page the
   // world swaps in (world-engine.js calls window.AOS.init()).
   let io = null;
@@ -50,11 +81,19 @@
     gsap.registerPlugin(ScrollTrigger);
     // Smooth scrolling, kept in step with ScrollTrigger; in-page links glide.
     if (Lenis) {
-      const lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+      // Lenis only smooths the wheel; touch scrolling stays the phone's own (no lag, no fight with momentum).
+      const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true, syncTouch: false, anchors: false });
       window.AOS.lenis = lenis;
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
+      // Open dialogs (the map) and the phone menu scroll by themselves, never the page behind them.
+      new MutationObserver(() => {
+        const busy = document.body.classList.contains('nav-open') || root.classList.contains('map-shown');
+        if (busy) lenis.stop(); else lenis.start();
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(() => (root.classList.contains('map-shown') ? lenis.stop() : lenis.start()))
+        .observe(root, { attributes: true, attributeFilter: ['class'] });
       document.addEventListener('click', (e) => {
         const a = e.target.closest('a[href^="#"]');
         const id = a && a.getAttribute('href');
@@ -91,7 +130,7 @@
     };
 
     // Hero: the headline rises word by word; the phone tips up flat, then drifts as you scroll on.
-    const hero = document.body.classList.contains('has-world') ? null : $('.hero');
+    const hero = root.classList.contains('world-on') && document.body.classList.contains('has-world') ? null : $('.hero');
     if (hero) {
       const h1 = $('h1', hero);
       if (h1) {
@@ -108,14 +147,7 @@
       }
     }
 
-    // All the sports, sliding with the scroll and leaning with its speed.
-    const band = $('.sports-band');
-    if (band) {
-      const track = $('.sports-track', band);
-      gsap.fromTo(track, { xPercent: 0 }, { xPercent: -40, ease: 'none', scrollTrigger: { trigger: band, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
-      const skew = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
-      ScrollTrigger.create({ trigger: band, start: 'top bottom', end: 'bottom top', onUpdate: (s) => skew(gsap.utils.clamp(-12, 12, s.getVelocity() / -300)) });
-    }
+    // All the sports run by on their own (a CSS loop in site.css), never tied to the scroll.
 
     // Big sentences light up word by word as they pass.
     $$('.quote, main .band .say.l').forEach((el) => {
@@ -124,7 +156,7 @@
       gsap.fromTo(w, { opacity: 0.18 }, { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 45%', scrub: 1 } });
     });
 
-    // Phones beside the text: parallax with a slight turn.
+    // Phones beside the text: parallax with a slight turn (transform only, so it stays on the compositor).
     $$('main .band .stage').forEach((st, i) => {
       const ph = $$('.phone', st);
       ph.forEach((p, j) => gsap.fromTo(p, { y: 90 + j * 50, rotate: (i % 2 ? 3 : -3) * (phone() ? 0.5 : 1) }, {

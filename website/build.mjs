@@ -120,8 +120,8 @@ fs.writeFileSync(path.join(dist, 'site.webmanifest'), JSON.stringify({
   short_name: 'AthleteOS',
   start_url: '/',
   display: 'standalone',
-  background_color: '#030304',
-  theme_color: '#030304',
+  background_color: '#ecebf1',
+  theme_color: '#ecebf1',
   icons: [
     { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' },

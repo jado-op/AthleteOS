@@ -156,6 +156,9 @@ targets:
       - path: Shared/Sources
       - path: StudentAthleteWatch/Resources
         buildPhase: resources
+      # The same Icon Composer icon as the iPhone (watchOS draws it as a circle).
+      - path: StudentAthlete/Resources/AppIcon.icon
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.watchkitapp

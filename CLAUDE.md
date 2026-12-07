@@ -339,6 +339,17 @@ Reading files, CI logs or the GitHub API needs no lock.
   lilac aura card, halftone body, dotted crosshair, readings pinned by dotted guides to pucks; the three boxes are small
   aura tiles in their area's tone. The Watch stays dark with its V8 card colours.
 - Where V8 below says black canvas, white type, white primary button or "one aura per screen", V9 wins.
+- **Dark mode is opt-in** (owner, 2026-12-07: "only when the user turns it on, default light"): app Me → Settings → Dark mode
+  (`AppAppearance.storageKey` = `ui.darkMode`, `.preferredColorScheme` in `StudentAthleteApp`); the dynamic ink tokens,
+  `MistBackground` and the calm aura follow the scheme. Website: the moon button (`data-theme="dark"`, localStorage `aos-theme`).
+- **App icon V9** (owner, 2026-12-07: "real native Apple Liquid Glass… use Icon Composer, don't recreate it"): an Icon
+  Composer document `app/StudentAthlete/Resources/AppIcon.icon` (iPhone and Watch), written by `tools/make-app-icon.py`
+  (lemon gradient, two glass chevrons, dark variant). `.github/workflows/app-icon.yml` renders it with Apple's `ictool` on
+  macOS (all appearances) → artifact `app-icon-renders`; `tools/icon-renders.py` copies them into `Logo.imageset` and
+  `website/art/icon/`, then `website/make-icons.py` makes the web icons and og.png. Never draw the glass by hand.
+- **Website V9** (owner, 2026-12-07): light mist look like the app; the pixel world is an opt-in side feature (header pixel
+  button, localStorage `aos-world`; no WebGL or world image loads until it is on); Lenis stays; the sports band is a CSS
+  marquee (never scroll-driven). Deploy after every website edit (`sh website/deploy.sh`).
 
 ## Design (V8, owner 2026-11-18 — supersedes V7 and V5 where they differ)
 - Reference: big, short sentences with impact that carry the whole message, tap to dig
@@ -374,9 +385,8 @@ Reading files, CI logs or the GitHub API needs no lock.
   app icon to be more like the current app ui"): `website/` is V8 — black canvas, big two-tone sentences (`say()` in
   `pages.mjs`), aura cards only where colour has a job, quiet tiles, white primary button, a floating pill bar, real V8
   screenshots only (`website/screens.py` from the `screenshots` artifact), scroll scenes like lejacob.dev (owner, 2026-12-05: Lenis + GSAP in `src/site.js`; Reduce Motion = static); a per-page CSP with script hashes
-  (`build.mjs`). Copy follows the product rules (no cut features). The app icon is the training aura card (ember gradient +
-  aura, white chevron over a dimmed one; `tools/generate-app-icon.py`); the site's logo, favicons and og.png come from it
-  (`website/make-icons.py`). **NFC card / Universal Link**: `https://athleteos.lejacob.dev/open` opens the app on Home
+  (`build.mjs`). Copy follows the product rules (no cut features). The app icon: see V9 (`AppIcon.icon`); the site's logo, favicons and og.png come
+  from its Apple renders (`website/make-icons.py`). **NFC card / Universal Link**: `https://athleteos.lejacob.dev/open` opens the app on Home
   (`applinks:athleteos.lejacob.dev`; the AASA is written by `build.mjs` only when the server gives `APPLE_TEAM_ID` or
   `/root/.config/athleteos/apple-team-id` — never in the repo); without the app `/open/` sends people to the TestFlight beta.
   Deploy: `sudo sh website/deploy.sh` on the server (also installs the vhost when it changed). App Store listing:
@@ -407,7 +417,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   #6D28D9 (tokens still named `brand`, `brightRed`, `crimson`, `red`) is **light** — glows,
   edges, the selected tab — never a flat fill. Real red `AppTheme.danger` only for warnings
   (pain, head injury, emergency, stop). Mind/sleep/reflection accent `AppTheme.purple` is
-  indigo #818CF8 so it never reads as the brand. App icon: `tools/generate-app-icon.py`.
+  indigo #818CF8 so it never reads as the brand. App icon: see V9.
   Website and coach dashboard are violet too (dashboard keeps `--danger` red for go easy,
   paused, pain). Website images are real screenshots only (`website/screens.py` from the
   `screenshots` workflow artifact, `website/dashboard-shot.mjs` for the dashboard); publish

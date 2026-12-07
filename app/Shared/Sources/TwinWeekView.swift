@@ -121,7 +121,6 @@ struct TwinWeekView: View {
         }
         // V9: the plain mist; the colour lives in the body's heat, not a wash behind it.
         .background { MistBackground().ignoresSafeArea() }
-        .preferredColorScheme(.light)
         .sensoryFeedback(Haptics.pick, trigger: selectedGroup)
         .sensoryFeedback(Haptics.pick, trigger: selectedStat)
         .onAppear {

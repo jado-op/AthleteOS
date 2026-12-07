@@ -62,6 +62,7 @@ struct MeView: View {
 
     private var athleteSport: AthleteSport? { athlete.activeSport }
     @AppStorage(WeightUnit.storageKey) private var weightUnitRaw = WeightUnit.current.rawValue
+    @AppStorage(AppAppearance.storageKey) private var darkMode = false
     private var sportInfo: SportInfo? { athleteSport.flatMap { allSportsBySlug[$0.sportSlug] } }
     private var positionName: String? {
         athleteSport?.positionSlug.flatMap { slug in sportInfo?.positions.first { $0.slug == slug }?.name }
@@ -151,6 +152,8 @@ struct MeView: View {
                                 detail: weightUnitRaw == WeightUnit.lb.rawValue ? "lb · tap for kg" : "kg · tap for lb") {
                             weightUnitRaw = weightUnitRaw == WeightUnit.lb.rawValue ? WeightUnit.kg.rawValue : WeightUnit.lb.rawValue
                         }
+                        menuDivider
+                        darkModeRow
                     }
                     }
 
@@ -473,6 +476,15 @@ struct MeView: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
+        }
+    }
+
+    /// Dark mode: off unless the athlete turns it on; the whole app follows at once.
+    private var darkModeRow: some View {
+        rowContent("Dark mode", icon: "moon.fill", tint: AppTheme.ink) {
+            Toggle("Dark mode", isOn: $darkMode)
+                .labelsHidden()
+                .tint(AppTheme.accent)
         }
     }
 
