@@ -3,7 +3,5 @@
 Only one Claude session changes master at a time. Read CLAUDE.md, "Working
 together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
-- status: in-use
-- by: claude-fb3e2636
-- since: 2026-12-07T19:35:00Z
-- task: Gym title spacing
+- status: free
+- since: 2026-12-07T19:35:09Z
