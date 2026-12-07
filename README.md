@@ -1,4 +1,4 @@
-# AthleteOS
+# ATHLE
 
 A training companion for student athletes 13+. Picks up the athlete's sport,
 generates season-aware daily and weekly training, runs a morning readiness check-in,
