@@ -4,7 +4,7 @@ import Foundation
 /// a coached team, its board and a parent link, made up here, never fetched. Without
 /// this the demo phone has no account and these screens only say "sign in".
 enum DemoTeams {
-    static var isOn: Bool { DemoData.isEnabled }
+    @MainActor static var isOn: Bool { DemoData.isEnabled }
 
     static let teams: APIClient.Teams? = decode("""
     {"coaching":[{"id":"demo-team","name":"Varsity Soccer","code":"K7MP3Q","trainerCode":null,"memberCount":18},
