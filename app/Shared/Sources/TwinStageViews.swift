@@ -173,7 +173,7 @@ struct TwinStage: View {
         .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 34, style: .continuous)
-                .strokeBorder(LinearGradient(colors: [AppTheme.ink.opacity(0.4), AppTheme.ink.opacity(0.06)], startPoint: .top, endPoint: .bottom),
+                .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.4), Color.white.opacity(0.06)], startPoint: .top, endPoint: .bottom),
                               lineWidth: 1)
         }
         .shadow(color: Color.black.opacity(0.12), radius: 24, x: 0, y: 14)
@@ -285,8 +285,8 @@ struct TwinStage: View {
                 .opacity(drawn ? 1 : 0)
                 .animation(motion(0.3 + 0.08 * Double(order), 0.2), value: drawn)
             GlassPuck(size: 22, lit: reading.lit)
-                .position(x: to.x, y: to.y)
                 .scaleEffect(drawn ? 1 : 0.6)
+                .position(x: to.x, y: to.y)
                 .opacity(drawn ? 1 : 0)
                 .animation(motion(0.75 + 0.08 * Double(order), 0.35), value: drawn)
         }

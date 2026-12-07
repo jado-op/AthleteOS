@@ -129,7 +129,7 @@ public enum AuraTone: String, Sendable, CaseIterable {
         #if os(watchOS)
         if self == .training { return [Color(rgb: 0xFFB45C).opacity(0.85), Color(rgb: 0xFF7A1A).opacity(0.35), .clear] }
         #endif
-        switch self {
+        return switch self {
         case .training: [Color(rgb: 0xFBF77A).opacity(0.95), Color(rgb: 0xF6F08A).opacity(0.4), .clear]
         case .body: [Color(rgb: 0xD9CCFF).opacity(0.55), Color(rgb: 0x9B8CF0).opacity(0.25), .clear]
         case .mind: [Color(rgb: 0xFFB08A).opacity(0.6), Color(rgb: 0xF472B6).opacity(0.25), .clear]

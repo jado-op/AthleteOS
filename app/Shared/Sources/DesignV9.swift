@@ -123,7 +123,9 @@ enum HalftoneAnatomy {
         if let hit = cache[facing] { return hit }
         let outline = BodyAnatomy.outline
         let head = BodyAnatomy.head
-        let muscles = BodyAnatomy.muscles(facing)
+        // Each muscle's box first: a point only runs the (slow) path test against the few muscles whose box holds it.
+        let muscles = BodyAnatomy.muscles(facing).map { (muscle: $0, box: $0.path.boundingRect) }
+        let outlineBox = outline.boundingRect.union(head.boundingRect)
         let rowStep = pitch * 0.866
         var made: [Dot] = []
         var row = 0
@@ -132,8 +134,9 @@ enum HalftoneAnatomy {
             var x: CGFloat = (row % 2 == 0 ? pitch / 2 : pitch)
             while x < CGFloat(muscleMapCanonicalWidth) {
                 let p = CGPoint(x: x, y: y)
-                if outline.contains(p) || head.contains(p) {
-                    made.append(Dot(point: p, slug: muscles.last(where: { $0.path.contains(p) })?.slug))
+                if outlineBox.contains(p), outline.contains(p) || head.contains(p) {
+                    let hit = muscles.last(where: { $0.box.contains(p) && $0.muscle.path.contains(p) })
+                    made.append(Dot(point: p, slug: hit?.muscle.slug))
                 }
                 x += pitch
             }
