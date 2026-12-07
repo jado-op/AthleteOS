@@ -75,6 +75,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # The winter edition, set Dec–Feb by WinterIcon (UIApplication.setAlternateIconName).
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconWinter
         ENABLE_PREVIEWS: YES
       # Release (TestFlight/App Store) signs manually with the imported
       # distribution certificate and an App Store profile the testflight

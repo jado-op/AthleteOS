@@ -10,6 +10,12 @@ logo looks the same where the font isn't loaded. Writes:
 
     src/assets/logo/athle.svg        the wordmark (fill: currentColor)
     src/assets/logo/athle-mark.svg   the A alone   (fill: currentColor)
+    src/assets/logo/athle-winter.svg       winter edition on light: dark A, white snow, a fine dark outline
+    src/assets/logo/athle-winter-web.svg   winter edition inlined on the site (text colour, ids per use)
+    src/assets/logo/athle-winter-dark.svg  winter edition on dark: white A, white snow, a fine dark outline
+
+Winter (owner, 2026-12-07, "W5"): snow only on the outer peak, not symmetrical, always
+white; the outline keeps the snow readable on both grounds.
 
 tools/make-app-icon.py draws the same A (a touch heavier) for the app icon.
 """
@@ -75,6 +81,44 @@ def svg(paths, width, label):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.2f} {H:.0f}" role="img" aria-label="{label}">'
             f'<path fill="currentColor" d="{" ".join(paths)}"/></svg>\n')
 
+# ---- winter: white snow on the outer peak (same snow line as tools/make-app-icon.py)
+SNOW = [(-0.62, 0.52), (-0.40, 0.40), (-0.34, 0.55), (-0.29, 0.42), (-0.22, 0.47), (-0.14, 0.34), (-0.05, 0.38),
+        (0.04, 0.30), (0.12, 0.33), (0.20, 0.24), (0.27, 0.29), (0.33, 0.22), (0.62, 0.26)]
+half = H * RATIO
+outer_path = chevron(half, H, H, WEIGHT * H)
+cap = [(half - H, -H * 0.2), (half + H, -H * 0.2)] + [(half + x * H, y * H) for x, y in SNOW][::-1]
+cap_path = "M" + " L".join(f"{x:.2f} {y:.2f}" for x, y in cap) + " Z"
+EDGE = 0.028 * H
+
+
+def winter_svg(ink, edge):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-EDGE:.2f} {-EDGE:.2f} {W + 2 * EDGE:.2f} {H + 2 * EDGE:.2f}" role="img" aria-label="ATHLE">'
+            f'<defs><clipPath id="peak"><path d="{outer_path}"/></clipPath>'
+            f'<clipPath id="cap"><path d="{cap_path}"/></clipPath></defs>'
+            f'<path fill="{ink}" d="{" ".join([a_path] + letters)}"/>'
+            # the outline: the snow shape (outer arrow ∩ cap) stroked, then filled white on top
+            f'<g clip-path="url(#cap)"><path d="{outer_path}" fill="none" stroke="{edge}" stroke-width="{2 * EDGE:.2f}" stroke-linejoin="round"/></g>'
+            f'<g clip-path="url(#peak)"><path d="{cap_path}" fill="none" stroke="{edge}" stroke-width="{2 * EDGE:.2f}" stroke-linejoin="round"/></g>'
+            f'<g clip-path="url(#peak)"><path d="{cap_path}" fill="#ffffff" transform=""/></g>'
+            f'</svg>\n')
+
+
+def winter_web():
+    """Inline winter wordmark for the website: same box as athle.svg, ink = currentColor, outline = --wm-edge, ids get a suffix."""
+    edge = 'style="stroke:var(--wm-edge,currentColor)"'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.2f} {H:.2f}" overflow="visible">'
+            f'<defs><clipPath id="peak-ID"><path d="{outer_path}"/></clipPath>'
+            f'<clipPath id="cap-ID"><path d="{cap_path}"/></clipPath></defs>'
+            f'<path fill="currentColor" d="{" ".join([a_path] + letters)}"/>'
+            f'<g clip-path="url(#cap-ID)"><path d="{outer_path}" fill="none" {edge} stroke-width="{2 * EDGE:.2f}" stroke-linejoin="round"/></g>'
+            f'<g clip-path="url(#peak-ID)"><path d="{cap_path}" fill="none" {edge} stroke-width="{2 * EDGE:.2f}" stroke-linejoin="round"/></g>'
+            f'<g clip-path="url(#peak-ID)"><path d="{cap_path}" fill="#ffffff"/></g>'
+            f'</svg>\n')
+
+
+(out / "athle-winter-web.svg").write_text(winter_web())
 (out / "athle.svg").write_text(svg([a_path] + letters, W, "ATHLE"))
 (out / "athle-mark.svg").write_text(svg([a_path], a_w, "ATHLE"))
+(out / "athle-winter.svg").write_text(winter_svg("#1a1820", "#1a1820"))
+(out / "athle-winter-dark.svg").write_text(winter_svg("#ffffff", "#16151b"))
 print(f"athle.svg {W:.1f}×{H:.0f}, athle-mark.svg {a_w:.1f}×{H:.0f}")

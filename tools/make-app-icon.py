@@ -34,6 +34,7 @@ from PIL import Image, ImageDraw
 
 repo = pathlib.Path(__file__).resolve().parent.parent
 doc = repo / "app/StudentAthlete/Resources/AppIcon.icon"
+winter = repo / "app/StudentAthlete/Resources/AppIconWinter.icon"   # the winter edition, an alternate icon
 
 CANVAS = 1024            # Icon Composer's design canvas, in points
 SS = 4                   # draw large, downsample once
@@ -77,16 +78,16 @@ CHARCOAL = "1C1B22"
 SPARK = "F2EC6B"
 
 
-def group(name: str, image: str, opacity: float) -> dict:
+def group(name: str, image: str, opacity: float, light: str = CHARCOAL, dark: str = SPARK, glass: bool = True) -> dict:
     return {
         "name": name,
         "layers": [{
             "name": name,
             "image-name": image,
-            "glass": True,
+            "glass": glass,
             "fill-specializations": [
-                {"value": {"solid": color(CHARCOAL)}},
-                {"appearance": "dark", "value": {"solid": color(SPARK)}},
+                {"value": {"solid": color(light)}},
+                {"appearance": "dark", "value": {"solid": color(dark)}},
             ],
         }],
         "opacity": opacity,
@@ -97,29 +98,96 @@ def group(name: str, image: str, opacity: float) -> dict:
     }
 
 
-def main() -> None:
-    if doc.exists():
-        shutil.rmtree(doc)
-    (doc / "Assets").mkdir(parents=True)
-    shape(chevron_points(512, BASE, H, WEIGHT)).save(doc / "Assets/arrow-outer.png", optimize=True)
-    shape(chevron_points(512, BASE, inner_height(), WEIGHT)).save(doc / "Assets/arrow-inner.png", optimize=True)
+BACKGROUND = [
+    {"value": {
+        "linear-gradient": [color("F5F18C"), color("EEDDE3")],
+        "orientation": {"start": {"x": 0.5, "y": 0.0}, "stop": {"x": 0.5, "y": 1.0}},
+    }},
+    {"appearance": "dark", "value": {
+        "linear-gradient": [color("2B2934"), color("121117")],
+        "orientation": {"start": {"x": 0.5, "y": 0.0}, "stop": {"x": 0.5, "y": 1.0}},
+    }},
+]
+
+# Winter (owner, 2026-12-07, "W5"): snow only on the outer peak, not symmetrical, on
+# the same lemon ground; snowflakes are plain dots. The snow line, as (x, y) shares of
+# the A's height from the apex, left to right: deeper on the left, shallow on the right.
+SNOW = [(-0.62, 0.52), (-0.40, 0.40), (-0.34, 0.55), (-0.29, 0.42), (-0.22, 0.47), (-0.14, 0.34), (-0.05, 0.38),
+        (0.04, 0.30), (0.12, 0.33), (0.20, 0.24), (0.27, 0.29), (0.33, 0.22), (0.62, 0.26)]
+SNOW_WHITE = "FFFFFF"
+
+
+def mask(points) -> Image.Image:
+    big = Image.new("L", (CANVAS * SS, CANVAS * SS), 0)
+    ImageDraw.Draw(big).polygon([(x * SS, y * SS) for x, y in points], fill=255)
+    return big
+
+
+def layer(big_mask: Image.Image) -> Image.Image:
+    out = Image.new("RGBA", (CANVAS, CANVAS), (255, 255, 255, 0))
+    out.putalpha(big_mask.resize((CANVAS, CANVAS), Image.LANCZOS))
+    return out
+
+
+def snow_cap() -> list[tuple[float, float]]:
+    top = BASE - H
+    line = [(512 + x * H, top + y * H) for x, y in SNOW]
+    return [(512 - H, top - H * 0.2), (512 + H, top - H * 0.2)] + line[::-1]
+
+
+def dots() -> Image.Image:
+    """Tiny falling snow: white dots, spread out, never on the A."""
+    import random
+    rng = random.Random(7)
+    keep_out = mask([(512 - H * RATIO - 40, BASE + 30), (512, BASE - H - 60), (512 + H * RATIO + 40, BASE + 30)])
+    big = Image.new("L", (CANVAS * SS, CANVAS * SS), 0)
+    d = ImageDraw.Draw(big)
+    placed: list[tuple[float, float]] = []
+    for _ in range(4000):
+        if len(placed) >= 30:
+            break
+        x, y = rng.uniform(70, 954), rng.uniform(60, 900)
+        if keep_out.getpixel((int(x * SS), int(y * SS))) or any((x - a) ** 2 + (y - b) ** 2 < 95 ** 2 for a, b in placed):
+            continue
+        placed.append((x, y))
+        r = rng.uniform(6, 14) * SS
+        d.ellipse([x * SS - r, y * SS - r, x * SS + r, y * SS + r], fill=255)
+    return big
+
+
+def write(doc_path: pathlib.Path, groups_and_images: list[tuple[dict, str, Image.Image]]) -> None:
+    if doc_path.exists():
+        shutil.rmtree(doc_path)
+    (doc_path / "Assets").mkdir(parents=True)
+    for _, name, img in groups_and_images:
+        img.save(doc_path / "Assets" / name, optimize=True)
     icon = {
-        "fill-specializations": [
-            {"value": {
-                "linear-gradient": [color("F5F18C"), color("EEDDE3")],
-                "orientation": {"start": {"x": 0.5, "y": 0.0}, "stop": {"x": 0.5, "y": 1.0}},
-            }},
-            {"appearance": "dark", "value": {
-                "linear-gradient": [color("2B2934"), color("121117")],
-                "orientation": {"start": {"x": 0.5, "y": 0.0}, "stop": {"x": 0.5, "y": 1.0}},
-            }},
-        ],
-        # the two arrows of the A, both full: the logo draws them the same
-        "groups": [group("outer", "arrow-outer.png", 1.0), group("inner", "arrow-inner.png", 1.0)],
+        "fill-specializations": BACKGROUND,
+        "groups": [g for g, _, _ in groups_and_images],
         "supported-platforms": {"circles": ["watchOS"], "squares": "shared"},
     }
-    (doc / "icon.json").write_text(json.dumps(icon, indent=2) + "\n")
-    print(f"wrote {doc.relative_to(repo)}")
+    (doc_path / "icon.json").write_text(json.dumps(icon, indent=2) + "\n")
+    print(f"wrote {doc_path.relative_to(repo)}")
+
+
+def main() -> None:
+    outer = mask(chevron_points(512, BASE, H, WEIGHT))
+    inner = mask(chevron_points(512, BASE, inner_height(), WEIGHT))
+    # the two arrows of the A, both full: the logo draws them the same (front to back)
+    write(doc, [
+        (group("outer", "arrow-outer.png", 1.0), "arrow-outer.png", layer(outer)),
+        (group("inner", "arrow-inner.png", 1.0), "arrow-inner.png", layer(inner)),
+    ])
+    from PIL import ImageChops
+    cap = mask(snow_cap())
+    snow = ImageChops.multiply(outer, cap)
+    rock = ImageChops.subtract(outer, snow)
+    write(winter, [
+        (group("snow", "snow.png", 1.0, SNOW_WHITE, SNOW_WHITE), "snow.png", layer(snow)),
+        (group("outer", "arrow-outer.png", 1.0), "arrow-outer.png", layer(rock)),
+        (group("inner", "arrow-inner.png", 1.0), "arrow-inner.png", layer(inner)),
+        (group("flakes", "flakes.png", 1.0, SNOW_WHITE, SNOW_WHITE, glass=False), "flakes.png", layer(dots())),
+    ])
 
 
 if __name__ == "__main__":

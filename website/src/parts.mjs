@@ -26,7 +26,11 @@ export const TESTFLIGHT = 'https://testflight.apple.com/join/ye1XKGSr';
 // The ATHLE wordmark as outlines (website/logo.py), inline so it takes the text colour in both themes.
 const WORDMARK = fs.readFileSync(fileURLToPath(new URL('./assets/logo/athle.svg', import.meta.url)), 'utf8')
   .trim().replace('<svg ', '<svg class="wordmark" aria-hidden="true" focusable="false" ').replace(/ role="img" aria-label="ATHLE"/, '');
-export const LOGO = WORDMARK;
+// Winter edition (snow on the outer peak) in the winter season (Dec–Feb, set by site.js as html[data-season]).
+const WINTER = fs.readFileSync(fileURLToPath(new URL('./assets/logo/athle-winter-web.svg', import.meta.url)), 'utf8')
+  .trim().replace('<svg ', '<svg class="wordmark wordmark-winter" aria-hidden="true" focusable="false" ');
+let logos = 0;
+export const logo = () => WORDMARK.replace('class="wordmark"', 'class="wordmark wordmark-std"') + WINTER.replaceAll('-ID', `-w${++logos}`);
 
 const APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.72-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.59 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.3-.88-2.32-3.5zM14.2 6.16c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.65-1.05 1.69-.92 2.68.97.08 1.96-.49 2.56-1.23z"/></svg>';
 
@@ -108,14 +112,14 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hr
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=__V__">
-<script>(()=>{const h=document.documentElement,g=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}};h.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');if(g('aos-theme')==='dark'){h.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0c0b10'}if(g('aos-world')==='on')h.classList.add('world-on')})()</script>
+<script>(()=>{const h=document.documentElement,g=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}};h.classList.add('js',matchMedia('(prefers-reduced-motion: reduce)').matches?'still':'motion');if(g('aos-theme')==='dark'){h.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0c0b10'}if(g('aos-world')==='on')h.classList.add('world-on');if([11,0,1].includes(new Date().getMonth()))h.dataset.season='winter'})()</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'ATHLE', operatingSystem: 'iOS', applicationCategory: 'HealthApplication', url: SITE, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } })}</script>
 ${head}</head>
 <body${stage ? ' class="has-world"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="bar">
-    <a class="logo" href="/" aria-label="ATHLE home">${LOGO}</a>
+    <a class="logo" href="/" aria-label="ATHLE home">${logo()}</a>
     <span class="place" aria-live="polite">${esc(placeName(path))}</span>
     <nav class="menu" aria-label="Main">${nav}</nav>
     <button class="icon-btn world-toggle" type="button" aria-pressed="false" title="Walk the campus (pixel world)" aria-label="Walk the campus">${PIXEL_ICON}</button>
@@ -135,7 +139,7 @@ ${body}
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="logo" href="/" aria-label="ATHLE">${LOGO}</a>
+        <a class="logo" href="/" aria-label="ATHLE">${logo()}</a>
         <p class="muted" style="margin-top:18px;max-width:340px">Training built around a student athlete's real life: practice, games, school and sleep.</p>
         <div style="margin-top:22px">${appStoreButton()}</div>
       </div>

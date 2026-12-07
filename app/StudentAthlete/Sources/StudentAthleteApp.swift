@@ -81,7 +81,10 @@ struct RootView: View {
                 if let birthDate = athletes.first?.birthDate { ParentConsentRegion.refresh(birthDate: birthDate) }
             }
             .task(id: scenePhase) {
-                if scenePhase == .active { await ParentConsentCheck.checkIfDue(apiClient: apiClient) }
+                if scenePhase == .active {
+                    await ParentConsentCheck.checkIfDue(apiClient: apiClient)
+                    await WinterIcon.apply()
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: LocalWipe.willWipe)) { _ in wiping = true }
             .onReceive(NotificationCenter.default.publisher(for: LocalWipe.didWipe)) { _ in

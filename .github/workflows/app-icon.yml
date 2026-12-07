@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths: ['app/StudentAthlete/Resources/AppIcon.icon/**']
+    paths: ['app/StudentAthlete/Resources/AppIcon.icon/**', 'app/StudentAthlete/Resources/AppIconWinter.icon/**']
 
 permissions:
   contents: read
@@ -35,6 +35,11 @@ jobs:
             "$ICTOOL" "$ICON" --export-image --output-file "renders/ios-$r.png" --platform iOS --rendition "$r" --width 1024 --height 1024 --scale 1
           done
           "$ICTOOL" "$ICON" --export-image --output-file renders/watchos-Default.png --platform watchOS --rendition Default --width 1024 --height 1024 --scale 1
+          # The winter edition (an alternate icon, iPhone only).
+          WINTER=app/StudentAthlete/Resources/AppIconWinter.icon
+          for r in Default Dark; do
+            "$ICTOOL" "$WINTER" --export-image --output-file "renders/winter-ios-$r.png" --platform iOS --rendition "$r" --width 1024 --height 1024 --scale 1
+          done
           ls -la renders
       - uses: actions/upload-artifact@v4
         with:

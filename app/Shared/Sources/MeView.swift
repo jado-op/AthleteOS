@@ -1,5 +1,8 @@
 import SwiftData
 import SwiftUI
+#if os(iOS) && !APP_EXTENSION
+import UIKit
+#endif
 
 /// Me (a sheet from the profile button): the profile with the one streak,
 /// Development Goals, then grouped menu cards whose rows open focused edit
@@ -63,6 +66,7 @@ struct MeView: View {
     private var athleteSport: AthleteSport? { athlete.activeSport }
     @AppStorage(WeightUnit.storageKey) private var weightUnitRaw = WeightUnit.current.rawValue
     @AppStorage(AppAppearance.storageKey) private var darkMode = false
+    @State private var winterIcon = false
     private var sportInfo: SportInfo? { athleteSport.flatMap { allSportsBySlug[$0.sportSlug] } }
     private var positionName: String? {
         athleteSport?.positionSlug.flatMap { slug in sportInfo?.positions.first { $0.slug == slug }?.name }
@@ -154,6 +158,10 @@ struct MeView: View {
                         }
                         menuDivider
                         darkModeRow
+                        #if os(iOS) && !APP_EXTENSION
+                        menuDivider
+                        winterIconRow
+                        #endif
                     }
                     }
 
@@ -487,6 +495,26 @@ struct MeView: View {
                 .tint(AppTheme.accent)
         }
     }
+
+    #if os(iOS) && !APP_EXTENSION
+    /// The winter edition of the icon (owner, 2026-12-07): snow on the A's outer peak, falling dots,
+    /// by itself from December to February (`WinterIcon`). Off = the usual icon all year.
+    private var winterIconRow: some View {
+        rowContent("Winter icon in winter", icon: "snowflake", tint: AppTheme.ink) {
+            Toggle("Winter icon in winter", isOn: Binding(
+                get: { winterIcon },
+                set: { on in
+                    winterIcon = on
+                    UserDefaults.standard.set(on, forKey: WinterIcon.storageKey)
+                    Task { @MainActor in await WinterIcon.apply() }
+                }
+            ))
+            .labelsHidden()
+            .tint(AppTheme.accent)
+            .onAppear { winterIcon = WinterIcon.enabled }
+        }
+    }
+    #endif
 
     /// The same row as the others, the switch where their chevron is.
     private var coachToggleRow: some View {

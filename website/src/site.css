@@ -151,6 +151,9 @@ html { scrollbar-color: rgba(26, 24, 32, 0.3) transparent; accent-color: var(--a
 }
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; font-size: 17px; letter-spacing: -0.02em; }
 .logo .wordmark { height: 17px; width: auto; flex: none; color: var(--ink); display: block; }
+.logo .wordmark-winter, [data-season="winter"] .logo .wordmark-std { display: none; }
+[data-season="winter"] .logo .wordmark-winter { display: block; }
+[data-theme="dark"] .logo .wordmark-winter { --wm-edge: #5e5b69; }
 .menu { display: flex; gap: 2px; margin-left: auto; }
 .menu a { padding: 9px 14px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; transition: color .2s, background .2s; }
 .menu a:hover { color: var(--ink); }
