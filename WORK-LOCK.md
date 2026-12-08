@@ -3,7 +3,5 @@
 Only one Claude session changes master at a time. Read CLAUDE.md, "Working
 together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
-- status: in-use
-- by: claude-ed462cc8
-- since: 2026-12-08T02:53:13Z
-- task: Website favicon: drop the old orange SVG, cache-bust icons
+- status: free
+- since: 2026-12-08T02:53:26Z
