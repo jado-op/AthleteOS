@@ -223,6 +223,13 @@ struct TellView: View {
                 out += days(from, count).map { TellParser.Proposal.noGym(from: $0, days: 1) }
             case .practice(let from, let count, let happening) where count > 1 && count <= 14:
                 out += days(from, count).map { TellParser.Proposal.practice(from: $0, days: 1, happening: happening) }
+            case .busy(let from, let count):
+                // Days already marked stay as they are (there's nothing to change).
+                out += days(from, max(1, min(count, 14))).filter { !BusyDays.contains($0) }.map { TellParser.Proposal.busy(from: $0, days: 1) }
+            case .wellAgain where DayStatusStore.status() != .sick:
+                continue
+            case .competitionOff(let date) where !athlete.competitions.contains(where: { calendar.isDate($0.date, inSameDayAs: date) }):
+                continue
             default:
                 out.append(proposal)
             }
@@ -340,7 +347,9 @@ struct TellView: View {
         case .noGym, .goals: AuraTone.training.mark
         case .practice, .season: AuraTone.body.mark
         case .fatigue: AuraTone.body.mark
-        case .training, .workout, .equipment, .time: AuraTone.training.mark
+        case .training, .workout, .equipment, .time, .pushUps: AuraTone.training.mark
+        case .busy, .wellAgain: AuraTone.calm.mark
+        case .competitionOff: AuraTone.game.mark
         }
     }
 
@@ -507,6 +516,17 @@ struct TellView: View {
                                            score: score, rating: rating ?? 0)
             let played = rating.map { $0 >= 5 ? "played great" : $0 == 4 ? "played well" : $0 <= 2 ? "not your best game" : "played okay" }
             return (["Result: \(result.summary)"] + (played.map { [$0] } ?? []) + [relative(date)]).joined(separator: " · ")
+        case .busy(let from, let days):
+            if days == 1 { return "\(day(from, time: false)) · No training" }
+            return "No training from \(day(from, time: false)) for \(days) days"
+        case .pushUps(let date, let count):
+            return "\(count) push-ups · \(relative(date))"
+        case .competitionOff(let date):
+            let stored = athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: date) }?.kind
+            let kind = stored == .tournament ? "tournament" : stored == .meet ? kindWord(.meet) : kindWord(.game)
+            return "Remove the \(kind) · \(day(date, time: false))"
+        case .wellAgain:
+            return "Back to training — not sick anymore"
         }
     }
 
@@ -556,6 +576,14 @@ struct TellView: View {
             minutes >= 90 ? "Room for the full session." : "The session is built for that time — the most important work first."
         case .result:
             "Saved in Competitions with your record; add what went well there. The next focus points build on it."
+        case .busy:
+            "A day off in your week: gym days move to the days you have. Change it any time in Edit week."
+        case .pushUps:
+            "Added to your push-up counter in the Workout tab."
+        case .competitionOff:
+            "Taken out of Competitions; the days around it train normally again."
+        case .wellAgain:
+            "The first days back are easier and build up. Still feeling off? Rest longer — it never counts against you."
         }
     }
 
@@ -767,6 +795,28 @@ struct TellView: View {
                 let start = calendar.startOfDay(for: date)
                 AthleteContextStore.add(AthleteContextEvent(from: start, until: start, kind: .time, source: .tellATHLE,
                                                             reported: [title(proposal)], minutes: minutes))
+            case .busy(let from, let days):
+                for offset in 0..<max(1, min(days, 31)) {
+                    if let day = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: from)),
+                       day >= calendar.startOfDay(for: .now), !BusyDays.contains(day, calendar: calendar) {
+                        BusyDays.toggle(day, calendar: calendar)
+                    }
+                }
+            case .pushUps(let date, let count):
+                var log = PushUpStore.load()
+                log.add(count, on: PushUpStore.today(date, calendar: calendar))
+                PushUpStore.save(log)
+            case .competitionOff(let date):
+                let line = title(proposal)
+                let gone = athlete.competitions.filter { calendar.isDate($0.date, inSameDayAs: date) }
+                guard !gone.isEmpty else { continue }
+                for competition in gone { modelContext.delete(competition) }
+                try? modelContext.save()
+                lines.append(line.replacingOccurrences(of: "Remove the", with: "Removed the"))
+                continue
+            case .wellAgain:
+                guard !paused, DayStatusStore.status() == .sick else { continue }
+                DayStatusStore.set(.active, days: nil)
             }
             lines.append(title(proposal))
         }

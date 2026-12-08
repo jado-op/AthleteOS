@@ -22,6 +22,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeTellLexicon } from './tellLexicon.mjs';
 
 import { buildAnatomy } from '../src/anatomy.js';
 import { CATALOGUE, BASE_ITEMS, INTERIM_BY_POSE } from '../src/catalogue.js';
@@ -698,6 +699,8 @@ function buildPacks() {
     sizeBytes: Buffer.byteLength(animationsPayload, 'utf8'), checksum: sha256(animationsPayload),
   };
   console.log(`animations: ${patterns.length} patterns, version ${animationsVersion}, ${(Buffer.byteLength(animationsPayload) / 1024).toFixed(0)} KB`);
+  // Tell ATHLE's extra words, downloaded by the app at launch (TellLexiconStore).
+  manifest.tellLexicon = writeTellLexicon(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src'), PACKS_OUT);
 
   fs.writeFileSync(path.join(PACKS_OUT, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
   console.log(`wrote ${manifestPacks.length} packs + manifest.json to ${path.relative(REPO_ROOT, PACKS_OUT)}`);

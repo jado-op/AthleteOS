@@ -576,6 +576,16 @@ Reading files, CI logs or the GitHub API needs no lock.
   workout's answer follows, `HealthWorkoutInbox.changeRating`), minutes, each set's reps/weight/time, remove a set (undo
   before saving; a Health or told workout: effort and minutes only, and it never syncs). Saving re-sends the session; the server drops sets the app no longer has (never on an empty set list);
   the push-up counter follows changed push-up sets on the day they were counted (`PushUpStore.changeWorkoutSet`, never a set it didn't count); the plan and twin re-read.
+- **Tell ATHLE reads like a person** (owner, 2026-12-08: "way way way more vocabulary… detect everything with misspelling"):
+  `TellSpelling` runs first (aliases like tmrw/prac, umlauts typed as ae/oe/ue, stretched letters, number words before a unit,
+  typos by edit distance — only towards a word the parser knows, never a real word from its `common` list, a tie = no change,
+  names after vs/gegen kept); `tools/tell-words.py` refreshes its list of the parser's own words after editing TellParser.
+  New kinds: `busy` (no training that day → `BusyDays`), `pushUps` (the counter), `competitionOff` (cancelled/postponed → removed),
+  `wellAgain` (not sick anymore → active, `IllnessReturn` eases back). **Server words without an app update** (owner, 2026-12-08:
+  "update Tell ATHLE through the backend… everything offline keeps working"): `content/src/tell/lexicon.json` → build →
+  `/packs/tell-lexicon.json`; the app loads its last copy at launch (`TellLexiconStore.loadCached`) and refreshes with the
+  animations (ETag). It only ever adds words to the built-in lists (keys checked by `content/scripts/tellLexicon.mjs` and again
+  in `TellLexicon.cleaned`); new behaviour still needs an app build. Ship a word list: edit, push, redeploy the backend.
 - Told = saved (owner, 2026-11-24: "I put in a workout, but it didn't save anywhere"): a told workout is also a
   Session (`HealthWorkoutInbox.logTold`, already answered, merged per day, joins a same-day Health workout); "we won 3-1"
   saves a `CompetitionResult`; Tell after the check-in updates that day's `DayChoiceStore` answer; Tell lists what it

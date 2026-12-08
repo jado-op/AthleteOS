@@ -291,4 +291,89 @@ final class TellParserTests: XCTestCase {
         CompetitionStore.forget("g1", defaults)
         XCTAssertNil(CompetitionStore.evenings(defaults)["g1"])
     }
+
+    // MARK: Misspellings and more words (owner, 2026-12-08)
+
+    func testTyposAndChatSpelling() {
+        // tmrw, torunament, sholder, hurst, a bit
+        let a = parse("torunament tmrw at 9am, my sholder hurst abit")
+        XCTAssertTrue(a.proposals.contains(.competition(date: day(19, hour: 9), kind: .tournament, note: nil, hasTime: true)), "\(a.proposals)")
+        XCTAssertTrue(a.proposals.contains(.pain(areas: ["shoulder"], level: "little")), "\(a.proposals)")
+        // Weekday typos.
+        XCTAssertTrue(parse("match on satuday").proposals.contains(.competition(date: day(21), kind: .game, note: nil, hasTime: false)))
+        XCTAssertTrue(parse("game on thrusday").proposals.contains(.competition(date: day(19), kind: .game, note: nil, hasTime: false)))
+        XCTAssertTrue(parse("exmas next week").proposals.contains(.examWeek(day(23))))
+        XCTAssertTrue(parse("im sik").proposals.contains(.dayStatus("sick", from: day(18), days: 2)))
+        // German without umlauts, and a typo.
+        XCTAssertTrue(parse("pruefungen naechste woche").proposals.contains(.examWeek(day(23))))
+        XCTAssertTrue(parse("mein knie tut weh, trainig faellt morgen aus").proposals.contains(.practice(from: day(19), days: 1, happening: false)))
+        // Stretched letters.
+        let tired = parse("my legs are soooo deaddd")
+        XCTAssertTrue(tired.proposals.contains(.fatigue(day: day(18), regions: ["legs"], level: 3)), "\(tired.proposals)")
+    }
+
+    func testRealWordsAreNeverCorrected() {
+        XCTAssertEqual(TellSpelling.fix("tried"), "tried")
+        XCTAssertEqual(TellSpelling.fix("gave"), "gave")
+        XCTAssertEqual(TellSpelling.fix("heat"), "heat")
+        XCTAssertEqual(TellSpelling.fix("there"), "there")
+        XCTAssertEqual(TellSpelling.fix("black"), "black")
+        XCTAssertEqual(TellSpelling.fix("tomorow"), "tomorrow")
+        XCTAssertEqual(TellSpelling.fix("hamstrig"), "hamstring")
+        XCTAssertEqual(TellSpelling.fix("kneeee"), "knee")
+        XCTAssertEqual(TellSpelling.fix("kene"), "kene", "knee or keine: too close to call, left alone")
+        XCTAssertEqual(TellSpelling.fix("muede"), "müde")
+        // "I tried a new drill" is not tiredness; opponents keep their names.
+        XCTAssertTrue(parse("I tried a new drill").proposals.isEmpty)
+        XCTAssertEqual(TellSpelling.correct("game vs westfeild saturday"), "game vs westfeild saturday")
+    }
+
+    func testNumberWords() {
+        XCTAssertEqual(TellSpelling.correct("sick for two days"), "sick for 2 days")
+        XCTAssertTrue(parse("I'm sick for three days").proposals.contains(.dayStatus("sick", from: day(18), days: 3)))
+        XCTAssertTrue(parse("only twenty minutes tomorrow").proposals.contains(.time(day: day(19), minutes: 20)))
+        XCTAssertTrue(parse("game in two weeks").proposals.contains(.competition(date: day(2, 12), kind: .game, note: nil, hasTime: false)))
+    }
+
+    func testNewVocabulary() {
+        XCTAssertTrue(parse("I rolled my ankle at practice").proposals.contains(.pain(areas: ["ankle"], level: "some")))
+        XCTAssertTrue(parse("tweaked my hamstring, it's killing me").proposals.contains(.pain(areas: ["leg"], level: "lot")))
+        XCTAssertTrue(parse("regionals on saturday").proposals.contains(.competition(date: day(21), kind: .tournament, note: nil, hasTime: false)))
+        XCTAssertTrue(parse("Testspiel am Samstag").proposals.contains(.competition(date: day(21), kind: .game, note: nil, hasTime: false)))
+        XCTAssertTrue(parse("I have a stomach bug").proposals.contains(.dayStatus("sick", from: day(18), days: 2)))
+        XCTAssertTrue(parse("chem test on friday").proposals.contains(.examWeek(day(20))))
+        XCTAssertTrue(parse("spring break next week").proposals.contains(.dayStatus("holiday", from: day(23), days: 7)))
+        XCTAssertTrue(parse("No pain today, legs feel fresh").proposals.isEmpty)
+    }
+
+    func testNewKinds() {
+        XCTAssertEqual(parse("I can't train on Thursday").proposals, [.busy(from: day(19), days: 1)])
+        XCTAssertEqual(parse("rest day tomorrow").proposals, [.busy(from: day(19), days: 1)])
+        XCTAssertEqual(parse("keine Zeit am Freitag").proposals, [.busy(from: day(20), days: 1)])
+        XCTAssertTrue(parse("Yesterday was a rest day").proposals.isEmpty)
+        XCTAssertEqual(parse("did 50 pushups today").proposals, [.pushUps(day: day(18), count: 50)])
+        XCTAssertEqual(parse("3x20 push-ups yesterday").proposals, [.pushUps(day: day(17), count: 60)])
+        XCTAssertEqual(parse("hundert Liegestütze gemacht").proposals, [.pushUps(day: day(18), count: 100)])
+        XCTAssertTrue(parse("I want to do 100 push-ups a day").proposals.allSatisfy { if case .pushUps = $0 { false } else { true } })
+        XCTAssertEqual(parse("The game on Saturday got cancelled").proposals, [.competitionOff(date: day(21))])
+        XCTAssertEqual(parse("Spiel am Samstag fällt aus").proposals, [.competitionOff(date: day(21))])
+        XCTAssertEqual(parse("I'm feeling better, not sick anymore").proposals, [.wellAgain])
+        XCTAssertEqual(parse("wieder gesund").proposals, [.wellAgain])
+    }
+
+    func testServerWordsAddWithoutAnAppUpdate() {
+        defer { TellLexiconStore.shared.use(TellLexicon()) }
+        XCTAssertFalse(parse("prom on saturday").proposals.contains { if case .busy = $0 { true } else { false } })
+        var lexicon = TellLexicon()
+        lexicon.words = ["busy": ["Prom"], "unknownList": ["x"]]
+        lexicon.areas = ["ankle": ["turf toe"]]
+        lexicon.workout = ["-/conditioning": ["gassers"], "bad": ["y"]]
+        lexicon.aliases = ["2moro": "tomorrow", "two words": "no"]
+        TellLexiconStore.shared.use(lexicon)
+        XCTAssertNil(TellLexiconStore.shared.lexicon.words["unknownList"], "keys this app doesn't know are dropped")
+        XCTAssertEqual(parse("prom on saturday").proposals, [.busy(from: day(21), days: 1)])
+        XCTAssertTrue(parse("turf toe hurts").proposals.contains(.pain(areas: ["ankle"], level: "some")))
+        XCTAssertTrue(parse("workout today: gasers for 30 min").proposals.contains { if case .workout(_, _, let q, _, _, _) = $0 { q.contains("conditioning") } else { false } })
+        XCTAssertEqual(TellSpelling.fix("2moro"), "tomorrow")
+    }
 }

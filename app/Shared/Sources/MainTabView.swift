@@ -367,6 +367,8 @@ public struct MainTabView: View {
     private func refreshAnimations() async {
         await AnimationLibrary.shared.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
         await KnowledgeReleaseStore.refresh(baseURL: apiClient.baseURL)
+        // Tell ATHLE's extra words from the server (offline: the last download stays in use).
+        await TellLexiconStore.shared.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
     }
 
     private func askForHealthIfNeeded() {

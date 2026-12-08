@@ -97,6 +97,19 @@ if (manifest.animations) {
     manifestFiles.add(entry.file);
   }
 }
+// Tell ATHLE's server words: listed, size and checksum match, valid JSON.
+if (manifest.tellLexicon) {
+  const entry = manifest.tellLexicon;
+  const file = path.join(distDir, entry.file);
+  if (!fs.existsSync(file)) fail(`tellLexicon: ${entry.file} listed in manifest but not present in ${distDir}`);
+  else {
+    const content = fs.readFileSync(file, 'utf8');
+    if (Buffer.byteLength(content, 'utf8') !== entry.sizeBytes) fail('tellLexicon: size does not match the manifest');
+    if (crypto.createHash('sha256').update(content, 'utf8').digest('hex') !== entry.checksum) fail('tellLexicon: checksum does not match the manifest');
+    try { JSON.parse(content); } catch (err) { fail(`tellLexicon: not valid JSON (${err.message})`); }
+  }
+  manifestFiles.add(entry.file);
+}
 for (const file of fs.readdirSync(distDir)) {
   if (file === 'manifest.json') continue;
   if (!manifestFiles.has(file)) fail(`${file} exists in ${distDir} but is not listed in manifest.json`);

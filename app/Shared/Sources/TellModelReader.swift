@@ -163,8 +163,23 @@ enum TellModelReader {
             case .equipment where !out.contains(where: { if case .equipment = $0 { true } else { false } }): out.append(proposal)
             case .time where !out.contains(where: { if case .time = $0 { true } else { false } }): out.append(proposal)
             case .result where !out.contains(where: { if case .result = $0 { true } else { false } }): out.append(proposal)
+            // Kinds only the rules read (days off, push-ups, a cancelled competition, well again): always kept.
+            case .busy, .pushUps, .competitionOff, .wellAgain: out.append(proposal)
             default: break
             }
+        }
+        // "Not sick anymore" is never a sick day; a cancelled game is never added again.
+        if rules.proposals.contains(.wellAgain) {
+            out.removeAll { if case .dayStatus("sick", _, _) = $0 { true } else { false } }
+        }
+        let off = rules.proposals.compactMap { if case .competitionOff(let date) = $0 { calendar.startOfDay(for: date) } else { nil } }
+        if !off.isEmpty {
+            out.removeAll { if case .competition(let date, _, _, _) = $0 { off.contains(calendar.startOfDay(for: date)) } else { false } }
+        }
+        // Push-ups alone aren't a workout too (the rules leave it out; the model may not).
+        if rules.proposals.contains(where: { if case .pushUps = $0 { true } else { false } }),
+           !rules.proposals.contains(where: { if case .workout = $0 { true } else { false } }) {
+            out.removeAll { if case .workout(_, _, _, let names, _, _) = $0 { names.allSatisfy { TellParser.PushUpWords.contains($0) } } else { false } }
         }
         var seen: [TellParser.Proposal] = []
         for p in out where !seen.contains(p) { seen.append(p) }

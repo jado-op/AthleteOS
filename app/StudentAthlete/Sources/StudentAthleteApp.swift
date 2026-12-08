@@ -9,6 +9,8 @@ struct StudentAthleteApp: App {
     private let container: ModelContainer
 
     init() {
+        // Tell ATHLE's server words from the last download, so they work offline from the first tap.
+        TellLexiconStore.shared.loadCached()
         do {
             container = try AthleteStore.makeContainer()
         } catch {

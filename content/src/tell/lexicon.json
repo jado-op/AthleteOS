@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "_readme": "Extra words for Tell ATHLE. The app downloads this from the server at launch and keeps it for offline use; it only ever ADDS to the words built into the app. Edit, push, redeploy the backend (docker compose up -d --build). Keys must be the ones listed in content/scripts/tellLexicon.mjs.",
+  "words": {
+    "tournament": ["jamboree classic", "holiday classic"],
+    "game": ["scrimmage game", "rivalry game"],
+    "fatigue": ["dead tired", "running on empty"],
+    "sick": ["sinus infection", "ear infection"],
+    "busy": ["prom", "homecoming dance", "graduation"]
+  },
+  "areas": {
+    "ankle": ["turf toe"],
+    "leg": ["quad strain"]
+  },
+  "regions": {},
+  "goals": {
+    "acceleration": ["get off the line faster"]
+  },
+  "equipment": {},
+  "workout": {
+    "-/conditioning": ["bleachers", "suicides", "gassers"]
+  },
+  "aliases": {
+    "tmr": "tomorrow",
+    "2moro": "tomorrow",
+    "pracc": "practice"
+  },
+  "keep": []
+}

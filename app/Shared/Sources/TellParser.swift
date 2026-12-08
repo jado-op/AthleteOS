@@ -42,6 +42,14 @@ public enum TellParser {
         /// How a competition went: outcome ("win", "draw", "loss", "placed"), the score and
         /// placing when said, and how the athlete played (1–5) when they said it.
         case result(day: Date, outcome: String, score: String?, placement: Int?, rating: Int?)
+        /// Days the athlete can't train at all (busy, a family day, "rest day tomorrow"): `BusyDays`.
+        case busy(from: Date, days: Int)
+        /// Push-ups done on a day, for the push-up counter.
+        case pushUps(day: Date, count: Int)
+        /// A competition on that day is off (cancelled, called off, postponed).
+        case competitionOff(date: Date)
+        /// Not sick anymore: back to training, eased in (`IllnessReturn`).
+        case wellAgain
     }
 
     public enum CompetitionWord: String, Sendable { case game, tournament, meet }
@@ -57,8 +65,9 @@ public enum TellParser {
     /// `locale` decides how "11/12" reads: 12 November where the month comes
     /// first (US), 11 December elsewhere.
     public static func parse(_ text: String, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> Result {
-        let lower = expandGermanDayRanges(text.lowercased()
-            .replacingOccurrences(of: "’", with: "'"))
+        // Typos, chat spelling, missing umlauts and number words are fixed first (`TellSpelling`).
+        let lower = expandGermanDayRanges(TellSpelling.correct(text.lowercased()
+            .replacingOccurrences(of: "’", with: "'").replacingOccurrences(of: "‘", with: "'")))
         var proposals: [Proposal] = []
         var safety: String?
         // Sentences end at . ! ? ; followed by a space or the end — "24.11." stays one date.
@@ -105,7 +114,13 @@ public enum TellParser {
             // A competition on a day — not "the game was brutal" (that's a report).
             // "We won 3-1", "lost in the final", "came 2nd": how a competition went.
             let outcome = gameOutcome(words, sentence)
-            let competition = (report || outcome != nil) && (date == nil || (date?.day ?? today) <= today) ? nil : competitionWord(words, sentence)
+            // "The game on Saturday got cancelled", "Spiel fällt aus": a competition taken off, never added.
+            let called = competitionCancelled(words, sentence)
+            if called, let day = range?.from ?? date?.day, day >= today {
+                proposals.append(.competitionOff(date: day))
+                understood = true
+            }
+            let competition = called || (report || outcome != nil) && (date == nil || (date?.day ?? today) <= today) ? nil : competitionWord(words, sentence)
             if let outcome {
                 let day = past ?? min(date?.day ?? today, today)
                 proposals.append(.result(day: day, outcome: outcome.outcome, score: outcome.score, placement: outcome.placement,
@@ -164,7 +179,15 @@ public enum TellParser {
             if report, let (qualities, level) = trainingReport(words, sentence) {
                 proposals.append(.training(day: past ?? today, qualities: qualities, level: level))
             }
-            let startsWorkout = startsOwnWorkout(words, sentence)
+            // "Did 50 push-ups", "3x20 pushups today": straight into the push-up counter.
+            let pushUps = pushUpCount(words, sentence)
+            if let pushUps {
+                proposals.append(.pushUps(day: past ?? min(date?.day ?? today, today), count: pushUps))
+                understood = true
+            }
+            // Push-ups alone aren't also a workout (they would count twice).
+            let onlyPushUps = pushUps != nil && workoutParts(sentence).names.allSatisfy { PushUpWords.contains($0) }
+            let startsWorkout = !onlyPushUps && startsOwnWorkout(words, sentence)
             if startsWorkout, let open = session, open.day != (past ?? open.day) {
                 // Another day's workout: the first one is complete.
                 proposals.append(open.proposal)
@@ -192,7 +215,8 @@ public enum TellParser {
             }
 
             // Exams.
-            if containsAny(words, sentence, ["exam", "exams", "midterm", "midterms", "finals week", "prüfung", "prüfungen", "klausur", "klausuren", "schularbeit", "schularbeiten", "abitur", "test at school", "tests at school"]) {
+            let exams = containsAny(words, sentence, examWords)
+            if exams {
                 let day = date?.day ?? now
                 proposals.append(.examWeek(day))
             }
@@ -200,12 +224,17 @@ public enum TellParser {
             // Sick, travel, holiday — over a span when one was given ("Friday until Monday").
             let spanFrom = range?.from ?? date?.day ?? today
             var hasStatus = false
-            if containsAny(words, sentence, ["sick", "ill", "flu", "fever", "a cold", "krank", "erkältet", "erkältung", "fieber", "grippe"]) {
+            let well = containsAny(words, sentence, wellAgainWords)
+            if well {
+                if !proposals.contains(.wellAgain) { proposals.append(.wellAgain) }
+                hasStatus = true
+            } else if containsAny(words, sentence, sickWords) {
                 proposals.append(.dayStatus("sick", from: spanFrom, days: range?.days ?? forDays(sentence) ?? 2))
-            } else if containsAny(words, sentence, ["travel", "travelling", "traveling", "flight", "flying", "trip", "i'm away", "i am away", "be away", "going away", "reise", "reisen", "flug", "fliege", "unterwegs", "verreist", "nicht da"]) {
+                hasStatus = true
+            } else if containsAny(words, sentence, travelWords) && competitionWord(words, sentence) == nil {
                 proposals.append(.dayStatus("travel", from: spanFrom, days: range?.days ?? forDays(sentence) ?? 1))
                 hasStatus = true
-            } else if containsAny(words, sentence, ["vacation", "holiday", "holidays", "urlaub", "ferien"]) && !holidayIsOnlyADate(sentence)
+            } else if containsAny(words, sentence, holidayWords) && !holidayIsOnlyADate(sentence)
                         && seasonPart(words, sentence) == nil {
                 proposals.append(.dayStatus("holiday", from: spanFrom, days: range?.days ?? forDays(sentence) ?? 7))
                 hasStatus = true
@@ -217,8 +246,15 @@ public enum TellParser {
             }
 
             // Team practice off or on, on a day or a span.
-            if competition == nil, range != nil || date != nil, let happening = practiceChange(words, sentence), !(happening && report) {
+            let practiceSaid = practiceChange(words, sentence)
+            if competition == nil, !called, range != nil || date != nil, let happening = practiceSaid, !(happening && report) {
                 proposals.append(.practice(from: spanFrom, days: range?.days ?? forDays(sentence) ?? 1, happening: happening))
+            }
+
+            // Days with no training at all: "can't train Thursday", "rest day tomorrow", "keine Zeit am Freitag".
+            if !hasStatus, !exams, practiceSaid == nil, !report, spanFrom >= today, containsAny(words, sentence, busyWords),
+               !containsAny(words, sentence, ["yesterday", "last night", "gestern", "vorgestern", "was a rest day", "war ein ruhetag"]) {
+                proposals.append(.busy(from: spanFrom, days: range?.days ?? forDays(sentence) ?? 1))
             }
 
             // Goals: "I want to get faster", "ich will stärker werden".
@@ -240,7 +276,8 @@ public enum TellParser {
 
     // MARK: Spans, gyms and practice
 
-    static let noGymPhrases = [
+    static var noGymPhrases: [String] { list("noGym", noGymPhrasesBuiltIn) }
+    static let noGymPhrasesBuiltIn = [
         "no gym", "no real gym", "no proper gym", "not a real gym", "don't have a gym", "dont have a gym", "don't have a real gym",
         "dont have a real gym", "do not have a gym", "don't have access to a gym", "no access to a gym", "without a gym", "can't go to the gym",
         "cant go to the gym", "gym is closed", "gym closed", "no equipment", "without equipment", "no weights", "bodyweight only",
@@ -253,17 +290,20 @@ public enum TellParser {
 
     /// false: practice is off ("no practice Friday"); true: practice is on ("extra practice Saturday"); nil: not about practice.
     static func practiceChange(_ words: [String], _ sentence: String) -> Bool? {
-        let off = ["no practice", "no team practice", "practice is cancelled", "practice is canceled", "practice cancelled", "practice canceled",
+        let off = list("practiceOff", ["no practice", "no team practice", "practice is cancelled", "practice is canceled", "practice cancelled", "practice canceled",
                    "practice is off", "practice got cancelled", "practice got canceled", "skip practice", "skipping practice", "no training",
                    "kein training", "kein mannschaftstraining", "training fällt aus", "training ist abgesagt", "training abgesagt",
-                   "fällt das training aus", "trainingsfrei", "kein vereinstraining"]
+                   "fällt das training aus", "trainingsfrei", "kein vereinstraining", "practice got moved", "coach cancelled practice",
+                   "coach canceled practice", "practice is cancelled", "no prac", "practice rained out", "kein training mit der mannschaft",
+                   "trainer hat abgesagt", "training wurde abgesagt"])
         if off.contains(where: sentence.contains) { return false }
         // "Training fällt morgen aus", "practice tomorrow is cancelled".
         if containsAny(words, sentence, ["training", "practice"]),
            containsAny(words, sentence, ["abgesagt", "cancelled", "canceled", "off"]) || (words.contains("fällt") && words.contains("aus")) { return false }
-        let on = ["extra practice", "practice moved to", "practice is on", "we have practice", "i have practice", "have practice on",
+        let on = list("practiceOn", ["extra practice", "practice moved to", "practice is on", "we have practice", "i have practice", "have practice on",
                   "practice on", "practice at", "practice tomorrow", "practice today", "zusatztraining", "extra training", "training am",
-                  "training ist am", "training verschoben auf", "haben training", "habe training", "training morgen", "training heute"]
+                  "training ist am", "training verschoben auf", "haben training", "habe training", "training morgen", "training heute",
+                  "two-a-days", "two a days", "double practice", "morning practice", "early practice", "zwei einheiten", "doppeleinheit"])
         if on.contains(where: sentence.contains) { return true }
         return nil
     }
@@ -325,6 +365,11 @@ public enum TellParser {
             let saturday = nextWeekday(7, after: today, skipThisWeek: next && weekday != 7, calendar: calendar)
             return (saturday, 2)
         }
+        // "This week", "diese Woche": from today to Sunday.
+        if containsAny(words, sentence, ["this week", "diese woche", "the rest of the week", "rest of the week", "den rest der woche"]) {
+            let end = calendar.dateInterval(of: .weekOfYear, for: today).map { calendar.date(byAdding: .day, value: -1, to: $0.end) ?? today } ?? today
+            if let found = span(today, end) { return found }
+        }
         if containsAny(words, sentence, ["next week", "nächste woche", "nächsten woche", "kommende woche", "die ganze nächste woche"]) {
             let monday = calendar.dateInterval(of: .weekOfYear, for: calendar.date(byAdding: .day, value: 7, to: today) ?? today)?.start ?? today
             return (monday, 7)
@@ -334,25 +379,33 @@ public enum TellParser {
 
     // MARK: Context: body, training, equipment, time
 
-    static let fatigueWords = ["cooked", "dead", "destroyed", "tired", "fatigued", "heavy", "sore", "wrecked", "toast", "shot", "exhausted",
+    static var fatigueWords: [String] { list("fatigue", fatigueWordsBuiltIn) }
+    static let fatigueWordsBuiltIn = ["cooked", "dead", "destroyed", "tired", "fatigued", "heavy", "sore", "wrecked", "toast", "shot", "exhausted",
                                "smoked", "fried", "gone", "jelly", "spent", "drained", "stiff", "tight", "beat",
-                               "müde", "platt", "kaputt", "fertig", "muskelkater", "schwer", "tot", "durch", "erschöpft", "steif"]
-    static let strongWords = ["cooked", "dead", "destroyed", "wrecked", "toast", "shot", "smoked", "fried", "gone", "jelly", "exhausted",
+                               "gassed", "zonked", "rubbery", "noodles", "jello", "burnt", "burned", "worn", "beat up", "beaten up", "knackered",
+                               "shattered", "sluggish", "flat", "dragging", "achy", "doms", "sore af", "run down",
+                               "müde", "platt", "kaputt", "fertig", "muskelkater", "schwer", "tot", "durch", "erschöpft", "steif",
+                               "erledigt", "ausgelaugt", "schlapp", "k.o.", "groggy", "matt", "lahm"]
+    static var strongWords: [String] { list("strong", strongWordsBuiltIn) }
+    static let strongWordsBuiltIn = ["cooked", "dead", "destroyed", "wrecked", "toast", "shot", "smoked", "fried", "gone", "jelly", "exhausted",
                               "very", "really", "super", "so", "extremely", "completely", "totally", "absolutely",
                               "platt", "kaputt", "fertig", "tot", "sehr", "total", "komplett", "extrem", "richtig"]
-    static let mildWords = ["a bit", "a little", "slightly", "kind of", "kinda", "bisschen", "leicht", "etwas", "ein wenig"]
+    static var mildWords: [String] { list("mild", mildWordsBuiltIn) }
+    static let mildWordsBuiltIn = ["a bit", "a little", "slightly", "kind of", "kinda", "bisschen", "leicht", "etwas", "ein wenig"]
 
     /// Body regions for fatigue (ContextRegion raw values), most specific first.
-    static let regionWords: [([String], String)] = [
+    static var regionWords: [([String], String)] { keyed(regionWordsBuiltIn, TellLexiconStore.shared.lexicon.regions) }
+    static let regionWordsBuiltIn: [([String], String)] = [
         (["calf", "calves", "wade", "waden"], "calves"),
         (["hamstring", "hamstrings", "hammies", "beinbeuger"], "hamstrings"),
         (["quad", "quads", "oberschenkel"], "quads"),
-        (["hip", "hips", "glutes", "hüfte", "hüften", "po"], "hips"),
+        (["hip", "hips", "glute", "glutes", "booty", "hüfte", "hüften", "po", "gesäß"], "hips"),
         (["leg", "legs", "beine", "bein"], "legs"),
         (["upper body", "oberkörper"], "upperBody"),
-        (["shoulder", "shoulders", "schulter", "schultern"], "shoulders"),
-        (["arm", "arms", "biceps", "triceps", "arme"], "arms"),
+        (["shoulder", "shoulders", "delts", "traps", "schulter", "schultern"], "shoulders"),
+        (["arm", "arms", "biceps", "triceps", "forearms", "arme", "unterarme", "bizeps", "trizeps"], "arms"),
         (["chest", "pecs", "brust"], "chest"),
+        (["lats", "upper back"], "back"),
         (["my back", "back is", "back feels", "lower back", "upper back", "rücken"], "back"),
         (["abs", "core", "bauch", "rumpf"], "core"),
         (["whole body", "my body", "everything", "ganzer körper", "körper", "alles"], "wholeBody"),
@@ -530,7 +583,9 @@ public enum TellParser {
         if ownWorkout(words, sentence) != nil { return true }
         let named = ["workout", "work out", "worked out", "gym session", "went to the gym", "hit the gym", "was at the gym", "at the gym", "in the gym",
                      "lifted", "lifting", "leg day", "upper day", "push day", "pull day", "lift today", "weights", "krafttraining", "im gym",
-                     "gym gemacht", "training im gym", "im fitnessstudio"]
+                     "gym gemacht", "training im gym", "im fitnessstudio", "home workout", "workout at home", "lift", "lifted weights",
+                     "pump", "strength session", "s&c", "weight room", "weightroom", "krafteinheit", "kraftraum", "zuhause trainiert",
+                     "heimtraining", "pull workout", "push workout", "core workout", "ab workout", "arm day", "back day", "chest day"]
         if containsAny(words, sentence, named) { return true }
         // "Gym today: bench, rows, curls", "gym this morning".
         if words.first == "gym" || (words.contains("gym") && containsAny(words, sentence, ["today", "yesterday", "this morning", "tonight", "earlier",
@@ -547,7 +602,7 @@ public enum TellParser {
         let clauses = sentence
             .replacingOccurrences(of: #"\b(but|aber)\b|,"#, with: "|", options: .regularExpression)
             .split(separator: "|").map { String($0) }
-        let lexicon: [([String], String?, String)] = [
+        let builtIn: [([String], String?, String)] = [
             (["chest", "pecs", "brust", "bench", "bench press", "bankdrücken", "push-ups", "pushups", "push ups", "liegestütze", "incline", "dips", "flys"], "push", "upperStrength"),
             (["shoulders", "shoulder", "delts", "schultern", "shoulder press", "overhead press", "ohp", "military press", "schulterdrücken"], "push", "upperStrength"),
             (["upper back", "back", "lats", "rücken", "rows", "rudern", "pull-ups", "pullups", "pull ups", "chin-ups", "chinups", "klimmzüge",
@@ -557,12 +612,27 @@ public enum TellParser {
             (["legs", "leg", "leg day", "quads", "glutes", "beine", "squats", "squat", "kniebeuge", "kniebeugen", "leg press", "beinpresse", "lunges",
               "ausfallschritte", "step-ups", "calves", "calf raises", "calf raise", "waden"], "squat", "lowerStrength"),
             (["hamstrings", "hamstring", "rdl", "rdls", "romanian deadlift", "deadlift", "deadlifts", "kreuzheben", "hip thrust", "hip thrusts",
-              "good mornings"], "hinge", "lowerStrength"),
-            (["core", "abs", "planks", "plank", "sit-ups", "situps", "crunches", "bauch", "rumpf"], nil, "core"),
+              "good mornings", "nordics", "nordic curls", "leg curls", "hang cleans", "power cleans", "cleans", "trap bar", "kettlebell swings",
+              "swings"], "hinge", "lowerStrength"),
+            (["front squat", "goblet squat", "split squat", "bulgarian split squat", "bulgarians", "lunge", "leg extensions", "sled push",
+              "box step-ups", "wall sit"], "squat", "lowerStrength"),
+            (["face pulls", "lat pulldowns", "seated rows", "cable rows", "inverted rows", "ring rows"], "pull", "upperStrength"),
+            (["push press", "landmine press", "incline bench", "db press", "dumbbell press", "arnold press"], "push", "upperStrength"),
+            (["core", "abs", "planks", "plank", "sit-ups", "situps", "crunches", "bauch", "rumpf", "pallof", "dead bugs", "russian twists",
+              "hollow hold", "leg raises", "farmer carry", "farmer carries", "carries", "copenhagen", "side plank", "bauchübungen"], nil, "core"),
             (["bike", "cycling", "cycled", "biked", "spinning", "run", "running", "jog", "jogging", "swim", "swam", "swimming",
               "rower", "rowing", "rowed", "elliptical", "treadmill", "stairmaster", "stair climber", "cardio", "intervals", "hiit",
-              "radfahren", "laufen", "joggen", "schwimmen", "ergometer"], nil, "conditioning"),
+              "radfahren", "laufen", "joggen", "schwimmen", "ergometer", "assault bike", "airdyne", "skierg", "jump rope", "seilspringen",
+              "laufband", "fahrrad", "rudergerät", "rennrad", "gelaufen", "geschwommen", "geradelt", "hill sprints", "tempo run", "sprints",
+              "erg", "ergo", "peloton", "zone 2", "long run", "easy run", "mile", "miles", "5k", "10k"], nil, "conditioning"),
         ]
+        let server: [([String], String?, String)] = TellLexiconStore.shared.lexicon.workout.sorted { $0.key < $1.key }.compactMap { key, words in
+            let parts = key.split(separator: "/").map(String.init)
+            guard parts.count == 2 else { return nil }
+            let pattern: String? = parts[0] == "-" ? nil : parts[0]
+            return (words, pattern, parts[1])
+        }
+        let lexicon = builtIn + server
         var patterns: [String] = []
         var qualities: [String] = []
         var names: [String] = []
@@ -612,18 +682,21 @@ public enum TellParser {
 
     /// Equipment named in a sentence, as catalogue equipment tags.
     static func equipmentTags(_ words: [String], _ sentence: String) -> [String] {
-        let lexicon: [([String], [String])] = [
-            (["dumbbell", "dumbbells", "db", "dbs", "kurzhantel", "kurzhanteln", "hanteln"], ["dumbbell"]),
-            (["barbell", "barbells", "langhantel", "squat rack", "rack"], ["barbell", "rack", "weight-plate"]),
+        let builtIn: [([String], [String])] = [
+            (["dumbbell", "dumbbells", "db", "dbs", "dumbells", "dumbell", "free weights", "kurzhantel", "kurzhanteln", "hanteln", "hantel"], ["dumbbell"]),
+            (["barbell", "barbells", "langhantel", "squat rack", "rack", "power rack", "trap bar", "hex bar", "smith machine", "plates"], ["barbell", "rack", "weight-plate"]),
             (["bench", "bank", "hantelbank"], ["bench"]),
             (["cable", "cables", "cable machine", "kabelzug"], ["cable-machine"]),
             (["machines", "geräte"], ["cable-machine", "lat-pulldown", "leg-curl-machine"]),
-            (["band", "bands", "resistance band", "resistance bands", "theraband", "bänder", "widerstandsband"], ["band", "mini-band"]),
+            (["band", "bands", "resistance band", "resistance bands", "mini band", "mini bands", "loop band", "theraband", "bänder", "widerstandsband",
+              "widerstandsbänder", "fitnessband"], ["band", "mini-band"]),
             (["kettlebell", "kettlebells", "kb"], ["kettlebell"]),
-            (["pull-up bar", "pullup bar", "chin-up bar", "klimmzugstange"], ["pull-up-bar"]),
+            (["pull-up bar", "pullup bar", "pull up bar", "chin-up bar", "door bar", "klimmzugstange"], ["pull-up-bar"]),
             (["box", "plyo box"], ["box"]),
             (["med ball", "medicine ball", "medizinball"], ["med-ball"]),
         ]
+        let server: [([String], [String])] = TellLexiconStore.shared.lexicon.equipment.sorted { $0.key < $1.key }.map { ($0.value, [$0.key]) }
+        let lexicon = builtIn + server
         var tags: [String] = []
         for (keys, add) in lexicon where containsAny(words, sentence, keys) {
             for tag in add where !tags.contains(tag) { tags.append(tag) }
@@ -699,41 +772,151 @@ public enum TellParser {
 
     /// "Hi", "thanks", "ok" — nothing to read, nothing to report as not understood.
     static func isSmallTalk(_ words: [String]) -> Bool {
-        let filler: Set<String> = ["hi", "hey", "hello", "hallo", "servus", "moin", "yo", "ok", "okay", "thanks", "thank", "you", "danke", "so", "also", "and", "und", "bye", "tschüss"]
+        let builtIn: Set<String> = ["hi", "hey", "hello", "hallo", "servus", "moin", "yo", "ok", "okay", "thanks", "thank", "you", "danke", "so", "also",
+                                   "and", "und", "bye", "tschüss", "lol", "haha", "hahaha", "please", "bitte", "yes", "yeah", "yep", "no", "nope", "ja",
+                                   "nein", "sure", "cool", "nice", "thx", "ty", "ciao", "sup", "hiya", "na", "jo", "gut", "good"]
+        let filler = builtIn.union(list("smallTalk", []))
         return words.isEmpty || words.allSatisfy { filler.contains($0) }
     }
 
+
+    // MARK: More words (owner, 2026-12-08: "way way way more known vocabulary and functions")
+
+    static var examWords: [String] { list("exam", examWordsBuiltIn) }
+    static let examWordsBuiltIn = ["exam", "exams", "midterm", "midterms", "finals week", "final exam", "final exams", "quiz", "quizzes", "test at school",
+        "tests at school", "school test", "big test", "math test", "chem test", "bio test", "history test", "english test", "ap exam", "ap exams",
+        "sat test", "the sat", "the act", "standardized test", "dead week", "study week", "studying", "busy with school", "school is busy",
+        "school is crazy", "lots of homework", "busy week at school", "project due", "essay due", "study for", "studying for", "history final",
+        "math final", "english final", "science final", "chem final", "bio final",
+        "prüfung", "prüfungen", "prüfungswoche", "prüfungsphase", "klausur", "klausuren", "klausurenphase", "schularbeit", "schularbeiten",
+        "klassenarbeit", "klassenarbeiten", "abitur", "abi", "abiprüfung", "lernphase", "test in der schule", "viel schule", "viel zu lernen",
+        "lernen muss", "stressige woche"]
+    static var sickWords: [String] { list("sick", sickWordsBuiltIn) }
+    static let sickWordsBuiltIn = ["sick", "ill", "flu", "fever", "a cold", "got a cold", "have a cold", "caught a cold", "covid", "corona", "stomach bug",
+        "stomach flu", "throwing up", "threw up", "vomiting", "puking", "food poisoning", "strep", "sore throat", "migraine", "under the weather",
+        "not feeling well", "don't feel well", "feel sick", "feeling sick", "feel awful", "infection", "bronchitis", "mono", "chills", "runny nose",
+        "krank", "erkältet", "erkältung", "fieber", "grippe", "magen-darm", "magen darm", "übelkeit", "halsschmerzen", "infekt", "grippaler infekt",
+        "angeschlagen", "kränklich", "migräne", "mir ist schlecht", "mir geht es nicht gut", "mir gehts nicht gut", "fühle mich nicht gut"]
+    static var wellAgainWords: [String] { list("wellAgain", wellAgainWordsBuiltIn) }
+    static let wellAgainWordsBuiltIn = ["feeling better", "feel better now", "i feel better", "i'm better", "i am better", "not sick anymore",
+        "not sick any more", "no longer sick", "healthy again", "recovered from", "over the flu", "over my cold", "over the cold", "cold is gone",
+        "fever is gone", "back to health", "all better", "wieder gesund", "nicht mehr krank", "geht mir besser", "gehts mir besser",
+        "geht's mir besser", "geht es mir besser", "bin gesund", "bin wieder fit", "wieder fit"]
+    static var travelWords: [String] { list("travel", travelWordsBuiltIn) }
+    static let travelWordsBuiltIn = ["travel", "travelling", "traveling", "flight", "flying", "trip", "road trip", "i'm away", "i am away", "be away",
+        "going away", "out of town", "visiting", "family trip", "school trip", "field trip", "reise", "reisen", "flug", "fliege",
+        "unterwegs", "verreist", "nicht da", "klassenfahrt", "schullandheim", "ausflug", "verreisen", "auf reisen"]
+    static var holidayWords: [String] { list("holiday", holidayWordsBuiltIn) }
+    static let holidayWordsBuiltIn = ["vacation", "holiday", "holidays", "spring break", "winter break", "summer break", "fall break",
+        "thanksgiving break", "christmas break", "urlaub", "ferien", "osterferien", "sommerferien", "herbstferien", "winterferien",
+        "pfingstferien", "weihnachtsferien", "faschingsferien"]
+    static var busyWords: [String] { list("busy", busyWordsBuiltIn) }
+    static let busyWordsBuiltIn = ["can't train", "cannot train", "can not train", "won't be able to train", "not able to train", "unable to train",
+        "can't work out", "can't make it to the gym", "no time to train", "no time for training", "no time for the gym", "no time for a workout",
+        "no time at all", "too busy", "i'm busy", "i am busy", "busy all day", "busy day", "rest day", "day off", "off day", "take the day off",
+        "taking the day off", "need a break", "full rest", "family day", "family event", "wedding", "funeral", "no training for me",
+        "kann nicht trainieren", "keine zeit", "keine zeit zum trainieren", "ruhetag", "pausentag", "pause machen", "frei nehmen",
+        "freien tag", "bin beschäftigt", "viel zu tun", "familienfeier", "hochzeit", "beerdigung"]
+    static var cancelWords: [String] { list("cancel", cancelWordsBuiltIn) }
+    static let cancelWordsBuiltIn = ["cancelled", "canceled", "cancel", "called off", "postponed", "rained out", "snowed out", "is off", "got moved",
+        "won't happen", "not happening", "abgesagt", "fällt aus", "verschoben", "findet nicht statt", "ausgefallen"]
+    /// Workout names that are only push-ups (`workoutParts` names).
+    static let PushUpWords: Set<String> = ["push-ups", "pushups", "push ups", "liegestütze"]
+
+    /// "The game Saturday got cancelled", "Spiel am Samstag fällt aus".
+    static func competitionCancelled(_ words: [String], _ sentence: String) -> Bool {
+        guard competitionWord(words, sentence) != nil, !containsAny(words, sentence, ["practice", "training"]) || containsAny(words, sentence, ["game", "match", "spiel", "meet", "race", "tournament", "turnier"]) else { return false }
+        return containsAny(words, sentence, cancelWords) || (words.contains("fällt") && words.contains("aus"))
+    }
+
+    /// "Did 50 push-ups", "3x20 pushups", "3 sets of 15 push-ups", "100 Liegestütze": how many (1–2000).
+    static func pushUpCount(_ words: [String], _ sentence: String) -> Int? {
+        guard !containsAny(words, sentence, ["want", "wanna", "going to", "gonna", "plan", "should", "will", "goal", "möchte", "will", "werde", "challenge"]) else { return nil }
+        let noun = #"(?:push[- ]?ups?|press[- ]?ups?|liegestütze[n]?)"#
+        if let match = sentence.range(of: #"(\d{1,2})\s*(?:x|×|sets of|sätze à|mal)\s*(\d{1,3})\s*"# + noun, options: .regularExpression) {
+            let numbers = sentence[match].components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) }
+            if numbers.count >= 2, (1...2000).contains(numbers[0] * numbers[1]) { return numbers[0] * numbers[1] }
+        }
+        if let match = sentence.range(of: #"(\d{1,4})\s*"# + noun, options: .regularExpression),
+           let value = Int(sentence[match].prefix { $0.isNumber }), (1...2000).contains(value) {
+            return value
+        }
+        return nil
+    }
+
+    /// Every list the parser reads, for `TellSpelling`'s vocabulary.
+    static var vocabularySources: [[String]] {
+        [noGymPhrases, fatigueWords, strongWords, mildWords, availabilityWords, head, examWords, sickWords, wellAgainWords, travelWords,
+         holidayWords, busyWords, cancelWords, painWords, competitionWords, moreWorkoutWords, Array(PushUpWords)]
+    }
+
+    static var painWords: [String] { list("pain", painWordsBuiltIn) }
+    static let painWordsBuiltIn = ["hurt", "hurts", "hurting", "pain", "painful", "injured", "injury", "sprained", "sprain", "twisted", "pulled",
+        "strained", "strain", "aches", "aching", "ache", "achy", "throbbing", "tweaked", "tweak", "rolled", "rolled my", "jammed", "bruised",
+        "bruise", "torn", "tore", "dislocated", "shin splints", "tendinitis", "tendonitis", "cramp", "cramps", "cramping", "stinging",
+        "sharp pain", "dull pain", "swollen", "swelling", "popped", "clicking",
+        "killing me", "killin me", "kills", "hurts like hell",
+        "tut weh", "tut mir weh", "tun weh", "weh", "schmerz", "schmerzen", "schmerzt", "schmerzhaft", "verletzt", "verletzung", "zwickt",
+        "verstaucht", "gezerrt", "zerrung", "umgeknickt", "prellung", "geprellt", "bänderriss", "verdreht", "entzündet", "entzündung",
+        "krampf", "krämpfe", "sticht", "stechen", "geschwollen", "hit my head", "kopf gestoßen"]
+    static let competitionWords = ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft", "meisterschaften",
+        "invitational", "regionals", "sectionals", "districts", "state finals", "state meet", "state championship", "nationals", "conference",
+        "jamboree", "showcase", "combine", "pokal", "race", "regatta", "rennen", "wettkampf", "competition", "contest", "wettbewerb", "horse show",
+        "time trial", "heats", "qualifier", "qualifiers", "marathon", "half marathon", "triathlon", "game", "match", "bout", "final", "finals",
+        "playoff", "playoffs", "semifinal", "semifinals", "semis", "quarterfinal", "quarterfinals", "derby", "spiel", "finale", "halbfinale",
+        "viertelfinale", "tryout", "tryouts", "probetraining", "friendly", "home game", "away game", "league game", "testspiel",
+        "freundschaftsspiel", "ligaspiel", "punktspiel", "pokalspiel", "heimspiel", "auswärtsspiel", "dual meet", "duals", "recital"]
+    static let moreWorkoutWords = ["front squat", "goblet squat", "split squat", "bulgarian split squat", "bulgarians", "lunge", "nordics",
+        "nordic curls", "copenhagen", "face pulls", "leg curls", "leg extensions", "hang cleans", "power cleans", "cleans", "push press",
+        "landmine", "farmer carry", "farmer carries", "carries", "pallof", "dead bugs", "russian twists", "hollow hold", "assault bike", "airdyne",
+        "skierg", "jump rope", "skipping", "seilspringen", "laufband", "fahrrad", "rudergerät", "rennrad", "geschwommen", "geradelt", "hill sprints",
+        "tempo run", "sled", "sled push", "trap bar", "hex bar", "smith machine", "incline bench", "db press", "chin-ups", "pull-ups", "sit-ups"]
+
     // MARK: Words
 
-    static let head = ["head", "concussion", "concussed", "kopf", "gehirnerschütterung"]
+    static var head: [String] { list("head", headBuiltIn) }
+    static let headBuiltIn = ["head", "concussion", "concussed", "skull", "hit my head", "bumped my head", "banged my head", "head knock",
+                       "head injury", "kopf", "gehirnerschütterung", "kopfverletzung", "schädel"]
 
-    static let goalWords: [([String], String)] = [
-        (["faster", "speed", "quicker", "sprint", "first step", "schneller", "tempo", "antritt"], "acceleration"),
-        (["top speed", "max speed", "endgeschwindigkeit"], "maxSpeed"),
-        (["stronger", "strength", "strong", "stärker", "kraft"], "strength"),
-        (["jump", "jumping", "vertical", "springen", "sprungkraft"], "verticalJump"),
-        (["explosive", "power", "explosiv", "schnellkraft"], "power"),
-        (["agility", "agile", "change direction", "wendig", "wendigkeit"], "agility"),
-        (["endurance", "stamina", "fitter", "fitness", "ausdauer", "kondition"], "aerobicFitness"),
-        (["flexible", "flexibility", "mobility", "beweglich", "beweglichkeit"], "mobility"),
-        (["confidence", "confident", "nervous", "nerves", "selbstvertrauen", "selbstbewusst", "nervös"], "confidence"),
-        (["focus", "focused", "concentrate", "concentration", "konzentration", "konzentrieren", "fokus"], "focus"),
-        (["recover", "recovery", "erholung", "regeneration"], "recovery"),
-        (["technique", "skill", "skills", "technik"], "sportSkill"),
+    static var goalWords: [([String], String)] { keyed(goalWordsBuiltIn, TellLexiconStore.shared.lexicon.goals) }
+    static let goalWordsBuiltIn: [([String], String)] = [
+        (["faster", "speed", "quicker", "sprint", "first step", "acceleration", "accelerate", "40 time", "40-yard", "forty",
+          "schneller", "tempo", "antritt", "beschleunigung", "spritzig"], "acceleration"),
+        (["top speed", "max speed", "maximum speed", "endgeschwindigkeit", "höchstgeschwindigkeit"], "maxSpeed"),
+        (["stronger", "strength", "strong", "bench more", "squat more", "lift more", "deadlift more", "stärker", "kraft", "kräftiger"], "strength"),
+        (["jump", "jumping", "vertical", "dunk", "jump higher", "springen", "sprungkraft", "höher springen"], "verticalJump"),
+        (["explosive", "power", "powerful", "explosiv", "schnellkraft"], "power"),
+        (["agility", "agile", "change direction", "change of direction", "cutting", "footwork", "wendig", "wendigkeit", "beinarbeit"], "agility"),
+        (["repeat sprints", "last the whole game", "not get tired", "conditioning", "gas tank", "in shape", "get in shape", "in better shape",
+          "spritzigkeit über das ganze spiel"], "conditioning"),
+        (["endurance", "stamina", "fitter", "fitness", "mile time", "run longer", "cardio", "ausdauer", "kondition", "länger laufen"], "aerobicFitness"),
+        (["flexible", "flexibility", "mobility", "touch my toes", "beweglich", "beweglichkeit", "dehnen", "gelenkig"], "mobility"),
+        (["confidence", "confident", "nervous", "nerves", "pressure", "anxiety", "anxious", "choke", "selbstvertrauen", "selbstbewusst",
+          "nervös", "druck", "aufregung"], "confidence"),
+        (["focus", "focused", "concentrate", "concentration", "mental", "mentally", "mindset", "konzentration", "konzentrieren", "fokus",
+          "kopf frei"], "focus"),
+        (["recover", "recovery", "sleep better", "less sore", "erholung", "regeneration", "besser schlafen"], "recovery"),
+        (["technique", "skill", "skills", "shooting", "passing", "dribbling", "form", "technik", "schuss", "passen"], "sportSkill"),
     ]
 
-    static let areaWords: [([String], String)] = [
-        (["knee", "knees", "knie"], "knee"),
-        (["ankle", "ankles", "foot", "feet", "heel", "achilles", "knöchel", "sprunggelenk", "fuß", "füße", "ferse", "achillessehne"], "ankle"),
-        (["shoulder", "shoulders", "schulter", "schultern"], "shoulder"),
+    static var areaWords: [([String], String)] { keyed(areaWordsBuiltIn, TellLexiconStore.shared.lexicon.areas) }
+    static let areaWordsBuiltIn: [([String], String)] = [
+        (["knee", "knees", "kneecap", "patella", "patellar", "acl", "mcl", "meniscus", "knie", "kniescheibe", "kreuzband", "meniskus"], "knee"),
+        (["ankle", "ankles", "foot", "feet", "heel", "heels", "achilles", "toe", "toes", "arch", "plantar", "knöchel", "sprunggelenk", "fuß", "füße",
+          "ferse", "achillessehne", "zeh", "zehen", "fußsohle"], "ankle"),
+        (["shoulder", "shoulders", "rotator cuff", "collarbone", "labrum", "schulter", "schultern", "schlüsselbein"], "shoulder"),
         // "back" alone is too often "since I got back".
-        (["lower back", "upper back", "my back", "the back", "back hurts", "back pain", "back is", "spine", "rücken", "kreuz"], "back"),
-        (["hip", "hips", "groin", "hüfte", "leiste"], "hip"),
-        (["neck", "nacken", "hals"], "neck"),
-        (["wrist", "elbow", "arm", "arms", "hand", "finger", "handgelenk", "ellbogen", "ellenbogen"], "arm"),
-        (["thigh", "hamstring", "hamstrings", "quad", "quads", "calf", "calves", "shin", "shins", "leg", "legs", "oberschenkel", "wade", "waden", "schienbein", "bein", "beine"], "leg"),
-        (["stomach", "side", "ribs", "abs", "bauch", "rippen"], "core"),
-        (["chest", "brust"], "chest"),
+        (["lower back", "upper back", "my back", "the back", "back hurts", "back pain", "back is", "spine", "lumbar", "tailbone",
+          "rücken", "kreuz", "wirbelsäule", "lendenwirbel", "steißbein", "bandscheibe"], "back"),
+        (["hip", "hips", "groin", "glute", "glutes", "hip flexor", "hip flexors", "adductor", "adductors", "hüfte", "leiste", "gesäß",
+          "hüftbeuger", "adduktoren"], "hip"),
+        (["neck", "nacken", "hals", "halswirbel"], "neck"),
+        (["wrist", "wrists", "elbow", "elbows", "arm", "arms", "hand", "hands", "finger", "fingers", "thumb", "forearm", "forearms", "bicep",
+          "biceps", "tricep", "triceps", "handgelenk", "ellbogen", "ellenbogen", "unterarm", "oberarm", "daumen", "hände"], "arm"),
+        (["thigh", "hamstring", "hamstrings", "quad", "quads", "calf", "calves", "shin", "shins", "leg", "legs", "it band", "shin splints", "oberschenkel", "wade", "waden", "schienbein", "bein", "beine",
+          "beinbeuger", "muskelfaserriss"], "leg"),
+        (["stomach", "side", "ribs", "rib", "abs", "oblique", "obliques", "bauch", "rippen", "rippe"], "core"),
+        (["chest", "pec", "pecs", "sternum", "brust", "brustbein"], "chest"),
     ]
 
     static func tokens(_ sentence: String) -> [String] {
@@ -756,7 +939,9 @@ public enum TellParser {
             score = sentence[match].replacingOccurrences(of: " ", with: "").replacingOccurrences(of: ":", with: "–").replacingOccurrences(of: "-", with: "–")
         }
         var placement: Int?
-        if let match = sentence.range(of: #"\b(came|finished|placed|got|took|wurde|wurden|platz)\s+(\d{1,2})(st|nd|rd|th|\.)?"#, options: .regularExpression),
+        // "Got 2nd", "took 3rd place" — but "got 30 minutes" is time, not a place: got/took need the ordinal.
+        if let match = sentence.range(of: #"\b(came|finished|placed|wurde|wurden|platz)\s+(\d{1,2})(st|nd|rd|th|\.)?(?!\s*(min|minutes|hours|push|reps|sets|points|km|miles))"#, options: .regularExpression)
+            ?? sentence.range(of: #"\b(got|took)\s+(\d{1,2})(st|nd|rd|th)\b"#, options: .regularExpression),
            let number = sentence[match].split(separator: " ").last.map({ String($0).filter(\.isNumber) }).flatMap({ Int($0) }), number > 0 {
             placement = number
         } else if let match = sentence.range(of: #"\b(\d{1,2})(st|nd|rd|th)\s+place\b"#, options: .regularExpression),
@@ -789,21 +974,31 @@ public enum TellParser {
     }
 
     static func competitionWord(_ words: [String], _ sentence: String) -> CompetitionWord? {
-        if containsAny(words, sentence, ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft"]) { return .tournament }
+        if containsAny(words, sentence, list("tournament", ["tournament", "tourney", "turnier", "cup", "championship", "championships", "meisterschaft", "meisterschaften",
+                                         "invitational", "regionals", "sectionals", "districts", "state finals", "state championship", "nationals",
+                                         "jamboree", "showcase", "pokal", "pokalspiel", "conference championship"])) { return .tournament }
         // "meet with my coach", "meet up": not a competition.
         let socialMeet = sentence.contains("meet with") || sentence.contains("meet up") || sentence.contains("meet my") || sentence.contains("to meet")
-        if containsAny(words, sentence, ["race", "regatta", "rennen", "wettkampf", "competition", "lauf", "contest", "wettbewerb", "horse show"])
+        if containsAny(words, sentence, list("meet", ["race", "regatta", "rennen", "wettkampf", "competition", "lauf", "contest", "wettbewerb", "horse show",
+                                         "time trial", "heats", "qualifier", "qualifiers", "marathon", "half marathon", "triathlon", "state meet",
+                                         "dual meet", "duals", "recital", "combine"]))
             || (!socialMeet && containsAny(words, sentence, ["meet"])) { return .meet }
         // "Finals" at school are exams, not a final.
-        let schoolFinals = containsAny(words, sentence, ["finals"]) && containsAny(words, sentence, ["exam", "exams", "school", "study", "studying", "class", "classes"])
+        let schoolFinals = containsAny(words, sentence, ["finals", "final"]) && containsAny(words, sentence, ["exam", "exams", "school", "study", "studying",
+            "class", "classes", "history", "math", "english", "science", "chemistry", "biology", "physics", "spanish", "french", "test"])
         if schoolFinals { return nil }
-        if containsAny(words, sentence, ["game", "match", "bout", "final", "finals", "playoff", "playoffs", "derby", "spiel", "finale", "tryout", "tryouts", "probetraining"]) { return .game }
+        if containsAny(words, sentence, list("game", ["game", "match", "bout", "final", "finals", "playoff", "playoffs", "semifinal", "semifinals", "semis",
+                                         "quarterfinal", "quarterfinals", "derby", "spiel", "finale", "halbfinale", "viertelfinale", "tryout", "tryouts",
+                                         "probetraining", "friendly", "home game", "away game", "league game", "testspiel", "freundschaftsspiel",
+                                         "ligaspiel", "punktspiel", "heimspiel", "auswärtsspiel"])) { return .game }
         return nil
     }
 
     static func mentionsPain(_ sentence: String, _ words: [String]) -> Bool {
-        containsAny(words, sentence, ["hurt", "hurts", "hurting", "pain", "painful", "injured", "injury", "sprained", "twisted", "pulled", "strained", "aches", "aching",
-                                       "tut weh", "schmerz", "schmerzen", "schmerzt", "verletzt", "verletzung", "zwickt", "verstaucht", "gezerrt", "umgeknickt", "hit my head", "kopf gestoßen"])
+        // "a pain in the neck" for school, "no pain": not pain.
+        guard !containsAny(words, sentence, ["no pain", "pain free", "pain-free", "keine schmerzen", "schmerzfrei", "doesn't hurt", "don't hurt",
+                                             "tut nicht weh", "nicht mehr weh"]) else { return false }
+        return containsAny(words, sentence, painWords)
     }
 
     static func painAreas(_ words: [String], _ sentence: String) -> [String] {
@@ -811,8 +1006,11 @@ public enum TellParser {
     }
 
     static func painLevel(_ sentence: String) -> String {
-        let little = ["a bit", "a little", "slightly", "slight", "bit sore", "leicht", "etwas", "bisschen", "ein wenig", "zwickt"]
-        let lot = ["really", "a lot", "very", "badly", "can't walk", "cannot walk", "stark", "sehr", "extrem", "kann nicht laufen"]
+        let little = ["a bit", "a little", "slightly", "slight", "bit sore", "kinda", "kind of", "minor", "barely", "mild", "a tiny bit",
+                      "leicht", "etwas", "bisschen", "ein wenig", "zwickt", "kaum"]
+        let lot = ["really", "a lot", "very", "badly", "so much", "super", "extremely", "terrible", "awful", "unbearable", "killing me", "can't walk",
+                   "cannot walk", "can't move", "can't put weight", "limping", "torn", "tore", "dislocated", "swollen", "sharp",
+                   "stark", "sehr", "extrem", "kann nicht laufen", "humple", "höllisch", "richtig"]
         if lot.contains(where: sentence.contains) { return "lot" }
         if little.contains(where: sentence.contains) { return "little" }
         return "some"
@@ -869,12 +1067,19 @@ public enum TellParser {
         func add(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: today) ?? today }
         if containsAny(words, sentence, ["day after tomorrow", "übermorgen"]) { return FoundDate(day: add(2)) }
         // "heute morgen" is this morning; "morgen" alone is tomorrow.
-        if containsAny(words, sentence, ["today", "tonight", "heute"]) { return FoundDate(day: today) }
+        if containsAny(words, sentence, ["today", "tonight", "heute", "this morning", "this afternoon", "this evening", "later today",
+                                         "right now", "heute früh", "heute abend", "heute nachmittag"]) { return FoundDate(day: today) }
         if containsAny(words, sentence, ["tomorrow", "morgen"]) { return FoundDate(day: add(1)) }
         if let match = sentence.range(of: #"in (\d+) (days?|tagen)"#, options: .regularExpression),
            let days = Int(sentence[match].filter(\.isNumber)), days <= 120 {
             return FoundDate(day: add(days))
         }
+        // "In 2 weeks", "in zwei Wochen" (number words are digits by now), "in a week".
+        if let match = sentence.range(of: #"in (\d+) (weeks?|wochen)"#, options: .regularExpression),
+           let weeks = Int(sentence[match].filter(\.isNumber)), weeks <= 16 {
+            return FoundDate(day: add(7 * weeks))
+        }
+        if containsAny(words, sentence, ["in a week", "in einer woche", "a week from now"]) { return FoundDate(day: add(7)) }
         // 24.11. / 24/11 / 24.11.2026 — and 11/24 where the month comes first.
         if let match = sentence.range(of: #"\b(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?"#, options: .regularExpression) {
             let text = sentence[match]
