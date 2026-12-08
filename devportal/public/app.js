@@ -41,6 +41,7 @@ const REASON = {
   ATHLETE_CHOSE_LIGHT: ['context', 'Athlet will etwas Leichtes'], ATHLETE_CHOSE_REST: ['context', 'Athlet will Ruhe'],
   ATHLETE_CHOSE_GYM_MADE_LIGHTER: ['context', 'Gym gewünscht, aber leichter'], TWIN_SLOW_GAME_RECOVERY: ['context', 'Twin: langsame Erholung nach Spielen'],
   TWIN_LOAD_SPIKE: ['context', 'Twin: Belastungssprung'], TWIN_SPEED_FOCUS: ['context', 'Twin: Schnelligkeit zuerst'],
+  TWIN_SHORT_SLEEP: ['context', 'Twin-Agent: kurze Nächte für dich'], TWIN_FLAT_DAYS: ['context', 'Twin-Agent: flache Tage, Körper bestätigt'],
   MANY_DAYS_IN_A_ROW: ['week', 'Viele Tage am Stück'], CONDITIONING_GAP: ['week', 'Kondition fehlt diese Woche'],
   LOWER_BODY_TRAINED_RECENTLY: ['week', 'Beine kürzlich trainiert'], LANDINGS_CAPPED: ['week', 'Sprünge gedeckelt'], JUMPS_YESTERDAY: ['week', 'Gestern Sprünge'],
   WEEKLY_HEAVY_LEGS: ['week', 'Schwere Beine diese Woche fällig'], RECENT_HIGH_SPRINT_EXPOSURE: ['week', 'Viele Sprints zuletzt'],
@@ -89,7 +90,8 @@ const PHASE_DE = { OFF_SEASON: 'Off-Season', PRE_SEASON: 'Pre-Season', IN_SEASON
 const READY_DE = { low: 'Niedrig', belowNormal: 'Unter normal', normal: 'Normal', good: 'Gut' };
 const PAIN_DE = { head: 'Kopf', neck: 'Nacken', shoulder: 'Schulter', chest: 'Brust', arm: 'Arm', back: 'Rücken', core: 'Bauch', hip: 'Hüfte', leg: 'Bein', knee: 'Knie', ankle: 'Knöchel', other: 'Anderes' };
 const SAID_DE = { practice: 'Training', gym: 'Gym', game: 'Spiel', light: 'Leicht', rest: 'Ruhe', auto: 'Egal' };
-const TWIN_DE = { slowGameRecovery: 'Langsame Erholung', loadSpike: 'Belastungssprung', strengthNotSpeed: 'Kraft ohne Tempo' };
+const TWIN_DE = { slowGameRecovery: 'Langsame Erholung', loadSpike: 'Belastungssprung', strengthNotSpeed: 'Kraft ohne Tempo',
+  shortSleepRun: 'Kurze Nächte (eigener Schnitt)', flatDays: 'Flache Tage + Körpersignale' };
 const DAY_OPTS = [['', '–'], ['light', 'Training leicht'], ['normal', 'Training'], ['hard', 'Training hart'], ['game', 'Spiel'], ['heavy', 'Harte Beine'], ['cond', 'Kondition']];
 
 const num = (name, ph, min, max) => `<input type="number" name="${name}" min="${min}" max="${max}" placeholder="${ph}">`;

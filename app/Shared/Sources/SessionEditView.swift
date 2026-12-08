@@ -29,11 +29,16 @@ struct SessionEditSheet: View {
         let timed: Bool
         let weighted: Bool
         var removed = false
+        /// Added here ("Add a set"): inserted on Save.
+        var isNew = false
     }
 
-    /// A workout from Apple Health or told: its sets are the picked exercises, read through its answer; only the
-    /// effort and the minutes are its own to change here.
+    /// A workout from Apple Health or told: it stays on this phone (never synced).
     private var imported: Bool { HealthWorkoutInbox.isImported(session) }
+    /// From Apple Health (not told): what it was and what it trained can be changed (owner, 2026-12-08: "watch workouts
+    /// more editable: select what done").
+    private var fromHealth: Bool { imported && !HealthWorkoutInbox.isTold(session) }
+    @State private var changingWhat = false
 
     init(session: Session, catalogue: Catalogue) {
         self.session = session
@@ -41,11 +46,15 @@ struct SessionEditSheet: View {
         let unit = WeightUnit.current
         _effort = State(initialValue: session.sessionRPE)
         _minutes = State(initialValue: session.minutes)
-        _rows = State(initialValue: session.sets.sorted { $0.setIndex < $1.setIndex }.map { set in
+        _rows = State(initialValue: Self.rows(of: session, unit: unit))
+    }
+
+    static func rows(of session: Session, unit: WeightUnit) -> [Row] {
+        session.sets.sorted { $0.setIndex < $1.setIndex }.map { set in
             Row(id: set.id, slug: set.itemSlug, reps: set.reps.map(String.init) ?? "",
                 weight: set.weightKg.map { SessionEditSheet.text(unit.value(kg: $0)) } ?? "",
                 seconds: set.seconds.map(String.init) ?? "", timed: set.seconds != nil, weighted: set.weightKg != nil)
-        })
+        }
     }
 
     /// Exercises in the order they were done, each with its sets still kept.
@@ -71,10 +80,9 @@ struct SessionEditSheet: View {
                         }
                         // The workout's numbers: one group of cards, 12 apart.
                         VStack(alignment: .leading, spacing: Space.s) {
+                            if fromHealth { whatCard }
                             minutesRow
-                            if !imported {
-                                ForEach(groups, id: \.slug) { group in exercise(group.slug, group.indices) }
-                            }
+                            ForEach(groups, id: \.slug) { group in exercise(group.slug, group.indices) }
                             if rows.contains(where: \.removed) {
                                 Button("Bring back removed sets") {
                                     withAnimation { for index in rows.indices { rows[index].removed = false } }
@@ -104,7 +112,61 @@ struct SessionEditSheet: View {
             .sheetBar("Edit workout", onClose: { dismiss() }) {
                 ConfirmCircleButton { save() }
             }
+            .sheet(isPresented: $changingWhat) {
+                let sport = session.athlete.flatMap { $0.activeSport ?? $0.sports.first }
+                WorkoutCheckSheet(session: session, catalogue: catalogue,
+                                  sports: session.athlete.map(SportVisibility.sports(for:)) ?? [],
+                                  sportSlug: sport?.sportSlug, formatSlug: sport?.formatSlug, editing: true) {
+                    afterChangingWhat()
+                }
+            }
         }
+    }
+
+    /// What it was and what it trained, as answered, with one way to change all of it.
+    private var whatCard: some View {
+        let answer = HealthWorkoutInbox.answer(for: session)
+        let parts = (answer?.bands.keys.sorted { $0.rawValue < $1.rawValue }.map(\.title) ?? [])
+            + (answer?.cardio == true ? ["cardio"] : [])
+        let list = PlanExplanation.list(parts)
+        let detail = parts.isEmpty ? "Not said yet" : list.prefix(1).uppercased() + list.dropFirst()
+        return Button { changingWhat = true } label: {
+            HStack(spacing: Space.s) {
+                Image(systemName: WorkoutTagging.symbol(forActivity: HealthWorkoutInbox.activity(of: session)))
+                    .font(.system(size: 17))
+                    .foregroundStyle(AppTheme.ink)
+                    .frame(width: 44, height: 44)
+                    .background(AppTheme.glass, in: Circle())
+                    .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Space.xxs) {
+                    Text(HealthWorkoutInbox.activity(of: session)).font(.headline).foregroundStyle(AppTheme.ink)
+                    Text(detail).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                }
+                Spacer(minLength: 0)
+                Text("Change").font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.ink)
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle()
+        }
+        .buttonStyle(.pressable)
+        .accessibilityHint("What it was, how hard, what it trained, the exercises")
+    }
+
+    /// Back from "Change": a workout that became practice or was removed is gone; else read its sets and effort again.
+    private func afterChangingWhat() {
+        NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)
+        if session.isDeleted || session.modelContext == nil || !HealthWorkoutInbox.isImported(session) {
+            dismiss()
+            return
+        }
+        effort = session.sessionRPE
+        // Sets typed here but not saved yet stay; picked or dropped exercises follow the answer.
+        let fresh = Self.rows(of: session, unit: unit)
+        let typed = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let slugs = Set(fresh.map(\.slug))
+        rows = fresh.map { typed[$0.id] ?? $0 } + rows.filter { row in row.isNew && slugs.contains(row.slug) }
     }
 
     private var minutesRow: some View {
@@ -146,6 +208,18 @@ struct SessionEditSheet: View {
             ForEach(Array(indices.enumerated()), id: \.element) { number, index in
                 setRow(number + 1, index)
             }
+            Button {
+                let last = indices.last.map { rows[$0] }
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    rows.append(Row(id: "new-" + UUID().uuidString, slug: slug, reps: last?.reps ?? "", weight: last?.weight ?? "",
+                                    seconds: last?.seconds ?? "", timed: last?.timed ?? false, weighted: last?.weighted ?? false, isNew: true))
+                }
+            } label: {
+                Label("Add a set", systemImage: "plus")
+                    .font(.subheadline.weight(.medium))
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.quiet)
         }
         .cardStyle()
     }
@@ -212,7 +286,17 @@ struct SessionEditSheet: View {
     }
 
     private func save() {
-        for row in rows {
+        // New sets, after the exercise's last one.
+        for row in rows where row.isNew && !row.removed {
+            let reps = Self.number(row.reps).map { Int(min($0, 10_000).rounded()) }
+            let seconds = Self.number(row.seconds).map { Int(min($0, 100_000).rounded()) }
+            let kg = Self.number(row.weight).map { unit.kg(from: $0) }
+            guard reps != nil || seconds != nil || kg != nil else { continue }
+            let index = (session.sets.map(\.setIndex).max() ?? -1) + 1
+            let set = SetLog(itemSlug: row.slug, setIndex: index, reps: reps, weightKg: kg, seconds: row.timed ? seconds : nil, session: session)
+            modelContext.insert(set)
+        }
+        for row in rows where !row.isNew {
             guard let set = session.sets.first(where: { $0.id == row.id }) else { continue }
             if row.removed {
                 PushUpStore.removeWorkoutSet(id: set.clientId)

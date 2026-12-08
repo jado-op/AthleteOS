@@ -191,6 +191,8 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.twinSlowGameRecovery) { twin.append("you usually still feel a \(day.event) two days later, so today stays light on the legs") }
         if r.contains(.twinLoadSpike) { twin.append("this week was bigger than your usual, so there's a little less volume and no hard conditioning") }
         if r.contains(.twinSpeedFocus) { twin.append("your strength is rising faster than your speed, so power and acceleration come first") }
+        if r.contains(.twinShortSleep) { twin.append("your last nights were short for you, so it's a bit shorter with nothing all-out") }
+        if r.contains(.twinFlatDays) { twin.append("you've felt flatter than usual and your body signs agree, so it's an easier day") }
         if !twin.isEmpty {
             let text = twin.joined(separator: "; ")
             add(twinQuestion, "From your own data: " + text + ".")
@@ -350,7 +352,7 @@ public extension PlanExplanation {
     /// Screen anyone nearby can read (docs/PLAN-CHANGES-RESEARCH.md P13).
     static let privateReasons: Set<PlanReason> = [
         .reflectionSomethingHurt, .returnAfterIllness, .highLowerBodyFatigue, .lowerBodyFatigue,
-        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn
+        .highUpperBodyFatigue, .lowReadiness, .belowNormalReadiness, .painReturn, .twinShortSleep, .twinFlatDays
     ]
 
     /// The same short because, without anything private.
@@ -372,6 +374,7 @@ public extension PlanExplanation {
             (.highLowerBodyFatigue, "Legs very tired"),
             (.lowerBodyFatigue, "Legs tired"),
             (.highUpperBodyFatigue, "Upper body tired"),
+            (.twinFlatDays, "Flatter than usual lately"),
             (.lowReadiness, "Well below your normal"),
             (.belowNormalReadiness, "A bit below your normal"),
             (.hardTeamPractice, "Hard practice"),
@@ -385,6 +388,7 @@ public extension PlanExplanation {
             (.limitedTime, "The time you have"),
             (.limitedEquipment, "The kit you have"),
             (.examOrLongDay, "A long school day"),
+            (.twinShortSleep, "Short nights for you"),
             (.firstSessionsBack, "First sessions back"),
             (.weekSetsFull, "A big week of sets"),
             (.weekPullBehind, "Pulling catches up"),

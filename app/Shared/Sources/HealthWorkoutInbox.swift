@@ -470,8 +470,10 @@ enum HealthWorkoutInbox {
 
     /// Saves the answer: effort onto the session, picked exercises as sets
     /// (so the body map and the gym planner see them), pain into today's report.
+    /// `replacing` (the pencil): the exercises become exactly the ones picked now (their logged reps and weights kept),
+    /// and nothing is reported again (pain and very hard parts were told the first time).
     static func save(_ answer: WorkoutTagging.Answer, for session: Session, painAreas: [PainArea] = [], painLevel: PainLevel = .some,
-                     context: ModelContext) {
+                     context: ModelContext, replacing: Bool = false) {
         if let rating = answer.rating { session.sessionRPE = max(1, rating) }
         // "What did you do?": the session takes the activity the athlete named, so the leg-load, body-map and
         // gym rules read it like any workout of that kind.
@@ -504,11 +506,16 @@ enum HealthWorkoutInbox {
                 SessionKinds.all = kinds
             }
         }
-        for (index, slug) in answer.exercises.enumerated() where !session.sets.contains(where: { $0.itemSlug == slug }) {
+        var kept = Set(session.sets.map(\.itemSlug))
+        if replacing {
+            for set in Array(session.sets) where !answer.exercises.contains(set.itemSlug) { context.delete(set) }
+            kept.formIntersection(answer.exercises)
+        }
+        for (index, slug) in answer.exercises.enumerated() where !kept.contains(slug) {
             let set = SetLog(itemSlug: slug, setIndex: index, session: session)
             context.insert(set)
         }
-        if answer.hurt == true { reportPain(painAreas, level: painLevel) }
+        if answer.hurt == true, !replacing { reportPain(painAreas, level: painLevel) }
         var all = answers
         all[session.clientId] = answer
         answers = all
@@ -516,7 +523,7 @@ enum HealthWorkoutInbox {
         // check-in asks how it feels, until it's back to normal (AthleteContext).
         let calendar = Calendar.current
         let tired = WorkoutTagging.trainedBands(answer).filter { $0.value == .veryHard }.map(\.key)
-        if !tired.isEmpty, let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt),
+        if !replacing, !tired.isEmpty, let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: session.startedAt),
                                                               to: calendar.startOfDay(for: .now)).day, days <= 1 {
             let regions: [ContextRegion] = tired.sorted { $0.rawValue < $1.rawValue }.map { $0 == .lower ? .legs : $0 == .upper ? .upperBody : .core }
             AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: session.startedAt), kind: .fatigue, source: .healthWorkout,

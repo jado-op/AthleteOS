@@ -171,6 +171,17 @@ public enum TwinPage {
                                           text: "This week was bigger than your usual, so sessions are a little shorter and skip hard conditioning until it settles.",
                                           now: true, short: "Lighter after a big week"))
         }
+        // The twin agent (`TwinAgent`): it eased today on its own, from the athlete's body and their own answers.
+        if steers.contains(.flatDays) {
+            effects.append(TwinPlanEffect(id: "body.flat",
+                                          text: "You've felt flatter than usual and your body signs agree, so today is easier: no hard conditioning, nothing all-out.",
+                                          now: true, short: "Easier today"))
+        }
+        if steers.contains(.shortSleepRun) {
+            effects.append(TwinPlanEffect(id: "agent.sleep",
+                                          text: "Your last nights were short for you, so today's session is a bit shorter, with nothing all-out.",
+                                          now: true, short: "Shorter after short nights"))
+        }
         if steers.contains(.slowGameRecovery) {
             // The light day a game brings (two days after it, as the planner
             // does), still ahead or today, from a game within the next week.

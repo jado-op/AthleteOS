@@ -116,6 +116,9 @@ public enum PlanReason: String, Codable, Sendable, CaseIterable {
     /// without one: a bit lighter (the repeated-bout effect).
     case firstSessionsBack = "FIRST_SESSIONS_BACK"
     case twinSpeedFocus = "TWIN_SPEED_FOCUS"
+    /// The twin agent (`TwinAgent`): short nights for this athlete, or flat mornings the body agrees with.
+    case twinShortSleep = "TWIN_SHORT_SLEEP"
+    case twinFlatDays = "TWIN_FLAT_DAYS"
     /// Training stage (docs/TRAINING-RESEARCH.md §1): learning the movements
     /// and general strength first; the specific, faster work comes with training age.
     case stageFoundation = "STAGE_FOUNDATION"
@@ -213,6 +216,11 @@ public enum TwinSteer: String, Codable, Sendable, CaseIterable {
     case loadSpike
     /// Strength is rising but sprint/jump tests aren't: power and speed come first.
     case strengthNotSpeed
+    /// Two of the last three nights an hour under the athlete's own usual, last night one of them (`TwinAgent`):
+    /// a bit shorter, nothing all-out.
+    case shortSleepRun
+    /// Flatter mornings by the athlete's own answers, and two body signs agree (`HeartSignals.flat`): an easier day.
+    case flatDays
 
     /// The twin's insight behind it.
     public static func from(_ insights: [TwinInsightKind]) -> Set<TwinSteer> {
@@ -545,6 +553,16 @@ public enum SessionPlanner {
             add(.twinLoadSpike)
             avoid.insert(.hardConditioning)
         }
+        // The twin agent: short nights for this athlete — nothing all-out, no hard new exercises.
+        if day.twin.contains(.shortSleepRun) {
+            add(.twinShortSleep)
+            avoid.formUnion([.maxSprinting, .newHardExercises])
+        }
+        // The twin agent: flatter mornings and the body agrees — an easier day.
+        if day.twin.contains(.flatDays) {
+            add(.twinFlatDays)
+            avoid.formUnion([.hardConditioning, .maxSprinting, .highImpact, .newHardExercises])
+        }
         if let since = day.recent.daysSinceHeavyLower, since <= 1 { add(.lowerBodyTrainedRecently); avoid.insert(.heavyLowerBody) }
         // What the athlete told ATHLE (AthleteContext): tired regions and
         // what practice already gave. Words, never a number.
@@ -871,6 +889,7 @@ public enum SessionPlanner {
             if let illness = day.illnessReturnDay { minutes -= illness <= 3 ? 20 : 10 }
             if day.examOrLongDay { minutes -= 15 }
             if day.twin.contains(.loadSpike) { minutes -= 10 }
+            if day.twin.contains(.shortSleepRun) || day.twin.contains(.flatDays) { minutes -= 10 }
             if day.gymComeback { minutes -= 10 }
             minutes = min(75, max(35, minutes))
         case .afterPractice:
@@ -881,6 +900,7 @@ public enum SessionPlanner {
             if day.readiness == .belowNormal || day.daysToNextGame == 1 { minutes -= 5 }
             if day.examOrLongDay { minutes -= 5 }
             if day.twin.contains(.loadSpike) { minutes -= 5 }
+            if day.twin.contains(.shortSleepRun) || day.twin.contains(.flatDays) { minutes -= 5 }
             // The week's strength session on a practice day: a real dose, not the short add-on.
             let strengthDay = day.strengthAfterPractice && day.practice != .hard && (day.daysToNextGame ?? 99) > 2
                 && day.readiness >= .normal && !day.soreLegs

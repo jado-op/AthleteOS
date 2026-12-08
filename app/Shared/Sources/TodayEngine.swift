@@ -287,9 +287,15 @@ enum TodayEngine {
     /// the same analysis the Academy shows, read by the planner. It describes
     /// the athlete, not the date, so it is worked out once per day (and per
     /// change in the data it reads) and every day of the week reuses it.
-    private static var twinCache: (key: String, steers: Set<TwinSteer>)?
+    private static var twinCache: (key: String, decisions: [TwinAgent.Decision])?
 
     static func twinSteers(_ athlete: Athlete, date: Date, calendar: Calendar = .current) -> Set<TwinSteer> {
+        TwinAgent.steers(twinDecisions(athlete, calendar: calendar))
+    }
+
+    /// The twin agent's decisions for today (`TwinAgent`): what it changes and why, in the athlete's own numbers.
+    /// The workout shows the ones behind today's reasons (`TwinAgent.lines`).
+    static func twinDecisions(_ athlete: Athlete, calendar: Calendar = .current) -> [TwinAgent.Decision] {
         let now = Date.now
         let todayStart = calendar.startOfDay(for: now)
         // Sessions before today only: today's own workout doesn't reshape itself.
@@ -297,12 +303,20 @@ enum TodayEngine {
         let games = athlete.competitions.map { DayKey.of($0.date, calendar: calendar) }.sorted().joined(separator: ",")
         let key = [DayKey.of(now, calendar: calendar), "\(earlier)", "\(athlete.checkIns.count)", games,
                    "\(MindsetStore.reflections.count)", "\(PracticeLogStore.logs.count)", "\(BenchmarkStore.results.count)",
-                   "\(HealthWorkoutInbox.revision)", AthleteStats.todaysCheckIn(athlete).map { "\($0.soreness)\($0.energy)\($0.stress)\($0.sleepQuality)" } ?? ""].joined(separator: "|")
-        if let twinCache, twinCache.key == key { return twinCache.steers }
+                   "\(HealthWorkoutInbox.revision)", "\(MeasuredSleepStore.all().count)",
+                   AthleteStats.todaysCheckIn(athlete).map { "\($0.soreness)\($0.energy)\($0.stress)\($0.sleepQuality)" } ?? ""].joined(separator: "|")
+        if let twinCache, twinCache.key == key { return twinCache.decisions }
         let input = TwinInputBuilder.input(athlete: athlete, state: AcademyStore.load(), now: now, calendar: calendar)
-        let steers = TwinSteer.from(TwinAnalysis.report(input, calendar: calendar).insights)
-        twinCache = (key, steers)
-        return steers
+        let insights = TwinAnalysis.report(input, calendar: calendar).insights
+        // The body steer needs the athlete's own answers too: one-tap and usual-filled energy never count.
+        let energies = athlete.checkIns
+            .filter { !OneTapCheckIns.isWholeDay($0.date, calendar: calendar) && !OneTapCheckIns.items(on: $0.date, calendar: calendar).contains("energy") }
+            .map { (date: $0.date, value: $0.energy) }
+        let flat = HeartSignals.flat(HeartStore.morning(now: now, calendar: calendar), energies: energies, now: now, calendar: calendar)
+        let nights = input.mornings.compactMap { morning in morning.sleepHours.map { (date: morning.date, hours: $0) } }
+        let decisions = TwinAgent.decide(TwinAgent.Input(insights: insights, nights: nights, bodyFlat: flat, now: now), calendar: calendar)
+        twinCache = (key, decisions)
+        return decisions
     }
 
     static func kit(_ athlete: Athlete, catalogue: Catalogue, date: Date, recent: RecentLoad, calendar: Calendar = .current) -> AthleteKit {

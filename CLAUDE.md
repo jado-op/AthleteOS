@@ -113,6 +113,19 @@ Reading files, CI logs or the GitHub API needs no lock.
   (`BusyDays.moveOff` in `WeeklyPlan.generate`). **Talk mid-workout** — mic in the workout (`WorkoutVoiceListener`,
   on-device speech only, no fallback to a server): "that was heavy", "too easy", "two more", "skip", "done"; any pain
   word stops the exercise with the stop-and-get-checked prompt and saves today's pain (`WorkoutVoiceCommand`, EN + DE).
+- **Twin agent** (owner, 2026-12-08: "Agent on Twin ecosystem in cooperation with workout, Bodyhealth" — picked "the twin
+  steers on its own", no chat): `TwinAgent` (Foundation, harness) decides each morning what the twin changes, with one line in
+  the athlete's own numbers — the old steers plus `shortSleepRun` (2 of the last 3 nights an hour under their own usual, last
+  night one of them, usual = median of 28 nights, needs 14) and `flatDays` (`HeartSignals.flat`: body signs and their own
+  flatter answers). Both only ease (shorter, nothing all-out; flat also no hard conditioning or impact), reasons
+  `TWIN_SHORT_SLEEP` / `TWIN_FLAT_DAYS` are private (never on the Lock Screen). `TodayEngine.twinDecisions` is the one place it
+  runs; the Twin page and Home's Body tile show it (`TwinPage.effects`). **The workout shows it** (owner: "workout workflow
+  improvement based on twin"): `TwinShapedNote` before the exercises in the workout preview, tap → the twin.
+- **Health workouts editable later** (owner, 2026-12-08: "watch workouts more editable: select what done"): the pencil on a
+  Health workout shows what it was and what it trained → "Change" reopens the check (`WorkoutCheckSheet(editing:)`: practice?,
+  what it was, effort, distance or regions/exercises, never pain again) starting from the saved answer;
+  `HealthWorkoutInbox.save(replacing:)` makes the exercises exactly the picked ones. Every exercise in the pencil sheet can
+  take sets ("Add a set", reps/weight/time), Health ones included (they stay on the phone).
 - Training calendar (owner, 2026-11-27: "rework the whole calendar feed… it is pretty confusing"): one per-day model,
   `TrainingCalendar.items(Facts)` (Foundation, harness), read by the month grid, the Workout week strip, Edit week and the day sheet
   (`CalendarSource` gathers the facts once per draw). Rules: the past shows only what happened (never "planned"; an

@@ -121,6 +121,57 @@ struct BlockedSessionList: View {
 }
 
 /// "More about this plan": the ten answers, in one glass panel.
+/// What the twin changed in this workout, on the workout itself (owner, 2026-12-08: "workout workflow improvement
+/// based on twin"): not hidden in "Why this plan?" — one quiet card before the exercises, in the athlete's own data,
+/// a tap opens the twin. Only when the twin really changed today's session.
+struct TwinShapedNote: View {
+    let explanation: PlanExplanation
+    var openTwin: (() -> Void)? = nil
+
+    private var text: String? {
+        guard let answer = explanation.parts.first(where: { $0.question == PlanExplanation.twinQuestion })?.answer else { return nil }
+        let body = answer.replacingOccurrences(of: "From your own data: ", with: "")
+        return body.prefix(1).uppercased() + body.dropFirst()
+    }
+
+    var body: some View {
+        if let text {
+            Button { openTwin?() } label: {
+                HStack(alignment: .top, spacing: Space.s) {
+                    Circle()
+                        .fill(AuraTone.body.mark)
+                        .frame(width: 8, height: 8)
+                        .padding(.top, 7)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: Space.xxs) {
+                        Text("Your twin shaped this")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.ink)
+                        Text(text)
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 0)
+                    if openTwin != nil {
+                        Image(systemName: "chevron.right")
+                            .font(.footnote)
+                            .foregroundStyle(AppTheme.secondaryText)
+                            .padding(.top, 4)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .cardStyle()
+            }
+            .buttonStyle(.pressable)
+            .disabled(openTwin == nil)
+            .accessibilityHint(openTwin == nil ? "" : "Opens your twin")
+        }
+    }
+}
+
 struct WhyThisPlanPanel: View {
     let explanation: PlanExplanation
     /// Opens the Twin page at what it knows (the answer from the twin links there).

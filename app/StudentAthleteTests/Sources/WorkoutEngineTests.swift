@@ -294,6 +294,26 @@ final class WorkoutEngineTests: XCTestCase {
         XCTAssertEqual(TwinSteer.from([.strengthNotSpeed, .sleepBase]), [.strengthNotSpeed])
     }
 
+    /// The twin agent's body steers only ever make the day easier, and say so (privately: never on the Lock Screen).
+    func testTwinAgentEasesTheDay() {
+        var plain = day("soccer", phase: .offSeason)
+        let usual = SessionPlanner.decide(plain)
+        for steer in [TwinSteer.shortSleepRun, .flatDays] {
+            plain.twin = [steer]
+            let steered = SessionPlanner.decide(plain)
+            XCTAssertTrue(steered.avoids(.maxSprinting), "\(steer): nothing all-out")
+            XCTAssertLessThanOrEqual(steered.durationTarget, usual.durationTarget, "\(steer): never longer")
+            XCTAssertTrue(Set(usual.avoidToday).isSubset(of: Set(steered.avoidToday)), "\(steer): only adds caution")
+            let reason: PlanReason = steer == .flatDays ? .twinFlatDays : .twinShortSleep
+            XCTAssertTrue(steered.reasons.contains(reason))
+            XCTAssertTrue(PlanExplanation.privateReasons.contains(reason))
+            let (_, session) = build(plain, sport: "soccer")
+            XCTAssertTrue(session.explanation?.parts.contains { $0.question == PlanExplanation.twinQuestion } ?? false)
+        }
+        plain.twin = [.flatDays]
+        XCTAssertTrue(SessionPlanner.decide(plain).avoids(.hardConditioning))
+    }
+
     /// Two games a week: day two after Saturday is the only heavy-leg slot before
     /// Wednesday. Without heavy legs for a week the twin's caution steps aside;
     /// with recent heavy legs it holds.

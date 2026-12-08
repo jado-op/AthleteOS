@@ -2233,6 +2233,10 @@ struct SessionPreviewSheet: View {
                         // The hero, the exercises and the why: three sections, 24 / 32 apart.
                         VStack(alignment: .leading, spacing: Space.xl) {
                             PlanHero(session: session, explanation: explanation)
+                            TwinShapedNote(explanation: explanation) {
+                                dismiss()
+                                AcademyNavigation.shared.openTwin()
+                            }
                             BlockedSessionList(session: session, catalogue: catalogue) { detailItem = $0 }
                             WhyThisPlanPanel(explanation: explanation) {
                                 dismiss()

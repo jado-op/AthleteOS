@@ -18,6 +18,10 @@ struct WorkoutCheckSheet: View {
     var formatSlug: String? = nil
     /// Screenshots open later steps (`-sheet workoutCheckTrained|workoutCheckDone`).
     var startStep: Step = .effort
+    /// Opened from the pencil (owner, 2026-12-08: "watch workouts more editable: select what done"): every answer
+    /// can be changed later — what it was, how hard, what it trained, the exercises, the distance, or that it was
+    /// practice. Starts from what was saved; pain is never asked again here (it has its own path).
+    var editing = false
     let onDone: () -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -95,6 +99,19 @@ struct WorkoutCheckSheet: View {
     }
 
     private var steps: [Step] {
+        if editing {
+            var list: [Step] = asksPractice ? [.practice] : []
+            if !wasPractice { list.append(.what) }
+            list.append(.effort)
+            if !wasPractice {
+                if isDistanceActivity {
+                    if healthDistance == nil { list.append(.distance) }
+                } else {
+                    list += [.trained] + (regions.count > 1 ? [.split] : [])
+                }
+            }
+            return list + [.done]
+        }
         var list: [Step] = asksPractice ? [.practice] : []
         if asksWhat, !wasPractice { list.append(.what) }
         if !ratedOnWatch { list.append(.effort) }
@@ -111,6 +128,8 @@ struct WorkoutCheckSheet: View {
     private var isFirst: Bool { steps.first == step }
     private func goNext() {
         guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return }
+        // Editing has no pain question: the last answer saves.
+        if editing, steps[index + 1] == .done { save(); return }
         go(steps[index + 1])
     }
     private var back: (() -> Void)? {
@@ -120,7 +139,16 @@ struct WorkoutCheckSheet: View {
     }
 
     /// Ask me later · Not training, under the first question.
-    private var firstPageButtons: some View {
+    @ViewBuilder private var firstPageButtons: some View {
+        if editing {
+            Button { confirmingRemove = true } label: { Label("Not training", systemImage: "xmark.circle") }
+                .buttonStyle(.secondary)
+        } else {
+            askLaterButtons
+        }
+    }
+
+    private var askLaterButtons: some View {
         ButtonRow {
             Button(action: later) { Label("Ask me later", systemImage: "clock") }
                 .buttonStyle(.secondary)
@@ -198,7 +226,8 @@ struct WorkoutCheckSheet: View {
             }
         case .what:
             QuestionPage(progress: progress, question: "What did you do?",
-                         hint: "Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail.",
+                         hint: editing ? "Pick what it really was. Everything after this follows it."
+                             : "Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail.",
                          buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
                 if isFirst { workoutCard }
                 VStack(spacing: Space.s) {
@@ -287,7 +316,7 @@ struct WorkoutCheckSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .done:
-            QuestionPage(progress: 1, question: "Saved.", hint: "Here's what it changed.", buttonTitle: "Done",
+            QuestionPage(progress: 1, question: editing ? "Changed." : "Saved.", hint: "Here's what it changes now.", buttonTitle: "Done",
                          onClose: finish, onButton: finish, tone: .training) {
                 summary
             }
@@ -553,6 +582,10 @@ struct WorkoutCheckSheet: View {
         guard !prepared else { return }
         prepared = true
         seen = Seen(minutes: session.minutes, start: session.startedAt, notes: session.notes)
+        if editing {
+            prepareEditing()
+            return
+        }
         asksPractice = startStep == .effort && HealthWorkoutInbox.answer(for: session) == nil
             && HealthWorkoutInbox.mightBePractice(session, sportSlug: sportSlug)
         // Health saved it without saying what it was: ask (owner, 2026-12-02).
@@ -576,6 +609,32 @@ struct WorkoutCheckSheet: View {
             regions = [.lower, .core]
             bands[.core] = .light
         }
+    }
+
+    /// The pencil: every answer as it was saved, ready to change.
+    private func prepareEditing() {
+        let saved = HealthWorkoutInbox.answer(for: session)
+        let external = session.healthKitWorkoutId.flatMap { id in ExternalWorkoutStore.recent.first { $0.id == id } }
+        healthDistance = external?.distanceKm
+        if let average = external?.averageHeartRate { heartRate = Int(average.rounded()) }
+        rating = saved?.rating ?? session.sessionRPE
+        chosenActivity = saved?.activity
+        let savedBands = saved?.bands ?? [:]
+        regions = Set(savedBands.keys)
+        bands = savedBands
+        cardio = saved?.cardio ?? (WorkoutTagging.kind(ofActivity: activity) == .cardio)
+        var picked: [CatalogueItem] = []
+        for slug in saved?.exercises ?? session.sets.map(\.itemSlug) {
+            if let item = catalogue.item(slug), !picked.contains(where: { $0.slug == item.slug }) { picked.append(item) }
+        }
+        exercises = picked
+        if let km = saved?.distanceKm {
+            distanceText = activity == "Swim" ? String(Int((km * 1000).rounded())) : SessionEditSheet.text(DistanceUnits.value(km: km))
+        }
+        hurt = saved?.hurt ?? false
+        asksPractice = sportSlug != nil && HealthWorkoutInbox.mightBePractice(session, sportSlug: sportSlug)
+        if regions.isEmpty, exercises.isEmpty { regions = WorkoutTagging.guessedRegions(activity: activity) }
+        step = steps.first ?? .what
     }
 
     private func go(_ next: Step) { step = next }
@@ -667,7 +726,8 @@ struct WorkoutCheckSheet: View {
                 if hurt { HealthWorkoutInbox.reportPain(Array(painAreas), level: painLevel) }
                 practicePending = true
             } else {
-                HealthWorkoutInbox.save(answer, for: session, painAreas: Array(painAreas), painLevel: painLevel, context: modelContext)
+                HealthWorkoutInbox.save(answer, for: session, painAreas: Array(painAreas), painLevel: painLevel, context: modelContext,
+                                        replacing: editing)
             }
         }
         savedCount += 1
@@ -676,6 +736,8 @@ struct WorkoutCheckSheet: View {
 
     /// "Ask me later" (and ✕ before saving): asked again in a few hours.
     private func later() {
+        // From the pencil, ✕ just closes: what was saved before stays.
+        if editing { finish(); return }
         HealthWorkoutInbox.later(session)
         finish()
     }
