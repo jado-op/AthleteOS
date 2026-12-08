@@ -18,8 +18,8 @@ final class RealPackDecodingTests: XCTestCase {
 
     func testEveryBuiltPackDecodesCompletely() throws {
         let files = try FileManager.default.contentsOfDirectory(at: distDirectory, includingPropertiesForKeys: nil)
-            // animations.json isn't a sport pack (AnimationLibrary downloads it on its own).
-            .filter { $0.pathExtension == "json" && !["manifest.json", "animations.json"].contains($0.lastPathComponent) }
+            // animations.json and tell-lexicon.json aren't sport packs (each is downloaded on its own).
+            .filter { $0.pathExtension == "json" && !["manifest.json", "animations.json", "tell-lexicon.json"].contains($0.lastPathComponent) }
         XCTAssertEqual(files.count, allSports.count + 1, "expected the core pack plus one per sport")
 
         var totalItems = 0
