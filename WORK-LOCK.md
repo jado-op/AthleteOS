@@ -3,7 +3,5 @@
 Only one Claude session changes master at a time. Read CLAUDE.md, "Working
 together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
-- status: in-use
-- by: claude-ed462cc8
-- since: 2026-12-08T15:59:50Z
-- task: Website hero phone higher on first frame
+- status: free
+- since: 2026-12-08T16:00:15Z
