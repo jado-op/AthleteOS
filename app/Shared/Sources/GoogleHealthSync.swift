@@ -249,4 +249,20 @@ private extension Data {
             .replacingOccurrences(of: "=", with: "")
     }
 }
+#else
+import Foundation
+
+/// The Watch app and the widgets don't sign in to Google: the same names, switched off.
+@MainActor
+final class GoogleHealthSync: ObservableObject {
+    static let shared = GoogleHealthSync()
+    @Published private(set) var connected = false
+    @Published private(set) var working = false
+    @Published private(set) var problem: String?
+    nonisolated static var isAvailable: Bool { false }
+    static var workouts: [ExternalWorkout] { [] }
+    func connect() async {}
+    func disconnect() async {}
+    func refresh(force: Bool = false, now: Date = .now, calendar: Calendar = .current) async {}
+}
 #endif
