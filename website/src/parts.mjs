@@ -83,7 +83,7 @@ function mapDialog() {
 
 export function layout({ path, title, description, body, ogTitle, noindex = false, head = '' }) {
   const stage = worldStage(path);
-  const fullTitle = path === '/' ? title : `${title} — ATHLE`;
+  const fullTitle = path === '/' ? title : `${title} | ATHLE`;
   const canonical = `${SITE}${path === '/404.html' ? '/' : path}`;
   const nav = NAV.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
   return `<!doctype html>
@@ -140,7 +140,7 @@ ${body}
     <div class="foot-grid">
       <div>
         <a class="logo" href="/" aria-label="ATHLE">${logo()}</a>
-        <p class="muted" style="margin-top:18px;max-width:340px">Training built around a student athlete's real life: practice, games, school and sleep.</p>
+        <p class="muted" style="margin-top:18px;max-width:340px">A training app for student athletes that plans around practice, games, school and sleep.</p>
         <div style="margin-top:22px">${appStoreButton()}</div>
       </div>
       <div><h4>Product</h4><ul><li><a href="/features/">How it works</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/safety/">Safety &amp; privacy</a></li><li><a href="/sports/">All 60 sports</a></li></ul></div>
@@ -148,7 +148,7 @@ ${body}
       <div><h4>Help</h4><ul><li><a href="/support/">Support</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
     </div>
     <div class="fine">
-      <p>ATHLE gives general training information for athletes 13 and up. It is not medical advice, never predicts injury, never clears anyone to return to play, and never replaces a coach, athletic trainer or doctor.</p>
+      <p>ATHLE provides general training information for athletes 13 and older. It isn't medical advice. It doesn't predict injuries or clear anyone to return to play, and it doesn't replace a coach, athletic trainer or doctor.</p>
       <p>© ${new Date().getFullYear()} ATHLE</p>
     </div>
   </div>

@@ -94,6 +94,7 @@
       }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       new MutationObserver(() => (root.classList.contains('map-shown') ? lenis.stop() : lenis.start()))
         .observe(root, { attributes: true, attributeFilter: ['class'] });
+      rubberBand(lenis);
       document.addEventListener('click', (e) => {
         const a = e.target.closest('a[href^="#"]');
         const id = a && a.getAttribute('href');
@@ -106,6 +107,53 @@
     addEventListener('load', () => ScrollTrigger.refresh());
     if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
     scenes();
+  }
+
+  // Rubber band at the page's ends (owner, 2026-12-08). Lenis takes the wheel, so the browser's own bounce is gone;
+  // this gives it back for wheel and trackpad: past the top or bottom the page follows with growing resistance
+  // (Apple's rubber-band curve) and springs home, critically damped, once the wheel goes quiet. Touch keeps the
+  // phone's own bounce. Only main and the footer move, so the fixed header stays put. Reduce Motion: none.
+  function rubberBand(lenis) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const parts = () => $$('body > main, body > .site-foot');
+    let over = 0; // raw overscroll in px: > 0 pulled down past the top, < 0 pushed up past the bottom
+    let shown = 0; let vel = 0; let quietAt = 0; let raf = 0;
+    const band = (x) => { const d = innerHeight; const c = 0.55; return Math.sign(x) * (1 - 1 / ((Math.abs(x) * c) / d + 1)) * d; };
+    const paint = () => {
+      const t = Math.abs(shown) < 0.1 ? '' : `translate3d(0, ${shown.toFixed(2)}px, 0)`;
+      parts().forEach((el) => { el.style.transform = t; });
+    };
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.032, (now - last) / 1000); last = now;
+      if (now > quietAt) {
+        // Spring home: response 0.4 s, damping ratio 1 (no overshoot); `over` follows so a new pull starts from here.
+        const w = (2 * Math.PI) / 0.4;
+        vel += (-w * w * shown - 2 * w * vel) * dt;
+        shown += vel * dt;
+        over = shown === 0 ? 0 : invert(shown);
+      } else {
+        shown = band(over); vel = 0;
+      }
+      paint();
+      if (Math.abs(shown) < 0.1 && Math.abs(vel) < 1 && now > quietAt) { shown = 0; over = 0; vel = 0; paint(); raf = 0; return; }
+      raf = requestAnimationFrame(tick);
+    };
+    const invert = (y) => { const d = innerHeight; const c = 0.55; const a = Math.min(Math.abs(y) / d, 0.999); return Math.sign(y) * (d / c) * (1 / (1 - a) - 1); };
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || lenis.isStopped || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.target.closest && e.target.closest('[data-lenis-prevent]')) return;
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const atTop = lenis.animatedScroll <= 0.5 && lenis.targetScroll <= 0.5;
+      const atEnd = lenis.animatedScroll >= lenis.limit - 0.5 && lenis.targetScroll >= lenis.limit - 0.5;
+      if (over !== 0 && !atTop && !atEnd) { quietAt = 0; return; } // scrolling away from the edge: just spring home
+      if ((atTop && dy < 0) || (atEnd && dy > 0) || over !== 0) {
+        over -= dy;
+        if ((atTop && over < 0) || (atEnd && over > 0)) over = 0;
+        quietAt = performance.now() + 90;
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      }
+    }, { passive: true });
   }
 
   function scenes() {

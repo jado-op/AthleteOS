@@ -23,19 +23,19 @@ export const SPORT_VENUE = {
 
 // Venue pages, in the order the campus lists them.
 export const VENUES = [
-  { id: 'court', path: '/sports/court/', name: 'The gym hall', short: 'Gym hall', line: '<b>The gym hall.</b> Courts, nets and a hardwood floor.' },
-  { id: 'field', path: '/sports/field/', name: 'The stadium field', short: 'Stadium field', line: '<b>The field.</b> Grass, lines and floodlights.' },
-  { id: 'track', path: '/sports/track/', name: 'The track', short: 'Track', line: '<b>The track.</b> Lanes, blocks and the long way round.' },
-  { id: 'pool', path: '/sports/pool/', name: 'The pool', short: 'Pool', line: '<b>The pool.</b> Lanes, blocks and a diving tower.' },
-  { id: 'tennis', path: '/sports/tennis/', name: 'The racket courts', short: 'Racket courts', line: '<b>The courts.</b> A net, a fence and a basket of balls.' },
-  { id: 'gymnastics', path: '/sports/gymnastics/', name: 'The gymnastics hall', short: 'Gymnastics hall', line: '<b>The gymnastics hall.</b> Beam, bars, rings and chalk.' },
-  { id: 'dojo', path: '/sports/mat-room/', name: 'The mat room', short: 'Mat room', line: '<b>The mat room.</b> Mats, a ring and a fencing strip.' },
-  { id: 'rink', path: '/sports/ice-rink/', name: 'The ice rink', short: 'Ice rink', line: '<b>The rink.</b> Fresh ice before practice.' },
-  { id: 'weights', path: '/sports/weight-room/', name: 'The weight room', short: 'Weight room', line: '<b>The weight room.</b> Where strength is the sport.' },
-  { id: 'diamond', path: '/sports/diamond/', name: 'The diamond', short: 'Diamond', line: '<b>The diamond.</b> Dirt, chalk and a batting cage.' },
-  { id: 'water', path: '/sports/water/', name: 'The boathouse', short: 'Boathouse', line: '<b>The boathouse.</b> Still water at the end of the day.' },
-  { id: 'mountain', path: '/sports/mountain/', name: 'The mountain', short: 'Mountain', line: '<b>The mountain.</b> Snow, a lift and a long way down.' },
-  { id: 'outdoors', path: '/sports/outdoors/', name: 'The outdoors', short: 'Outdoors', line: '<b>Out on the course.</b> Greens, trails, roads and rock.' },
+  { id: 'court', path: '/sports/court/', name: 'The gym hall', short: 'Gym hall', line: '<b>The gym hall,</b> with its hardwood floor and squeaky shoes.' },
+  { id: 'field', path: '/sports/field/', name: 'The stadium field', short: 'Stadium field', line: '<b>The field</b> under the lights.' },
+  { id: 'track', path: '/sports/track/', name: 'The track', short: 'Track', line: '<b>The track,</b> eight lanes and the long way round.' },
+  { id: 'pool', path: '/sports/pool/', name: 'The pool', short: 'Pool', line: '<b>The pool,</b> lane lines and a diving tower.' },
+  { id: 'tennis', path: '/sports/tennis/', name: 'The racket courts', short: 'Racket courts', line: '<b>The courts</b> behind the chain-link fence.' },
+  { id: 'gymnastics', path: '/sports/gymnastics/', name: 'The gymnastics hall', short: 'Gymnastics hall', line: '<b>The gymnastics hall,</b> where the chalk gets everywhere.' },
+  { id: 'dojo', path: '/sports/mat-room/', name: 'The mat room', short: 'Mat room', line: '<b>The mat room,</b> plus a ring and a fencing strip.' },
+  { id: 'rink', path: '/sports/ice-rink/', name: 'The ice rink', short: 'Ice rink', line: '<b>The rink,</b> with fresh ice before practice.' },
+  { id: 'weights', path: '/sports/weight-room/', name: 'The weight room', short: 'Weight room', line: '<b>The weight room,</b> where lifting is the sport.' },
+  { id: 'diamond', path: '/sports/diamond/', name: 'The diamond', short: 'Diamond', line: '<b>The diamond</b> and the batting cage next to it.' },
+  { id: 'water', path: '/sports/water/', name: 'The boathouse', short: 'Boathouse', line: '<b>The boathouse,</b> down by the water.' },
+  { id: 'mountain', path: '/sports/mountain/', name: 'The mountain', short: 'Mountain', line: '<b>The mountain,</b> a chairlift up and a long way down.' },
+  { id: 'outdoors', path: '/sports/outdoors/', name: 'The outdoors', short: 'Outdoors', line: '<b>Out on the course,</b> the trails and the open road.' },
 ];
 
 const toCampus = (r) => ({ to: '/sports/', label: 'Out to the campus', r });
