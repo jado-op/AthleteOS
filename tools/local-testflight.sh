@@ -16,6 +16,8 @@
 # Build number: the newest GitHub TestFlight run number + ".1" (e.g. 255.1). It sorts
 # after that CI build and before the next one, so the two never collide and the phone
 # still picks up tomorrow's CI build. A second local build the same day: LOCAL_N=2.
+# A full number instead: BUILD=259 sh tools/local-testflight.sh — then the GitHub run with
+# that number can't upload (App Store Connect wants a higher one); the run after it can.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -28,7 +30,7 @@ git fetch -q origin master
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)" ] || echo "Note: HEAD is not origin/master — building what you have checked out."
 
 LAST=$(gh run list --workflow testflight.yml -L 1 --json number --jq '.[0].number')
-BUILD="${LAST}.${LOCAL_N:-1}"
+BUILD="${BUILD:-${LAST}.${LOCAL_N:-1}}"
 echo "Build number $BUILD"
 
 (cd content && npm ci --silent && npm run build --silent)
