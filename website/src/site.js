@@ -141,9 +141,12 @@
       gsap.from($$('.kicker, .lede, .ctas, .hero-note', hero), { y: 24, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', delay: 0.35 });
       const ph = $('.stage .phone', hero);
       if (ph) {
-        gsap.set($('.stage', hero), { perspective: 1400 });
+        const st = $('.stage', hero);
+        gsap.set(st, { perspective: 1400 });
         gsap.fromTo(ph, { rotateX: 38, y: 120, scale: 0.86, opacity: 0 }, { rotateX: 0, y: 0, scale: 1, opacity: 1, duration: 1.6, ease: 'expo.out', delay: 0.2 });
-        gsap.to(ph, { y: -80, rotate: phone() ? 0 : -3, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 } });
+        // The drift moves the stage, not the phone: two tweens on one element's y made the scroll tween
+        // start from the entrance's first frame (120 px down), so the phone dropped on the first scroll.
+        gsap.fromTo(st, { y: 0, rotate: 0 }, { y: -80, rotate: phone() ? 0 : -3, ease: 'none', immediateRender: false, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 } });
       }
     }
 
