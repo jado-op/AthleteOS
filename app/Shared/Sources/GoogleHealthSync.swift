@@ -67,7 +67,7 @@ final class GoogleHealthSync: NSObject, ObservableObject, ASWebAuthenticationPre
             access = (token.access_token, Date.now.addingTimeInterval(Double(token.expires_in ?? 3600) - 60))
             connected = true
             UserDefaults.standard.removeObject(forKey: Self.lastReadKey)
-            await refresh(force: true)
+            await self.refresh(force: true)
         } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
             // Closed the sheet: nothing to say.
         } catch {
