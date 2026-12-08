@@ -8,6 +8,9 @@
 #   - brew install xcodegen node gh   (gh logged in: gh auth login)
 #   - your team ID in ~/.config/athleteos/apple-team-id (never in this repo).
 #
+# CI signs manually with its own profiles (project.yml); here Xcode signs automatically
+# with your account and re-signs for the App Store on export.
+#
 # Run from the repo root on an up-to-date master:  sh tools/local-testflight.sh
 #
 # Build number: the newest GitHub TestFlight run number + ".1" (e.g. 255.1). It sorts
@@ -18,7 +21,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ "$(uname)" = Darwin ] || { echo "Run this on a Mac."; exit 1; }
 TEAM=$(cat "$HOME/.config/athleteos/apple-team-id" 2>/dev/null || true)
-[ -n "$TEAM" ] || { echo "Put your team ID in ~/.config/athleteos/apple-team-id"; exit 1; }
+echo "$TEAM" | grep -qE '^[A-Z0-9]{10}$' || { echo "~/.config/athleteos/apple-team-id must hold the 10-character team ID (developer.apple.com → Account → Membership details), not an email."; exit 1; }
 for tool in xcodegen node npm gh xcodebuild; do command -v $tool >/dev/null || { echo "Missing: $tool"; exit 1; }; done
 
 git fetch -q origin master
@@ -37,6 +40,7 @@ xcodebuild archive \
   -destination 'generic/platform=iOS' -archivePath "$OUT/ATHLE.xcarchive" \
   -allowProvisioningUpdates \
   DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
+  CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER= \
   > "$OUT/archive.log" 2>&1 || {
     grep -E "error:" "$OUT/archive.log" | sort -u | head -40
     echo "Archive failed — full log: $OUT/archive.log"; exit 65; }
