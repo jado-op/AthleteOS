@@ -30,7 +30,7 @@ env:
 jobs:
   upload:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90  # archives take ~57 min; 60 cut #255 off mid-archive
     steps:
       - uses: actions/checkout@v4
       - name: Use the newest Xcode (App Store needs the iOS 27 SDK from April 2027, ITMS-90725)
