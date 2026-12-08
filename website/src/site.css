@@ -217,6 +217,11 @@ main { display: block; }
 .hero { padding: 168px 0 72px; }
 .hero .wrap { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 48px; align-items: center; }
 .hero-note { margin-top: 22px; font-size: 14px; color: var(--faint); }
+@media (min-width: 821px) {
+  /* Frame 0: the phone sits a step above centre and fits the first screen with air under it. */
+  .hero .stage { position: relative; top: -60px; }
+  .hero .phone { width: min(330px, 78vw, calc((100svh - 150px) / 2.17)); }
+}
 .page-hero { padding: 168px 0 40px; }
 .page-hero.center { text-align: center; }
 .page-hero.center .lede { margin-inline: auto; }
