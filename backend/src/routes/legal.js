@@ -1,22 +1,12 @@
 import express from 'express';
-import { shell } from '../lib/webPage.js';
 
 /**
- * §20/§21: the privacy policy, terms and support pages App Review requires
- * and the app's Me tab links to. Plain server-rendered HTML — no tracking, no
- * third-party scripts, no fonts from anywhere else, matching the app's own
- * "no third parties" rule.
+ * §20/§21: the text of the privacy policy, terms and support pages App Review
+ * requires and the app's Me tab links to. The website renders them
+ * (website/build.mjs); the API only redirects its old addresses there.
  */
 
 export const UPDATED = '18 November 2026';
-
-function page(title, body) {
-  return shell({
-    title,
-    nav: '<a href="privacy">Privacy</a><a href="terms">Terms</a><a href="support">Support</a>',
-    body: `<p class="updated">Last updated ${UPDATED}</p>\n${body}`,
-  });
-}
 
 export const PRIVACY_BODY = `
 <section><h2>The short version</h2>
@@ -62,7 +52,6 @@ export const PRIVACY_BODY = `
 <p>ATHLE provides general training information. It never predicts injury, diagnoses anything, or clears anyone to return to play — its concussion page explains the usual steps and says a doctor decides. Always follow your coach, athletic trainer or doctor.</p></section>
 <section><h2>Changes</h2><p>If this policy changes, the new version will be posted here with a new date.</p></section>
 `;
-const PRIVACY = page('Privacy Policy', PRIVACY_BODY);
 
 export const TERMS_BODY = `
 <section><h2>Who can use the app</h2><p>You must be at least 13 years old. If you are under 18, use the app with the knowledge of a parent or guardian.</p></section>
@@ -77,7 +66,6 @@ export const TERMS_BODY = `
 <section><h2>Contact</h2><p>Questions or problems: use the form on the <a href="support">Support page</a>.</p></section>
 <section><h2>Availability</h2><p>The app is designed to work offline. The backup service is provided as-is and may occasionally be unavailable.</p></section>
 `;
-const TERMS = page('Terms of Use', TERMS_BODY);
 
 export const SUPPORT_BODY = `
 <section><h2>Getting started</h2>
@@ -102,16 +90,19 @@ export const SUPPORT_BODY = `
 <p><button type="submit" style="font:inherit;font-weight:700;padding:12px 22px;border-radius:999px;border:0;background:#111;color:#fff">Send</button></p>
 </form></section>
 `;
-const SUPPORT = page('Support', SUPPORT_BODY);
+
+// The pages live on the website now (built from the bodies above). Old links — the app,
+// emails, App Store Connect, /athle, /athleteos and /fitness alike — land there.
+export const WEBSITE = 'https://athle.lejacob.dev';
 
 export function legalRouter() {
   const router = express.Router();
-  const send = (html) => (_req, res) => {
-    res.set('Cache-Control', 'public, max-age=3600');
-    res.type('html').send(html);
-  };
-  router.get('/privacy', send(PRIVACY));
-  router.get('/terms', send(TERMS));
-  router.get('/support', send(SUPPORT));
+  for (const page of ['privacy', 'terms', 'support']) {
+    router.get(`/${page}`, (req, res) => {
+      const q = req.originalUrl.indexOf('?');
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.redirect(301, `${WEBSITE}/${page}/${q >= 0 ? req.originalUrl.slice(q) : ''}`);
+    });
+  }
   return router;
 }

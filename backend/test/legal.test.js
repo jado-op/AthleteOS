@@ -2,40 +2,30 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createApp } from '../src/app.js';
+import { PRIVACY_BODY } from '../src/routes/legal.js';
 
-test('privacy, terms and support pages are served as HTML without any database', async () => {
+test('privacy, terms and support redirect to the website, keeping a query', async () => {
   const app = createApp({});
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
   const { port } = server.address();
   try {
-    for (const [path, heading] of [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Use'], ['/support', 'Support']]) {
-      const res = await fetch(`http://127.0.0.1:${port}${path}`);
-      assert.equal(res.status, 200, path);
-      assert.match(res.headers.get('content-type'), /text\/html/);
-      const body = await res.text();
-      assert.ok(body.includes(`<h1>${heading}</h1>`), path);
-      assert.ok(!/<script/i.test(body), `${path} must not load any script`);
+    for (const page of ['privacy', 'terms', 'support']) {
+      const res = await fetch(`http://127.0.0.1:${port}/${page}`, { redirect: 'manual' });
+      assert.equal(res.status, 301, page);
+      assert.equal(res.headers.get('location'), `https://athle.lejacob.dev/${page}/`);
     }
+    const q = await fetch(`http://127.0.0.1:${port}/support?topic=delete`, { redirect: 'manual' });
+    assert.equal(q.headers.get('location'), 'https://athle.lejacob.dev/support/?topic=delete');
   } finally {
     await new Promise((r) => server.close(r));
   }
 });
 
-test('the privacy policy states account deletion and no third parties', async () => {
-  const app = createApp({});
-  const server = await new Promise((resolve) => {
-    const s = app.listen(0, '127.0.0.1', () => resolve(s));
-  });
-  const { port } = server.address();
-  try {
-    const body = await (await fetch(`http://127.0.0.1:${port}/privacy`)).text();
-    assert.ok(body.includes('Delete account'));
-    assert.ok(body.includes('never shared with third parties'));
-  } finally {
-    await new Promise((r) => server.close(r));
-  }
+test('the privacy policy states account deletion and no third parties', () => {
+  assert.ok(PRIVACY_BODY.includes('Delete account'));
+  assert.ok(PRIVACY_BODY.includes('never shared with third parties'));
 });
 
 test('the bare API address sends a browser to the website and answers JSON otherwise', async () => {
