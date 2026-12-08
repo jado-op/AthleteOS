@@ -89,7 +89,13 @@ public enum ExternalWorkoutStore {
     public static func refresh(sportSlug: String?, birthDate: Date, now: Date = .now, calendar: Calendar = .current) async {
         guard HealthKitManager.shared.isAvailable,
               let since = calendar.date(byAdding: .day, value: -3, to: calendar.startOfDay(for: now)) else { return }
-        let workouts = unique(await HealthKitManager.shared.externalWorkouts(since: since))
+        // Fitbit / Pixel Watch through the Google Health API join Health's own (one copy per session).
+        #if os(iOS) && !APP_EXTENSION
+        let google = GoogleHealthSync.workouts.filter { $0.start >= since }
+        #else
+        let google: [ExternalWorkout] = []
+        #endif
+        let workouts = unique(await HealthKitManager.shared.externalWorkouts(since: since) + google)
         recent = workouts
         guard let sportSlug else { return }
         let age = PlanGenerator.ageInYears(birthDate: birthDate, now: now)

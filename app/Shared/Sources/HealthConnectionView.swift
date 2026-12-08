@@ -17,6 +17,8 @@ struct HealthConnectionView: View {
     @State private var loadingWorkouts = true
     /// Bumped after "Count it", so each row reads its status again.
     @State private var statusRevision = 0
+    @ObservedObject private var google = GoogleHealthSync.shared
+    @State private var confirmDisconnect = false
 
     /// Who wrote the data, newest measurement first ("Apple Watch", "Garmin Connect").
     private var sources: [String] {
@@ -38,8 +40,12 @@ struct HealthConnectionView: View {
                         status
                         workoutsSection
                         setup
+                        if GoogleHealthSync.isAvailable { googleCard }
+                        garminCard
                     }
-                    Text("ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents.")
+                    Text(GoogleHealthSync.isAvailable
+                         ? "ATHLE reads what your devices write to Apple Health, and Fitbit or Pixel Watch data from Google when you connect it, only on this phone. None of it goes to our server, to coaches or to parents."
+                         : "ATHLE connects to no watch maker directly. It reads what your devices write to Apple Health, only on this phone, and never sends it to our server, to coaches or to parents.")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -184,7 +190,8 @@ struct HealthConnectionView: View {
                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
             step(1, "Allow ATHLE to read Health: sleep, heart, activity, workouts and body measurements.")
-            step(2, "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Fitbit, Polar Flow, COROS, Oura, WHOOP…) and allow it to write.")
+            step(2, "Apple Watch writes to Health by itself. For any other watch, band or ring, turn on Apple Health in its own app (Garmin Connect, Suunto, Polar Flow, COROS, Oura, WHOOP…) and allow it to write."
+                 + (GoogleHealthSync.isAvailable ? " Fitbit and Pixel Watch don't write to Health: connect them below." : ""))
             step(3, "That's all. New data shows up by itself, and only what your devices actually measure.")
             // Once data arrives the athlete has allowed it; changes go through Settings.
             if model.phase != .ready {
@@ -199,6 +206,70 @@ struct HealthConnectionView: View {
                 .disabled(working || !HealthKitManager.shared.isAvailable)
             }
             Text("Changed your mind? Settings → Health → Data Access & Devices → ATHLE.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .cardStyle()
+    }
+
+    // MARK: Fitbit and Pixel Watch (Google Health API)
+
+    private var googleCard: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Fitbit or Pixel Watch")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
+            Text(google.connected
+                 ? "Connected through Google. Workouts, sleep, resting heart rate, HRV, breathing rate and temperature come in like any watch's."
+                 : "They don't write to Apple Health. Sign in with the Google account your Fitbit app uses, and ATHLE reads your workouts, sleep and heart data straight from Google.")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let problem = google.problem {
+                Text(problem)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if google.connected {
+                Button("Disconnect") { confirmDisconnect = true }
+                    .buttonStyle(.secondaryCompact)
+                    .disabled(google.working)
+                    .confirmationDialog("Disconnect Fitbit?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                        Button("Disconnect", role: .destructive) { Task { await google.disconnect() } }
+                    } message: {
+                        Text("ATHLE forgets the Google sign-in and the heart and sleep readings it kept from it. Workouts already in your training stay.")
+                    }
+            } else {
+                Button(google.working ? "Connecting…" : "Connect with Google") {
+                    Task {
+                        await google.connect()
+                        await refreshWorkouts()
+                    }
+                }
+                .buttonStyle(.secondary)
+                .disabled(google.working)
+            }
+            Text("Read only, and only on this phone. The Google sign-in is kept in this phone's keychain.")
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .cardStyle()
+    }
+
+    // MARK: Garmin (writes to Health itself; owner, 2026-12-08)
+
+    private var garminCard: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text("Garmin")
+                .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
+                .foregroundStyle(AppTheme.ink)
+            step(1, "Open Garmin Connect on this phone.")
+            step(2, "Tap More (☰) → Settings → Connected Apps → Apple Health.")
+            step(3, "Turn on everything it offers: activities, sleep, heart rate, steps. Then sync your watch once.")
+            Text("Your Garmin workouts, nights and heart data then reach ATHLE through Health, usually within minutes of a sync.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

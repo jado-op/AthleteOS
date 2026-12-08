@@ -38,6 +38,28 @@ enum HeartStore {
         #endif
     }
 
+    /// Daily values from the Google Health API (Fitbit, Pixel Watch), kept as their own device: the signals
+    /// compare one device with itself, so a Fitbit learns its own usual. Returns whether anything changed.
+    @discardableResult
+    static func merge(_ values: [GoogleHealth.Daily], kind: GoogleHealth.DailyKind) -> Bool {
+        let nights = values.map { HeartNight(date: $0.date, value: $0.value, source: GoogleHealth.source) }
+        switch kind {
+        case .restingHeartRate: return save(nights, key: restingKey)
+        case .variability: return save(nights, key: variabilityKey)
+        case .breathing: return save(nights, key: breathingKey, decimals: 10)
+        case .temperature: return save(nights, key: temperatureKey, decimals: 100)
+        }
+    }
+
+    /// Forgets one device's values (Google disconnected).
+    static func forget(source: String) {
+        for key in [restingKey, variabilityKey, breathingKey, temperatureKey] {
+            guard var stored = UserDefaults.standard.dictionary(forKey: key) as? [String: [String: Double]] else { continue }
+            for day in stored.keys { stored[day]?.removeValue(forKey: source) }
+            UserDefaults.standard.set(stored.filter { !$0.value.isEmpty }, forKey: key)
+        }
+    }
+
     /// This morning, read the careful way.
     static func morning(now: Date = .now, calendar: Calendar = .current) -> HeartMorning {
         HeartSignals.morning(restingHeartRate: resting, variability: variability, breathing: breathing, temperature: temperature,

@@ -240,6 +240,7 @@ public struct MainTabView: View {
                 }
                 StreakFreeze.protectTodayIfResting()
                 Task {
+                    await GoogleHealthSync.shared.refresh()
                     await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                     await HeartStore.refresh()
                     await MeasuredSleepStore.backfill()
@@ -256,6 +257,7 @@ public struct MainTabView: View {
             _ = RatingMoment.firstUse
             StreakFreeze.protectTodayIfResting()
             if !DemoData.isEnabled {
+                await GoogleHealthSync.shared.refresh()
                 await ExternalWorkoutStore.refresh(sportSlug: athlete.activeSport?.sportSlug, birthDate: athlete.birthDate)
                 await HeartStore.refresh()
                 await MeasuredSleepStore.backfill()

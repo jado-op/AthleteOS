@@ -73,6 +73,9 @@ targets:
         # iOS 26 on-device language model (Tell ATHLE); weak so iOS 17/18 still launch.
         OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
         PRODUCT_NAME: Sportvisor
+        # Google Health API (Fitbit, Pixel Watch): the iOS OAuth client ID from Google Cloud. Public, not a
+        # secret; empty keeps the connection hidden. Set it here once the owner has created the client.
+        GOOGLE_HEALTH_CLIENT_ID: ""
         INFOPLIST_FILE: StudentAthlete/Info.plist
         # Trap 1: must be stated explicitly.
         CODE_SIGN_ENTITLEMENTS: StudentAthlete/StudentAthlete.entitlements

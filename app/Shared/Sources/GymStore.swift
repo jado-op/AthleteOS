@@ -59,6 +59,29 @@ enum MeasuredSleepStore {
         }
     }
 
+    /// Nights from the Google Health API (Fitbit, Pixel Watch), only where Apple Health has none for that morning:
+    /// finished nights, the same 18:00–06:00 bedtime rule. Health's own nights still win on its next read.
+    static func merge(google nights: [GoogleHealth.Night], now: Date = .now, calendar: Calendar = .current) {
+        let today = calendar.startOfDay(for: now)
+        let known = all()
+        var beds = bedtimes()
+        var added = false
+        for night in nights where night.morning < today {
+            let day = DayKey.of(night.morning, calendar: calendar)
+            guard known[day] == nil else { continue }
+            save(night.asleepHours, on: night.morning, calendar: calendar)
+            added = true
+            let minutes = night.fellAsleep.timeIntervalSince(night.morning) / 60
+            if night.asleepHours >= 3, minutes >= -360, minutes <= 360, beds[day] == nil { beds[day] = minutes }
+        }
+        // Last night (this morning) too, so the check-in and the plan see it like a watch night.
+        if let last = nights.first(where: { $0.morning == today }), known[DayKey.of(today, calendar: calendar)] == nil {
+            save(last.asleepHours, on: today, calendar: calendar)
+            added = true
+        }
+        if added { UserDefaults.standard.set(trimmed(beds), forKey: bedtimeKey) }
+    }
+
     private static let bedtimeKey = "sleep.bedtime"
     private static let stepsKey = "health.steps.daily"
 

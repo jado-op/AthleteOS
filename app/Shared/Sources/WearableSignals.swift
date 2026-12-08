@@ -98,7 +98,7 @@ public enum WearableRead {
 /// Nothing depends on it: every source is read the same way, and no brand gets
 /// its own rule (owner, 2026-11-19: Suunto and Fitbit/Google alike).
 public enum WearableBrand {
-    public static let known = ["Suunto", "Garmin", "Polar", "Coros", "WHOOP", "Oura", "Fitbit", "Wahoo"]
+    public static let known = ["Suunto", "Garmin", "Polar", "Coros", "WHOOP", "Oura", "Fitbit", "Pixel Watch", "Wahoo"]
 
     /// "Suunto", "Garmin"…; nil when the source isn't a known brand (an Apple Watch, the iPhone, another app).
     public static func name(fromSource source: String?) -> String? {

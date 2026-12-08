@@ -1,5 +1,7 @@
 import XCTest
+#if canImport(Engine)
 @testable import Engine
+#endif
 
 /// The twin agent (owner, 2026-12-08: the twin steers on its own, with workout and body health).
 final class TwinAgentTests: XCTestCase {

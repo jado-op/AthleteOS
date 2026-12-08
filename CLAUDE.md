@@ -695,8 +695,20 @@ Reading files, CI logs or the GitHub API needs no lock.
   in connection URLs: hex only. `ProxyPass` target must not end in `/` when the
   `<Location>` has none (see `backend/deploy/apache/`).
 
-- Apple Health is the only wearable integration (owner, 2026-11-19: "remove the Suunto API… HealthKit becomes the
-  single source of truth"; then "the same with the Google Fitbit side"). No brand APIs and no brand-specific code: the
+- **Google Health API for Fitbit / Pixel Watch** (owner, 2026-12-08: "add the API from Google and Garmin… a watch that
+  is not from Apple or does not write to Apple Health"; picked: Google built now, Garmin stays on Apple Health): Fitbit and
+  Pixel Watch don't write to Health, so Me → Apple Health has "Connect with Google" (`GoogleHealthSync`: system-browser
+  sign-in, PKCE, three read-only scopes; refresh token in this phone's keychain only; the phone calls
+  `health.googleapis.com/v4` itself — **never through our server**). `GoogleHealth` (Foundation, harness) turns its answers
+  into the app's own things: workouts → `ExternalWorkoutStore` (one copy per session with Health's), main sleep →
+  `MeasuredSleepStore.merge(google:)` (only mornings Health doesn't have), resting HR / HRV / breathing / temperature →
+  `HeartStore.merge` as their own device. Read at most every 20 min on app open. Disconnect revokes at Google and forgets the
+  readings. Hidden until the build has an iOS OAuth client (`GOOGLE_HEALTH_CLIENT_ID` in project.yml → Info.plist
+  `GoogleHealthClientID`); every Google Health scope is restricted: Google's review (privacy policy section "Fitbit and Pixel
+  Watch (Google)" with the Limited Use sentence) before more than 100 test users. **Garmin**: no API (data only reaches a
+  server, and Garmin's program was paused) — Garmin Connect writes to Health; the same page shows the three taps to turn it on.
+- Apple Health is otherwise the only wearable integration (owner, 2026-11-19: "remove the Suunto API… HealthKit becomes the
+  single source of truth"; then "the same with the Google Fitbit side" — reversed for Google on 2026-12-08, see above). No brand APIs and no brand-specific code: the
   Suunto Cloud connection, `SuuntoLink`, Me → Suunto, Me → Fitbit Air and the "Google Health = Fitbit" rule were
   removed (migration `remove_suunto_link`). Apple Watch, Garmin, Suunto, Fitbit, Polar, Oura, WHOOP… all arrive through
   Health and are read the same way; `WearableBrand` only names a source in a sentence from its own name.

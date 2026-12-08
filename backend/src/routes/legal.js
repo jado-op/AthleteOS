@@ -6,7 +6,7 @@ import express from 'express';
  * (website/build.mjs); the API only redirects its old addresses there.
  */
 
-export const UPDATED = '18 November 2026';
+export const UPDATED = '8 December 2026';
 
 export const PRIVACY_BODY = `
 <section><h2>The short version</h2>
@@ -35,7 +35,10 @@ export const PRIVACY_BODY = `
 <li>Your location.</li>
 <li>Advertising identifiers, or any data for advertising or marketing.</li></ul></section>
 <section><h2>Apple Health</h2>
-<p>If you allow it, the app reads what your watch, band and phone write to Apple Health (sleep and its stages, heart rate, resting heart rate, heart-rate variability, activity such as steps and exercise minutes, workouts and their routes, and measurements such as VO2 max, blood oxygen, respiratory rate, temperature and body weight) to pre-fill your check-in, adapt your plan and show your health insights in the app, and writes your finished workouts back to Apple Health. ATHLE connects to no watch or band maker directly: Apple Health is the only way this data comes in. Hours slept are stored with your check-in; everything else is only used on your phone and never sent to our server. Health data is used only inside the app to support your training. It is never used for advertising, never shared with third parties, and never sold.</p></section>
+<p>If you allow it, the app reads what your watch, band and phone write to Apple Health (sleep and its stages, heart rate, resting heart rate, heart-rate variability, activity such as steps and exercise minutes, workouts and their routes, and measurements such as VO2 max, blood oxygen, respiratory rate, temperature and body weight) to pre-fill your check-in, adapt your plan and show your health insights in the app, and writes your finished workouts back to Apple Health. Apart from the Google connection below, ATHLE connects to no watch or band maker directly. Hours slept are stored with your check-in; everything else is only used on your phone and never sent to our server. Health data is used only inside the app to support your training. It is never used for advertising, never shared with third parties, and never sold.</p></section>
+<section><h2>Fitbit and Pixel Watch (Google)</h2>
+<p>Fitbit and Pixel Watch don't write to Apple Health. If you choose "Connect with Google" in the app, you sign in with Google and allow ATHLE to read, never change, your activity and workouts, your sleep, and health measurements (resting heart rate, heart-rate variability, breathing rate and temperature during sleep) from the Google Health API. The phone asks Google directly: nothing passes through our server. The data is used the same way as Apple Health data: to pre-fill your check-in, adapt your plan and show your insights. Hours slept are stored with your check-in; everything else stays on your phone. The Google sign-in is kept in your phone's keychain and is never backed up or sent to us. "Disconnect" in the app signs you out at Google and deletes the readings kept from it; you can also remove access at any time in your Google Account settings.</p>
+<p>ATHLE's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Google data is never used for advertising, never sold, never shared with coaches, parents or anyone else, never used to train AI models, and no person reads it.</p></section>
 <section><h2>Microphone and speech</h2>
 <p>If you turn on talking during a workout ("that was heavy", "skip", "done"), the app uses the microphone and Apple's speech recognition on your phone only. No audio or transcript leaves your phone, nothing is recorded or kept, and it stops when the workout ends.</p></section>
 <section><h2>Using the app without an account</h2>
