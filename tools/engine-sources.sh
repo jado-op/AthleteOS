@@ -17,7 +17,7 @@ put() { if [ "$MODE" = copy ]; then cp "$1" "$2"; else ln -s "$1" "$2"; fi; }
 for f in CatalogueModels ExerciseProfile SportDemands WorkoutEngine GymFocus DayChoice ConditioningEngine SessionBuilder PlanExplanation \
          PlanGenerator SeasonPhase TrainingExperience SeededGenerator Mindset ReflectionInsight TodayPlan \
          CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
-         CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching \
+         CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching CampusLessonsBody CampusGrowth \
          AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinAgent GoogleHealthModel TwinBand TwinChanges TwinReadings BodyScores LiveSet PushUps WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview \
          Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles Generated/TellLexiconBundled; do
   put "$SRC/$f.swift" "$DEST/$(basename "$f").swift"

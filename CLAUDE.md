@@ -369,10 +369,15 @@ Reading files, CI logs or the GitHub API needs no lock.
   HRV, Strength, Improvements (rotating; they replace the three boxes) → **Talk to ATHLE** (Tell ATHLE moved here from
   Home: biometrics, schedule, workouts) → "Extra information" (letter, What I know about you, every change, footer).
   Nothing shows twice.
-- **Campus "Keep growing"** (next): Nutrition (incl. supplements researched, alcohol, nicotine and co. on a growing
-  athlete), Recovery, Mental, Training as a 2×2 grid + "Read recommended" chosen by the twin; fact- and statistics-based
-  articles easy → high level, with visuals, linked to each other and to the twin's readings (poor sleep → sleep lessons,
-  "what does your HRV mean"). Still no food log or nutrition tracking.
+- **Campus "Keep growing"**: `GrowArea` (Foundation, harness `CampusGrowthTests`) puts every topic in one of four sections —
+  Nutrition (nutrition, supplements, **Alcohol, nicotine & co.**), Recovery (sleep, **Your body's signals**: HRV, resting
+  heart, Recovery and Strain, trends; digital), Mental (psychology, self-coaching), Training (training science, anatomy,
+  Sport IQ) — shown as a 2×2 aura grid (`GrowAreaView` → topics → lessons by level). **Read recommended** (`CampusRecommend`):
+  the twin's readings first (HRV under the usual, raised resting heart, a night an hour short for you, Recovery ≤ 33,
+  Strain ≥ 8; only unread lessons), then the day (`LessonPicker`), pain always first. Facts with their source as a big
+  number on the first card after the hook (`CampusFacts`, `CampusFactCard`); **Read next** after a lesson (`CampusLinks`:
+  hand-picked, then shared tags in another section). Substance and supplement lessons teach, never prescribe (no doses,
+  "take this"); `su-checklist` = how to research one before using it. Still no food log or nutrition tracking.
 
 ## Design (V9, owner 2026-12-07 — supersedes V8 where they differ; `docs/DESIGN-V9.md`)
 - From the owner's 14 reference shots ("redesign the whole app after these pictures"; the twin "in the exact same style"

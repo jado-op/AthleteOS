@@ -24,8 +24,9 @@ final class LessonOpeningUITests: XCTestCase {
 
     func testTheRecommendedLessonOpensTheLessonPlayer() {
         let app = launch(tab: "campus")
-        // Campus is a sheet over the Academy now; its first row continues the path.
-        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "Continue", "Start here")).firstMatch
+        // Campus's first card: the twin's recommended read, or the next lesson on the path.
+        let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
+                                                     "Continue", "Start here", "Read recommended")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 20), "Campus shows a lesson to start")
         screenshot(app, "campus")
         start.tap()
@@ -38,7 +39,10 @@ final class LessonOpeningUITests: XCTestCase {
 
     func testALessonFromALearningAreaOpensTheLessonPlayer() {
         let app = launch(tab: "campus")
-        // The area row itself (the Continue row also mentions its area).
+        // V10: the Training section of the 2×2 grid, then its area row.
+        let section = app.buttons["Training"].firstMatch
+        XCTAssertTrue(section.waitForExistence(timeout: 20), "Campus shows its four sections")
+        section.tap()
         let area = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Training science")).firstMatch
         XCTAssertTrue(area.waitForExistence(timeout: 20))
         area.tap()

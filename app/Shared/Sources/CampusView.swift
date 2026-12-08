@@ -111,6 +111,10 @@ struct CampusView: View {
     @State private var showingPaywall = false
     /// Bumped after a review so the due list redraws.
     @State private var revision = 0
+    /// V10 "Read recommended": the twin's pick for this morning (nil: the path's next lesson).
+    @State private var recommended: (lesson: CampusLesson, topic: CampusTopic, reason: String)?
+    /// A lesson chosen from "Read next" at the end of the last one; it opens once the player has closed.
+    @State private var queuedNext: CampusLesson?
 
     /// A review: questions from the lessons that are due.
     struct ReviewSession: Identifiable {
@@ -143,10 +147,10 @@ struct CampusView: View {
                             dailyAllowance
                         }
                         if embedded {
-                            // The Academy page (redesign 2026-11-28): sport, reading, then the areas as a grid.
+                            // V10 (owner's notebook): the four sections as a 2×2 grid, then your sport and the long reads.
+                            growGrid
                             sportSection
                             if let middle { middle }
-                            areaGrid
                         } else {
                             VStack(alignment: .leading, spacing: Space.s) {
                                 SpaceSection(1, "Areas")
@@ -173,9 +177,22 @@ struct CampusView: View {
             .navigationDestination(for: CampusTopic.self) { topic in
                 LearningAreaView(topic: topic, color: Self.color(for: topic)) { lesson in start(lesson) }
             }
+            .navigationDestination(for: GrowArea.self) { area in
+                GrowAreaView(area: area)
+            }
         }
-        .fullScreenCover(item: $playing, onDismiss: { playingFromContinue = false }) { lesson in
-            CampusLessonPlayer(lesson: lesson) { finish(lesson) }
+        .onAppear(perform: loadRecommendation)
+        .onChange(of: learnedRaw) { loadRecommendation() }
+        .fullScreenCover(item: $playing, onDismiss: {
+            playingFromContinue = false
+            // "Read next": the chosen lesson opens once this one has gone.
+            if let next = queuedNext {
+                queuedNext = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { start(next) }
+            }
+        }) { lesson in
+            CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                               onRead: { next in queuedNext = next }) { finish(lesson) }
                 .zoomDestination("campus.continue", in: playingFromContinue ? lessonZoom : nil)
                 // The zoom adds a swipe-to-close; a lesson ends through its own ✕ (progress is saved there).
                 .interactiveDismissDisabled()
@@ -238,7 +255,7 @@ struct CampusView: View {
     private var header: some View {
         if embedded {
             // The Academy's Campus: one sentence says what it is and how far you are.
-            Headline([.strong("Learn what makes you better."),
+            Headline([.strong("Keep growing."),
                       .soft(" \(learned.count) of \(totalLessons) lessons learned.")], size: 30)
         } else {
             // V8: the count in one sentence; the next lesson is the card below.
@@ -276,52 +293,6 @@ struct CampusView: View {
         }
     }
 
-    /// The nine areas as a two-column grid: icon, name, how far.
-    private var areaGrid: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            SectionLabel("Lessons by area")
-            // Not lazy: a dozen tiles, every one there for VoiceOver and UI tests.
-            Grid(horizontalSpacing: Space.s, verticalSpacing: Space.s) {
-                ForEach(Array(stride(from: 0, to: campusTopics.count, by: 2)), id: \.self) { start in
-                    GridRow {
-                        ForEach(campusTopics[start..<min(start + 2, campusTopics.count)]) { topic in
-                            NavigationLink(value: topic) { areaTile(topic) }
-                                .buttonStyle(.pressable)
-                        }
-                        if start + 1 >= campusTopics.count { Color.clear.gridCellUnsizedAxes([.horizontal, .vertical]) }
-                    }
-                }
-            }
-        }
-    }
-
-    private func areaTile(_ topic: CampusTopic) -> some View {
-        let done = topic.lessons.filter { learned.contains($0.id) }.count
-        return VStack(alignment: .leading, spacing: Space.xxs) {
-            Image(systemName: topic.systemImage)
-                .scaledFont(size: 19, weight: .regular, relativeTo: .body)
-                .foregroundStyle(AppTheme.secondaryText)
-                .accessibilityHidden(true)
-            Spacer(minLength: Space.s)
-            Text(topic.title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
-                .multilineTextAlignment(.leading)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            Text("\(done) of \(topic.lessons.count)")
-                .font(.footnote.monospacedDigit())
-                .foregroundStyle(AppTheme.secondaryText)
-        }
-        .padding(Layout.tile)
-        // Every tile of a row as tall as the tallest (a two-line title next to a one-line one).
-        .frame(maxWidth: .infinity, minHeight: 112, maxHeight: .infinity, alignment: .topLeading)
-        .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
-        .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
     /// The athlete's position, as a lesson from their sport's guide.
     private var positionLesson: CampusLesson? {
         guard let sport = athlete.activeSport, let position = sport.positionSlug,
@@ -345,7 +316,42 @@ struct CampusView: View {
 
     @ViewBuilder
     private var continueRow: some View {
-        if let next {
+        if embedded, let pick = recommended {
+            // V10: the twin's pick for this morning, with the reading that chose it.
+            Button { playingFromContinue = true; start(pick.lesson); if playing == nil { playingFromContinue = false } } label: {
+                AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.4), radius: 200) {
+                    HStack(spacing: Space.m) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text("Read recommended")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(AppTheme.secondaryText)
+                            Text(pick.lesson.title)
+                                .scaledFont(size: 24, weight: .regular, relativeTo: .title2)
+                                .foregroundStyle(AppTheme.ink)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(pick.reason)
+                                .font(.subheadline)
+                                .foregroundStyle(AppTheme.ink.opacity(0.85))
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text("\(GrowArea.of(lesson: pick.lesson.id)?.title ?? pick.topic.title) · \(pick.lesson.minutes) min")
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "play.fill")
+                            .font(.footnote.weight(.medium))
+                            .foregroundStyle(AppTheme.onAccent)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(AppTheme.accent))
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .buttonStyle(.pressable)
+            .zoomSource("campus.continue", in: lessonZoom)
+        } else if let next {
             Button { playingFromContinue = true; start(next.lesson); if playing == nil { playingFromContinue = false } } label: {
                 // V8: the one place to look — the next lesson on the mind card.
                 AuraCard(.mind, focus: UnitPoint(x: 0.2, y: 0.4), radius: 200) {
@@ -379,6 +385,85 @@ struct CampusView: View {
             EmptyNote(systemImage: "checkmark", title: "Every lesson learned",
                       detail: "Reviews keep it fresh; replay any lesson from its area.")
                 .glassSurface()
+        }
+    }
+
+    // MARK: Keep growing (V10)
+
+    /// The four sections as a 2×2 grid, each an aura tile in its own tone with how far you are.
+    private var growGrid: some View {
+        Grid(horizontalSpacing: Space.s, verticalSpacing: Space.s) {
+            GridRow { growTile(.nutrition); growTile(.recovery) }
+            GridRow { growTile(.mental); growTile(.training) }
+        }
+    }
+
+    static func tone(for area: GrowArea) -> AuraTone {
+        switch area {
+        case .nutrition: .game
+        case .recovery: .body
+        case .mental: .mind
+        case .training: .training
+        }
+    }
+
+    private func growTile(_ area: GrowArea) -> some View {
+        let lessons = area.lessons
+        let done = lessons.filter { learned.contains($0.id) }.count
+        let tone = Self.tone(for: area)
+        return NavigationLink(value: area) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Image(systemName: area.symbol)
+                    .scaledFont(size: 19, weight: .regular, relativeTo: .body)
+                    .foregroundStyle(AppTheme.ink)
+                    .accessibilityHidden(true)
+                Spacer(minLength: Space.m)
+                Text(area.title)
+                    .scaledFont(size: 20, weight: .medium, relativeTo: .headline)
+                    .foregroundStyle(AppTheme.ink)
+                Text(area.line)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                DotProgressBar(value: lessons.isEmpty ? 0 : Double(done) / Double(lessons.count), height: 10)
+                    .padding(.top, Space.xs)
+            }
+            .padding(Layout.tile)
+            .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
+            .environment(\.colorScheme, tone.isDark ? .dark : .light)
+            .background(AuraBackground(tone, focus: UnitPoint(x: 0.85, y: 0.15), radius: 140))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        }
+        .buttonStyle(.pressable)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(area.title)
+        .accessibilityValue("\(area.line). \(done) of \(lessons.count) lessons learned")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// The twin's reading for this morning, turned into one lesson to read (`CampusRecommend`).
+    private func loadRecommendation() {
+        guard embedded else { return }
+        let calendar = Calendar.current
+        let today = BodyScoresStore.today(athlete, history: nil)
+        let heart = HeartStore.morning()
+        let checkIn = athlete.checkIns.first { calendar.isDateInToday($0.date) }
+        let body = CampusRecommend.Body(lastNight: today.sleepLast, usualNight: today.sleepUsual, hrvLow: heart.variabilityLow,
+                                        restingRaised: heart.raised, recoveryPercent: today.recovery?.percent, strain: today.strain.value)
+        let day = LessonPicker.Context(
+            sleepHours: checkIn?.sleepHours, sleepQuality: checkIn?.sleepQuality, soreness: checkIn?.soreness, energy: checkIn?.energy,
+            daysToGame: AthleteStats.upcomingCompetitions(athlete).first.map { AthleteStats.daysUntil($0.date) },
+            pain: PainStore.report() != nil, gameYesterday: LessonSignals.gameYesterday(athlete),
+            hardDayYesterday: LessonSignals.hardDayYesterday(), shortNights: LessonSignals.shortNights(athlete),
+            lowConfidence: LessonSignals.lowConfidence(), inSeason: LessonSignals.inSeason(athlete), learned: learned
+        )
+        if let pick = CampusRecommend.pick(body: body, day: day), let found = LessonPicker.lesson(pick.id) {
+            recommended = (found.lesson, found.topic, pick.reason)
+        } else {
+            recommended = nil
         }
     }
 
@@ -457,6 +542,70 @@ struct CampusView: View {
             }
         }
         .buttonStyle(.pressable)
+    }
+}
+
+/// V10: one of the four sections — its topics, each opening its lessons by level.
+struct GrowAreaView: View {
+    let area: GrowArea
+    @AppStorage(CampusProgress.learnedKey) private var learnedRaw = ""
+
+    private var learned: Set<String> { CampusProgress.learned(learnedRaw) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                ScreenTitle(area.title, subtitle: area.line)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(area.topics) { topic in
+                        NavigationLink(value: topic) { row(topic) }
+                            .buttonStyle(.pressable)
+                    }
+                }
+                Text(CampusLibrary.reviewNote)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xl)
+        }
+        .appScreen()
+    }
+
+    private func row(_ topic: CampusTopic) -> some View {
+        let done = topic.lessons.filter { learned.contains($0.id) }.count
+        return HStack(spacing: Space.s) {
+            Image(systemName: topic.systemImage)
+                .font(.system(size: 19, weight: .regular))
+                .foregroundStyle(AppTheme.secondaryText)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Text(topic.title)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.ink)
+                    .multilineTextAlignment(.leading)
+                Text(topic.subtitle)
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(done) of \(topic.lessons.count) learned")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(AppTheme.quietText)
+            }
+            Spacer(minLength: Space.xs)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, Space.s)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
     }
 }
 
@@ -545,6 +694,9 @@ struct CampusLessonPlayer: View {
     var customSteps: [CampusStep]? = nil
     /// Called with the questions answered wrong at least once (for reviews).
     var onMistakes: (Set<CampusQuestion>) -> Void = { _ in }
+    /// V10: lessons to read next (often from another section), shown when the lesson is done.
+    var related: [CampusLesson] = []
+    var onRead: ((CampusLesson) -> Void)? = nil
     /// Called when the lesson is finished.
     let onFinish: () -> Void
 
@@ -576,7 +728,13 @@ struct CampusLessonPlayer: View {
     var body: some View {
         VStack(spacing: 0) {
             if finishedAt != nil {
-                CampusComplete(accuracy: accuracy, seconds: Int((finishedAt ?? .now).timeIntervalSince(startedAt))) {
+                CampusComplete(accuracy: accuracy, seconds: Int((finishedAt ?? .now).timeIntervalSince(startedAt)),
+                               related: onRead == nil ? [] : related, onRead: { next in
+                                   onMistakes(wrong)
+                                   onFinish()
+                                   onRead?(next)
+                                   dismiss()
+                               }) {
                     onMistakes(wrong)
                     onFinish()
                     dismiss()
@@ -628,7 +786,9 @@ struct CampusLessonPlayer: View {
     private func stepView(_ step: CampusStep) -> some View {
         switch step {
         case .teach(let section):
-            TeachCard(section: section, lessonTitle: lesson.title)
+            // V10: the lesson's number, big, on the first card after the hook.
+            TeachCard(section: section, lessonTitle: lesson.title,
+                      fact: customSteps == nil && lesson.sections.count > 1 && section == lesson.sections[1] ? CampusFacts.fact(for: lesson.id) : nil)
         case .question(let question):
             QuestionView(question: question, phase: phase, choice: $choice, fillWord: $fillWord, match: $match) {
                 // A matching exercise checks itself once every pair is found.
@@ -729,6 +889,7 @@ struct CampusLessonPlayer: View {
 private struct TeachCard: View {
     let section: CampusSection
     let lessonTitle: String
+    var fact: CampusFact? = nil
 
     var body: some View {
         let forYou = section.heading == CampusLesson.meansForYouHeading
@@ -761,8 +922,45 @@ private struct TeachCard: View {
                             .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                     }
                 }
+            if let fact { CampusFactCard(fact: fact) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A statistic as a picture: the number big and thin, what it means, a dotted bar when it's a share, the source.
+struct CampusFactCard: View {
+    let fact: CampusFact
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                Text(fact.value)
+                    .scaledFont(size: 56, weight: .thin, relativeTo: .largeTitle)
+                    .monospacedDigit()
+                    .tracking(-1)
+                if let unit = fact.unit {
+                    Text(unit)
+                        .font(.title3)
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+            }
+            .foregroundStyle(AppTheme.ink)
+            if let share = fact.share { DotProgressBar(value: share, height: 12) }
+            Text(fact.label)
+                .font(.body)
+                .foregroundStyle(AppTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(fact.source)
+                .font(.footnote)
+                .foregroundStyle(AppTheme.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface(cornerRadius: Radius.card)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(fact.value)\(fact.unit.map { " \($0)" } ?? ""): \(fact.label). Source: \(fact.source)")
     }
 }
 
@@ -987,6 +1185,8 @@ private struct FeedbackPanel: View {
 private struct CampusComplete: View {
     let accuracy: Int
     let seconds: Int
+    var related: [CampusLesson] = []
+    var onRead: (CampusLesson) -> Void = { _ in }
     let onContinue: () -> Void
     @State private var appeared = false
 
@@ -1007,6 +1207,25 @@ private struct CampusComplete: View {
             .opacity(appeared ? 1 : 0)
             .offset(y: appeared || Motion.reduced ? 0 : 16)
             .animation(.spring(response: 0.45, dampingFraction: 0.9), value: appeared)
+            if !related.isEmpty {
+                // V10: lessons link to each other — often into another section.
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("Read next")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                    CampusListCard {
+                        ForEach(Array(related.enumerated()), id: \.element.id) { index, lesson in
+                            if index > 0 { CampusRowDivider() }
+                            Button { onRead(lesson) } label: {
+                                ListRow(systemImage: GrowArea.of(lesson: lesson.id)?.symbol ?? "book", color: AppTheme.secondaryText,
+                                        title: lesson.title,
+                                        detail: "\(GrowArea.of(lesson: lesson.id)?.title ?? "Campus") · \(lesson.minutes) min")
+                            }
+                            .buttonStyle(.pressable)
+                        }
+                    }
+                }
+            }
             Spacer()
             Button("Continue", action: onContinue)
                 .buttonStyle(.primary)

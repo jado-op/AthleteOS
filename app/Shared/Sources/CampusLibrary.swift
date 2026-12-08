@@ -52,11 +52,12 @@ public enum CampusLibrary {
                            "sr-naps", "sr-school-stress", "sr-travel", "sr-after-games",
                            "ps-goals", "ps-self-talk", "ps-imagery", "ps-routines", "ps-reset",
                            "su-evidence", "su-risks", "su-marketing", "su-protein", "su-caffeine", "su-sports-drinks", "su-vitamins",
-                           "dg-notifications", "dg-before-games", "dg-recovery-time"],
+                           "dg-notifications", "dg-before-games", "dg-recovery-time",
+                           "sub-alcohol-recovery", "sub-cannabis", "su-checklist", "bs-recovery-strain"],
             .performance: ["overtraining", "force", "leadership",
                            "ts-specificity", "ts-in-season", "ts-off-season", "ts-more-less", "ts-frequency",
                            "am-mobility-stability", "am-coordination", "nu-timing", "sr-downshift",
-                           "ps-emotions", "ps-bad-games", "ps-identity", "su-creatine", "su-preworkout", "dg-comparison"],
+                           "ps-emotions", "ps-bad-games", "ps-identity", "su-creatine", "su-preworkout", "dg-comparison", "bs-trends"],
             .sportIQ: ["reading", "positioning", "game-plan"],
             .selfCoaching: ["what-matters", "check-ins", "healthy-data", "years", "specialise", "balance",
                             "sc-reading-body", "sc-adjusting", "sc-own-session", "sc-season-plan"],
@@ -82,6 +83,9 @@ public enum CampusLibrary {
         "su-what": ["supplements"], "su-creatine": ["creatine", "supplements"], "su-caffeine": ["caffeine", "supplements"],
         "su-protein": ["protein", "supplements"], "pain": ["pain"], "balance": ["exam"], "sr-school-stress": ["exam", "stress"],
         "sr-travel": ["travel"], "ps-identity": ["injured"],
+        "sub-alcohol": ["alcohol"], "sub-alcohol-recovery": ["alcohol", "recovery", "sleep"], "sub-nicotine": ["nicotine"],
+        "sub-saying-no": ["alcohol", "nicotine", "confidence"], "su-checklist": ["supplements"], "bs-hrv": ["hrv", "recovery"],
+        "bs-resting-hr": ["hrv", "tired"], "bs-recovery-strain": ["recovery", "hrv"], "bs-trends": ["hrv"],
     ]
 
     /// The lessons that fit a situation, most specific first.
@@ -99,7 +103,7 @@ public enum CampusLibrary {
 let campusQuestionsV6: [String: [CampusQuestion]] = {
     var all: [String: [CampusQuestion]] = [:]
     for part in [trainingScienceQuestions, anatomyQuestions, nutritionQuestions, sleepQuestions, psychologyQuestions,
-                 supplementQuestions, digitalQuestions, selfCoachingQuestions] {
+                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions] {
         all.merge(part) { first, _ in first }
     }
     return all
@@ -130,12 +134,18 @@ public let campusTopics: [CampusTopic] = [
     CampusTopic(id: "sleep", title: "Sleep & recovery",
                 subtitle: "Sleep, rest days, stress and switching off.", systemImage: "moon.zzz.fill",
                 lessons: ordered(["sleep-power", "rest-days", "overtraining"], extra: sleepLessons)),
+    CampusTopic(id: "body-signals", title: "Your body's signals",
+                subtitle: "HRV, resting heart, Recovery and Strain — what they mean for you.", systemImage: "waveform.path.ecg",
+                lessons: ordered([], extra: bodySignalLessons)),
     CampusTopic(id: "psychology", title: "Sports psychology",
                 subtitle: "Confidence, focus, pressure, mistakes — skills you can train.", systemImage: "brain.head.profile",
                 lessons: ordered(["confidence", "pressure", "mistakes", "feedback", "coach", "teammates", "leadership"], extra: psychologyLessons)),
     CampusTopic(id: "supplements", title: "Supplements & performance",
                 subtitle: "Understand them — evidence, risks and marketing. Education, not advice.", systemImage: "pills.fill",
-                lessons: ordered([], extra: supplementLessons)),
+                lessons: ordered([], extra: supplementLessons + substanceExtraSupplementLessons)),
+    CampusTopic(id: "substances", title: "Alcohol, nicotine & co.",
+                subtitle: "What they do to a growing athlete — the facts, and how to say no.", systemImage: "nosign",
+                lessons: ordered([], extra: substanceLessons)),
     CampusTopic(id: "digital", title: "Digital performance",
                 subtitle: "Phones, attention, sleep and recovery time — used on purpose.", systemImage: "iphone",
                 lessons: ordered([], extra: digitalLessons)),
