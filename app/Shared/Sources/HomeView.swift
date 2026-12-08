@@ -337,7 +337,7 @@ struct HomeView: View {
                 // in this order. Only what each slot says changes with the day.
                 // Rhythm: the title block, 24 to the first section, then 32 between sections.
                 // The owner's notebook (2026-12-08): two screens to swipe between (the day's message; sleep, recovery
-                // and the morning check-in), the three doors (Twin, Campus, Workout — Home has no tab bar), then a quiet
+                // and the morning check-in), the three doors (Twin, Campus, Workout; the tab bar is back too, owner 2026-12-09), then a quiet
                 // list of whatever needs a word today, empty on most days.
                 VStack(alignment: .leading, spacing: Layout.section) {
                     topBar
@@ -1070,6 +1070,8 @@ struct HomeView: View {
     private var topBar: some View {
         HStack(spacing: Space.xs) {
             ProfileButton(name: athlete.displayName)
+            TabTitle(title: "Home")
+                .padding(.horizontal, Space.xxs)
             // A normal day: what's on today (the athlete's word), changeable
             // any time. Sick, travel or holiday: that status, as before.
             Button { activeSheet = status == .active ? .todayPlan : .dayStatus } label: {

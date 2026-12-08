@@ -137,7 +137,7 @@ struct WorkoutTabView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ProfileButtonBar(name: athlete.displayName)
+                    ProfileButtonBar(name: athlete.displayName, title: "Workout")
                     // Rhythm: the bar → the first section 24, then 32 between sections.
                     VStack(alignment: .leading, spacing: Layout.section) {
                         // Sport first: today's training, then the drills of the athlete's skill plans.

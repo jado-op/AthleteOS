@@ -52,10 +52,13 @@ final class WorkoutNavigation: ObservableObject {
 /// The top of every page: the profile button and the Twin · Campus switch.
 struct AcademyPageSwitcher: View {
     let name: String?
+    /// The tab's name beside the profile button ("Twin", "Campus").
+    var title: String? = nil
 
     var body: some View {
         HStack(spacing: Space.s) {
             ProfileButton(name: name)
+            if let title { TabTitle(title: title) }
             Spacer(minLength: 0)
             // Twin and Campus are tabs now (owner, 2026-12-08): no switch, the bar keeps its 44 pt so the
             // profile button sits on the same pixel as on every tab.

@@ -50,13 +50,29 @@ struct ProfileButton: View {
     }
 }
 
-/// A row holding just the profile button, for tabs without a top bar of their own.
-struct ProfileButtonBar: View {
-    let name: String?
+/// The tab's name beside the profile button (owner, 2026-12-09: "die Tabs sollen deren Namen oben anzeigen
+/// in der Leiste, wo das Profil auch ist").
+struct TabTitle: View {
+    let title: String
 
     var body: some View {
-        HStack {
+        Text(title)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(AppTheme.ink)
+            .lineLimit(1)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A row holding the profile button and the tab's name, for tabs without a top bar of their own.
+struct ProfileButtonBar: View {
+    let name: String?
+    var title: String? = nil
+
+    var body: some View {
+        HStack(spacing: Space.s) {
             ProfileButton(name: name)
+            if let title { TabTitle(title: title) }
             Spacer()
         }
     }

@@ -18,7 +18,7 @@ struct CampusPage: View {
         return CampusView(
             athlete: athlete,
             embedded: true,
-            prelude: AnyView(AcademyPageSwitcher(name: athlete.displayName)),
+            prelude: AnyView(AcademyPageSwitcher(name: athlete.displayName, title: "Campus")),
             extra: answered > 0 ? AnyView(CampusAsksSection(athlete: athlete, part: .answers)) : nil,
             asks: answered < ids.count ? AnyView(CampusAsksSection(athlete: athlete, part: .ask)) : nil,
             middle: AnyView(CampusReadingSection(athlete: athlete))

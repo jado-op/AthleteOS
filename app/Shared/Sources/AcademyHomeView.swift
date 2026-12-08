@@ -434,7 +434,7 @@ struct AcademyHomeView: View {
     // MARK: 1. Who this twin is, and the one line that matters now
 
     private var topBar: some View {
-        AcademyPageSwitcher(name: athlete.displayName)
+        AcademyPageSwitcher(name: athlete.displayName, title: "Twin")
     }
 
     private var identity: some View {

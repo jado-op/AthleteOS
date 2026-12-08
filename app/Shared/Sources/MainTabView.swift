@@ -50,11 +50,11 @@ public struct MainTabView: View {
 
     private var tabView: some View {
         TabView(selection: $selectedTab) {
-            // Home has no tab bar (owner's notebook, 2026-12-08): its three doors are the way in.
+            // Home has the tab bar again (owner, 2026-12-09; the notebook had taken it away on 2026-12-08).
             HomeView(athlete: athlete, apiClient: apiClient, week: week, selectedTab: $selectedTab, onPlanInputsChanged: regenerate)
                 .tabItem { Label("Home", systemImage: "house.fill") }
                 .tint(AppTheme.accent)
-                .modifier(FloatingTabBarSpace(reserve: false))
+                .modifier(FloatingTabBarSpace())
                 .tag(AppTab.today)
 
             // Twin and Campus are tabs of their own (owner, 2026-12-08; were one Academy tab with a switch).
@@ -79,18 +79,15 @@ public struct MainTabView: View {
         #if os(iOS)
         // V8: the floating pill tab bar replaces the system bar.
         .overlay(alignment: .bottom) {
-            if selectedTab != .today {
-                PillTabBar(selection: $selectedTab, items: [
-                    (AppTab.today, "Home", "house.fill"),
-                    (AppTab.academy, "Twin", "figure.stand.line.dotted.figure.stand"),
-                    (AppTab.campus, "Campus", "book"),
-                    (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
-                ])
-                // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
-                .padding(.bottom, 2)
-                .ignoresSafeArea(.keyboard, edges: .bottom)
-                .transition(.opacity.combined(with: .offset(y: 12)))
-            }
+            PillTabBar(selection: $selectedTab, items: [
+                (AppTab.today, "Home", "house.fill"),
+                (AppTab.academy, "Twin", "figure.stand.line.dotted.figure.stand"),
+                (AppTab.campus, "Campus", "book"),
+                (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
+            ])
+            // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
+            .padding(.bottom, 2)
+            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         #endif
         .environment(\.openMe, OpenMeAction { showingMe = true })
@@ -666,7 +663,7 @@ enum AthleteStats {
 /// V8: the system tab bar is hidden (the pill floats instead) and every tab
 /// keeps room at the bottom so nothing ends under the pill.
 struct FloatingTabBarSpace: ViewModifier {
-    /// Home has no tab bar: nothing to keep room for.
+    /// False only for a tab without the pill (none since 2026-12-09: Home has it again).
     var reserve = true
 
     func body(content: Content) -> some View {
