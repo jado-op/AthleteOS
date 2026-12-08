@@ -362,18 +362,45 @@ final class TellParserTests: XCTestCase {
     }
 
     func testServerWordsAddWithoutAnAppUpdate() {
-        defer { TellLexiconStore.shared.use(TellLexicon()) }
-        XCTAssertFalse(parse("prom on saturday").proposals.contains { if case .busy = $0 { true } else { false } })
-        var lexicon = TellLexicon()
-        lexicon.words = ["busy": ["Prom"], "unknownList": ["x"]]
-        lexicon.areas = ["ankle": ["turf toe"]]
-        lexicon.workout = ["-/conditioning": ["gassers"], "bad": ["y"]]
-        lexicon.aliases = ["2moro": "tomorrow", "two words": "no"]
+        defer { TellLexiconStore.shared.use(TellLexicon.bundled) }
+        // Built in from the first launch, before any download.
+        XCTAssertGreaterThanOrEqual(TellLexicon.bundled.version, 2)
+        XCTAssertEqual(parse("prom on saturday").proposals, [.busy(from: day(21), days: 1)])
+        XCTAssertFalse(parse("senior night on saturday").proposals.contains { if case .busy = $0 { true } else { false } })
+        var lexicon = TellLexicon.bundled
+        lexicon.version += 1
+        lexicon.words["busy", default: []] += ["Senior night"]
+        lexicon.words["unknownList"] = ["x"]
+        lexicon.areas["ankle", default: []] += ["turf toe"]
+        lexicon.workout["-/conditioning", default: []] += ["gassers"]
+        lexicon.workout["bad"] = ["y"]
+        lexicon.aliases["2moro"] = "tomorrow"
+        lexicon.aliases["two words"] = "no"
         TellLexiconStore.shared.use(lexicon)
         XCTAssertNil(TellLexiconStore.shared.lexicon.words["unknownList"], "keys this app doesn't know are dropped")
-        XCTAssertEqual(parse("prom on saturday").proposals, [.busy(from: day(21), days: 1)])
+        XCTAssertEqual(parse("senior night on saturday").proposals, [.busy(from: day(21), days: 1)])
         XCTAssertTrue(parse("turf toe hurts").proposals.contains(.pain(areas: ["ankle"], level: "some")))
         XCTAssertTrue(parse("workout today: gasers for 30 min").proposals.contains { if case .workout(_, _, let q, _, _, _) = $0 { q.contains("conditioning") } else { false } })
         XCTAssertEqual(TellSpelling.fix("2moro"), "tomorrow")
+    }
+
+    func testALanguageFromTheServer() {
+        defer { TellLexiconStore.shared.use(TellLexicon.bundled) }
+        // Spanish ships in the built-in list.
+        XCTAssertTrue(parse("partido el sábado a las 6").proposals.contains(.competition(date: day(21, hour: 18), kind: .game, note: nil, hasTime: true)),
+                      "\(parse("partido el sábado a las 6").proposals)")
+        XCTAssertTrue(parse("me duele la rodilla un poco").proposals.contains(.pain(areas: ["knee"], level: "little")))
+        XCTAssertTrue(parse("estoy enfermo").proposals.contains(.dayStatus("sick", from: day(18), days: 2)))
+        XCTAssertTrue(parse("manana no hay entrenamiento").proposals.contains(.practice(from: day(19), days: 1, happening: false)))
+        XCTAssertEqual(parse("hice cincuenta flexiones hoy").proposals, [.pushUps(day: day(18), count: 50)])
+        // A language added later: its words become the English the parser reads.
+        var lexicon = TellLexicon.bundled
+        lexicon.languages["fr"] = TellLanguage(name: "Français", phrases: ["match": "game", "samedi": "saturday", "j'ai mal au genou": "knee hurts"])
+        TellLexiconStore.shared.use(lexicon)
+        XCTAssertTrue(parse("match samedi").proposals.contains(.competition(date: day(21), kind: .game, note: nil, hasTime: false)))
+        XCTAssertTrue(parse("j'ai mal au genou").proposals.contains(.pain(areas: ["knee"], level: "some")))
+        // Without it, English still reads as before.
+        TellLexiconStore.shared.use(TellLexicon())
+        XCTAssertTrue(parse("game on saturday").proposals.contains(.competition(date: day(21), kind: .game, note: nil, hasTime: false)))
     }
 }

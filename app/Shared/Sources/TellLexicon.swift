@@ -3,6 +3,20 @@ import Foundation
 import FoundationNetworking
 #endif
 
+/// A language for Tell ATHLE that comes from the server: its words and phrases mapped to the English the parser
+/// reads ("mañana" → "tomorrow", "me duele" → "hurts", "partido" → "game"). Tell translates a message with it
+/// before reading, so every rule works in that language without an app update.
+public struct TellLanguage: Codable, Equatable, Sendable {
+    public var name: String = ""
+    public var phrases: [String: String] = [:]
+    public init(name: String = "", phrases: [String: String] = [:]) { self.name = name; self.phrases = phrases }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        phrases = try c.decodeIfPresent([String: String].self, forKey: .phrases) ?? [:]
+    }
+}
+
 /// Words for Tell ATHLE that come from the server (owner, 2026-12-08: "update Tell ATHLE through the backend
 /// without an app update, and everything that works offline keeps working offline").
 ///
@@ -28,8 +42,33 @@ public struct TellLexicon: Codable, Equatable, Sendable {
     public var aliases: [String: String] = [:]
     /// Real words that must never be "corrected" into a known word.
     public var keep: [String] = []
+    /// More languages by code ("es", "fr"): translated into English before reading.
+    public var languages: [String: TellLanguage] = [:]
 
     public init() {}
+
+    /// Every part may be missing (an older or smaller file).
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 0
+        words = try c.decodeIfPresent([String: [String]].self, forKey: .words) ?? [:]
+        areas = try c.decodeIfPresent([String: [String]].self, forKey: .areas) ?? [:]
+        regions = try c.decodeIfPresent([String: [String]].self, forKey: .regions) ?? [:]
+        goals = try c.decodeIfPresent([String: [String]].self, forKey: .goals) ?? [:]
+        equipment = try c.decodeIfPresent([String: [String]].self, forKey: .equipment) ?? [:]
+        workout = try c.decodeIfPresent([String: [String]].self, forKey: .workout) ?? [:]
+        aliases = try c.decodeIfPresent([String: String].self, forKey: .aliases) ?? [:]
+        keep = try c.decodeIfPresent([String].self, forKey: .keep) ?? []
+        languages = try c.decodeIfPresent([String: TellLanguage].self, forKey: .languages) ?? [:]
+    }
+
+    /// The word list built into this app version (`content/src/tell/lexicon.json` at build time): Tell ATHLE is
+    /// complete from the first launch, offline, before anything is downloaded.
+    public static let bundled: TellLexicon = {
+        guard let data = Data(base64Encoded: TellLexiconBundled.base64),
+              let lexicon = try? JSONDecoder().decode(TellLexicon.self, from: data) else { return TellLexicon() }
+        return lexicon.cleaned()
+    }()
 
     /// The phrase lists the server can add to.
     public static let listNames: Set<String> = ["exam", "sick", "wellAgain", "travel", "holiday", "busy", "cancel", "pain", "head", "fatigue",
@@ -67,6 +106,17 @@ public struct TellLexicon: Codable, Equatable, Sendable {
         }
         out.aliases = aliasOut
         out.keep = clean(keep)
+        for (code, language) in languages.prefix(40) {
+            let key = code.lowercased()
+            guard (2...12).contains(key.count), key.allSatisfy({ $0.isLetter || $0 == "-" }) else { continue }
+            var phrases: [String: String] = [:]
+            for (from, to) in language.phrases.prefix(20_000) {
+                let f = from.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                let t = to.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                if (1...60).contains(f.count), (1...80).contains(t.count) { phrases[f] = t }
+            }
+            if !phrases.isEmpty { out.languages[key] = TellLanguage(name: String(language.name.prefix(40)), phrases: phrases) }
+        }
         return out
     }
 
@@ -82,7 +132,7 @@ public final class TellLexiconStore: @unchecked Sendable {
     public static let shared = TellLexiconStore()
 
     private let lock = NSLock()
-    private var current = TellLexicon()
+    private var current = TellLexicon.bundled
     /// Bumped on every change, so derived data (the spelling vocabulary) is rebuilt once.
     private var generation = 0
 
@@ -109,10 +159,10 @@ public final class TellLexiconStore: @unchecked Sendable {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.appending(path: "TellLexicon")
     }
 
-    /// At launch: the last downloaded lexicon, so it works offline.
+    /// At launch: the last downloaded lexicon, so it works offline — unless this app version ships a newer one.
     public func loadCached() {
         guard let url = directory?.appending(path: "tell-lexicon.json"), let data = try? Data(contentsOf: url),
-              let lexicon = try? JSONDecoder().decode(TellLexicon.self, from: data) else { return }
+              let lexicon = try? JSONDecoder().decode(TellLexicon.self, from: data), lexicon.version >= TellLexicon.bundled.version else { return }
         use(lexicon)
     }
 
@@ -126,7 +176,8 @@ public final class TellLexiconStore: @unchecked Sendable {
             request.setValue(etag, forHTTPHeaderField: "If-None-Match")
         }
         guard let (data, response) = try? await session.data(for: request), let http = response as? HTTPURLResponse,
-              http.statusCode == 200, let lexicon = try? JSONDecoder().decode(TellLexicon.self, from: data) else { return }
+              http.statusCode == 200, let lexicon = try? JSONDecoder().decode(TellLexicon.self, from: data),
+              lexicon.version >= TellLexicon.bundled.version else { return }
         use(lexicon)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? data.write(to: file, options: .atomic)

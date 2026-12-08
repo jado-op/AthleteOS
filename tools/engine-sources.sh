@@ -19,7 +19,7 @@ for f in CatalogueModels ExerciseProfile SportDemands WorkoutEngine GymFocus Day
          CampusContent CampusQuiz CampusLibrary CampusLessonsSupplements CampusLessonsDigital CampusLessonsPsychology \
          CampusLessonsTraining CampusLessonsAnatomy CampusLessonsNutrition CampusLessonsSleep CampusLessonsSelfCoaching \
          AcademyModels TwinAnalysis Performances AcademyStore SupportResources UsageCounts TellParser TellSpelling TellLexicon TellModelReader CompetitionCoach MuscleTraining SleepMath GameTime ProgressionEngine WearableSignals HealthMetric HealthWidgetRegistry WorkoutTagging TwinWeek AthleteContext WorkoutVoice WeekBend TrainingCalendar PlanRecord PlanChanges TwinKnowledge PracticeRoutine HeartSignals TwinPage TwinBand TwinChanges TwinReadings LiveSet PushUps WeekBalance SportLanguage ParentConsent PainReturn DistanceUnits ReminderTiming WeekReview \
-         Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles; do
+         Generated/Qualities Generated/Equipment Generated/AllSports Generated/AcademyContent Generated/Muscles Generated/TellLexiconBundled; do
   put "$SRC/$f.swift" "$DEST/$(basename "$f").swift"
 done
 # App-only lines stripped.

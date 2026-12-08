@@ -585,7 +585,12 @@ Reading files, CI logs or the GitHub API needs no lock.
   "update Tell ATHLE through the backend… everything offline keeps working"): `content/src/tell/lexicon.json` → build →
   `/packs/tell-lexicon.json`; the app loads its last copy at launch (`TellLexiconStore.loadCached`) and refreshes with the
   animations (ETag). It only ever adds words to the built-in lists (keys checked by `content/scripts/tellLexicon.mjs` and again
-  in `TellLexicon.cleaned`); new behaviour still needs an app build. Ship a word list: edit, push, redeploy the backend.
+  in `TellLexicon.cleaned`); new behaviour still needs an app build. Ship a word list: edit, raise `version`, push, redeploy the backend.
+  Owner, 2026-12-08: "von Anfang an in voller Größe… weitere Vokabeln und Sprachen auf das Backend laden": the same file is
+  built into the app (`Generated/TellLexiconBundled.swift`, written by the content build), so everything works offline from
+  the first launch; a download is used only when its `version` is at least the built-in one. **Languages** (`languages.<code>`:
+  name + lowercase phrases → the English the parser reads, longest phrase first, `TellSpelling.translate`) run before spelling,
+  so a new language is data only; Spanish ships built in. English and German stay in the code.
 - Told = saved (owner, 2026-11-24: "I put in a workout, but it didn't save anywhere"): a told workout is also a
   Session (`HealthWorkoutInbox.logTold`, already answered, merged per day, joins a same-day Health workout); "we won 3-1"
   saves a `CompetitionResult`; Tell after the check-in updates that day's `DayChoiceStore` answer; Tell lists what it

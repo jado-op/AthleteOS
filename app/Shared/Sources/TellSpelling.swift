@@ -10,7 +10,7 @@ import Foundation
 public enum TellSpelling {
     /// The whole correction: aliases, umlauts, stretched letters, typos, then number words.
     public static func correct(_ text: String) -> String {
-        let fixed = fixWords(text)
+        let fixed = fixWords(translate(text))
         return numberWords(fixed)
     }
 
@@ -245,6 +245,67 @@ public enum TellSpelling {
         "hab": "habe", "grad": "gerade", "bissl": "bisschen", "bisl": "bisschen", "bissel": "bisschen", "nen": "einen", 
         "fussball": "fußball", "fuss": "fuß", "fuesse": "füße", "gross": "groß", "muskelkatter": "muskelkater",
     ]
+
+    // MARK: Other languages
+
+    /// Server languages (`TellLexicon.languages`): their words and phrases become the English the parser reads,
+    /// longest phrase first ("me duele la rodilla" → "hurts knee"). English and German need none of this.
+    static func translate(_ text: String) -> String {
+        let (table, longest) = translations
+        guard !table.isEmpty, let regex = try? NSRegularExpression(pattern: #"[\p{L}\p{M}][\p{L}\p{M}'’-]*"#) else { return text }
+        let ns = text as NSString
+        let matches = regex.matches(in: text, range: NSRange(location: 0, length: ns.length))
+        let words = matches.map { ns.substring(with: $0.range) }
+        var out = ""
+        var cursor = 0
+        var index = 0
+        while index < matches.count {
+            var found: (length: Int, to: String)?
+            if let candidates = table[words[index]] {
+                for length in stride(from: min(longest, matches.count - index), through: 1, by: -1) {
+                    // Only words with nothing but spaces between them make a phrase.
+                    let joined = (index..<(index + length)).allSatisfy { k in
+                        k == index || ns.substring(with: NSRange(location: matches[k - 1].range.upperBound,
+                                                                 length: matches[k].range.location - matches[k - 1].range.upperBound))
+                            .allSatisfy(\.isWhitespace)
+                    }
+                    guard joined else { continue }
+                    let key = words[index..<(index + length)].joined(separator: " ")
+                    if let to = candidates[key] { found = (length, to); break }
+                }
+            }
+            if let found {
+                let start = matches[index].range.location
+                let end = matches[index + found.length - 1].range.upperBound
+                out += ns.substring(with: NSRange(location: cursor, length: start - cursor)) + found.to
+                cursor = end
+                index += found.length
+            } else {
+                index += 1
+            }
+        }
+        return out + ns.substring(from: cursor)
+    }
+
+    /// First word → (whole phrase → English), and the longest phrase in words. Rebuilt when the lexicon changes.
+    static var translations: ([String: [String: String]], Int) {
+        let (lexicon, generation) = TellLexiconStore.shared.state
+        cacheLock.lock(); defer { cacheLock.unlock() }
+        if let cached = translationCache, cached.generation == generation { return (cached.table, cached.longest) }
+        var table: [String: [String: String]] = [:]
+        var longest = 1
+        for code in lexicon.languages.keys.sorted() {
+            for (from, to) in lexicon.languages[code]?.phrases ?? [:] {
+                let parts = from.split(separator: " ").map(String.init)
+                guard let first = parts.first else { continue }
+                table[first, default: [:]][parts.joined(separator: " ")] = to
+                longest = max(longest, parts.count)
+            }
+        }
+        translationCache = (generation, table, min(longest, 8))
+        return (table, min(longest, 8))
+    }
+    nonisolated(unsafe) private static var translationCache: (generation: Int, table: [String: [String: String]], longest: Int)?
 
     // MARK: Correcting
 
