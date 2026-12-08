@@ -100,6 +100,11 @@ jobs:
           rm -rf "$APP/PlugIns" "$APP/Watch"
           BUNDLE=com.studentathlete.app
           mkdir -p screenshots/all
+          # The app reads the real clock: run it in a time zone where it is late morning, whatever hour the runner
+          # starts, so Home shows a day and not "Time to sleep" (simctl passes SIMCTL_CHILD_* to the app).
+          H=$(date -u +%H); OFF=$(( (11 - 10#$H + 24) % 24 )); [ "$OFF" -gt 12 ] && OFF=$((OFF - 24))
+          if [ "$OFF" -ge 0 ]; then export SIMCTL_CHILD_TZ="Etc/GMT-$OFF"; else export SIMCTL_CHILD_TZ="Etc/GMT+$((-OFF))"; fi
+          echo "app time zone: $SIMCTL_CHILD_TZ"
           pick() { xcrun simctl list devices available | grep -E "$1" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}'; }
           for pattern in "iPhone 1[0-9] Pro Max" "iPad Pro 13"; do
             UDID=$(pick "$pattern")
