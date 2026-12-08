@@ -45,7 +45,11 @@ settings:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
       ONLY_ACTIVE_ARCH: YES
     Release:
-      SWIFT_COMPILATION_MODE: wholemodule
+      # Not wholemodule: WMO type-checks and optimizes the ~86k-line Shared code as one
+      # single-threaded job in each of the four targets (app, widget, watch, watch widget),
+      # which pushed the TestFlight archive from ~10 to ~50 min. Batch mode splits it over
+      # every core; the app runs the same.
+      SWIFT_COMPILATION_MODE: singlefile
       VALIDATE_PRODUCT: YES
 
 configs:
