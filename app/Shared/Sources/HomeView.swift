@@ -50,6 +50,11 @@ struct HomeView: View {
     @State private var hubOpening: CompetitionHubFocus = .overview
     @State private var showingTell = false
     @State private var showingGym = false
+    /// The owner's notebook (2026-12-08): two screens to swipe between — 1 the day's message, 2 sleep, recovery and
+    /// the morning check-in. Before the check-in Home opens on 2, after it on 1.
+    @State private var homeScreen: Int? = 2
+    /// Recovery %, Strain, muscle readiness and last night (the Twin reads the same).
+    @State private var bodyToday = BodyToday.empty
     /// Picked in "Today completed": opens once that popup has closed.
     /// Picked in search: opens once the search has closed.
     @State private var pendingSearch: AppSearchTarget?
@@ -239,7 +244,6 @@ struct HomeView: View {
         return (minutes, early != nil ? "Early start tomorrow: 9 h of sleep" : "9 h before tomorrow")
     }
 
-
     private var daysToNextGame: Int? {
         AthleteStats.upcomingCompetitions(athlete).first.map { AthleteStats.daysUntil($0.date) }
     }
@@ -305,6 +309,7 @@ struct HomeView: View {
         twinBriefing = report.insights.compactMap(\.briefing).first { state.read[$0.id] == nil }
         let gym = catalogue.itemsBySlug.isEmpty ? nil : GymHistoryBuilder.history(athlete, catalogue: catalogue)
         twinTile = TwinKnowledgeStore.planEffects(athlete, history: gym).first(where: \.now)?.short
+        bodyToday = BodyScoresStore.today(athlete, history: gym)
     }
 
     private var reflectedToday: Bool {
@@ -315,7 +320,6 @@ struct HomeView: View {
     private var completion: DayCompletion {
         DayCompletion(checkedIn: todaysCheckIn != nil, trained: loggedToday, learned: learnedToday, reflected: reflectedToday)
     }
-
 
     /// Constant fatigue while training hard (see Safety.swift).
     private var lowEnergy: LowEnergyWarning? {
@@ -332,24 +336,14 @@ struct HomeView: View {
                 // three glance tiles, today and tomorrow, then notices — always
                 // in this order. Only what each slot says changes with the day.
                 // Rhythm: the title block, 24 to the first section, then 32 between sections.
-                VStack(alignment: .leading, spacing: Space.xl) {
-                    VStack(alignment: .leading, spacing: Space.xl) {
-                        topBar
-                        header
-                        tellBar
-                    }
-                    VStack(alignment: .leading, spacing: Layout.section) {
-                        ZStack(alignment: .topLeading) {
-                            nowSlot
-                                .id(contentKey)
-                                .transition(.asymmetric(insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 16)), removal: .opacity))
-                        }
-                        // Always laid out, so today's plan doesn't jump down when the tiles arrive.
-                        if loaded { glanceRow } else { glanceRow.hidden().accessibilityHidden(true) }
-                        dayDetails
-                        notices
-                        if loaded, status != .concussion, todayPlan.next != .sleep { alsoToday }
-                    }
+                // The owner's notebook (2026-12-08): two screens to swipe between (the day's message; sleep, recovery
+                // and the morning check-in), the three doors (Twin, Campus, Workout — Home has no tab bar), then a quiet
+                // list of whatever needs a word today, empty on most days.
+                VStack(alignment: .leading, spacing: Layout.section) {
+                    topBar
+                    homePager
+                    doors
+                    quietList
                 }
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.45), value: contentKey)
                 .padding(.horizontal, Layout.page)
@@ -550,6 +544,379 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Home V10 (owner's notebook, 2026-12-08)
+
+    /// The two screens, swiped sideways; the dots under them say which one is showing.
+    private var homePager: some View {
+        VStack(spacing: Space.s) {
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: Space.s) {
+                    messageScreen
+                        .containerRelativeFrame(.horizontal)
+                        .frame(maxHeight: .infinity)
+                        .id(1)
+                    bodyScreen
+                        .containerRelativeFrame(.horizontal)
+                        .frame(maxHeight: .infinity)
+                        .id(2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $homeScreen)
+            .scrollIndicators(.hidden)
+            HStack(spacing: 6) {
+                ForEach([1, 2], id: \.self) { page in
+                    Capsule()
+                        .fill(AppTheme.ink.opacity((homeScreen ?? 2) == page ? 0.75 : 0.2))
+                        .frame(width: (homeScreen ?? 2) == page ? 16 : 6, height: 6)
+                }
+            }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: homeScreen)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+        }
+        // Before the check-in the body screen leads; once checked in, the message.
+        .task(id: "\(loaded)-\(todaysCheckIn != nil)") {
+            guard loaded else { return }
+            let page = todaysCheckIn == nil && status == .active ? 2 : 1
+            if reduceMotion { homeScreen = page } else { withAnimation(.easeInOut(duration: 0.4)) { homeScreen = page } }
+        }
+    }
+
+    /// "11 Dec · Good afternoon, Sam".
+    private var greetingLine: String {
+        clock.formatted(.dateTime.day().month(.abbreviated)) + " · " + phase.greeting + (firstName.map { ", \($0)" } ?? "")
+    }
+
+    /// Screen 1: the day in one message — last night and recovery, then the plan and the next step — and its one action.
+    private var messageScreen: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Text(greetingLine)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+            if status == .concussion {
+                Headline([.icon("pause.circle.fill"), .strong(" Training paused"), .soft(" until a doctor clears you after the head injury.")], size: 26)
+                Button("Safety Center") { activeSheet = .safety }
+                    .buttonStyle(.secondary)
+            } else if loaded {
+                Headline(messageParts, size: 26)
+                    .id(contentKey)
+                    .transition(.opacity)
+                if let planChange {
+                    Label(planChange, systemImage: "arrow.triangle.2.circlepath")
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                        .transition(.opacity)
+                        .accessibilityLabel(planChange)
+                }
+                messageAction
+            } else {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+            }
+            Spacer(minLength: 0)
+            HStack(spacing: Space.s) {
+                SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged)
+                if let seasonLine {
+                    Text(seasonLine)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(AppTheme.secondaryText)
+                }
+            }
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .glassSurface(cornerRadius: Radius.card)
+        .zoomSource("today.card", in: glanceZoom)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: contentKey)
+        // Motion plan 2: the plan visibly reacts to what the athlete said, once.
+        .onChange(of: workoutSignature) { old, new in
+            guard let armed = planReactionArmed, Date.now.timeIntervalSince(armed) < 10, old != new,
+                  let line = Self.changeLine(from: old, to: new) else { return }
+            planReactionArmed = nil
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = line }
+            AccessibilityNotification.Announcement(line).post()
+        }
+        .task(id: planChange) {
+            guard planChange != nil else { return }
+            try? await Task.sleep(for: .seconds(12))
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = nil }
+        }
+    }
+
+    /// The owner's example: "You slept 7 h 40 min and your recovery is 72 %. Today: 45 min of training after practice,
+    /// lighter than usual." Last night and recovery lead until the training is done; the plan's own sentence follows.
+    private var messageParts: [Headline.Part] {
+        var parts: [Headline.Part] = []
+        let next = todayPlan.next
+        if next != .dayComplete, next != .sleep, !workoutDoneToday, status != .concussion {
+            let sleep = bodyToday.sleepLast
+            if let sleep { parts += [.soft("You slept "), .strong(BodyScores.hours(sleep))] }
+            if let recovery = bodyToday.recovery {
+                parts += [.soft(sleep == nil ? "Your recovery is " : " and your recovery is "), .strong("\(recovery.percent) %")]
+            }
+            if !parts.isEmpty { parts.append(.soft(". ")) }
+        }
+        return parts + Array(headlineParts.dropFirst())
+    }
+
+    /// The message's one action: what the day needs next.
+    @ViewBuilder
+    private var messageAction: some View {
+        switch todayPlan.next {
+        case .checkIn:
+            Button { homeScreen = 2 } label: { HeroCTALabel("Check in") }
+                .buttonStyle(.primary)
+        case .workout:
+            if let workout = todaysWorkout {
+                ButtonRow {
+                    Button { liveLaunch = LiveSessionLaunch(planned: workout.session, kind: workoutKind(workout.mode)) } label: {
+                        HeroCTALabel("Start training")
+                    }
+                    .buttonStyle(.primary)
+                    if workout.session.decision?.gymFocus != nil {
+                        Button("Change") { showingGym = true }
+                            .buttonStyle(.secondary)
+                            .accessibilityLabel("Change what you train today")
+                    } else {
+                        Button("See it") { preview = PreviewBox(session: workout.session, kind: workoutKind(workout.mode), fromTodayCard: true) }
+                            .buttonStyle(.secondary)
+                    }
+                }
+            }
+        case .lesson:
+            Button { openLesson() } label: { HeroCTALabel(twinInterviewDue ? "Meet your twin" : twinBriefing != nil ? "Read" : "Start lesson") }
+                .buttonStyle(.primary)
+        case .reflection:
+            Button { activeSheet = .reflection } label: { HeroCTALabel("Reflect") }
+                .buttonStyle(.primary)
+        case .game:
+            Button("Get your head ready") { openHub(.gamePrep) }
+                .buttonStyle(.secondary)
+        default:
+            EmptyView()
+        }
+    }
+
+    /// Screen 2: last night and recovery, each with the dotted glass bar, and the morning check-in.
+    private var bodyScreen: some View {
+        VStack(alignment: .leading, spacing: Space.l) {
+            Text(todaysCheckIn == nil ? "This morning" : "Your body today")
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(AppTheme.secondaryText)
+            Button {
+                AcademyNavigation.shared.page = .twin
+                selectedTab = .academy
+            } label: {
+                HStack(alignment: .top, spacing: Space.l) {
+                    scoreColumn("Sleep", value: bodyToday.sleepLast.map(BodyScores.hours) ?? "–", bar: sleepShare,
+                                note: bodyToday.sleepLast == nil ? "No night yet" : bodyToday.sleepUsual == nil ? "Learning your usual" : nil)
+                    scoreColumn("Recovery", value: bodyToday.recovery.map { "\($0.percent) %" } ?? "–",
+                                bar: bodyToday.recovery.map { Double($0.percent) / 100 },
+                                note: bodyToday.recovery == nil ? "After your check-in" : bodyToday.recovery?.band.word)
+                }
+            }
+            .buttonStyle(.pressable)
+            .accessibilityHint("Opens your twin")
+            Spacer(minLength: 0)
+            checkInButton
+        }
+        .padding(Layout.card)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .glassSurface(cornerRadius: Radius.card)
+    }
+
+    /// Last night against the athlete's own usual (no usual yet: no bar, never a population number).
+    private var sleepShare: Double? {
+        guard let last = bodyToday.sleepLast, let usual = bodyToday.sleepUsual, usual > 0 else { return nil }
+        return min(last / usual, 1)
+    }
+
+    private func scoreColumn(_ label: String, value: String, bar: Double?, note: String?) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            Text(label)
+                .font(.footnote)
+                .foregroundStyle(AppTheme.secondaryText)
+            Text(value)
+                .font(.system(size: 34, weight: .thin))
+                .monospacedDigit()
+                .tracking(-0.6)
+                .foregroundStyle(AppTheme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            if let bar { DotProgressBar(value: bar, height: 14) }
+            if let note {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.quietText)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)\(note.map { ", \($0)" } ?? "")")
+    }
+
+    /// The morning check-in, as the owner drew it (a sun and two words); once done, when it was, tap to change it.
+    @ViewBuilder
+    private var checkInButton: some View {
+        if let checkIn = todaysCheckIn {
+            Button {
+                zoomFromTile = "glance.body"
+                activeSheet = .checkIn
+            } label: {
+                HStack(spacing: Space.s) {
+                    Image(systemName: "checkmark.circle").accessibilityHidden(true)
+                    Text("Checked in at \(checkIn.date.formatted(date: .omitted, time: .shortened))")
+                    Spacer(minLength: 0)
+                    Text("Change").foregroundStyle(AppTheme.secondaryText)
+                }
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.ink)
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.pressable)
+            .zoomSource("glance.body", in: glanceZoom)
+        } else if status == .active {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Button {
+                    zoomFromTile = "glance.body"
+                    activeSheet = .checkIn
+                } label: {
+                    HStack(spacing: Space.s) {
+                        Image(systemName: "sun.max").accessibilityHidden(true)
+                        Text("Morning check-in")
+                        Spacer(minLength: 0)
+                        Text("30 sec").foregroundStyle(AppTheme.onAccent.opacity(0.7))
+                    }
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(AppTheme.onAccent)
+                    .padding(.horizontal, Layout.tile)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(AppTheme.accent, in: Capsule())
+                }
+                .buttonStyle(.pressable)
+                .zoomSource("glance.body", in: glanceZoom)
+                if QuickCheckIn.isOffered(athlete) {
+                    Button("Feeling normal, no pain") {
+                        QuickCheckIn.save(athlete, context: modelContext)
+                        revision += 1
+                    }
+                    .buttonStyle(.quiet)
+                    .accessibilityHint("Saves your usual answers, no pain and not ill.")
+                }
+            }
+        }
+    }
+
+    /// The three doors (owner's notebook: "Enter Twin · Campus · Workout"), each in its area's tone, with one live line.
+    private var doors: some View {
+        HStack(spacing: Space.s) {
+            door("Twin", symbol: "figure.stand.line.dotted.figure.stand", tone: .body,
+                 detail: bodyToday.recovery.map { "Recovery \($0.percent) %" } ?? twinTile ?? "Your body today") {
+                AcademyNavigation.shared.page = .twin
+                selectedTab = .academy
+            }
+            .riseIn(0)
+            door("Campus", symbol: "book", tone: .mind, detail: twinBriefing?.title ?? nextLesson?.lesson.title ?? "Keep growing") {
+                selectedTab = .campus
+            }
+            .riseIn(1)
+            door("Workout", symbol: "figure.strengthtraining.traditional", tone: .training,
+                 detail: workoutDoneToday ? "Done today" : todaysWorkout.map { "\($0.session.estimatedMinutes) min today" } ?? "Your week") {
+                selectedTab = .workout
+            }
+            .riseIn(2)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func door(_ title: String, symbol: String, tone: AuraTone, detail: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
+                Image(systemName: symbol)
+                    .font(.title3)
+                    .foregroundStyle(AppTheme.ink)
+                    .accessibilityHidden(true)
+                Spacer(minLength: Space.m)
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(AppTheme.ink)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(Layout.tile)
+            .frame(maxWidth: .infinity, minHeight: 132, maxHeight: .infinity, alignment: .topLeading)
+            .environment(\.colorScheme, tone.isDark ? .dark : .light)
+            .background(AuraBackground(tone, focus: UnitPoint(x: 0.3, y: 0.85), radius: 120))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.tile, style: .continuous)
+                    .strokeBorder(Color.white.opacity(tone.isDark ? 0.3 : 0.85), lineWidth: 1)
+            }
+        }
+        .buttonStyle(.pressable)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens \(title)")
+    }
+
+    /// Under the doors, only when something is there: a workout left open, pain and other notices, the next
+    /// competition, tomorrow, why the plan looks like this, and today's extras.
+    @ViewBuilder
+    private var quietList: some View {
+        if loaded {
+            VStack(alignment: .leading, spacing: Space.m) {
+                if let open = unfinishedWorkout { resumeCard(open) }
+                notices
+                if status == .active || status == .travel, gameGlance.value != "None" {
+                    quietRow(symbol: "trophy", title: "Next \(eventWord.lowercased())", value: "\(gameGlance.value) · \(gameGlance.detail)") {
+                        openHub(.overview)
+                    }
+                }
+                if status != .concussion, let tomorrow = tomorrowLine {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
+                        Text("Tomorrow")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(AppTheme.secondaryText)
+                        tomorrowText(tomorrow)
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(2)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if status != .concussion, todayPlan.next != .sleep { whySection }
+                if status != .concussion, todayPlan.next != .sleep { alsoToday }
+            }
+        }
+    }
+
+    private func quietRow(symbol: String, title: String, value: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Space.s) {
+                Image(systemName: symbol)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                Text(title).foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.s)
+                Text(value).foregroundStyle(AppTheme.secondaryText).lineLimit(1)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppTheme.quietText).accessibilityHidden(true)
+            }
+            .font(.subheadline)
+            .padding(.horizontal, Layout.tile)
+            .frame(minHeight: 48)
+            .glassSurface(cornerRadius: Radius.control)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: - Search
 
     struct SearchBox: Identifiable {
@@ -585,8 +952,7 @@ struct HomeView: View {
         case .safety: activeSheet = .safety
         // Search lands in each thing's one home (owner, 2026-11-26).
         case .mentalSkills:
-            AcademyNavigation.shared.page = .campus
-            selectedTab = .academy
+            selectedTab = .campus
         case .seasonReview: activeSheet = .seasonReview
         case .competitions: openHub(.overview)
         case .gamePrep: openHub(.gamePrep)
@@ -768,28 +1134,6 @@ struct HomeView: View {
                                      game: gameToday?.date, gameWord: gameWord)
     }
 
-    /// The one door for input: tell the app what's going on in your own words.
-    /// (The next competition is a glance tile below.)
-    private var tellBar: some View {
-        Button { showingTell = true } label: {
-            HStack(spacing: Space.s) {
-                Image(systemName: "text.bubble")
-                    .foregroundStyle(AppTheme.secondaryText)
-                    .accessibilityHidden(true)
-                Text("Tell ATHLE")
-                    .foregroundStyle(AppTheme.secondaryText)
-                Spacer(minLength: 0)
-            }
-            .font(.subheadline)
-            .padding(.horizontal, Layout.tile)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            // A pill: half of its 44 pt height.
-            .glassSurface(cornerRadius: 22)
-        }
-        .buttonStyle(.pressable)
-        .accessibilityLabel("Tell ATHLE what's going on")
-    }
-
     /// Search everything, at the end of the top bar.
     private var searchButton: some View {
         Button { activeSheet = .search } label: {
@@ -935,28 +1279,6 @@ struct HomeView: View {
         }
     }
 
-    /// An editorial opening: the greeting small, the name huge, the season,
-    /// a short quote. No box around any of it.
-    private var header: some View {
-        VStack(alignment: .leading, spacing: Space.s) {
-            Text(clock.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                .scaledFont(size: 34, weight: .regular, relativeTo: .largeTitle)
-                .tracking(-0.7)
-                .foregroundStyle(AppTheme.ink)
-            Headline(headlineParts)
-                .animation(.easeInOut(duration: 0.3), value: contentKey)
-            HStack(spacing: Space.s) {
-                SportSwitcher(athlete: athlete, onChanged: onPlanInputsChanged)
-                if let seasonLine {
-                    Text(seasonLine)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     /// V8: the day in one sentence — what matters bright, the rest dimmed.
     private var headlineParts: [Headline.Part] {
         let hello: Headline.Part = .soft(firstName.map { "\(phase.greeting), \($0). " } ?? "\(phase.greeting). ")
@@ -980,8 +1302,10 @@ struct HomeView: View {
             return parts + [.soft(". Warm up, then save everything for it.")]
         case .workout:
             if let workout = todaysWorkout {
+                let after = workout.mode == .afterPractice
+                    ? " after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)" : ""
                 return [hello, .soft("Today: "), .icon("flame.fill"), .strong(" \(workout.session.estimatedMinutes) min of training"),
-                        .soft(readinessBand != nil ? ", lighter than usual." : "."), progress]
+                        .soft(after + (readinessBand != nil ? ", lighter than usual." : ".")), progress]
             }
             return [hello, .strong("Training is next."), progress]
         case .lesson:
@@ -1023,75 +1347,6 @@ struct HomeView: View {
     }
 
     // MARK: - The day: one next step, then the plan (docs/CLARITY-PLAN.md)
-
-    /// Slot 1: the one thing to do now. A workout left open comes first; then
-    /// the day's next step (check in, warm up, train, read, reflect), the day
-    /// done, or sleep.
-    @ViewBuilder
-    private var nowSlot: some View {
-        if !loaded {
-            ProgressView().frame(maxWidth: .infinity, minHeight: 120)
-        } else if let open = unfinishedWorkout {
-            resumeCard(open)
-        } else if status == .concussion {
-            pausedCard
-        } else {
-            let plan = todayPlan
-            switch plan.next {
-            case .dayComplete: dayCompleteView
-            case .sleep: nightView
-            default:
-                AuraCard(tone(plan.next), focus: UnitPoint(x: 0.3, y: 0.5), radius: 220) {
-                    nextStepHero(plan.next)
-                }
-                // The workout's preview grows out of this card (motion plan 1).
-                .zoomSource("today.card", in: glanceZoom)
-            }
-        }
-    }
-
-    /// Slot 3: today in order and tomorrow in a line, with the reason under them.
-    @ViewBuilder
-    private var dayDetails: some View {
-        if loaded, status != .concussion, todayPlan.next != .dayComplete, todayPlan.next != .sleep {
-            VStack(alignment: .leading, spacing: Space.m) {
-                planPanel(todayPlan)
-                if let planChange {
-                    Label(planChange, systemImage: "arrow.triangle.2.circlepath")
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .transition(.opacity)
-                        .accessibilityLabel(planChange)
-                }
-                if let tomorrow = tomorrowLine {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                        Text("Tomorrow")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                        tomorrowText(tomorrow)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(2)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                whySection
-            }
-            .onChange(of: workoutSignature) { old, new in
-                guard let armed = planReactionArmed, Date.now.timeIntervalSince(armed) < 10, old != new,
-                      let line = Self.changeLine(from: old, to: new) else { return }
-                planReactionArmed = nil
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = line }
-                AccessibilityNotification.Announcement(line).post()
-            }
-            // Said once: the line steps back after a while, it doesn't stay as a fact on Home.
-            .task(id: planChange) {
-                guard planChange != nil else { return }
-                try? await Task.sleep(for: .seconds(12))
-                guard !Task.isCancelled else { return }
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) { planChange = nil }
-            }
-        }
-    }
 
     /// Today's workout as "title|minutes" ("|" alone without one): what the plan reaction compares.
     private var workoutSignature: String {
@@ -1215,52 +1470,6 @@ struct HomeView: View {
         return WeekReviewStore.due(athlete: athlete, sessions: Array(allSessions), now: clock)
     }
 
-    /// Slot 2: three tiles, each a doorway to its one home — the body today
-    /// (the twin), the next competition (the hub), this week (the calendar).
-    private var glanceRow: some View {
-        HStack(spacing: Space.s) {
-            GlanceTile(tone: .body, label: "Body today", value: bodyGlance.value, detail: bodyGlance.detail) {
-                if todaysCheckIn == nil, status == .active {
-                    zoomFromTile = "glance.body"
-                    activeSheet = .checkIn
-                } else {
-                    AcademyNavigation.shared.page = .twin
-                    selectedTab = .academy
-                }
-            }
-            .zoomSource("glance.body", in: glanceZoom)
-            .riseIn(0)
-            GlanceTile(tone: .game, label: "Next \(eventWord.lowercased())", value: gameGlance.value, detail: gameGlance.detail) {
-                zoomFromTile = "glance.game"
-                openHub(.overview)
-            }
-            .zoomSource("glance.game", in: glanceZoom)
-            .riseIn(1)
-            GlanceTile(tone: .training, label: "This week", value: weekGlance.value, detail: weekGlance.detail) {
-                // The week lives once: the Workout tab's strip, with Edit week under it.
-                selectedTab = .workout
-            }
-            .riseIn(2)
-        }
-        // The three tiles stand the same height, whatever their lines say.
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var bodyGlance: (value: String, detail: String) {
-        switch status {
-        case .concussion: return ("Paused", "Until a doctor clears you")
-        case .sick: return ("Resting", "Get well first")
-        default: break
-        }
-        guard todaysCheckIn != nil, let level = readiness?.level else { return ("Check in", "30 seconds") }
-        switch level {
-        // Ready: the twin's change this week says more than "as planned".
-        case .normal: return ("Ready", twinTile ?? "Train as planned")
-        case .reduced: return ("Lighter", "A bit less today")
-        case .recovery: return ("Recover", "Easy day today")
-        }
-    }
-
     private var gameGlance: (value: String, detail: String) {
         // Same rule as the games hub: a game two hours past its start is over.
         let usual = UserDefaults.standard.object(forKey: GameTime.usualStartKey) as? Int ?? GameTime.defaultUsualMinutes
@@ -1273,13 +1482,6 @@ struct HomeView: View {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: next.date)
         let untimed = parts.hour == 0 && parts.minute == 0
         return (value, untimed ? next.date.formatted(.dateTime.weekday(.wide)) : next.date.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
-    }
-
-    private var weekGlance: (value: String, detail: String) {
-        let plan = weekPlan
-        let practices = plan.practicesPlanned > 0 ? "\(plan.practicesDone) of \(plan.practicesPlanned) practices" : "Your week"
-        guard plan.workoutsPlanned > 0 else { return ("\(plan.workoutsDone) done", practices) }
-        return ("\(min(plan.workoutsDone, plan.workoutsPlanned))/\(plan.workoutsPlanned)", "workouts\n" + practices)
     }
 
     /// The one thing to do now — or, when nothing is, what the day is waiting for.
@@ -2126,7 +2328,6 @@ struct PreviewBox: Identifiable {
     var fromTodayCard = false
 }
 
-
 /// "What kind of day is it?" — each option says what the app does about it.
 struct DayStatusSheet: View {
     let current: DayStatus
@@ -2323,8 +2524,6 @@ struct SessionPreviewSheet: View {
         .disabled(catalogueItem == nil)
     }
 }
-
-
 
 /// "Your plan changed" (docs/PLAN-CHANGES-RESEARCH.md P3–P5): one line per
 /// day, before → after and the cause; more than three days fold into one

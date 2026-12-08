@@ -86,7 +86,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   data — how are you performing (lift strength trend, performances, tests), how are you changing
   (body map trained/fresh, training minutes per week, sleep and readiness words), how is your
   mind evolving (calm and how training felt, week by week) — each with its insights and the
-  coach's briefing (`TwinWidgets.swift`). Never a score. With Apple Health data (owner, 2026-11-19) "More
+  coach's briefing (`TwinWidgets.swift`). (Scores allowed since V10, see below.) With Apple Health data (owner, 2026-11-19) "More
   insights into your health" (see Apple Health below) leads "How are you changing?" — since the 2026-11-27 reshape
   (owner OK) one level down, under The evidence. It replaces the sleep/readiness widget when Health has sleep.
 - Layout pass (owner, 2026-11-26: "before you fix it, delete it"): one door for input — Home's "+" sheet is gone,
@@ -326,7 +326,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   "until the next one" focus points (`CompetitionCoach`: last result's "to improve" + twin insights),
   last result form, record. "Tell AthleteOS" (`TellParser`, EN + DE, on the phone): free text →
   proposed changes (competition, pain, exam week, day status, goals), applied only when confirmed.
-- Under-18 safety: no calorie counting as primary UI, readiness never a score, pain =
+- Under-18 safety: no calorie counting as primary UI, pain =
   "stop and get checked", never a diagnosis.
 - Back after pain (roadmap #21, `PainReturn.swift`, harness): only from the athlete's own "no pain" in the check-in
   (`PainFollowUp.resolvedDays`; never from time alone) does a pain area come back, over 10 days (that day = day 1):
@@ -334,7 +334,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   focus that half), 4–7 one set fewer and nothing all-out, 8–10 no max sprints, no new bests. `TrainingDay.painReturn`
   → reason `PAIN_RETURN` (private: never on the Lock Screen). New pain there = the pain path again. Never the head.
 - App audit (owner, 2026-11-18, "do all of that") — don't bring these back: no Athlete Score
-  or any 0–100 figure from wellness data; no leagues, XP, levels, Campus streak or Campus
+  (V10's Recovery %, Strain and muscle readiness are the only scores); no leagues, XP, levels, Campus streak or Campus
   badges (Campus = a calm library sheet with the learned count and spaced review); no Home
   "level" widgets; one streak only (`AthleteStats.streak`, Me profile only) and rest never
   breaks it (up to two days off in a row, frozen days any length). The twin is the one
@@ -350,6 +350,29 @@ Reading files, CI logs or the GitHub API needs no lock.
   forever"): every workout preview has "Edit exercises" (`SessionPreviewSheet`; plan slots save, other previews edit that start).
   Coach notes: free coaches one private note per athlete a week, Pro unlimited (owner, 2026-10-10;
   enforced server-side from `proUntil`).
+
+## V10 — the owner's notebook (2026-12-08; wins over older rules where they differ)
+- **Scores are allowed** (owner: "Yes delete the rule"): `BodyScores` (Foundation, harness) —
+  **Recovery 1–99 %** (z-scores against the athlete's own usual: HRV 0.35, resting heart 0.2, sleep 0.2, check-in 0.25 →
+  logistic; 67+ Recovered, 34–66 Moderate, ≤33 Low; nil with sleep alone; sick/head injury caps it at 33),
+  **Strain 0–10** (10·(1−e^(−Σ minutes×RPE/450)), unrated minutes at RPE 4), **muscle readiness 1–4 for Legs, Core,
+  Upper body — 1 = ready, 4 = most tired** (share of the region's rest passed; leg cardio counts; told fatigue ≥ 3).
+  App side `BodyScoresStore.today` → `BodyToday`; the progress display is `DotProgressBar` (10 dots = checkpoints, a glass
+  capsule covers the reached ones like a highlighter).
+- **Tabs Home · Twin · Campus · Workout**; Home shows **no tab bar** (it has the doors). Twin = `AcademyHomeView`
+  (`AppTab.academy`), Campus = `CampusPage` (`AppTab.campus`); the old Twin·Campus switch is gone.
+- **Home**: two swiped screens — (1) the message: "11 Dec · Good afternoon, Sam" + "You slept 7 h 40 min and your recovery is
+  72 %." + the plan's sentence (the plan lives in the message) + its one action; (2) Sleep and Recovery with the dotted bars
+  and the sun "Morning check-in" button (leads before the check-in) — then three doors Twin · Campus · Workout, then a
+  quiet list (open workout, notices, next competition, tomorrow, why, extras), empty on most days.
+- **Twin page**: the body with readings (Sleep at the head, Recovery %, Strain, Muscle readiness rows) → widgets Sleep,
+  HRV, Strength, Improvements (rotating; they replace the three boxes) → **Talk to ATHLE** (Tell ATHLE moved here from
+  Home: biometrics, schedule, workouts) → "Extra information" (letter, What I know about you, every change, footer).
+  Nothing shows twice.
+- **Campus "Keep growing"** (next): Nutrition (incl. supplements researched, alcohol, nicotine and co. on a growing
+  athlete), Recovery, Mental, Training as a 2×2 grid + "Read recommended" chosen by the twin; fact- and statistics-based
+  articles easy → high level, with visuals, linked to each other and to the twin's readings (poor sleep → sleep lessons,
+  "what does your HRV mean"). Still no food log or nutrition tracking.
 
 ## Design (V9, owner 2026-12-07 — supersedes V8 where they differ; `docs/DESIGN-V9.md`)
 - From the owner's 14 reference shots ("redesign the whole app after these pictures"; the twin "in the exact same style"
@@ -459,7 +482,7 @@ Reading files, CI logs or the GitHub API needs no lock.
   secondary = outlined. Data on glass: `GlassMetric` (asymmetric heights).
 - Activity colours: gym violet (`AppTheme.red`), practice orange, after-practice yellow, mobility cyan, game
   green; a day with several splits the dot (`PieDot`). Campus categories have their own
-  accent (`CampusView.color(for:)`). Readiness is a word + `ReadinessScale`, never a %.
+  accent (`CampusView.color(for:)`). Readiness is a word + `ReadinessScale` (V10 adds Recovery %).
 - Strongest treatment only on Home, Workout hero, Campus hero, Academy twin, Progress overview, Me header;
   settings, logging, lists and safety stay calm and readable. Motion smooth, never bouncy.
 - Tokens: `app/Shared/Sources/DesignSystem.swift`; Home pieces in `HomeDay.swift`.

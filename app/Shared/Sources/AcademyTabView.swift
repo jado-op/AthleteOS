@@ -52,46 +52,16 @@ final class WorkoutNavigation: ObservableObject {
 /// The top of every page: the profile button and the Twin · Campus switch.
 struct AcademyPageSwitcher: View {
     let name: String?
-    @ObservedObject private var navigation = AcademyNavigation.shared
 
     var body: some View {
         HStack(spacing: Space.s) {
             ProfileButton(name: name)
             Spacer(minLength: 0)
-            // V9: the app's one segmented switch (glass track, charcoal thumb that slides).
-            SegmentSwitch(options: Array(AcademyPage.allCases), selection: $navigation.page) { $0.title }
-            Spacer(minLength: 0)
-            // Balances the profile button (40 pt), so the switch sits in the middle.
+            // Twin and Campus are tabs now (owner, 2026-12-08): no switch, the bar keeps its 44 pt so the
+            // profile button sits on the same pixel as on every tab.
             Color.clear.frame(width: Layout.barButton, height: Layout.barButton)
         }
         // No extra top padding (owner, 2026-12-08: "the profile button on all pages on the exact same pixel"):
         // every tab's scroll content starts Space.xs down, the bar is 44 pt on each.
-    }
-}
-
-struct AcademyTabView: View {
-    let athlete: Athlete
-    let week: GeneratedWeek?
-    let onPlanInputsChanged: () -> Void
-    @ObservedObject private var navigation = AcademyNavigation.shared
-
-    var body: some View {
-        Group {
-            switch navigation.page {
-            case .twin: AcademyHomeView(athlete: athlete)
-            case .campus: CampusPage(athlete: athlete)
-            }
-        }
-        // Twin ↔ Campus is switched many times a day: the page changes at once, no cross-fade (remove-animations).
-        .transaction(value: navigation.page) { $0.animation = nil }
-        .onAppear(perform: openLessonsIfAsked)
-        .onChange(of: navigation.showingLessons) { openLessonsIfAsked() }
-    }
-
-    /// Old routes asked for the lessons sheet: they open the Campus page now.
-    private func openLessonsIfAsked() {
-        guard navigation.showingLessons else { return }
-        navigation.showingLessons = false
-        withAnimation(.easeInOut(duration: 0.2)) { navigation.page = .campus }
     }
 }

@@ -50,17 +50,25 @@ public struct MainTabView: View {
 
     private var tabView: some View {
         TabView(selection: $selectedTab) {
+            // Home has no tab bar (owner's notebook, 2026-12-08): its three doors are the way in.
             HomeView(athlete: athlete, apiClient: apiClient, week: week, selectedTab: $selectedTab, onPlanInputsChanged: regenerate)
                 .tabItem { Label("Home", systemImage: "house.fill") }
                 .tint(AppTheme.accent)
-                .modifier(FloatingTabBarSpace())
+                .modifier(FloatingTabBarSpace(reserve: false))
                 .tag(AppTab.today)
 
-            AcademyTabView(athlete: athlete, week: week, onPlanInputsChanged: regenerate)
-                .tabItem { Label("Academy", systemImage: "figure.stand.line.dotted.figure.stand") }
+            // Twin and Campus are tabs of their own (owner, 2026-12-08; were one Academy tab with a switch).
+            AcademyHomeView(athlete: athlete)
+                .tabItem { Label("Twin", systemImage: "figure.stand.line.dotted.figure.stand") }
                 .tint(AppTheme.accent)
                 .modifier(FloatingTabBarSpace())
                 .tag(AppTab.academy)
+
+            CampusPage(athlete: athlete)
+                .tabItem { Label("Campus", systemImage: "book") }
+                .tint(AppTheme.accent)
+                .modifier(FloatingTabBarSpace())
+                .tag(AppTab.campus)
 
             WorkoutTabView(athlete: athlete, apiClient: apiClient, week: week, onPlanInputsChanged: regenerate)
                 .tabItem { Label("Workout", systemImage: "figure.strengthtraining.traditional") }
@@ -71,14 +79,18 @@ public struct MainTabView: View {
         #if os(iOS)
         // V8: the floating pill tab bar replaces the system bar.
         .overlay(alignment: .bottom) {
-            PillTabBar(selection: $selectedTab, items: [
-                (AppTab.today, "Home", "house.fill"),
-                (AppTab.academy, "Academy", "figure.stand.line.dotted.figure.stand"),
-                (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
-            ])
-            // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
-            .padding(.bottom, 2)
-            .ignoresSafeArea(.keyboard, edges: .bottom)
+            if selectedTab != .today {
+                PillTabBar(selection: $selectedTab, items: [
+                    (AppTab.today, "Home", "house.fill"),
+                    (AppTab.academy, "Twin", "figure.stand.line.dotted.figure.stand"),
+                    (AppTab.campus, "Campus", "book"),
+                    (AppTab.workout, "Workout", "figure.strengthtraining.traditional"),
+                ])
+                // Optical: the pill sits 2 pt above the home indicator's safe area (FloatingTabBarSpace keeps 66 for it).
+                .padding(.bottom, 2)
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+                .transition(.opacity.combined(with: .offset(y: 12)))
+            }
         }
         #endif
         .environment(\.openMe, OpenMeAction { showingMe = true })
@@ -99,12 +111,9 @@ public struct MainTabView: View {
                 selectedTab = .workout
                 return
             }
-            // Campus lives in the Academy.
-            if let page = academyRoute(tab) {
-                AcademyNavigation.shared.page = page
-                selectedTab = .academy
-                return
-            }
+            // The old Academy page flag follows the tab (code that still reads it stays right).
+            if tab == .academy { AcademyNavigation.shared.page = .twin }
+            if tab == .campus { AcademyNavigation.shared.page = .campus }
             UsageCounts.count("tab.\(tab)")
         }
         // A cold start from Siri / Shortcuts.
@@ -112,10 +121,6 @@ public struct MainTabView: View {
             if selectedTab == .me {
                 selectedTab = .today
                 showingMe = true
-            }
-            if let page = academyRoute(selectedTab) {
-                AcademyNavigation.shared.page = page
-                selectedTab = .academy
             }
             if selectedTab == .progress {
                 WorkoutNavigation.shared.showingCalendar = true
@@ -129,14 +134,6 @@ public struct MainTabView: View {
             case .tell?: selectedTab = .today
             default: break
             }
-        }
-    }
-
-    /// Where an old Campus route lands in the Academy.
-    private func academyRoute(_ tab: AppTab) -> AcademyPage? {
-        switch tab {
-        case .campus: return .campus
-        default: return nil
         }
     }
 
@@ -164,6 +161,12 @@ public struct MainTabView: View {
         }
         // A "why" from the twin, tapped anywhere: its home is the Twin page.
         .onReceive(NotificationCenter.default.publisher(for: AcademyNavigation.openTwinRequested)) { _ in selectedTab = .academy }
+        // A lesson picked in a briefing: Campus is its own tab now.
+        .onReceive(AcademyNavigation.shared.$showingLessons) { asked in
+            guard asked else { return }
+            AcademyNavigation.shared.showingLessons = false
+            selectedTab = .campus
+        }
         .proPaywall(isPresented: $demoPaywall, athlete: athlete, feature: .skillBlocks)
     }
 
@@ -663,12 +666,15 @@ enum AthleteStats {
 /// V8: the system tab bar is hidden (the pill floats instead) and every tab
 /// keeps room at the bottom so nothing ends under the pill.
 struct FloatingTabBarSpace: ViewModifier {
+    /// Home has no tab bar: nothing to keep room for.
+    var reserve = true
+
     func body(content: Content) -> some View {
         #if os(iOS)
         content
             .toolbar(.hidden, for: .tabBar)
             // The pill's own height (52 + 2 × 6) plus its 2 pt lift: content ends exactly above it.
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 66).allowsHitTesting(false) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: reserve ? 66 : 0).allowsHitTesting(false) }
         #else
         content
         #endif

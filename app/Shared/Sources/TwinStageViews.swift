@@ -120,6 +120,9 @@ struct TwinStage: View {
     let heat: [String: WorkoutTagging.Band]
     let provenance: String
     var zoom: Namespace.ID? = nil
+    /// The owner's notebook (2026-12-08): the chest shows Recovery %, the core today's Strain and the hips Muscle
+    /// readiness 1–4, each with the dotted glass bar. Nil: the older words (screenshots without data).
+    var today: BodyToday? = nil
     let onReading: (TwinReading.Kind) -> Void
     let onBody: () -> Void
 
@@ -138,12 +141,24 @@ struct TwinStage: View {
         let anchor: CGPoint
     }
 
-    private let pins = [
-        Pin(kind: .sleep, leading: true, anchor: CGPoint(x: 42.4, y: 12.2)),
-        Pin(kind: .recovery, leading: false, anchor: CGPoint(x: 60, y: 44)),
-        Pin(kind: .week, leading: true, anchor: CGPoint(x: 44, y: 75)),
-        Pin(kind: .legs, leading: false, anchor: CGPoint(x: 61, y: 118)),
-    ]
+    /// The owner's sketch: Sleep left at the head, Recovery right at the chest, Strain right at the core, Muscle
+    /// readiness left at the hips.
+    private var pins: [Pin] {
+        guard today != nil else {
+            return [
+                Pin(kind: .sleep, leading: true, anchor: CGPoint(x: 42.4, y: 12.2)),
+                Pin(kind: .recovery, leading: false, anchor: CGPoint(x: 60, y: 44)),
+                Pin(kind: .week, leading: true, anchor: CGPoint(x: 44, y: 75)),
+                Pin(kind: .legs, leading: false, anchor: CGPoint(x: 61, y: 118)),
+            ]
+        }
+        return [
+            Pin(kind: .sleep, leading: true, anchor: CGPoint(x: 42.4, y: 12.2)),
+            Pin(kind: .recovery, leading: false, anchor: CGPoint(x: 59, y: 32)),
+            Pin(kind: .week, leading: false, anchor: CGPoint(x: 57, y: 78)),
+            Pin(kind: .legs, leading: true, anchor: CGPoint(x: 42, y: 104)),
+        ]
+    }
     /// The readings' columns: 16 in from the card's edge (a compact tile's inset), 104 wide — together the same
     /// 120 as before, so the body keeps its size and the readings keep off it.
     private let slotWidth: CGFloat = 104
@@ -162,7 +177,7 @@ struct TwinStage: View {
 
     /// A logged workout changes the heat: the next visit replays the reveal, so the trained regions visibly arrive (motion plan 7).
     private var revealKey: String {
-        provenance + "|" + readings.map { "\($0.kind.rawValue)=\($0.slotValue)" }.joined(separator: ",")
+        provenance + "|" + readings.map { "\($0.kind.rawValue)=\(slotTitle($0).value)" }.joined(separator: ",")
             + "|" + heat.sorted { $0.key < $1.key }.map { "\($0.key)=\(String(describing: $0.value))" }.joined(separator: ",")
     }
 
@@ -346,7 +361,109 @@ struct TwinStage: View {
         .padding(Layout.card)
     }
 
+    /// What a slot says: the scores when they're on the stage, else the reading's own word.
+    private func slotTitle(_ reading: TwinReading) -> (label: String, state: String?, value: String) {
+        guard let today else { return (reading.kind.label, reading.slotState, reading.slotValue) }
+        switch reading.kind {
+        case .sleep: return (reading.kind.label, reading.slotState, reading.slotValue)
+        case .recovery: return ("Recovery", today.recovery?.band.word.lowercased(), today.recovery.map { "\($0.percent) %" } ?? "–")
+        case .week: return ("Strain", today.strain.word.lowercased(), today.strain.text)
+        case .legs: return ("Muscle readiness", nil, "")
+        }
+    }
+
+    /// The share the dotted bar shows under a score (nil: no bar).
+    private func barValue(_ reading: TwinReading) -> Double? {
+        guard let today else { return nil }
+        switch reading.kind {
+        case .recovery: return today.recovery.map { Double($0.percent) / 100 }
+        case .week: return today.strain.value / 10
+        case .sleep, .legs: return nil
+        }
+    }
+
+    @ViewBuilder
     private func slot(_ reading: TwinReading, leading: Bool) -> some View {
+        if reading.kind == .legs, let muscles = today?.muscles, !muscles.isEmpty {
+            muscleSlot(muscles, leading: leading)
+        } else if let bar = barValue(reading) {
+            scoreSlot(reading, bar: bar, leading: leading)
+        } else if today != nil, reading.kind == .recovery {
+            scoreSlot(reading, bar: nil, leading: leading)
+        } else {
+            readingSlot(reading, leading: leading)
+        }
+    }
+
+    /// Recovery % and Strain: the label, the number, the dotted glass bar.
+    private func scoreSlot(_ reading: TwinReading, bar: Double?, leading: Bool) -> some View {
+        let title = slotTitle(reading)
+        return Button { onReading(reading.kind) } label: {
+            VStack(alignment: leading ? .leading : .trailing, spacing: Space.xxs) {
+                (Text(title.label).foregroundColor(AppTheme.secondaryText)
+                 + Text(title.state.map { " · \($0)" } ?? "").foregroundColor(AppTheme.ink.opacity(0.85)))
+                    .font(.footnote)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text(title.value)
+                    .font(.system(size: 26, weight: .thin))
+                    .monospacedDigit()
+                    .tracking(-0.4)
+                    .foregroundStyle(AppTheme.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .contentTransition(.numericText())
+                if let bar {
+                    DotProgressBar(value: bar, height: 12)
+                        .frame(width: slotWidth - 8)
+                } else {
+                    Text("Check in to see it").font(.caption).foregroundStyle(AppTheme.quietText)
+                }
+            }
+            .padding(.vertical, Space.xs)
+            .frame(minWidth: Layout.barButton, minHeight: Layout.barButton)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .zoomSource(reading.kind, in: zoom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title.label)\(title.state.map { ", \($0)" } ?? ""): \(title.value)")
+        .accessibilityHint("Opens what it's read from")
+    }
+
+    /// Muscle readiness as the owner drew it: Legs, Core, Upper body, each with its 1–4 box (1 ready … 4 most tired).
+    private func muscleSlot(_ muscles: [BodyScores.Muscle], leading: Bool) -> some View {
+        Button { onReading(.legs) } label: {
+            VStack(alignment: leading ? .leading : .trailing, spacing: Space.xxs) {
+                Text("Muscle readiness")
+                    .font(.footnote)
+                    .foregroundStyle(AppTheme.secondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                ForEach(muscles) { muscle in
+                    HStack(spacing: Space.xs) {
+                        Text(muscle.label)
+                            .font(.subheadline)
+                            .foregroundStyle(AppTheme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Spacer(minLength: 0)
+                        MuscleScoreBox(score: muscle.score)
+                    }
+                }
+            }
+            .padding(.vertical, Space.xs)
+            .frame(minWidth: Layout.barButton, minHeight: Layout.barButton)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.pressable)
+        .zoomSource(TwinReading.Kind.legs, in: zoom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Muscle readiness, 1 ready to 4 most tired: " + muscles.map { "\($0.label) \($0.score), \($0.word)" }.joined(separator: "; "))
+        .accessibilityHint("Opens what each score is read from")
+    }
+
+    private func readingSlot(_ reading: TwinReading, leading: Bool) -> some View {
         let waiting = reading.slotValue == "–" && reading.learning != nil
         return Button { onReading(reading.kind) } label: {
             VStack(alignment: leading ? .leading : .trailing, spacing: Space.xxs) {

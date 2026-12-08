@@ -54,6 +54,9 @@ enum TwinRoute: Hashable {
     case reading(TwinReading.Kind)
     case changes(TwinChange.Area)
     case evidence(String)
+    /// The owner's notebook (2026-12-08): a score's detail, and "Extra information" (everything under the widgets).
+    case score(BodyScoreDetail.Kind)
+    case extra
 }
 
 struct AcademyHomeView: View {
@@ -115,6 +118,11 @@ struct AcademyHomeView: View {
     @State private var readings: [TwinReading] = []
     @State private var changes: [TwinChange] = []
     @State private var provenance = ""
+    /// Recovery %, Strain and muscle readiness (owner's notebook, 2026-12-08), worked out once per reload.
+    @State private var bodyToday = BodyToday.empty
+    @State private var hrvSeries: [TwinPoint] = []
+    /// "Talk to ATHLE": the one door for telling ATHLE anything, here since the notebook (was Home's "Tell ATHLE").
+    @State private var showingTell = false
 
     struct ReadingTarget: Identifiable {
         let briefing: Briefing
@@ -159,25 +167,31 @@ struct AcademyHomeView: View {
                     hero.padding(.top, Space.l)
                     // The twin itself (owner, 2026-12-02): the body with four readings pinned to it. Tap a reading
                     // for its chart, the body for the week muscle by muscle.
+                    // The owner's notebook (2026-12-08): Sleep at the head, Recovery % at the chest, Strain at the core,
+                    // Muscle readiness 1–4 at the hips. A score opens what it's read from.
                     TwinStage(readings: readings, heat: TwinHeat.map(weekGroups), provenance: provenance, zoom: twinZoom,
-                              onReading: { path.append(.reading($0)) }, onBody: { path.append(.reading(.week)) })
+                              today: bodyToday,
+                              onReading: { kind in
+                                  switch kind {
+                                  case .sleep: path.append(.reading(.sleep))
+                                  case .recovery: path.append(.score(.recovery))
+                                  case .week: path.append(.score(.strain))
+                                  case .legs: path.append(.score(.muscles))
+                                  }
+                              }, onBody: { path.append(.score(.strain)) })
                         .padding(.top, Space.xl)
-                    // Three boxes rotating through the biggest changes; a tap lists every change.
-                    TwinDoors(changes: changes, zoom: twinZoom) { path.append(.changes($0)) }
+                    // Widgets: how the body is changing, Improvements rotating through the biggest changes.
+                    TwinBodyWidgets(sleep: readings.first { $0.kind == .sleep }?.series ?? [],
+                                    sleepUsual: readings.first { $0.kind == .sleep }?.band?.usual,
+                                    hrv: hrvSeries, hrvUsual: HeartStore.morning().variabilityUsual,
+                                    strength: strongestLift, changes: changes,
+                                    onSleep: { path.append(.reading(.sleep)) },
+                                    onHRV: { path.append(.reading(.recovery)) },
+                                    onStrength: { path.append(.changes(.performing)) },
+                                    onChange: { path.append(.changes($0)) })
                         .padding(.top, Space.s)
-                        .id("evidence")
-                    if let letter {
-                        TwinLetterCard(letter: letter) {
-                            TwinKnowledgeStore.closeLetter(letter.month)
-                            withAnimation { self.letter = nil }
-                        }
-                        .padding(.top, Layout.section)
-                    }
-                    // 2. What it knows and, right under it, what it's learning next
-                    // (one section — redesign 2026-11-28: the page was busy).
-                    knowSection.padding(.top, Layout.section).id("know")
-                    // 4. One quiet footer: help, whose this is, the way out.
-                    footer.padding(.top, Space.xxxl)
+                    talkButton.padding(.top, Layout.section)
+                    extraButton.padding(.top, Space.s).id("evidence")
                     Color.clear.frame(height: Space.xl)
                 }
                 .padding(.horizontal, Layout.page)
@@ -243,6 +257,11 @@ struct AcademyHomeView: View {
             IntakeInterviewView(sportSummary: meta, sportSlug: sportSlug, startAt: interviewStart)
         }
         .sheet(isPresented: $showingSupport) { SupportSheet() }
+        .sheet(isPresented: $showingTell, onDismiss: reload) {
+            TellView(athlete: athlete, catalogue: catalogue,
+                     plannedGymDay: PlanStore.shared.thisWeek?.sessions.contains { Calendar.current.isDateInToday($0.date) } ?? false,
+                     onChanged: { NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil) })
+        }
         .sheet(isPresented: $showingTrends) { TrendsSheet(athlete: athlete, sessions: athlete.sessions) }
         .sheet(isPresented: $showingTests, onDismiss: reload) {
             BenchmarksView(sportSlug: sportSlug)
@@ -309,9 +328,12 @@ struct AcademyHomeView: View {
         case "trends": showingTrends = true
         case "tests": showingTests = true
         // A "why" from the twin: the portrait, at the top of the screen.
-        case "top", "know", "learning", "evidence":
+        case "top":
             path = []
             scrollTarget = sheet
+        // What it knows and is learning live under "Extra information" (owner's notebook, 2026-12-08).
+        case "know", "learning", "evidence":
+            path = [.extra]
         default: break
         }
     }
@@ -363,6 +385,10 @@ struct AcademyHomeView: View {
         }
         // One place works out what the twin changes (Home's Body tile reads the same).
         effects = TwinKnowledgeStore.planEffects(athlete, history: gym, now: now)
+        bodyToday = BodyScoresStore.today(athlete, history: gym, now: now)
+        hrvSeries = HeartSignals.oneSource(HeartStore.variability, now: now)
+            .map { TwinPoint(date: Calendar.current.startOfDay(for: $0.date), value: $0.value) }
+            .sorted { $0.date < $1.date }
         let calendar = Calendar.current
         // The four readings on the body (twin rework, 2026-12-02), each against the athlete's own usual.
         let knowledgeInput = TwinKnowledgeStore.input(athlete, state: state, now: now, calendar: calendar)
@@ -707,7 +733,110 @@ struct AcademyHomeView: View {
                 .zoomDestination(area, in: twinZoom)
         case .evidence(let id):
             if let line = knowledge.lines.first(where: { $0.id == id }) { TwinEvidenceView(line: line) }
+        case .score(let kind):
+            BodyScoreDetail(kind: kind, today: bodyToday,
+                            moreTitle: kind == .recovery ? "Resting heart over time" : kind == .strain ? "Your training week by week" : "Your legs after hard sessions",
+                            onMore: { path.append(.reading(kind == .recovery ? .recovery : kind == .strain ? .week : .legs)) })
+                .zoomDestination(kind == .recovery ? TwinReading.Kind.recovery : kind == .strain ? .week : .legs, in: twinZoom)
+        case .extra:
+            extraPage
         }
+    }
+
+    /// The lift that moved most, for the Strength widget.
+    private var strongestLift: (name: String, trend: LiftTrend)? {
+        guard let best = liftTrends.filter({ $0.points.count >= 2 }).max(by: { abs($0.change) < abs($1.change) }) else { return nil }
+        return (liftName(best.slug), best)
+    }
+
+    /// "Talk to ATHLE" (owner's notebook): body signs, schedule, workouts — the athlete's own words, read on the phone.
+    private var talkButton: some View {
+        Button { showingTell = true } label: {
+            HStack(spacing: Space.s) {
+                Image(systemName: "text.bubble")
+                    .foregroundStyle(AppTheme.ink)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Talk to ATHLE").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                    Text("Your body, your schedule, your workouts").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Layout.tile)
+            .padding(.vertical, Space.s)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .glassSurface(cornerRadius: 28)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel("Talk to ATHLE")
+        .accessibilityHint("Tell ATHLE about your body, your schedule or your workouts")
+    }
+
+    /// Everything else the twin holds, one tap down: the letter, what it knows and is learning, the three areas, the footer.
+    private var extraButton: some View {
+        Button { path.append(.extra) } label: {
+            HStack {
+                Text("Extra information").font(.body).foregroundStyle(AppTheme.ink)
+                Spacer(minLength: Space.s)
+                if letter != nil {
+                    Circle().fill(AppTheme.ink).frame(width: 6, height: 6).accessibilityHidden(true)
+                }
+                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+            }
+            .padding(.horizontal, Layout.tile)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+        }
+        .buttonStyle(.pressable)
+        .accessibilityHint(letter != nil ? "A new letter from your twin is inside" : "What your twin knows about you, and more")
+    }
+
+    private var extraPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenTitle("Extra information")
+                if let letter {
+                    TwinLetterCard(letter: letter) {
+                        TwinKnowledgeStore.closeLetter(letter.month)
+                        withAnimation { self.letter = nil }
+                    }
+                    .padding(.top, Layout.section)
+                }
+                // What it knows and, right under it, what it's learning next.
+                knowSection.padding(.top, Layout.section).id("know")
+                // The three areas, each listing every change and ending in its own page.
+                VStack(alignment: .leading, spacing: Space.s) {
+                    SectionHeader("Every change")
+                    ForEach(TwinChange.Area.allCases, id: \.self) { area in
+                        Button { path.append(.changes(area)) } label: {
+                            HStack {
+                                Text(area == .performing ? "How you're performing" : area == .changing ? "How you're changing" : "How your mind is evolving")
+                                    .font(.body).foregroundStyle(AppTheme.ink)
+                                Spacer(minLength: Space.s)
+                                Text("\(TwinChanges.area(changes, area).count)")
+                                    .font(.footnote.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
+                                Image(systemName: "chevron.right").font(.footnote).foregroundStyle(AppTheme.secondaryText)
+                            }
+                            .padding(.horizontal, Layout.tile)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
+                        }
+                        .buttonStyle(.pressable)
+                    }
+                }
+                .padding(.top, Layout.section)
+                // One quiet footer: help, whose this is, the way out.
+                footer.padding(.top, Space.xxxl)
+            }
+            .padding(.horizontal, Layout.page)
+            .padding(.top, Space.xs)
+            .padding(.bottom, Space.xxxl)
+        }
+        .scrollIndicators(.hidden)
+        .appScreen()
+        .navigationTitle("")
+        .navigationBarTitleDisplayModeInline()
+        .toolbar(.visible, for: .navigationBar)
     }
 
     private func evidencePage<Content: View>(_ title: String, @ViewBuilder content: @escaping () -> Content) -> some View {
