@@ -13,7 +13,7 @@ for tool in xcodegen node npm gh xcodebuild; do command -v $tool >/dev/null || {
 FLOWS="${FLOWS:-Home Workout Live CheckIn Twin Gym Calendar Coach Campus Reading}"
 
 (cd content && npm ci --silent && npm run build --silent)
-(cd app && xcodegen generate --spec project.yml --quiet)
+(cd app && BUILD_NUMBER=1 xcodegen generate --spec project.yml --quiet)   # an empty CFBundleVersion makes the simulator refuse to launch
 
 UDID=$(xcrun simctl list devices available | grep -E "iPhone 1[0-9] Pro Max" | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' || true)
 [ -n "$UDID" ] || { echo "No iPhone Pro Max simulator: Xcode → Settings → Components."; exit 1; }
@@ -24,12 +24,12 @@ echo "Simulator $UDID"
 
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
-open -a Simulator --args -CurrentDeviceUDID "$UDID" || true
+open "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$UDID" || true
 APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
 TMPAPP=$(mktemp -d)/ATHLE.app
 cp -R "$APP" "$TMPAPP"; rm -rf "$TMPAPP/PlugIns" "$TMPAPP/Watch"
 xcrun simctl install "$UDID" "$TMPAPP"
-xcrun simctl launch "$UDID" com.studentathlete.app -demoData >/dev/null
+xcrun simctl launch "$UDID" com.studentathlete.app -demoData >/dev/null || echo "(first launch failed; the tests launch the app themselves)"
 sleep 20
 xcrun simctl terminate "$UDID" com.studentathlete.app || true
 DATA=$(xcrun simctl get_app_container "$UDID" com.studentathlete.app data)
