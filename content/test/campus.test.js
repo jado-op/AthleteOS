@@ -109,3 +109,10 @@ test('held lessons are validated but not shipped; the pack is canonical', () => 
   for (const l of payload.lessons) assert.equal(l.sourceIDs.length > 0, true, l.id);
   assert.match(payload.reviewNote, /Not yet reviewed by an outside expert/);
 });
+
+test('docs/CAMPUS-STATUS.md is up to date with the content (run node scripts/campus-status.mjs)', async () => {
+  const { campusStatusMarkdown } = await import('../scripts/campus-status.mjs');
+  const fs = await import('node:fs');
+  const written = fs.readFileSync(new URL('../../docs/CAMPUS-STATUS.md', import.meta.url), 'utf8');
+  assert.equal(written, `${campusStatusMarkdown()}\n`);
+});

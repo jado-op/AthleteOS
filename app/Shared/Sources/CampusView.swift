@@ -103,6 +103,8 @@ struct CampusView: View {
     var middle: AnyView? = nil
     @AppStorage(CampusProgress.learnedKey) private var learnedRaw = ""
     @State private var playing: CampusLesson?
+    /// Loaded once, the first time the recommendation needs today's plan.
+    @State private var catalogue: Catalogue?
     /// Motion plan 1: the lesson grows out of the Continue card it was started from.
     @Namespace private var lessonZoom
     @State private var playingFromContinue = false
@@ -191,11 +193,20 @@ struct CampusView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { start(next) }
             }
         }) { lesson in
-            CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
-                               onRead: { next in queuedNext = next }) { finish(lesson) }
-                .zoomDestination("campus.continue", in: playingFromContinue ? lessonZoom : nil)
-                // The zoom adds a swipe-to-close; a lesson ends through its own ✕ (progress is saved there).
-                .interactiveDismissDisabled()
+            Group {
+                // A full lesson from the evidence pack reads in the Campus reader; older lessons keep their player.
+                if let rich = CampusPackStore.lesson(lesson.id) {
+                    CampusReader(lesson: rich, learnedBefore: learned.contains(lesson.id),
+                                 related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                                 onRead: { next in queuedNext = next }) { finish(lesson) }
+                } else {
+                    CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                                       onRead: { next in queuedNext = next }) { finish(lesson) }
+                }
+            }
+            .zoomDestination("campus.continue", in: playingFromContinue ? lessonZoom : nil)
+            // The zoom adds a swipe-to-close; a lesson ends through its own ✕ (progress is saved there).
+            .interactiveDismissDisabled()
         }
         .fullScreenCover(item: $reviewing) { session in
             CampusLessonPlayer(
@@ -444,6 +455,17 @@ struct CampusView: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// Today's plan's reasons, from the one decision everything reads (Campus only explains it).
+    private func todaysPlanReasons() -> [String] {
+        if catalogue == nil { catalogue = CatalogueLoader.load(from: AppConfig.packsDirectory()) }
+        guard let catalogue, TodayEngine.isAvailable(catalogue) else { return [] }
+        let planned = PlanStore.shared.record?.days.first.map { day in
+            Calendar.current.isDateInToday(day.date) && day.items.contains { $0.kind == .workout }
+        } ?? false
+        return TodayEngine.decision(athlete: athlete, sessions: athlete.sessions, catalogue: catalogue, plannedGymDay: planned)?
+            .0.reasons.map(\.rawValue) ?? []
+    }
+
     /// The twin's reading for this morning, turned into one lesson to read (`CampusRecommend`).
     private func loadRecommendation() {
         guard embedded else { return }
@@ -458,7 +480,8 @@ struct CampusView: View {
             daysToGame: AthleteStats.upcomingCompetitions(athlete).first.map { AthleteStats.daysUntil($0.date) },
             pain: PainStore.report() != nil, gameYesterday: LessonSignals.gameYesterday(athlete),
             hardDayYesterday: LessonSignals.hardDayYesterday(), shortNights: LessonSignals.shortNights(athlete),
-            lowConfidence: LessonSignals.lowConfidence(), inSeason: LessonSignals.inSeason(athlete), learned: learned
+            lowConfidence: LessonSignals.lowConfidence(), inSeason: LessonSignals.inSeason(athlete), learned: learned,
+            planReasons: todaysPlanReasons()
         )
         if let pick = CampusRecommend.pick(body: body, day: day), let found = LessonPicker.lesson(pick.id) {
             recommended = (found.lesson, found.topic, pick.reason)

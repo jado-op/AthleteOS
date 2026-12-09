@@ -24,11 +24,13 @@ public enum LessonPicker {
         public var inSeason: Bool
         /// Lessons already done: the next useful one is suggested instead.
         public var learned: Set<String>
+        /// Today's plan's own reasons (`PlanReason` raw values), so a lesson can explain the plan, never change it.
+        public var planReasons: [String]
 
         public init(sleepHours: Double? = nil, sleepQuality: Int? = nil, soreness: Int? = nil, energy: Int? = nil,
                     daysToGame: Int? = nil, pain: Bool = false, examWeek: Bool = false, gameYesterday: Bool = false,
                     hardDayYesterday: Bool = false, shortNights: Int = 0, lowConfidence: Bool = false,
-                    trainingToday: [String] = [], inSeason: Bool = false, learned: Set<String> = []) {
+                    trainingToday: [String] = [], inSeason: Bool = false, learned: Set<String> = [], planReasons: [String] = []) {
             self.sleepHours = sleepHours
             self.sleepQuality = sleepQuality
             self.soreness = soreness
@@ -43,6 +45,7 @@ public enum LessonPicker {
             self.trainingToday = trainingToday
             self.inSeason = inSeason
             self.learned = learned
+            self.planReasons = planReasons
         }
     }
 
@@ -54,6 +57,10 @@ public enum LessonPicker {
         func fresh(_ ids: [String]) -> Bool { ids.contains { !context.learned.contains($0) } }
 
         if context.pain { return pick(["pain"], "You reported pain: when to stop, and when to get checked.") }
+        // Today's plan left something out because practice already gave it: the lesson that explains why (only until learned).
+        if !Set(context.planReasons).isDisjoint(with: planChangedByPractice), fresh(["tr-practice-counts"]) {
+            return pick(["tr-practice-counts"], "Why today's plan changed: practice already counts.")
+        }
         if (context.sleepHours ?? 8) < 6.5 || (context.sleepQuality ?? 3) <= 1 {
             return pick(["sleep-power", "sr-how-much", "sr-routine"], "After a short night: how sleep helps you recover.")
         }
@@ -86,6 +93,9 @@ public enum LessonPicker {
         }
         return nil
     }
+
+    /// The plan's reasons that mean "your practice already did this part" (`PlanReason` raw values).
+    public static let planChangedByPractice: Set<String> = ["PRACTICE_COVERED_CONDITIONING", "DRY_LAND_TODAY", "RECENT_HIGH_SPRINT_EXPOSURE"]
 
     public static func lesson(_ id: String) -> (lesson: CampusLesson, topic: CampusTopic)? {
         for topic in campusTopics {

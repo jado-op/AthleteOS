@@ -56,7 +56,7 @@ export function campusStatus() {
   });
 }
 
-function markdown(rows) {
+export function campusStatusMarkdown(rows = campusStatus()) {
   const count = (f) => rows.filter(f).length;
   const yes = (b) => (b ? 'yes' : '—');
   const out = [];
@@ -91,6 +91,6 @@ function markdown(rows) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const rows = campusStatus();
-  fs.writeFileSync(path.join(ROOT, 'docs/CAMPUS-STATUS.md'), markdown(rows) + '\n');
+  fs.writeFileSync(path.join(ROOT, 'docs/CAMPUS-STATUS.md'), campusStatusMarkdown(rows) + '\n');
   console.log(`docs/CAMPUS-STATUS.md: ${rows.filter((r) => r.fullyAuthored).length} of ${rows.length} concepts fully authored`);
 }

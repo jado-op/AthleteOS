@@ -18,7 +18,8 @@ public enum CampusStep: Hashable, Sendable {
 }
 
 public extension CampusLesson {
-    var questions: [CampusQuestion] { campusQuestions[id] ?? campusQuestionsV6[id] ?? [] }
+    /// The lesson's quiz; a lesson from the evidence pack without one reviews its scenario steps.
+    var questions: [CampusQuestion] { campusQuestions[id] ?? campusQuestionsV6[id] ?? CampusPackStore.questions(for: id) }
 
     static let meansForYouHeading = "What this means for you"
     static let exampleHeading = "Athlete example"

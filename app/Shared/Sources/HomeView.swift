@@ -267,7 +267,8 @@ struct HomeView: View {
             gameYesterday: LessonSignals.gameYesterday(athlete), hardDayYesterday: LessonSignals.hardDayYesterday(),
             shortNights: LessonSignals.shortNights(athlete), lowConfidence: LessonSignals.lowConfidence(),
             trainingToday: todaysWorkout?.session.decision?.primaryTargets.map(\.rawValue) ?? [],
-            inSeason: LessonSignals.inSeason(athlete), learned: learned
+            inSeason: LessonSignals.inSeason(athlete), learned: learned,
+            planReasons: todaysWorkout?.session.decision?.reasons.map(\.rawValue) ?? []
         )
         if let pick = LessonPicker.forToday(context), !(learnedToday && learned.contains(pick.id)),
            let found = LessonPicker.lesson(pick.id) { return found }

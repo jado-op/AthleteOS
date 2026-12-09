@@ -121,7 +121,8 @@ private func ordered(_ ids: [String], extra: [CampusLesson]) -> [CampusLesson] {
 }
 
 /// The V6 categories. Ids of the old units are kept where the unit lives on.
-public let campusTopics: [CampusTopic] = [
+/// Full lessons from the evidence pack that no older lesson has join their topic.
+public let campusTopics: [CampusTopic] = withPackLessons([
     CampusTopic(id: "training-science", title: "Training science",
                 subtitle: "Strength, power, speed, conditioning — and how your body adapts.", systemImage: "bolt.heart.fill",
                 lessons: ordered(["adaptation", "qualities", "warm-up"], extra: trainingScienceLessons + trainingResearchLessons)),
@@ -155,5 +156,19 @@ public let campusTopics: [CampusTopic] = [
     CampusTopic(id: "long-term", title: "Self-coaching",
                 subtitle: "Reading your body, adjusting your plan, thinking long-term.", systemImage: "compass.drawing",
                 lessons: ordered(["what-matters", "check-ins", "healthy-data", "years", "specialise", "balance"], extra: selfCoachingLessons)),
-]
+])
 
+
+private func withPackLessons(_ topics: [CampusTopic]) -> [CampusTopic] {
+    let existing = Set(topics.flatMap(\.lessons).map(\.id))
+    return topics.map { topic in
+        let extra = CampusPackStore.newLessons(inTopic: topic.id, existing: existing)
+        guard !extra.isEmpty else { return topic }
+        // Kept in level order (a new lesson is Foundations unless the library says otherwise); stable within a level.
+        let lessons = (topic.lessons + extra).enumerated().sorted { lhs, rhs in
+            let l = CampusLibrary.level(of: lhs.element.id), r = CampusLibrary.level(of: rhs.element.id)
+            return l != r ? l < r : lhs.offset < rhs.offset
+        }.map(\.element)
+        return CampusTopic(id: topic.id, title: topic.title, subtitle: topic.subtitle, systemImage: topic.systemImage, lessons: lessons)
+    }
+}
