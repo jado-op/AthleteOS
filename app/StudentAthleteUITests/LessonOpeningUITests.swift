@@ -22,6 +22,12 @@ final class LessonOpeningUITests: XCTestCase {
         add(attachment)
     }
 
+    /// The short-lesson player ("Quit lesson") or the full-lesson reader ("Close lesson", Campus spec 2026-12-09).
+    private func lessonOpened(_ app: XCUIApplication) -> Bool {
+        let close = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Quit lesson", "Close lesson")).firstMatch
+        return close.waitForExistence(timeout: 10)
+    }
+
     func testTheRecommendedLessonOpensTheLessonPlayer() {
         let app = launch(tab: "campus")
         // Campus's first card: the twin's recommended read, or the next lesson on the path.
@@ -30,8 +36,7 @@ final class LessonOpeningUITests: XCTestCase {
         XCTAssertTrue(start.waitForExistence(timeout: 20), "Campus shows a lesson to start")
         screenshot(app, "campus")
         start.tap()
-        let quit = app.buttons["Quit lesson"]
-        let opened = quit.waitForExistence(timeout: 10)
+        let opened = lessonOpened(app)
         screenshot(app, "after-tap")
         XCTAssertTrue(opened, "the lesson player opened")
         XCTAssertFalse(app.staticTexts["Training Setup"].exists, "not the Me tab")
@@ -49,7 +54,7 @@ final class LessonOpeningUITests: XCTestCase {
         let lesson = app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "How training makes you better")).firstMatch
         XCTAssertTrue(lesson.waitForExistence(timeout: 10), "the area lists its lessons")
         lesson.tap()
-        let opened = app.buttons["Quit lesson"].waitForExistence(timeout: 10)
+        let opened = lessonOpened(app)
         screenshot(app, "area-lesson")
         XCTAssertTrue(opened, "the lesson player opened")
     }
