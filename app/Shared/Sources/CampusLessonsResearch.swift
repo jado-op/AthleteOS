@@ -205,3 +205,72 @@ let mentalResearchQuestions: [String: [CampusQuestion]] = [
                 explain: "Enjoyment, with coach, parents and teammates."),
     ],
 ]
+
+// MARK: Training
+
+let trainingResearchLessons: [CampusLesson] = [
+    campusLesson("tr-how-fitness-fades", "How fast fitness fades", 4,
+                 hook: ("Less than you fear", "Two weeks off with the flu feels like losing a season. The studies say otherwise."), [
+        ("Strength is sticky", "In a study of power athletes who stopped lifting for 14 days, squat changed by under 1 % and bench by under 2 % — neither a real change. Only slow, lowering strength dropped. A short break, an illness or an exam week doesn't erase your work."),
+        ("Endurance fades faster", "In endurance athletes who stopped training, aerobic fitness fell about 7 % in three weeks and about 16 % by eight weeks — and then held there, still above people who had never trained. Both studies were small, so read them as a guide, not a timetable."),
+        ("Keep the intensity, cut the amount", "Detraining research agrees on one thing: a little hard work keeps most of what you built. In a busy or in-season week, train less often and with fewer sets, but keep some heavy or fast efforts in."),
+        ("Coming back", "After a break, ease in over a few sessions. ATHLE makes the first two strength sessions after 14 days off shorter on purpose — that's how the fitness comes back without a setback."),
+    ], example: "Theo, 17, a cross-country runner, was off for ten days with the flu and was sure his season was gone. Once well, he eased back in over a week. His first hard session felt rusty but close to normal, and two weeks later he ran a season best.",
+                 ["A week or two off costs little, especially strength.", "Endurance fades faster, and comes back fast too.", "In busy weeks, do less but keep some quality."]),
+
+    campusLesson("tr-more-than-one-sport", "Play more than one sport", 4,
+                 hook: ("What the champions did", "The best adult athletes usually didn't start with one sport. They played several, and specialised later."), [
+        ("The study", "Across 6,096 athletes, 772 of them world-class, the best adults had played more sports as kids, started their main sport later, and improved more slowly at first than national-level athletes."),
+        ("Early stars, later surprises", "The top youth performers did specialise earlier — but that didn't predict who became world-class as an adult. A second sport builds movement skills your main sport never asks for."),
+        ("Overuse comes from repetition", "Highly specialised young athletes had about 1.8 times the overuse injuries of those who mixed sports. One study offers a rough guide: weekly hours of organised sport at or under your age in years, and more free play than half of it. It's a guide for everyone, not a number about you."),
+        ("If you've already chosen", "Playing one sport is fine. Give your body other movement too — the gym, a different activity in the off-season — and plan real breaks from the one motion you repeat most."),
+    ], example: "Maya, 16, a swimmer, was offered year-round club swimming. She kept volleyball in the autumn instead. Her shoulders stopped aching by October, and her starts got sharper from all the jumping.",
+                 ["Several sports go with longer, healthier careers.", "Your main sport gains from skills learned elsewhere.", "Planned breaks from one motion protect your body."]),
+]
+
+let anatomyResearchLessons: [CampusLesson] = [
+    campusLesson("tr-prevention-programs", "Prevention programs that work", 5,
+                 hook: ("Fifteen minutes", "A few short routines have been tested on thousands of real athletes. They work — if you do them all season."), [
+        ("A warm-up that protects", "The FIFA 11+ — running, strength, balance and landing drills before practice — cut football injuries by about 39 % across trials. In 1,892 teenage girls, severe injuries dropped by about 45 % and overuse injuries by about half."),
+        ("Nordics for your hamstrings", "You kneel, a partner holds your ankles, and you lower your body forward as slowly as you can. Across 8,459 athletes, programmes with Nordics had up to 51 % fewer hamstring injuries — and repeat injuries were far rarer."),
+        ("Landing and the knee", "Programmes that teach soft landings with the knee over the toes, plus strength and balance work, halved ACL tears overall and cut non-contact tears in female athletes by two-thirds."),
+        ("Strength beats stretching", "Across trials, strength training cut sports injuries to under a third and nearly halved overuse injuries. Stretching alone made no difference. Stretch if it feels good — just don't count on it as protection. ATHLE puts your sport's prevention staples into your sessions for this reason."),
+    ], example: "Lena, 15, a footballer, had a warm-up of jogging and a few static stretches. Her coach switched to the 11+ three times a week. It felt slow at first; by spring the drills were automatic, and two teammates who used to miss games with groin pain played the whole season.",
+                 ["The routines that work are short and done often.", "Strength and landing control protect you; stretching alone doesn't.", "Keep them going all season, not only in pre-season."]),
+
+    campusLesson("tr-growth-spurts", "Growth spurts and your body", 4,
+                 hook: ("Bones first", "In a growth spurt your bones lengthen before your muscles and tendons catch up. Clumsy for a while is normal."), [
+        ("Why skills feel strange", "When bones grow faster than muscles and tendons adjust, things feel tight and skills you had can feel off for a few months. It passes — your talent hasn't gone anywhere."),
+        ("Growth plates are soft spots", "Where a tendon pulls on growing bone — just below the kneecap, at the heel — it can get sore. Osgood–Schlatter, a painful bump below the knee, showed up in about 1 in 10 students aged 12–15, more often in those who played sport regularly. Pain there means stop and get it checked, not push through."),
+        ("A time to train smart", "In one small study, young footballers were hurt most often between about 13.5 and 14.5, around their fastest growth. Keep strength and technique work going; ease off jumping and sprint volume when a spot hurts, and tell someone."),
+        ("Your timing is yours", "Some grow early, some late. A late bloomer isn't behind for good — comparing yourself with a friend who grew early tells you very little."),
+    ], example: "Jonas, 14, a basketball player, grew 9 cm in a year. His jump shot felt off and the bump under his knee hurt after practice. He told his coach; they cut his jumping for a few weeks, kept his strength work, and he had his knee checked. By summer his shot was back.",
+                 ["Feeling clumsy in a growth spurt is normal and temporary.", "Knee or heel pain while growing: stop and get checked.", "Keep training — adjust how much you jump and sprint."]),
+]
+
+let trainingResearchQuestions: [String: [CampusQuestion]] = [
+    "tr-how-fitness-fades": [
+        .trueFalse(statement: "After 14 days without lifting, athletes lost most of their squat strength.", answer: false,
+                   explain: "Squat changed by under 1 % — no real change."),
+        .choice(prompt: "Which fades faster during a break?", options: ["Maximal strength", "Endurance fitness"], answer: 1,
+                explain: "Aerobic fitness fell about 7 % in three weeks while strength held."),
+    ],
+    "tr-more-than-one-sport": [
+        .trueFalse(statement: "World-class adults mostly specialised in one sport earliest.", answer: false,
+                   explain: "They played more sports as kids and started their main sport later."),
+        .choice(prompt: "Highly specialised young athletes had … overuse injuries than those who mixed sports.", options: ["Fewer", "About the same", "More"], answer: 2,
+                explain: "About 1.8 times as many in a 2018 review."),
+    ],
+    "tr-prevention-programs": [
+        .trueFalse(statement: "Across trials, stretching before sport clearly reduced injuries.", answer: false,
+                   explain: "Stretching alone showed no effect; strength training cut injuries to under a third."),
+        .choice(prompt: "How much did programmes with Nordics cut hamstring injuries?", options: ["About 5 %", "About half", "About 90 %"], answer: 1,
+                explain: "Up to 51 % across 8,459 athletes."),
+    ],
+    "tr-growth-spurts": [
+        .trueFalse(statement: "Feeling uncoordinated during a growth spurt means you've lost your talent.", answer: false,
+                   explain: "Bones grow before muscles and tendons adjust; coordination comes back."),
+        .choice(prompt: "Pain just below the kneecap during a growth spurt should be…", options: ["Ignored", "Stretched hard", "Stopped and checked"], answer: 2,
+                explain: "Pain means stop and get checked."),
+    ],
+]

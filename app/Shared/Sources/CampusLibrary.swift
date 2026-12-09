@@ -48,7 +48,7 @@ public enum CampusLibrary {
             .development: ["technique-load", "rest-days", "pressure", "landing", "feedback",
                            "ts-relative-strength", "ts-power", "ts-acceleration", "ts-conditioning", "ts-fatigue",
                            "am-squat-hinge", "am-push-pull", "am-deceleration", "am-locomotion",
-                           "nu-fats", "nu-electrolytes", "nu-game-day", "nu-growth", "nu-energy-availability", "nu-iron", "nu-food-worries", "rc-sleep-bank", "rc-cold-water", "ps-perfectionism",
+                           "nu-fats", "nu-electrolytes", "nu-game-day", "nu-growth", "nu-energy-availability", "nu-iron", "nu-food-worries", "rc-sleep-bank", "rc-cold-water", "ps-perfectionism", "tr-more-than-one-sport", "tr-prevention-programs",
                            "sr-naps", "sr-school-stress", "sr-travel", "sr-after-games",
                            "ps-goals", "ps-self-talk", "ps-imagery", "ps-routines", "ps-reset",
                            "su-evidence", "su-risks", "su-marketing", "su-protein", "su-caffeine", "su-sports-drinks", "su-vitamins",
@@ -103,7 +103,7 @@ public enum CampusLibrary {
 let campusQuestionsV6: [String: [CampusQuestion]] = {
     var all: [String: [CampusQuestion]] = [:]
     for part in [trainingScienceQuestions, anatomyQuestions, nutritionQuestions, sleepQuestions, psychologyQuestions,
-                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions, nutritionResearchQuestions, recoveryResearchQuestions, mentalResearchQuestions] {
+                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions, nutritionResearchQuestions, recoveryResearchQuestions, mentalResearchQuestions, trainingResearchQuestions] {
         all.merge(part) { first, _ in first }
     }
     return all
@@ -124,10 +124,10 @@ private func ordered(_ ids: [String], extra: [CampusLesson]) -> [CampusLesson] {
 public let campusTopics: [CampusTopic] = [
     CampusTopic(id: "training-science", title: "Training science",
                 subtitle: "Strength, power, speed, conditioning — and how your body adapts.", systemImage: "bolt.heart.fill",
-                lessons: ordered(["adaptation", "qualities", "warm-up"], extra: trainingScienceLessons)),
+                lessons: ordered(["adaptation", "qualities", "warm-up"], extra: trainingScienceLessons + trainingResearchLessons)),
     CampusTopic(id: "injury-anatomy", title: "Anatomy & movement",
                 subtitle: "Muscles, joints, the movement patterns, and moving well.", systemImage: "figure.walk.motion",
-                lessons: ordered(["body-basics", "technique-load", "force", "landing", "pain"], extra: anatomyLessons)),
+                lessons: ordered(["body-basics", "technique-load", "force", "landing", "pain"], extra: anatomyLessons + anatomyResearchLessons)),
     CampusTopic(id: "nutrition", title: "Nutrition & hydration",
                 subtitle: "Fuel for training and growing. Performance, never dieting.", systemImage: "fork.knife",
                 lessons: ordered(["fuel-basics", "hydration", "recovery-eating"], extra: nutritionLessons + nutritionResearchLessons)),

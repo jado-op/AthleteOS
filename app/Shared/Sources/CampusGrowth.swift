@@ -148,6 +148,25 @@ public enum CampusFacts {
                                        source: "Hill & Curran, Personality and Social Psychology Review, 2016"),
         "ps-keep-it-fun": CampusFact(value: "8", unit: "%", label: "of 327 young athletes had dropped out a year later — enjoyment predicted who stayed",
                                      share: 0.08, source: "Gardner et al., Journal of Physical Activity and Health, 2017"),
+        // Training (research pass 2026-12-09).
+        "warm-up": CampusFact(value: "79", unit: "%", label: "of the performance measures studied improved after a proper warm-up",
+                              share: 0.79, source: "Fradkin et al., Journal of Strength and Conditioning Research, 2010"),
+        "landing": CampusFact(value: "2/3", unit: "fewer", label: "non-contact ACL tears in female athletes after landing and strength programmes — half fewer overall",
+                              share: 0.67, source: "Webster & Hewett, Journal of Orthopaedic Research, 2018"),
+        "ts-acceleration": CampusFact(value: "3.1", unit: "%", label: "faster sprints on average when squat strength went up — at every age studied",
+                                      source: "Seitz et al., Sports Medicine, 2014"),
+        "specialise": CampusFact(value: "1.81", unit: "×", label: "the overuse injuries in highly specialised young athletes, against those who mixed sports",
+                                 source: "Bell et al., Pediatrics, 2018"),
+        "am-mobility-stability": CampusFact(value: "0", unit: "effect", label: "stretching alone had on sports injuries across trials — strength training cut them to under a third",
+                                            source: "Lauersen et al., British Journal of Sports Medicine, 2014"),
+        "tr-prevention-programs": CampusFact(value: "51", unit: "%", label: "fewer hamstring injuries, at best, in programmes with Nordics — 8,459 athletes",
+                                             share: 0.51, source: "van Dyk et al., British Journal of Sports Medicine, 2019"),
+        "tr-growth-spurts": CampusFact(value: "9.8", unit: "%", label: "of 12- to 15-year-olds had Osgood–Schlatter, a painful bump below the kneecap",
+                                       share: 0.098, source: "de Lucena et al., American Journal of Sports Medicine, 2011"),
+        "tr-more-than-one-sport": CampusFact(value: "772", unit: "of 6,096", label: "world-class athletes: they played more sports as kids and specialised later",
+                                             share: 772.0 / 6096.0, source: "Güllich et al., Perspectives on Psychological Science, 2022"),
+        "tr-how-fitness-fades": CampusFact(value: "<1", unit: "%", label: "change in squat strength after 14 days without lifting",
+                                           source: "Hortobágyi et al., Medicine & Science in Sports & Exercise, 1993"),
     ]
 
     public static func fact(for lessonID: String) -> CampusFact? { byLesson[lessonID] }
@@ -187,6 +206,12 @@ public enum CampusLinks {
         "ps-perfectionism": ["ps-goals", "ps-mental-health"],
         "ps-mental-health": ["ps-identity", "nu-food-worries"],
         "ps-keep-it-fun": ["ps-identity", "ps-motivation"],
+        "tr-prevention-programs": ["landing", "warm-up"],
+        "landing": ["tr-prevention-programs"],
+        "tr-growth-spurts": ["nu-growth", "pain"],
+        "tr-more-than-one-sport": ["specialise", "ps-keep-it-fun"],
+        "specialise": ["tr-more-than-one-sport"],
+        "tr-how-fitness-fades": ["rc-sick-return", "ts-in-season"],
     ]
 
     /// Up to two lessons to read next: the hand-picked ones, then lessons sharing a situation tag in another

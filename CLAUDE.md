@@ -378,6 +378,9 @@ Reading files, CI logs or the GitHub API needs no lock.
   number on the first card after the hook (`CampusFacts`, `CampusFactCard`); **Read next** after a lesson (`CampusLinks`:
   hand-picked, then shared tags in another section). Substance and supplement lessons teach, never prescribe (no doses,
   "take this"); `su-checklist` = how to research one before using it. Still no food log or nutrition tracking.
+  **Research pass** (owner, 2026-12-09: "way more research than before"): `CampusLessonsResearch.swift` — 16 lessons (nutrition `nu-`,
+  recovery `rc-`, mental `ps-`, training `tr-`), each number checked against the study's own abstract; every Campus fact names its
+  source in `CampusFacts`. Population numbers teach, never describe the athlete. "70 % quit by 13" has no study behind it — don't use it.
 
 ## Design (V9, owner 2026-12-07 — supersedes V8 where they differ; `docs/DESIGN-V9.md`)
 - From the owner's 14 reference shots ("redesign the whole app after these pictures"; the twin "in the exact same style"
