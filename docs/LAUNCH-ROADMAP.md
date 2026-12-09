@@ -30,8 +30,9 @@ Offer: `free:ONE_MONTH` (a free period) or `pay:0.99:3` (a reduced price for N p
 only; it prints the redemption link to share (`apps.apple.com/redeem?…&code=MAYA`). In the app: Paywall →
 "Redeem a code" (Apple's sheet). Judge a creator by continued use and net subscription value (App Store
 Connect offer-code reports + the active count), never redemptions alone.
-**Open decisions (owner):** discount amount, duration, eligibility and the renewal wording, before any
-promotion — the roadmap fixes none of them. While 1.0 and the subscriptions are still in review, App
+**Decided (owner, 2026-12-09): 10 % off** (`pct:10`, the workflow's default): the monthly plan for its first 3
+months, the yearly plan for its first year, new subscribers only, then the normal price. Still to word: how a
+creator states the renewal price. While 1.0 and the subscriptions are still in review, App
 Store Connect may refuse new offer codes; then make them once the app is live.
 
 ## After every stage

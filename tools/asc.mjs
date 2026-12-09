@@ -984,6 +984,8 @@ const commands = {
    * The discount isn't settled by the roadmap — it is passed in:
    *   free:<ONE_WEEK|ONE_MONTH|TWO_MONTHS|THREE_MONTHS|SIX_MONTHS|ONE_YEAR>   a free period, then the normal price
    *   pay:<usd>:<periods>                                                     <usd> per billing period for <periods> periods
+   *   pct:<percent>[:<periods>]   <percent> off the plan's USA price (the nearest price point at or under it);
+   *                               owner, 2026-12-09: 10 % — monthly for 3 months, yearly for the first year
    * creator-code <bundle> com.studentathlete.app.pro.monthly MAYA pay:0.99:3 [limit=1000] [days=90]
    * New subscribers only. Prints the redemption link to share; never prints anything else secret.
    */
@@ -993,8 +995,8 @@ const commands = {
     }
     const custom = code.toUpperCase();
     if (!/^[A-Z0-9]{3,32}$/.test(custom)) throw new Error('the code must be 3–32 letters or digits');
-    const [kind, a, b] = offer.split(':');
-    if (!['free', 'pay'].includes(kind) || !a || (kind === 'pay' && !b)) throw new Error(`not an offer: ${offer}`);
+    let [kind, a, b] = offer.split(':');
+    if (!['free', 'pay', 'pct'].includes(kind) || !a || (kind === 'pay' && !b)) throw new Error(`not an offer: ${offer}`);
     const app = await appFor(identifier);
     const groups = await api(`/v1/apps/${app.id}/subscriptionGroups?limit=50`);
     let sub;
@@ -1004,6 +1006,20 @@ const commands = {
     }
     if (!sub) throw new Error(`no subscription ${productId}`);
     const period = sub.attributes.subscriptionPeriod; // ONE_MONTH or ONE_YEAR
+    if (kind === 'pct') {
+      // The plan's list price (setup-subscriptions' PLANS), less the percentage, to the price point at or under it.
+      const list = { 'com.studentathlete.app.pro.monthly': 2.99, 'com.studentathlete.app.pro.yearly': 24.99 }[productId];
+      if (!list) throw new Error(`no list price known for ${productId}`);
+      const target = list * (1 - Number(a) / 100);
+      const points = await api(`/v1/subscriptions/${sub.id}/pricePoints?filter[territory]=USA&limit=800`);
+      const under = points.data.map((p) => p.attributes.customerPrice).filter((p) => Number(p) > 0 && Number(p) <= target + 1e-9)
+        .sort((x, y) => Number(y) - Number(x));
+      if (!under.length) throw new Error(`no USA price point under ${target.toFixed(2)}`);
+      console.log(`${a} % off ${list} → ${under[0]} USD`);
+      kind = 'pay';
+      b = b ?? (period === 'ONE_YEAR' ? '1' : '3');
+      a = under[0];
+    }
 
     const name = `Creator ${custom}`;
     const existing = await api(`/v1/subscriptions/${sub.id}/offerCodes?limit=200`);

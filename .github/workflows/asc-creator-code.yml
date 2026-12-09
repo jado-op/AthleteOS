@@ -3,7 +3,7 @@ name: asc-creator-code
 # Launch roadmap (owner, 2026-12-09): one App Store offer code per creator partner, with a custom
 # code the creator says out loud (e.g. MAYA). App Store Connect then reports redemptions per
 # creator (Sales and Trends → offer codes). The code is meant to be public, so it may be printed.
-# The discount isn't fixed by the roadmap: pick it here when dispatching. Dispatch-only.
+# Discount (owner, 2026-12-09): 10 % off — the default offer. Dispatch-only.
 on:
   workflow_dispatch:
     inputs:
@@ -11,8 +11,9 @@ on:
         description: 'Creator code, letters and digits (e.g. MAYA)'
         required: true
       offer:
-        description: 'free:ONE_MONTH (a free period) or pay:0.99:3 (USD per period, number of periods)'
-        required: true
+        description: 'pct:10 = 10 % off (owner, 2026-12-09; monthly 3 months, yearly first year), or free:ONE_MONTH, or pay:0.99:3'
+        required: false
+        default: 'pct:10'
       product:
         description: 'Plan the code applies to'
         required: false
