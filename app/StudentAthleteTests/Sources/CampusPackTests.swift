@@ -97,8 +97,11 @@ final class CampusPackTests: XCTestCase {
         XCTAssertEqual(Set(all.map(\.id)).count, all.count, "no lesson twice")
         for lesson in pack.lessons {
             XCTAssertTrue(all.contains { $0.id == lesson.id }, "\(lesson.id) is reachable in the library")
-            XCTAssertTrue(campusTopics.first { $0.id == lesson.subcategory }?.lessons.contains { $0.id == lesson.id } ?? false,
-                          "\(lesson.id) sits in \(lesson.subcategory)")
+            // A new lesson joins its own topic; an upgraded one stays where the athlete learned it.
+            if !lesson.merged {
+                XCTAssertTrue(campusTopics.first { $0.id == lesson.subcategory }?.lessons.contains { $0.id == lesson.id } ?? false,
+                              "\(lesson.id) sits in \(lesson.subcategory)")
+            }
         }
         // An upgraded lesson keeps the id the athlete already learned.
         for lesson in pack.lessons where lesson.merged { XCTAssertGreaterThanOrEqual(lesson.revision, 2, lesson.id) }

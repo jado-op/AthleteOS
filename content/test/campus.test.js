@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CLAIMS, SOURCES, VISUALS } from '../src/campus/all.js';
+import { BATCHES, CLAIMS, SOURCES, VISUALS, WORKED_LESSONS } from '../src/campus/all.js';
 import { CONCEPTS } from '../src/campus/curriculum.js';
 import { campusManifest, campusPayload, existingLessonIDs, LESSONS, tableFor, validateCampus } from '../src/campus/index.js';
 import { validateClaims, validateLessons, validateSources, validateVisuals } from '../src/campus/validate.js';
@@ -15,11 +15,13 @@ test('the Campus pack validates against the app’s real lessons', () => {
   assert.deepEqual(validateCampus({ knownLessonIDs: known }), []);
 });
 
-test('the register has 40 sources and the curriculum 156 concepts in 11 subcategories', () => {
-  assert.equal(SOURCES.length, 40);
+test('the first batch has 40 sources and the curriculum 156 concepts in 11 subcategories', () => {
+  const batchSources = Object.values(BATCHES).reduce((n, b) => n + b.sources.length, 0);
+  assert.equal(SOURCES.length - batchSources, 40);
   assert.equal(CONCEPTS.length, 156);
   assert.equal(new Set(CONCEPTS.map((c) => c.subcategory)).size, 11);
-  assert.equal(LESSONS.length, 18);
+  assert.equal(WORKED_LESSONS.length, 18);
+  assert.equal(new Set(SOURCES.map((s) => s.id)).size, SOURCES.length);
 });
 
 test('MCII point and interval are exact; the adjusted estimate is a labelled sensitivity analysis', () => {
@@ -103,10 +105,15 @@ test('held lessons are validated but not shipped; the pack is canonical', () => 
   const payload = campusPayload();
   const ids = payload.lessons.map((l) => l.id);
   for (const held of ['fuel-basics', 'su-marketing', 'sub-saying-no']) assert.equal(ids.includes(held), false);
-  assert.equal(ids.length, 15);
+  const shipped = LESSONS.filter((l) => (l.publish ?? 'published') === 'published');
+  assert.equal(ids.length, shipped.length);
+  assert.equal(WORKED_LESSONS.filter((l) => ids.includes(l.id)).length, 15);
   const a = JSON.stringify(campusPayload()), b = JSON.stringify(campusPayload());
   assert.equal(campusManifest(a).sha256, campusManifest(b).sha256);
-  for (const l of payload.lessons) assert.equal(l.sourceIDs.length > 0, true, l.id);
+  for (const l of payload.lessons) {
+    const own = LESSONS.find((x) => x.id === l.id);
+    if (!own.evidenceNotApplicable) assert.equal(l.sourceIDs.length > 0, true, l.id);
+  }
   assert.match(payload.reviewNote, /Not yet reviewed by an outside expert/);
 });
 
