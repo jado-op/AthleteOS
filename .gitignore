@@ -12,6 +12,9 @@ ExportOptions.plist
 # Signing material must never enter the repo
 *.p12
 *.p8
+# Signing keys and anything in backend/secrets (the Campus pack key lives there on the server).
+*.pem
+backend/secrets/
 *.cer
 *.certSigningRequest
 *.mobileprovision
