@@ -30,6 +30,7 @@ backend/prisma/migrations/dev.db*
 
 # Generated content packs and codegen output
 content/dist/
+content/build/
 app/Shared/Sources/Generated/
 
 # OS

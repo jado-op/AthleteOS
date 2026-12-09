@@ -767,10 +767,12 @@ function main() {
   writeFile(path.join(SWIFT_OUT, 'Props.swift'), genPropsSwift());
 
   buildPacks();
-  // After buildPacks, which empties dist/.
-  fs.mkdirSync(path.join(PACKS_OUT, 'campus'), { recursive: true });
-  fs.writeFileSync(path.join(PACKS_OUT, 'campus', 'pack.json'), campusSwift.json, 'utf8');
-  fs.writeFileSync(path.join(PACKS_OUT, 'campus', 'manifest.json'), JSON.stringify(campusSwift.manifest, null, 2), 'utf8');
+  // The Campus pack is bundled in the app only (not served yet), so it stays out of dist/,
+  // whose every file must be listed in the served manifest.
+  const campusOut = path.join(CONTENT_ROOT, 'build', 'campus');
+  fs.mkdirSync(campusOut, { recursive: true });
+  fs.writeFileSync(path.join(campusOut, 'pack.json'), campusSwift.json, 'utf8');
+  fs.writeFileSync(path.join(campusOut, 'manifest.json'), JSON.stringify(campusSwift.manifest, null, 2), 'utf8');
 }
 
 main();
