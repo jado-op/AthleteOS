@@ -138,3 +138,70 @@ let recoveryResearchQuestions: [String: [CampusQuestion]] = [
                 explain: "Build back over a few days as you feel normal."),
     ],
 ]
+
+// MARK: Mental
+
+let mentalResearchLessons: [CampusLesson] = [
+    campusLesson("ps-nerves-excitement", "Nerves or excitement? Same feeling, your call", 4,
+                 hook: ("Your body can't tell", "A pounding heart before a big moment feels the same whether you call it nerves or excitement. The name you give it changes what happens next."), [
+        ("Same signals", "A fast heart, quick breathing and butterflies come with nerves and with excitement alike. What differs is the label you put on them — and the label changes how the moment feels."),
+        ("\"Calm down\" is a big jump", "Going from wired to calm is hard. Going from nervous to excited keeps the energy and points it forward. In experiments, people who said \"I am excited\" before singing, speaking or a maths test did better than people who tried to calm down. They weren't athletes, but the idea carries to a free throw or a start line."),
+        ("Your racing heart is fuel", "When people were told their stress response helps them perform, their heart and blood vessels actually responded more efficiently. Your body is getting ready, not breaking down."),
+        ("When it's more than nerves", "If worry ruins sleep, eating or school for weeks, or you dread the sport itself, that's more than pre-game nerves. Tell a parent, your athletic trainer, a school counsellor or a doctor."),
+    ], example: "Maya, 15, a volleyball server, used to tell herself \"relax\" at the line and felt tighter every time. Now she bounces the ball twice, notices her heart and says \"I'm excited — this is my serve.\" Her hands still shake a little. Her serve goes in more often.",
+                 ["Nerves and excitement feel the same in the body.", "Name it excited rather than fighting it.", "Worry that lasts outside sport deserves a real conversation."]),
+
+    campusLesson("ps-perfectionism", "High standards without burning out", 5,
+                 hook: ("Two kinds of perfect", "Wanting to be excellent and being afraid of mistakes look alike from outside. Only one of them wears you down."), [
+        ("Strivings and concerns", "Wanting to be excellent is one thing. Being afraid of mistakes and of what others think is another. Across 43 studies with almost 10,000 people, high standards weren't linked to burnout — the fear of mistakes and judgement clearly was."),
+        ("What burnout looks like", "Feeling worn out all the time, feeling you never achieve anything, and caring less about a sport you used to love. Across 91 studies from 1997 to 2019, these feelings have been rising in athletes."),
+        ("Keep the standard, drop the fear", "Judge a session on effort and on the process goals you control. A mistake is information, not a verdict on you. Rest days are part of the plan, not a failure of it."),
+        ("Ask early", "If you've stopped enjoying your sport for weeks, or you're exhausted even after rest, talk to your coach, athletic trainer, a parent or a counsellor. Earlier is easier."),
+    ], example: "Jonas, 16, a swimmer, redid any lap that wasn't perfect and lay awake replaying races. By February he dreaded the pool. With his coach he switched to two process goals per session and a \"good enough\" lap rule. His enjoyment came back before his times did — and then the times came too.",
+                 ["Chasing excellence is fine.", "Fear of mistakes and judgement is what drives burnout.", "Weeks without joy are a signal to talk to someone."]),
+
+    campusLesson("ps-mental-health", "Mental health is health", 4,
+                 hook: ("Common, not weak", "Strong athletes struggle too — about a third of elite athletes report anxiety or depression symptoms."), [
+        ("How common it is", "Across studies of thousands of elite athletes, symptoms ranged from 19 % for alcohol misuse to 34 % for anxiety or depression. In a survey of more than 23,000 US college athletes, 35 % in women's sports and 16 % in men's felt mentally exhausted. The International Olympic Committee's 2026 statement says these symptoms are common, can come from sport itself, and affect performance."),
+        ("Why athletes don't ask", "Young elite athletes say stigma is the biggest barrier — worry about looking weak or losing a spot. Only 40 % of college athletes in women's sports and 54 % in men's said they'd feel comfortable asking for help. Encouragement from someone they trust, often a coach, made the difference."),
+        ("Who to tell", "Start with one person you trust: a parent, coach, athletic trainer, school counsellor or doctor. If you ever think about hurting yourself, contact your country's helpline or emergency number now — \"Need to talk to someone?\" in the app lists yours."),
+        ("You can keep playing", "The IOC says that with the right support and treatment, many athletes with mental health symptoms keep training and competing safely. Asking usually means you keep playing, not that you stop."),
+    ], example: "Leo, 17, a soccer midfielder, stopped sleeping well and snapped at teammates. He was sure telling anyone would cost him minutes. He told his athletic trainer, got connected to a counsellor, and kept playing while he worked on it.",
+                 ["Struggling is common among athletes.", "One trusted adult is enough to start.", "Getting help usually means you keep playing."]),
+
+    campusLesson("ps-keep-it-fun", "Why athletes quit, and how to stay", 4,
+                 hook: ("A number with nothing behind it", "You may have heard that 70 % of kids quit sport by 13. Researchers traced it back for decades and found no study."), [
+        ("The myth", "The 70 % figure gets passed from article to article, but nobody has found a real study behind it. US health surveys show more than half of high-schoolers play organised sport. Many teenagers drop one sport, not all sport."),
+        ("What keeps people playing", "In 327 young athletes, about 13 years old, 8 % had dropped out a year later. Enjoyment and wanting to continue predicted who stayed, along with a good coach relationship, support at home and feeling accepted by teammates."),
+        ("Sport is good for your head", "Across 30 studies, teenagers who play sport tended to have better self-esteem, more friends and fewer depressive symptoms — more so in team sports. Most of those studies show a link, not proof of cause."),
+        ("Protect the fun", "Keep one thing in your week that's just for joy. Notice when the sport stops feeling like yours, and talk about it before you walk away."),
+    ], example: "Priya, 14, a basketball player, was ready to quit after a season of only drills. She told her coach she missed scrimmages and asked a friend to join the team. Two months later she was the one staying after practice.",
+                 ["\"70 % quit by 13\" has no study behind it.", "Enjoyment and belonging keep athletes in sport.", "Speak up before you quit."]),
+]
+
+let mentalResearchQuestions: [String: [CampusQuestion]] = [
+    "ps-nerves-excitement": [
+        .trueFalse(statement: "The best way to handle nerves is always to calm down completely.", answer: false,
+                   explain: "In experiments, calling the feeling excitement beat trying to calm down."),
+        .choice(prompt: "A fast heartbeat before a race usually means…", options: ["Something is wrong", "Your body is getting ready to perform", "You aren't ready"], answer: 1,
+                explain: "Arousal is your body preparing."),
+    ],
+    "ps-perfectionism": [
+        .choice(prompt: "Which goes with burnout most?", options: ["Setting high goals", "Worrying about mistakes and others' judgement", "Training hard"], answer: 1,
+                explain: "Perfectionistic concerns, not high standards."),
+        .trueFalse(statement: "Burnout includes caring less about a sport you used to love.", answer: true,
+                   explain: "It's one of burnout's three signs, with exhaustion and feeling you achieve nothing."),
+    ],
+    "ps-mental-health": [
+        .trueFalse(statement: "Athletes are mentally tough, so they rarely have anxiety or depression symptoms.", answer: false,
+                   explain: "About a third of elite athletes report them."),
+        .choice(prompt: "What do young athletes name as the biggest barrier to getting help?", options: ["Cost", "Stigma", "No time"], answer: 1,
+                explain: "Worry about looking weak — which is why one trusted person matters."),
+    ],
+    "ps-keep-it-fun": [
+        .trueFalse(statement: "Research shows 70 % of kids quit sport by 13.", answer: false,
+                   explain: "No verifiable study stands behind that number."),
+        .choice(prompt: "What best predicted who was still playing a year later?", options: ["Height", "Enjoyment", "A winning record"], answer: 1,
+                explain: "Enjoyment, with coach, parents and teammates."),
+    ],
+]

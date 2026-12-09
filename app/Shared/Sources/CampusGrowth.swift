@@ -131,6 +131,23 @@ public enum CampusFacts {
                                     source: "Roberts et al., Journal of Physiology, 2015"),
         "rc-sick-return": CampusFact(value: "4.9", unit: "×", label: "as likely not to finish a race when running with a whole-body illness",
                                      source: "Gordon et al., SAFER study, British Journal of Sports Medicine, 2017"),
+        // Mental (research pass 2026-12-09).
+        "ps-goals": CampusFact(value: "27", unit: "studies", label: "process goals moved performance most, performance goals less, outcome goals barely at all",
+                               source: "Williamson et al., Int Rev Sport Exerc Psychol, 2022"),
+        "ps-self-talk": CampusFact(value: "32", unit: "studies", label: "self-talk training improved sport performance by a moderate amount — most for fine skills and new tasks",
+                                   source: "Hatzigeorgiadis et al., Perspectives on Psychological Science, 2011"),
+        "ps-imagery": CampusFact(value: "37", unit: "studies", label: "from 1995 to 2018 still found mental practice helps — a small but real effect",
+                                 source: "Toth et al., Psychology of Sport and Exercise, 2020"),
+        "ps-routines": CampusFact(value: "112", unit: "results", label: "pre-performance routines helped under pressure and without, whatever the age or level",
+                                  source: "Rupprecht et al., Int Rev Sport Exerc Psychol, 2021"),
+        "ps-identity": CampusFact(value: "26", unit: "%", label: "of former elite athletes reported anxiety or depression symptoms",
+                                  share: 0.26, source: "Gouttebarge et al., British Journal of Sports Medicine, 2019"),
+        "ps-mental-health": CampusFact(value: "34", unit: "%", label: "of elite athletes reported anxiety or depression symptoms",
+                                       share: 0.34, source: "Gouttebarge et al., British Journal of Sports Medicine, 2019"),
+        "ps-perfectionism": CampusFact(value: "43", unit: "studies", label: "high standards weren't linked to burnout; fear of mistakes and judgement was",
+                                       source: "Hill & Curran, Personality and Social Psychology Review, 2016"),
+        "ps-keep-it-fun": CampusFact(value: "8", unit: "%", label: "of 327 young athletes had dropped out a year later — enjoyment predicted who stayed",
+                                     share: 0.08, source: "Gardner et al., Journal of Physical Activity and Health, 2017"),
     ]
 
     public static func fact(for lessonID: String) -> CampusFact? { byLesson[lessonID] }
@@ -165,6 +182,11 @@ public enum CampusLinks {
         "su-caffeine": ["rc-caffeine-sleep"],
         "rc-cold-water": ["sr-after-games", "ts-soreness"],
         "rc-sick-return": ["bs-resting-hr", "sleep-power"],
+        "ps-nerves-excitement": ["pressure", "ps-routines"],
+        "pressure": ["ps-nerves-excitement"],
+        "ps-perfectionism": ["ps-goals", "ps-mental-health"],
+        "ps-mental-health": ["ps-identity", "nu-food-worries"],
+        "ps-keep-it-fun": ["ps-identity", "ps-motivation"],
     ]
 
     /// Up to two lessons to read next: the hand-picked ones, then lessons sharing a situation tag in another

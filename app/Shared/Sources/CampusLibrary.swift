@@ -48,7 +48,7 @@ public enum CampusLibrary {
             .development: ["technique-load", "rest-days", "pressure", "landing", "feedback",
                            "ts-relative-strength", "ts-power", "ts-acceleration", "ts-conditioning", "ts-fatigue",
                            "am-squat-hinge", "am-push-pull", "am-deceleration", "am-locomotion",
-                           "nu-fats", "nu-electrolytes", "nu-game-day", "nu-growth", "nu-energy-availability", "nu-iron", "nu-food-worries", "rc-sleep-bank", "rc-cold-water",
+                           "nu-fats", "nu-electrolytes", "nu-game-day", "nu-growth", "nu-energy-availability", "nu-iron", "nu-food-worries", "rc-sleep-bank", "rc-cold-water", "ps-perfectionism",
                            "sr-naps", "sr-school-stress", "sr-travel", "sr-after-games",
                            "ps-goals", "ps-self-talk", "ps-imagery", "ps-routines", "ps-reset",
                            "su-evidence", "su-risks", "su-marketing", "su-protein", "su-caffeine", "su-sports-drinks", "su-vitamins",
@@ -73,7 +73,7 @@ public enum CampusLibrary {
         "sleep-power": ["sleep", "short-night"], "sr-how-much": ["sleep", "short-night"], "sr-routine": ["sleep", "late"],
         "sr-consistency": ["sleep", "late"], "dg-sleep": ["phone-sleep", "late", "sleep"], "dg-attention": ["focus", "phone"],
         "dg-intentional": ["phone"], "dg-before-games": ["game", "phone"],
-        "pressure": ["game", "nerves"], "ps-routines": ["game"], "ps-self-talk": ["confidence", "nerves"], "confidence": ["confidence"],
+        "pressure": ["game", "nerves"], "ps-nerves-excitement": ["game", "nerves"], "ps-perfectionism": ["mistakes", "stress"], "ps-mental-health": ["stress"], "ps-routines": ["game"], "ps-self-talk": ["confidence", "nerves"], "confidence": ["confidence"],
         "ps-reset": ["mistakes"], "mistakes": ["mistakes", "bad-game"], "ps-bad-games": ["bad-game"], "ps-focus": ["focus"],
         "rest-days": ["recovery", "sore"], "sr-after-games": ["after-game", "recovery"], "ts-soreness": ["sore"],
         "overtraining": ["tired"], "rc-sick-return": ["tired"], "rc-cold-water": ["sore", "after-game"], "rc-sleep-bank": ["sleep", "game"], "rc-caffeine-sleep": ["late", "sleep"], "nu-energy-availability": ["tired"], "nu-iron": ["tired"], "ts-fatigue": ["tired", "hard-training"], "sr-downshift": ["hard-training", "stress"],
@@ -103,7 +103,7 @@ public enum CampusLibrary {
 let campusQuestionsV6: [String: [CampusQuestion]] = {
     var all: [String: [CampusQuestion]] = [:]
     for part in [trainingScienceQuestions, anatomyQuestions, nutritionQuestions, sleepQuestions, psychologyQuestions,
-                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions, nutritionResearchQuestions, recoveryResearchQuestions] {
+                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions, nutritionResearchQuestions, recoveryResearchQuestions, mentalResearchQuestions] {
         all.merge(part) { first, _ in first }
     }
     return all
@@ -139,7 +139,7 @@ public let campusTopics: [CampusTopic] = [
                 lessons: ordered([], extra: bodySignalLessons)),
     CampusTopic(id: "psychology", title: "Sports psychology",
                 subtitle: "Confidence, focus, pressure, mistakes — skills you can train.", systemImage: "brain.head.profile",
-                lessons: ordered(["confidence", "pressure", "mistakes", "feedback", "coach", "teammates", "leadership"], extra: psychologyLessons)),
+                lessons: ordered(["confidence", "pressure", "mistakes", "feedback", "coach", "teammates", "leadership"], extra: psychologyLessons + mentalResearchLessons)),
     CampusTopic(id: "supplements", title: "Supplements & performance",
                 subtitle: "Understand them — evidence, risks and marketing. Education, not advice.", systemImage: "pills.fill",
                 lessons: ordered([], extra: supplementLessons + substanceExtraSupplementLessons)),
