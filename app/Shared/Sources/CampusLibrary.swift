@@ -48,7 +48,7 @@ public enum CampusLibrary {
             .development: ["technique-load", "rest-days", "pressure", "landing", "feedback",
                            "ts-relative-strength", "ts-power", "ts-acceleration", "ts-conditioning", "ts-fatigue",
                            "am-squat-hinge", "am-push-pull", "am-deceleration", "am-locomotion",
-                           "nu-fats", "nu-electrolytes", "nu-game-day", "nu-growth",
+                           "nu-fats", "nu-electrolytes", "nu-game-day", "nu-growth", "nu-energy-availability", "nu-iron", "nu-food-worries", "rc-sleep-bank", "rc-cold-water",
                            "sr-naps", "sr-school-stress", "sr-travel", "sr-after-games",
                            "ps-goals", "ps-self-talk", "ps-imagery", "ps-routines", "ps-reset",
                            "su-evidence", "su-risks", "su-marketing", "su-protein", "su-caffeine", "su-sports-drinks", "su-vitamins",
@@ -76,10 +76,10 @@ public enum CampusLibrary {
         "pressure": ["game", "nerves"], "ps-routines": ["game"], "ps-self-talk": ["confidence", "nerves"], "confidence": ["confidence"],
         "ps-reset": ["mistakes"], "mistakes": ["mistakes", "bad-game"], "ps-bad-games": ["bad-game"], "ps-focus": ["focus"],
         "rest-days": ["recovery", "sore"], "sr-after-games": ["after-game", "recovery"], "ts-soreness": ["sore"],
-        "overtraining": ["tired"], "ts-fatigue": ["tired", "hard-training"], "sr-downshift": ["hard-training", "stress"],
+        "overtraining": ["tired"], "rc-sick-return": ["tired"], "rc-cold-water": ["sore", "after-game"], "rc-sleep-bank": ["sleep", "game"], "rc-caffeine-sleep": ["late", "sleep"], "nu-energy-availability": ["tired"], "nu-iron": ["tired"], "ts-fatigue": ["tired", "hard-training"], "sr-downshift": ["hard-training", "stress"],
         "ts-power": ["power"], "ts-acceleration": ["acceleration", "speed"], "ts-relative-strength": ["strength"],
         "ts-conditioning": ["conditioning"], "ts-in-season": ["in-season"], "ts-off-season": ["off-season"],
-        "nu-pre-practice": ["practice-fuel"], "nu-game-day": ["game", "fuel"], "hydration": ["heat", "fuel"],
+        "nu-pre-practice": ["practice-fuel"], "nu-game-day": ["game", "fuel"], "hydration": ["heat", "fuel"], "nu-hydration-check": ["heat", "fuel"],
         "su-what": ["supplements"], "su-creatine": ["creatine", "supplements"], "su-caffeine": ["caffeine", "supplements"],
         "su-protein": ["protein", "supplements"], "pain": ["pain"], "balance": ["exam"], "sr-school-stress": ["exam", "stress"],
         "sr-travel": ["travel"], "ps-identity": ["injured"],
@@ -103,7 +103,7 @@ public enum CampusLibrary {
 let campusQuestionsV6: [String: [CampusQuestion]] = {
     var all: [String: [CampusQuestion]] = [:]
     for part in [trainingScienceQuestions, anatomyQuestions, nutritionQuestions, sleepQuestions, psychologyQuestions,
-                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions] {
+                 supplementQuestions, digitalQuestions, selfCoachingQuestions, bodyAndSubstanceQuestions, nutritionResearchQuestions, recoveryResearchQuestions] {
         all.merge(part) { first, _ in first }
     }
     return all
@@ -130,10 +130,10 @@ public let campusTopics: [CampusTopic] = [
                 lessons: ordered(["body-basics", "technique-load", "force", "landing", "pain"], extra: anatomyLessons)),
     CampusTopic(id: "nutrition", title: "Nutrition & hydration",
                 subtitle: "Fuel for training and growing. Performance, never dieting.", systemImage: "fork.knife",
-                lessons: ordered(["fuel-basics", "hydration", "recovery-eating"], extra: nutritionLessons)),
+                lessons: ordered(["fuel-basics", "hydration", "recovery-eating"], extra: nutritionLessons + nutritionResearchLessons)),
     CampusTopic(id: "sleep", title: "Sleep & recovery",
                 subtitle: "Sleep, rest days, stress and switching off.", systemImage: "moon.zzz.fill",
-                lessons: ordered(["sleep-power", "rest-days", "overtraining"], extra: sleepLessons)),
+                lessons: ordered(["sleep-power", "rest-days", "overtraining"], extra: sleepLessons + recoveryResearchLessons)),
     CampusTopic(id: "body-signals", title: "Your body's signals",
                 subtitle: "HRV, resting heart, Recovery and Strain — what they mean for you.", systemImage: "waveform.path.ecg",
                 lessons: ordered([], extra: bodySignalLessons)),
