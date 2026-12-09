@@ -195,6 +195,7 @@ struct CampusView: View {
         }) { lesson in
             Group {
                 // A full lesson from the evidence pack reads in the Campus reader; older lessons keep their player.
+                #if os(iOS)
                 if let rich = CampusPackStore.lesson(lesson.id) {
                     CampusReader(lesson: rich, learnedBefore: learned.contains(lesson.id),
                                  related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
@@ -203,6 +204,10 @@ struct CampusView: View {
                     CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
                                        onRead: { next in queuedNext = next }) { finish(lesson) }
                 }
+                #else
+                CampusLessonPlayer(lesson: lesson, related: CampusLinks.next(after: lesson.id, learned: learned.union([lesson.id])),
+                                   onRead: { next in queuedNext = next }) { finish(lesson) }
+                #endif
             }
             .zoomDestination("campus.continue", in: playingFromContinue ? lessonZoom : nil)
             // The zoom adds a swipe-to-close; a lesson ends through its own ✕ (progress is saved there).

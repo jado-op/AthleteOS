@@ -176,7 +176,7 @@ private struct CampusBlockView: View {
                         .font(.caption.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                 }
-                if let heading { BlockHeading(heading) }
+                if let heading { CRBlockHeading(heading) }
                 Text(text)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
@@ -186,7 +186,7 @@ private struct CampusBlockView: View {
                 Label("A made-up example", systemImage: "person.crop.circle.dashed")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
-                if let heading { BlockHeading(heading) }
+                if let heading { CRBlockHeading(heading) }
                 Text(text)
                     .font(.body)
                     .foregroundStyle(AppTheme.ink)
@@ -195,17 +195,17 @@ private struct CampusBlockView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(AppTheme.tile))
         case .evidence(let heading, let text, let simple, let claimIDs, let guidance):
-            EvidenceBlockView(heading: heading, text: text, simple: simple, claimIDs: claimIDs, guidance: guidance)
+            CREvidenceBlockView(heading: heading, text: text, simple: simple, claimIDs: claimIDs, guidance: guidance)
         case .visual(let id):
             if let visual = CampusPackStore.visual(id) { CampusVisualView(visual: visual) }
         case .scenario(let nodes, let personalRoute):
-            ScenarioView(nodes: nodes, personalRoute: personalRoute, onRoute: onRoute)
+            CRScenarioView(nodes: nodes, personalRoute: personalRoute, onRoute: onRoute)
         case .retrieval(let prompt, let reveal, let misconception):
-            RetrievalView(prompt: prompt, reveal: reveal, misconception: misconception)
+            CRRetrievalView(prompt: prompt, reveal: reveal, misconception: misconception)
         case .reflection(let prompt, _):
-            ReflectionView(prompt: prompt)
+            CRReflectionView(prompt: prompt)
         case .safety(let text, let route):
-            SafetyBlockView(text: text, route: route, onRoute: onRoute)
+            CRSafetyBlockView(text: text, route: route, onRoute: onRoute)
         case .closing(let text):
             Text(text)
                 .font(.title3.weight(.medium))
@@ -214,7 +214,7 @@ private struct CampusBlockView: View {
     }
 }
 
-private struct BlockHeading: View {
+private struct CRBlockHeading: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
@@ -226,7 +226,7 @@ private struct BlockHeading: View {
 }
 
 /// Research: the plain line, then (on a tap) what was studied, in whom, and its limits.
-private struct EvidenceBlockView: View {
+private struct CREvidenceBlockView: View {
     let heading: String?
     let text: String
     let simple: String?
@@ -241,7 +241,7 @@ private struct EvidenceBlockView: View {
             Label(guidance ? "Official guidance" : "What research says", systemImage: guidance ? "building.columns" : "doc.text.magnifyingglass")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
-            if let heading { BlockHeading(heading) }
+            if let heading { CRBlockHeading(heading) }
             Text(text)
                 .font(.body)
                 .foregroundStyle(AppTheme.ink)
@@ -265,7 +265,7 @@ private struct EvidenceBlockView: View {
                 .accessibilityHint("Shows who was studied, what was found and what it can't tell you")
                 if open {
                     VStack(alignment: .leading, spacing: Space.m) {
-                        ForEach(claims) { claim in ClaimDetail(claim: claim) }
+                        ForEach(claims) { claim in CRClaimDetail(claim: claim) }
                     }
                 }
             }
@@ -276,7 +276,7 @@ private struct EvidenceBlockView: View {
     }
 }
 
-private struct ClaimDetail: View {
+private struct CRClaimDetail: View {
     let claim: CampusClaim
 
     var body: some View {
@@ -305,7 +305,7 @@ private struct ClaimDetail: View {
 }
 
 /// A decision scenario: pick, see why, then see every option's reasoning.
-private struct ScenarioView: View {
+private struct CRScenarioView: View {
     let nodes: [CampusScenarioNode]
     let personalRoute: CampusRoute?
     let onRoute: (CampusRoute) -> Void
@@ -400,7 +400,7 @@ private struct ScenarioView: View {
 }
 
 /// Retrieval: think first, then reveal. Nothing is scored.
-private struct RetrievalView: View {
+private struct CRRetrievalView: View {
     let prompt: String
     let reveal: String
     let misconception: String?
@@ -438,7 +438,7 @@ private struct RetrievalView: View {
 }
 
 /// An optional reflection: a private scratch field. Nothing typed here is saved.
-private struct ReflectionView: View {
+private struct CRReflectionView: View {
     let prompt: String
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -463,7 +463,7 @@ private struct ReflectionView: View {
     }
 }
 
-private struct SafetyBlockView: View {
+private struct CRSafetyBlockView: View {
     let text: String
     let route: CampusRoute
     let onRoute: (CampusRoute) -> Void
@@ -504,7 +504,7 @@ struct CampusVisualView: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
             }
-            BlockHeading(visual.title)
+            CRBlockHeading(visual.title)
             Group {
                 if asTable || typeSize.isAccessibilitySize && isDataChart {
                     CampusTableView(table: visual.table)
@@ -541,16 +541,16 @@ struct CampusVisualView: View {
     @ViewBuilder
     private var chart: some View {
         switch visual.chartType {
-        case "interval": IntervalChart(panels: visual.panels ?? [])
-        case "guidance": GuidanceChart(rows: visual.rows ?? [], units: visual.units ?? "")
-        case "counts": CountsChart(rows: visual.rows ?? [])
-        case "series": SeriesChart(points: visual.points ?? [], units: visual.units ?? "")
-        case "iconArray": IconArray(panels: visual.panels ?? [])
-        case "flow": FlowDiagram(steps: visual.steps ?? [], branches: visual.branches ?? [])
-        case "columns": ColumnsDiagram(columns: visual.columns ?? [])
-        case "circles": CirclesDiagram(labels: visual.labels ?? [])
-        case "cards": CardsDiagram(cards: visual.cards ?? [])
-        case "pitch": PitchDiagram(players: visual.players ?? [], space: visual.space)
+        case "interval": CRIntervalChart(panels: visual.panels ?? [])
+        case "guidance": CRGuidanceChart(rows: visual.rows ?? [], units: visual.units ?? "")
+        case "counts": CRCountsChart(rows: visual.rows ?? [])
+        case "series": CRSeriesChart(points: visual.points ?? [], units: visual.units ?? "")
+        case "iconArray": CRIconArray(panels: visual.panels ?? [])
+        case "flow": CRFlowDiagram(steps: visual.steps ?? [], branches: visual.branches ?? [])
+        case "columns": CRColumnsDiagram(columns: visual.columns ?? [])
+        case "circles": CRCirclesDiagram(labels: visual.labels ?? [])
+        case "cards": CRCardsDiagram(cards: visual.cards ?? [])
+        case "pitch": CRPitchDiagram(players: visual.players ?? [], space: visual.space)
         default: CampusTableView(table: visual.table)
         }
     }
@@ -579,7 +579,7 @@ struct CampusTableView: View {
 }
 
 /// Estimates with their intervals against the "no difference" line; ratios on a log scale.
-private struct IntervalChart: View {
+private struct CRIntervalChart: View {
     let panels: [CampusVisual.Panel]
 
     var body: some View {
@@ -619,7 +619,7 @@ private struct IntervalChart: View {
 }
 
 /// Guidance ranges, one band per group; a band with no upper limit fades out.
-private struct GuidanceChart: View {
+private struct CRGuidanceChart: View {
     let rows: [CampusVisual.Row]
     let units: String
 
@@ -644,7 +644,7 @@ private struct GuidanceChart: View {
 }
 
 /// Counts of people out of one denominator.
-private struct CountsChart: View {
+private struct CRCountsChart: View {
     let rows: [CampusVisual.Row]
 
     var body: some View {
@@ -664,7 +664,7 @@ private struct CountsChart: View {
 }
 
 /// A short series; a missing value breaks the line rather than being guessed.
-private struct SeriesChart: View {
+private struct CRSeriesChart: View {
     let points: [CampusVisual.Point]
     let units: String
 
@@ -700,7 +700,7 @@ private struct SeriesChart: View {
 }
 
 /// Marks out of a total, so a relative change can be seen as an absolute one.
-private struct IconArray: View {
+private struct CRIconArray: View {
     let panels: [CampusVisual.Panel]
 
     var body: some View {
@@ -723,7 +723,7 @@ private struct IconArray: View {
     }
 }
 
-private struct FlowDiagram: View {
+private struct CRFlowDiagram: View {
     let steps: [CampusVisual.Step]
     let branches: [CampusVisual.Branch]
 
@@ -761,7 +761,7 @@ private struct FlowDiagram: View {
     }
 }
 
-private struct ColumnsDiagram: View {
+private struct CRColumnsDiagram: View {
     let columns: [CampusVisual.Column]
 
     var body: some View {
@@ -788,7 +788,7 @@ private struct ColumnsDiagram: View {
 }
 
 /// Equal circles, never ranked.
-private struct CirclesDiagram: View {
+private struct CRCirclesDiagram: View {
     let labels: [String]
 
     var body: some View {
@@ -808,7 +808,7 @@ private struct CirclesDiagram: View {
 }
 
 /// Cards the athlete may type into. Kept in memory only, never saved.
-private struct CardsDiagram: View {
+private struct CRCardsDiagram: View {
     let cards: [CampusVisual.Card]
     @State private var texts: [String] = []
 
@@ -839,7 +839,7 @@ private struct CardsDiagram: View {
 }
 
 /// A top-down freeze frame from no sport in particular.
-private struct PitchDiagram: View {
+private struct CRPitchDiagram: View {
     let players: [CampusVisual.Player]
     let space: CampusVisual.Player?
 
