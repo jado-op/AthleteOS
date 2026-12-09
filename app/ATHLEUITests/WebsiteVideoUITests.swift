@@ -119,6 +119,38 @@ final class WebsiteVideoUITests: XCTestCase {
 
     // MARK: Helpers
 
+    /// Campus: the four areas, one opened, then a full lesson read for a few screens.
+    func testVideoCampus() {
+        let app = open(["-tab", "campus"])
+        record("campus") {
+            pause(1.4)
+            scroll(app, up: true, times: 1)
+            pause(1.0)
+            if tapFirst(app.buttons["Recovery"].firstMatch) {
+                pause(1.4)
+                if tapFirst(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Sleep")).firstMatch) { pause(1.4) }
+                close(app)
+                pause(0.8)
+            }
+            let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@",
+                                                         "Continue", "Start here", "Read recommended")).firstMatch
+            if tapFirst(start) {
+                pause(2.0)
+                scroll(app, up: true, times: 3)
+                pause(1.6)
+            }
+        }
+    }
+
+    /// The twin's Sleep reading: the body zooms to the head and the chart against the athlete's own usual.
+    func testVideoReading() {
+        let app = open(["-tab", "academy"])
+        record("reading") {
+            pause(1.6)
+            if tap(app, contains: "Sleep") { pause(2.4); scroll(app, up: true, times: 1); pause(1.4) }
+        }
+    }
+
     private func open(_ args: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-demoData"] + args

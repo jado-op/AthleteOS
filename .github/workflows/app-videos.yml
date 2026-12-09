@@ -6,6 +6,10 @@ name: app-videos
 # artifact; website/videos.py trims and encodes them. Dispatch-only.
 on:
   workflow_dispatch:
+    inputs:
+      flows:
+        description: Which flows to record
+        default: Home Workout Live CheckIn Twin Gym Calendar Coach Campus Reading
 
 jobs:
   record:
@@ -79,7 +83,7 @@ jobs:
           set -uo pipefail
           UDID=${{ steps.sim.outputs.udid }}
           mkdir -p out /tmp/aos-video
-          for flow in Home Workout Live CheckIn Twin Gym Calendar Coach; do
+          for flow in ${{ inputs.flows }}; do
             name=$(echo "$flow" | tr '[:upper:]' '[:lower:]')
             xcrun simctl io "$UDID" recordVideo --codec h264 --force "out/$name.mov" &
             REC=$!
