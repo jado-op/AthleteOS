@@ -66,6 +66,15 @@ const sources = [
     countScope: '27 studies, 669 participants',
     finding: 'Decision-making response time SMD 0.85 (95 % CI 0.45–1.24; I² 30 %); sport-specific performance SMD 0.49 (95 % CI 0.13–0.85; I² 61 %), favouring visual training.',
     limitation: 'Small trials, varied training types and tests; sport-specific tests are not game results; long-term benefit not known.',
+  }),  source('E533', {
+    authors: 'Jordet G, Aksum KM, Pedersen DN, Walvekar A, Trivedi A, McCall A, Ivarsson A, Priestley D', year: 2020,
+    title: 'Scanning, Contextual Factors, and Association With Performance in English Premier League Footballers: An Investigation Across a Season',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7573254/', doi: '10.3389/fpsyg.2020.553813', pmid: '33123039',
+    kind: 'observational', design: 'Observational video analysis across a season with a Bayesian hierarchical model',
+    population: 'Elite adult professional footballers at one English Premier League club, filmed across 21 matches.',
+    participantCount: 27, participantCountMissing: null, countScope: '27 players, 21 matches, 9,574 ball possessions',
+    finding: 'Central midfielders and central defenders scanned most often, forwards least; players scanned less under tight pressure, wide in the field and nearer the opponent’s goal; they scanned more before passing than before dribbling, shooting or only receiving. Accounting for players and pass difficulty, more scanning went with a higher probability of completing a pass, a small but positive role.',
+    limitation: 'One club of adult professionals; an association, not a training study; scanning counted from video, not what players actually noticed.',
   }),
 ];
 
@@ -102,9 +111,52 @@ const claims = [
     limitations: ['Varied tests', 'Not match results', 'Long-term effect unknown'],
     forbiddenInterpretations: [NO_PERCENT, NO_PERSONAL],
   }),
+  claim('scanning-pass-completion', {
+    sourceIDs: ['E533'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'In elite professional footballers, players who scanned more before getting the ball completed passes slightly more often, after accounting for the player and how hard the pass was.',
+    population: 'Elite adult professional footballers.',
+    sample: { totalParticipants: 27 },
+    limitations: ['One club of adult professionals', 'Association, not a training study', 'Scanning counted from video'],
+    forbiddenInterpretations: [NO_CAUSAL, NO_PERSONAL],
+  }),
+  claim('scanning-differs-by-position', {
+    sourceIDs: ['E533'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'How often elite footballers scanned differed by position and situation: central midfielders and central defenders most, forwards least, and less under tight pressure.',
+    population: 'Elite adult professional footballers.',
+    sample: { totalParticipants: 27 },
+    limitations: ['One club and one sport', 'Describes behaviour, not what is right for a position'],
+    forbiddenInterpretations: [NO_PERSONAL],
+  }),
 ];
 
 const visuals = [
+  {
+    id: 'athle.visual.scan-scene', evidenceClass: 'illustrative', chartType: 'pitch', synthetic: true,
+    title: 'A second before the pass arrives',
+    caption: 'An illustrative still scene from no sport in particular: practise noticing, then check the answer with your coach.',
+    altText: 'A top-down still. A teammate is about to pass to you. Behind you, out of your view, an opponent is closing in from your left. A second teammate is free on your right. There is open space ahead on the right side.',
+    sourceIDs: [], claimIDs: [],
+    players: [
+      { label: 'You', x: 0.5, y: 0.55, side: 'you' },
+      { label: 'Teammate passing', x: 0.5, y: 0.85, side: 'team' },
+      { label: 'Opponent behind you', x: 0.36, y: 0.42, side: 'opponent' },
+      { label: 'Free teammate', x: 0.8, y: 0.5, side: 'team' },
+      { label: 'Opponent', x: 0.62, y: 0.3, side: 'opponent' },
+    ],
+    space: { x: 0.78, y: 0.25, label: 'Space ahead' },
+  },
+  {
+    id: 'athle.visual.role-layers', evidenceClass: 'concept', chartType: 'columns',
+    title: 'Three layers of a decision',
+    caption: 'A teaching model: general principles, your position’s job and your team’s instructions, with the team’s plan deciding on the day.',
+    altText: 'Three columns. Sport principles: true in most teams, such as make the field big in attack and small in defence, and keep a safe option. Your position: what the role usually asks, such as a defender protecting the space behind or a point guard organising. Your team today: the coach’s instructions, such as press high or stay compact, which can change by opponent.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'Sport principles', items: ['Big in attack, small in defence', 'Keep a safe option'] },
+      { title: 'Your position', items: ['What the role usually asks', 'Where you look first'] },
+      { title: 'Your team today', items: ['The coach’s instructions', 'Can change by opponent'] },
+    ],
+  },
   {
     id: 'athle.visual.turnover-moment', evidenceClass: 'illustrative', chartType: 'pitch', synthetic: true,
     title: 'The moment the ball changes hands',
@@ -360,4 +412,68 @@ const GAME_PLAN = {
   ],
 };
 
-export default { sources, claims, visuals, lessons: [ATTACK_DEFEND, PACING, PRACTICE_TRANSFER, ANTICIPATION, RULES, GAME_PLAN] };
+
+const READING = {
+  id: 'reading', revision: 2, replaces: 'reading', title: 'Scan before the action', subcategory: 'tactics', minutes: 7,
+  stage: 'apply', age: all, concepts: ['tactics.scan-before-the-action'],
+  tags: ['scanning', 'reading', 'sport-iq'], related: ['iq-anticipation', 'positioning', 'iq-practice-transfer'],
+  changeSummary: 'Keeps scanning before the ball arrives and reading what opponents repeat. Moves “read the hips” and opponent patterns to the anticipation lesson; adds a still scene to practise noticing, what to look for, and what the scanning research found with its limits.',
+  blocks: [
+    opening('The best decisions often happen before the ball arrives. A quick look a second earlier can change what you do with your first touch.'),
+    explain('What scanning is', 'Scanning means briefly looking away from the ball to see what’s around you before you get it: where opponents are, who is free, where the space is. In a team game it is often a quick turn of the head, over the shoulder and back. Racket, combat and individual sports have their own version: a glance at the opponent’s position, the court, the lane or the clock before the next action.'),
+    explain('What to look for', 'You can’t see everything, so look for what answers the next question. Where is the nearest pressure coming from? Who could I give it to? Where is the space? And what is the score and the clock telling me? Looking at the same thing every time isn’t scanning; looking for the answer you’ll need is.'),
+    visual('scan-scene'),
+    example('Reading a still', 'An illustrative scene. A teammate is about to pass to you. Behind you on your left, out of your view, an opponent is closing in; on your right, a teammate is free, with space ahead of him. If you look only at the ball, the first thing you learn about the opponent is the tackle. With one look over your left shoulder first, you might take your first touch to the right, away from the pressure and towards the space.'),
+    evidence('What the scanning research found', 'Across a season, a study filmed 27 professional footballers at one English Premier League club in 21 matches, 9,574 ball possessions. Players who scanned more before getting the ball completed passes slightly more often, after accounting for the player and the difficulty of the pass: a small but positive role. Central midfielders and central defenders scanned most, forwards least, and everyone scanned less under tight pressure. These were adult professionals in one sport, and it shows an association, not that a scanning drill will change your passing.',
+      ['scanning-pass-completion', 'scanning-differs-by-position'], { simple: 'Elite players who looked around more before the ball completed passes a little more often.' }),
+    evidence('Reading cues goes with skill', 'A meta-analysis of 42 studies found that more skilled athletes picked up the cues in a scene more accurately and faster than less skilled ones, and looked at fewer places for longer. It compared groups at one moment, so it shows that reading goes with skill, not how it is learned.',
+      ['experts-read-cues'], { simple: 'Skilled players read a scene better and look at fewer, more useful places.' }),
+    scenario([
+      node('a', 'Look at the scene. The pass is on its way. What would you most want to know before it arrives?', [
+        ['Where the nearest pressure is coming from, and where the space and the free teammate are.', 'best', 'That decides your first touch before the ball gets there.'],
+        ['Nothing: just watch the ball closely.', 'more_info', 'Watching the ball in helps the touch, but then the first news about the opponent is the tackle.'],
+        ['The score.', 'reasonable', 'The game situation matters, but right now the nearest pressure matters more.'],
+      ], 'b'),
+      node('b', 'An opponent is tight on you all game and you can’t look around without losing the ball. What helps?', [
+        ['Look earlier, before the pass is played, and use quick glances.', 'best', 'Under tight pressure there is less time, so scanning has to happen sooner.'],
+        ['Stop scanning: it doesn’t work under pressure.', 'more_info', 'Even elite players scan less under pressure, but an earlier look still gives you information.'],
+      ]),
+    ]),
+    retrieve('What would you want to know before receiving the ball?', 'Where the nearest pressure is, who is free, where the space is, and what the game situation asks for, so your first touch already has a plan.', 'Looking at the ball the whole time is the safest way to play.'),
+    reflect('In your sport, what is the one thing you most want to see before the next action?'),
+    closing('Look before you need to. The answer you find a second earlier is the one you have time to use.'),
+  ],
+};
+
+const POSITIONING = {
+  id: 'positioning', revision: 2, replaces: 'positioning', title: 'Your position and your role', subcategory: 'tactics', minutes: 6,
+  stage: 'compare', age: all, concepts: ['tactics.position-and-role'],
+  tags: ['positioning', 'roles', 'sport-iq'], related: ['reading', 'game-plan', 'iq-attack-defend'],
+  changeSummary: 'Keeps angles and being where you can see the play, and making the simple choice under pressure. Separates general sport principles from your position’s job and your team’s instructions; moves the rules part to “Rules you can check”.',
+  blocks: [
+    opening('Two players can make opposite choices in the same moment and both be right. Often the difference is the job each one has.'),
+    explain('Sport principles', 'Some ideas hold in most teams of a sport: make the field big when you have the ball and small when you don’t, keep a safe option, stand where you can see both the play and your opponent. These general principles are a good starting point, and they are what most coaching videos teach.'),
+    explain('Your position’s job', 'Each position adds its own job on top. A central defender protects the space behind; a winger stretches the field; a setter or point guard organises; a goalkeeper sees the whole game in front. So the right choice can differ across positions: the same loose ball might be one player’s to attack and another player’s to cover. Your role also changes what you look at first.'),
+    explain('Your team’s instructions', 'Then there is your team, today. A coach may ask you to press high against one opponent and stay compact against another, or give your position a job you haven’t seen elsewhere. Those instructions come first. When they seem to clash with a general principle, it’s a good question for your coach after the game, not a reason to play your own plan.'),
+    visual('role-layers'),
+    evidence('Roles change what players do', 'A study of 27 professional footballers at one Premier League club found that central midfielders and central defenders looked around before getting the ball most often, forwards least, and everyone less under tight pressure. It describes what elite adult players did in one sport, not what is right for your position, but it shows how much the role shapes behaviour.',
+      ['scanning-differs-by-position'], { simple: 'Players in different positions looked around in different amounts.' }),
+    example('A steal or the easy pass', 'A made-up example. Marcus, 17, a basketball guard, kept going for risky steals because highlight clips made them look like the right play. His coach explained that in their team defence his job was to cut off the easy pass to the wing, while the centre protected the rim. Once he played that job, his team gave up fewer open shots, even though he made fewer highlight steals.'),
+    scenario([
+      node('a', 'A loose ball bounces between you and a teammate who plays a different position. Who goes?', [
+        ['Whoever the team’s rules give it to; the other covers the space behind.', 'best', 'Two roles, one ball: one attacks it, one covers, as agreed.'],
+        ['Both go hard: effort wins loose balls.', 'more_info', 'Two players on one ball leaves space open behind them.'],
+        ['Whoever is closer, always.', 'reasonable', 'A common default, but your team may have a different rule for your positions.'],
+      ], 'b'),
+      node('b', 'A coaching video says your position should push up, but your coach told you to stay back today. What do you do?', [
+        ['Follow your coach’s instruction and ask about the difference after the game.', 'best', 'Team instructions fit today’s opponent and plan; the question still gets answered.'],
+        ['Follow the video: it comes from a pro team.', 'more_info', 'A general principle from another team doesn’t know your team’s plan or today’s opponent.'],
+      ]),
+    ]),
+    retrieve('Why can the right choice differ across positions?', 'Each position has its own job and looks at different things first, and the team’s instructions assign who does what, so the same moment can ask different actions of different players.', 'There is one right play for everyone on the field.'),
+    reflect('What is your position’s main job in your team, in one sentence? If you aren’t sure, ask your coach.'),
+    closing('Know the principles, know your job, follow your team’s plan. Good positioning is all three working together.'),
+  ],
+};
+
+export default { sources, claims, visuals, lessons: [ATTACK_DEFEND, PACING, PRACTICE_TRANSFER, ANTICIPATION, RULES, GAME_PLAN, READING, POSITIONING] };

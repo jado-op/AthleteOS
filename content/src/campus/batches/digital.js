@@ -73,6 +73,64 @@ const sources = [
     finding: 'People with higher media-multitasking scores did not perform worse on a distraction task and did not report more attention lapses; earlier studies had suggested they would.',
     limitation: 'One task and a short questionnaire; correlational; the wider question remains open.',
   }),
+  source('E295', {
+    authors: 'Stothart, Mitchum & Yehnert', year: 2015, title: 'The attentional cost of receiving a cell phone notification',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/26121498/', pmid: '26121498', doi: '10.1037/xhp0000100',
+    kind: 'experiment', design: 'Laboratory experiment',
+    population: 'Participants doing an attention-demanding task (who they were is not extracted from the abstract).',
+    studyCount: 1, studyCountMissing: null, participantCountMissing: 'not_extracted',
+    finding: 'Phone notifications alone, without the participant interacting with the phone, disrupted performance on an attention-demanding task, by a similar amount to the disruption seen when people actively used a phone.',
+    limitation: 'One lab task; it measures a short dip in task performance, not sport or school results.',
+  }),
+  source('E296', {
+    authors: 'Lei, Hu, Sun & Zheng', year: 2026, title: '“Looking up” linked to feeling down: a meta-analysis of online upward social comparison and psychological maladjustment',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/42220404/', pmid: '42220404', doi: '10.3389/fpsyg.2026.1825169',
+    kind: 'meta_analysis', design: 'Three-level random-effects meta-analysis',
+    population: 'Social media users in 54 independent samples; ages and cultures varied.',
+    studyCount: 54, studyCountMissing: null, participantCount: 36583, participantCountMissing: null,
+    countScope: '94 effect sizes from 54 independent samples, 36,583 participants',
+    finding: 'Online upward comparison correlated with poorer psychological functioning on average (r = 0.330, 95 % CI 0.289–0.370), most strongly with social-evaluative negative emotions; age did not moderate it, and longitudinal studies did not show stronger links than cross-sectional ones.',
+    limitation: 'Correlations: it can’t say whether comparing causes feeling worse or feeling worse leads to more comparing.',
+  }),
+  source('E297', {
+    authors: 'Fardouly, Diedrichs, Vartanian & Halliwell', year: 2015, title: 'Social comparisons on social media: the impact of Facebook on young women’s body image concerns and mood',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/25615425/', pmid: '25615425', doi: '10.1016/j.bodyim.2014.12.002',
+    kind: 'experiment', design: 'Randomised laboratory experiment',
+    population: 'Young women.',
+    studyCount: 1, studyCountMissing: null, participantCount: 112, participantCountMissing: null,
+    countScope: 'one experiment, 112 participants',
+    finding: 'After 10 minutes browsing their own Facebook account, participants reported a more negative mood than after a neutral website; women who tend to compare their appearance reported more face, hair and skin concerns after Facebook.',
+    limitation: 'Young women only, one short session, one platform; mood and body image right afterwards, not over time.',
+  }),
+  source('E298', {
+    authors: 'Hale & Guan', year: 2015, title: 'Screen time and sleep among school-aged children and adolescents: a systematic literature review',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/25193149/', pmid: '25193149', doi: '10.1016/j.smrv.2014.07.007',
+    kind: 'review', design: 'Systematic review',
+    population: 'School-aged children and adolescents.',
+    studyCount: 67, studyCountMissing: null, participantCountMissing: 'not_extracted',
+    countScope: '67 studies published from 1999 to early 2014',
+    finding: 'Screen time was adversely associated with sleep, mainly shorter duration and later timing, in 90 % of studies; a causal link was not confirmed and measurement of screens and sleep was often weak.',
+    limitation: 'Mostly associations; content and simultaneous screens were rarely measured.',
+  }),
+  source('E299', {
+    authors: 'Carter, Rees, Hale, Bhattacharjee & Paradkar', year: 2016, title: 'Association between portable screen-based media device access or use and sleep outcomes: a systematic review and meta-analysis',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/27802500/', pmid: '27802500', doi: '10.1001/jamapediatrics.2016.2341',
+    kind: 'meta_analysis', design: 'Systematic review and meta-analysis of cross-sectional studies',
+    population: 'School-age children and teenagers aged 6 to 19 (mean age 14.5).',
+    studyCount: 20, studyCountMissing: null, participantCount: 125198, participantCountMissing: null,
+    countScope: '20 cross-sectional studies, 125,198 children',
+    finding: 'Bedtime media device use went with inadequate sleep quantity (OR 2.17, 95 % CI 1.42–3.32), poor sleep quality (OR 1.46) and daytime sleepiness (OR 2.72); having a device at night without using it also went with inadequate sleep (OR 1.79).',
+    limitation: 'All cross-sectional, so cause and direction are unknown; high heterogeneity (I² 90 % for sleep quantity).',
+  }),
+  source('E300', {
+    authors: 'Chang, Aeschbach, Duffy & Czeisler', year: 2015, title: 'Evening use of light-emitting eReaders negatively affects sleep, circadian timing, and next-morning alertness',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/25535358/', pmid: '25535358', doi: '10.1073/pnas.1418490112',
+    kind: 'experiment', design: 'Controlled laboratory crossover study',
+    population: 'Healthy adults in a sleep laboratory.',
+    studyCount: 1, studyCountMissing: null, participantCountMissing: 'not_extracted',
+    finding: 'Reading on a light-emitting eReader before bed, compared with a printed book, went with taking longer to fall asleep, less evening sleepiness, less melatonin, a later body clock and lower next-morning alertness.',
+    limitation: 'A laboratory study in adults (sample size not extracted from the abstract); it tests light from a reading device against a printed book, not scrolling, games or messages.',
+  }),
 ];
 
 const claims = [
@@ -110,6 +168,53 @@ const claims = [
     limitations: ['Correlational', 'One task and a short questionnaire'],
     forbiddenInterpretations: ['no_causal_language'],
   }),
+  claim('notification-cost', {
+    sourceIDs: ['E295'], evidenceClass: 'empirical', editorialStatus: 'context_limited',
+    statement: 'In a lab experiment, receiving phone notifications without interacting with the phone disrupted performance on an attention-demanding task about as much as using the phone did.',
+    population: 'Participants in one lab experiment.',
+    limitations: ['One lab task', 'A short dip in a task, not sport or school results'],
+    forbiddenInterpretations: ['no_personal_prediction'],
+  }),
+  claim('upward-comparison-maladjustment', {
+    sourceIDs: ['E296'], evidenceClass: 'empirical', editorialStatus: 'context_limited',
+    statement: 'Across 54 samples with 36,583 people, comparing yourself online with people who seem better off went with poorer psychological functioning on average (r = 0.330), most strongly with negative feelings about how others see you.',
+    population: 'Social media users of varied ages and cultures.',
+    sample: { studies: 54, totalParticipants: 36583 },
+    limitations: ['Correlations, not causes', 'Direction unknown'],
+    forbiddenInterpretations: ['no_causal_language', 'no_personal_prediction', 'no_percentage_conversion'],
+  }),
+  claim('facebook-mood', {
+    sourceIDs: ['E297'], evidenceClass: 'empirical', editorialStatus: 'context_limited',
+    statement: 'In an experiment with 112 young women, 10 minutes on their own Facebook account left a more negative mood than a neutral website; those who tend to compare their appearance reported more appearance concerns afterwards.',
+    population: '112 young women.',
+    sample: { studies: 1, totalParticipants: 112 },
+    limitations: ['Young women only', 'One short session', 'Effects measured straight afterwards'],
+    forbiddenInterpretations: ['no_personal_prediction'],
+  }),
+  claim('screens-sleep-review', {
+    sourceIDs: ['E298'], evidenceClass: 'empirical', editorialStatus: 'context_limited',
+    statement: 'In a review of 67 studies of school-aged children and adolescents, screen time went with worse sleep, mainly shorter and later sleep, in 90 % of studies; a cause was not confirmed.',
+    population: 'School-aged children and adolescents.',
+    limitations: ['Associations', 'Screen time and sleep often measured roughly', 'Content rarely measured'],
+    forbiddenInterpretations: ['no_causal_language', 'no_personal_prediction'],
+  }),
+  claim('bedtime-device-sleep', {
+    sourceIDs: ['E299'], evidenceClass: 'empirical', editorialStatus: 'context_limited',
+    statement: 'Across 20 cross-sectional studies with 125,198 children and teenagers, using a media device at bedtime went with higher odds of not getting enough sleep; having one in the bedroom without using it did too.',
+    population: 'Children and teenagers aged 6 to 19.',
+    outcome: 'Inadequate sleep quantity', comparator: 'No bedtime device use',
+    effect: { type: 'ratio', kind: 'odds', value: 2.17, interval: { type: 'confidence', level: 0.95, lower: 1.42, upper: 3.32 }, nullValue: 1 },
+    sample: { studies: 20, totalParticipants: 125198 },
+    limitations: ['Cross-sectional only', 'High heterogeneity', 'Direction unknown'],
+    forbiddenInterpretations: ['no_causal_language', 'no_personal_prediction', 'no_percentage_conversion'],
+  }),
+  claim('ereader-light-sleep', {
+    sourceIDs: ['E300'], evidenceClass: 'empirical', editorialStatus: 'context_limited',
+    statement: 'In a sleep-lab study with adults, reading on a light-emitting eReader before bed instead of a printed book went with falling asleep later, less melatonin, a later body clock and lower alertness the next morning.',
+    population: 'Healthy adults in a sleep laboratory.',
+    limitations: ['Adults in a lab', 'Reading on a device, not scrolling or messaging', 'Sample size not extracted'],
+    forbiddenInterpretations: ['no_personal_prediction'],
+  }),
 ];
 
 const visuals = [
@@ -146,6 +251,41 @@ const visuals = [
     branches: [
       { label: 'No', title: 'Mute, block, report · tell someone' },
       { label: 'Threats, or pressure to meet or send pictures', title: 'Trusted adult now · emergency help if in danger', safety: true },
+    ],
+  },
+  {
+    id: 'athle.visual.notification-sort', evidenceClass: 'concept', chartType: 'columns',
+    title: 'Sort before you silence',
+    caption: 'A teaching map: your own sorting decides, and the people who need to reach you stay reachable.',
+    altText: 'Three columns. Must reach me now: family, coach or team changes, safety and health apps you rely on. Can wait until a break: group chats, most messages, school portals. Can go: games, shopping, likes and suggested videos.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'Must reach me now', items: ['Family', 'Coach or team changes', 'Health or safety apps you rely on'] },
+      { title: 'Can wait until a break', items: ['Group chats', 'Most messages', 'School portals'] },
+      { title: 'Can go', items: ['Games and shopping', 'Likes and suggested videos'] },
+    ],
+  },
+  {
+    id: 'athle.visual.highlight-iceberg', evidenceClass: 'concept', chartType: 'columns',
+    title: 'What the clip shows, what it leaves out',
+    caption: 'A teaching map: questions about any clip, not a verdict on the person in it.',
+    altText: 'Two columns. In the clip: the best attempt, good light and angle, music and editing. Not in the clip: the failed attempts, their age, years of training and their coach, rest days and injuries, whether it is paid.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'In the clip', items: ['The best attempt', 'Good light and a flattering angle', 'Music and editing'] },
+      { title: 'Not in the clip', items: ['The failed attempts', 'Their age, years of training and coaching', 'Rest days, bad days and injuries', 'Whether it is paid or gifted'] },
+    ],
+  },
+  {
+    id: 'athle.visual.evening-levers', evidenceClass: 'concept', chartType: 'columns',
+    title: 'Three things the late phone can change',
+    caption: 'A teaching model: name the one lever your evening experiment changes.',
+    altText: 'Three columns. Time: bedtime drifts later, sleep gets shorter. Arousal: arguments, exciting games and intense clips keep you switched on. Light: a bright screen close to the eyes late in the evening. Each column lists one change you could test.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'Time', items: ['Bedtime drifts later', 'Test: a fixed lights-out alarm'] },
+      { title: 'Arousal', items: ['Arguments, exciting games, intense clips', 'Test: calm content only in the last hour'] },
+      { title: 'Light', items: ['A bright screen close to the eyes', 'Test: dimmer screen or a paper book'] },
     ],
   },
 ];
@@ -302,4 +442,101 @@ const switching = {
   ],
 };
 
-export default { sources, claims, visuals, lessons: [studyRecall, feeds, onlineSafety, phoneWindows, switching] };
+const notifications = {
+  id: 'dg-notifications', revision: 2, replaces: 'dg-notifications', title: 'Notifications: sort first, then add a little friction', subcategory: 'digital', minutes: 6,
+  stage: 'apply', age: all, concepts: ['digital.notifications-and-friction'],
+  tags: ['phone', 'focus', 'study'], related: ['dg-attention', 'dg-before-games', 'dg-switching'],
+  changeSummary: 'Rewritten as a voluntary experiment that keeps important contacts reachable, with what one lab study found about the cost of a notification. Keeps sorting notifications, checking at set moments and Focus modes; drops the unsourced “300+ a day” and “30 minutes” figures.',
+  blocks: [
+    opening('Every buzz is a small question: look now or later? Some of them really matter. Many are an app asking you to come back. Sorting them is a choice you make once, so you don’t have to make it a hundred times a day.'),
+    explain('Sort before you silence', 'Not every interruption is a nuisance. A parent changing the pickup time, a coach moving practice, a health or safety app you rely on: those should still reach you. Group chats and most messages can usually wait for a break. Games, shopping and “you might like” alerts can often go entirely. Start by sorting, not by switching everything off.'),
+    explain('Friction: make the easy thing a little harder', 'Friction means one extra step between you and the habit: notifications for an app turned off, the app moved off the home screen, the phone in your bag during homework instead of on the desk. It doesn’t forbid anything. It just stops a buzz from deciding for you. Focus modes can let chosen people through during school, practice and sleep.'),
+    visual('notification-sort'),
+    evidence('What one lab study found', 'In a lab experiment, people doing an attention-demanding task got notifications they didn’t answer. Their performance dropped, about as much as when people actually used a phone during the task. This was one lab task, not a practice or a classroom, but it suggests a buzz can pull attention even when you ignore it.',
+      ['notification-cost'], { simple: 'Even an ignored buzz pulled people’s attention in one lab study.' }),
+    evidence('Why small changes beat strict rules', 'In a trial where adults tried a two-week block of mobile internet, only 119 of the 467 people recruited met the trial’s compliance rule. A full block is a much bigger change than sorting notifications, and these were adults. It is one reason to start with a change you can actually keep.',
+      ['phone-block-compliance'], { simple: 'Most adults couldn’t keep a full block. A smaller change is easier to keep.' }),
+    example('Lucia’s homework hour (a made-up example)', 'Lucia, 15, used to check her phone every few minutes during homework. She let calls and messages from her parents and her team app through, turned off notifications from two games and a shopping app, and put the phone face down across the room. After a week she noticed homework felt less broken up. She kept the setting for homework and turned it off for weekends, when it didn’t matter to her.'),
+    scenario([
+      node('a', 'You want fewer interruptions while studying, but your dad sometimes changes your pickup time at short notice. What fits?', [
+        ['Let your dad’s calls and messages through, silence the rest during the study block, and check the rest at a break.', 'best', 'It protects the study time and keeps the one contact that really can’t wait.'],
+        ['Turn everything off; he can wait.', 'more_info', 'A missed pickup is a real problem. Sorting keeps the important contact without the rest.'],
+        ['Keep everything on in case something is important.', 'reasonable', 'Understandable, but sorting lets the important things through without every other buzz.'],
+      ], 'b'),
+      node('b', 'After a week, you notice you still pick up the phone without a buzz. What could you try?', [
+        ['Add a bit of friction: phone in your bag or another room during the block.', 'best', 'The habit isn’t only about buzzes. Distance makes picking it up a choice again.'],
+        ['Decide you have no willpower.', 'unsafe', 'That explains nothing and changes nothing. The setting is easier to change than your character.'],
+        ['Stop the experiment because it didn’t work perfectly.', 'more_info', 'One week shows what to adjust. You still keep the right to stop, but a small tweak may be enough.'],
+      ]),
+    ]),
+    retrieve('Which notification can wait, and which can’t?', 'Contacts who may need you now, like family, your coach or a safety app, should still get through. Most group chats and messages can wait for a break; many app alerts can go entirely. You decide the sort.',
+      'Turning all notifications off is the only real fix.'),
+    reflect('Which one notification interrupts you most, and does it belong in “now”, “later” or “can go”?'),
+    closing('You don’t have to fight your phone. Decide once what gets through, and let the rest wait.'),
+  ],
+};
+
+const comparison = {
+  id: 'dg-comparison', revision: 2, replaces: 'dg-comparison', title: 'Their highlight, your whole week', subcategory: 'digital', minutes: 6,
+  stage: 'understand', age: all, concepts: ['digital.social-comparison'],
+  tags: ['social media', 'confidence', 'body image'], related: ['dg-feeds', 'dg-attention', 'ps-perfectionism'],
+  changeSummary: 'Rewritten around what a clip leaves out, with research on online comparison and mood. Keeps “highlights aren’t real life”, muting accounts that make you feel worse and comparing with your own past; adds that comparison can also be useful when it teaches you something.',
+  blocks: [
+    opening('A perfect clip of someone your age lifting more, jumping higher or juggling longer can make your own week feel small. Before you compare, it helps to know what the clip isn’t showing you.'),
+    explain('A clip is a selection', 'A training clip is usually the best attempt out of many, filmed from a good angle, cut and set to music. It doesn’t show the failed tries, the years of training, the coach, the rest days or the injury last season. It also doesn’t tell you the person’s age, how long they’ve trained, or whether the clip is paid. You’re comparing a selection of their life with all of yours.'),
+    visual('highlight-iceberg'),
+    explain('Useful and harmful comparison', 'Comparison isn’t always bad. Watching someone do a drill well can show you what good technique looks like or give you an idea for practice. It turns harmful when it becomes a verdict: “I’m behind”, “my body is wrong”, “I should train twice as much.” A growing body that is still developing isn’t behind; it is on its own timeline. A fair comparison is usually with yourself a few months ago.'),
+    evidence('What studies found', 'A meta-analysis of 54 samples with 36,583 people found that comparing yourself online with people who seem better off went with poorer wellbeing on average, most strongly with feeling bad about how others see you. Those were correlations: comparing may make people feel worse, or people who feel worse may compare more. In an experiment with 112 young women, 10 minutes on their own Facebook account left a more negative mood than a neutral website. Neither study was about young athletes.',
+      ['upward-comparison-maladjustment', 'facebook-mood'], { simple: 'Comparing yourself online with people who seem better off goes with feeling worse, on average.' }),
+    example('Zoe’s feed (a made-up example)', 'Zoe, 15, a volleyball player, followed a lot of fitness accounts and started feeling weak after every session. She asked of each account: does this teach me something, or only make me feel behind? She kept two coaches who explain drills, muted the rest and wrote down her own jump test from the start of the season. Two months later she could see her own progress, which no feed would have shown her.'),
+    scenario([
+      node('a', 'A player your age posts a clip of a huge lift. You feel like you’re far behind. What is the most useful question?', [
+        ['What isn’t in this clip: their age and training years, the failed attempts, whether it’s paid?', 'best', 'It turns a verdict into information, and most of the context is missing.'],
+        ['How can I lift that by next month?', 'unsafe', 'Chasing someone else’s highlight can push you into load you aren’t ready for.'],
+        ['Is there something about their technique I could learn?', 'reasonable', 'That is the useful side of comparison, as long as it stays a lesson and not a verdict.'],
+      ], 'b'),
+      node('b', 'One account always leaves you feeling bad about your body. What fits?', [
+        ['Mute or unfollow it, and follow accounts that teach you something.', 'best', 'You can shape your feed. Feeling worse after every post is a reason to change it.'],
+        ['Keep watching to toughen up.', 'more_info', 'Watching more of what makes you feel worse rarely builds anything.'],
+      ]),
+    ]),
+    retrieve('What information is missing from a perfect training clip?', 'The failed attempts, the editing, the person’s age, years of training and coaching, their rest days and injuries, and whether the post is paid or gifted.',
+      'If someone your age can do it, you should be able to as well.'),
+    reflect('Which accounts teach you something, and which mostly leave you feeling behind?'),
+    closing('Their clip is one moment. Your progress is measured against your own last season.'),
+  ],
+};
+
+const bedtimeScroll = {
+  id: 'dg-sleep', revision: 2, replaces: 'dg-sleep', title: 'The bedtime scroll: time, arousal and light', subcategory: 'digital', minutes: 7,
+  stage: 'understand', age: all, concepts: ['digital.the-bedtime-scroll'],
+  tags: ['phone', 'sleep', 'recovery'], related: ['dg-notifications', 'dg-recovery-time', 'sleep-power'],
+  changeSummary: 'Rewritten around three levers (time, arousal and light) and an evening experiment that changes one of them, with research on screens and teen sleep and its limits. Keeps calm versus stimulating content, Focus mode and charging away from the bed; drops the unsourced “half an hour earlier” result.',
+  blocks: [
+    opening('“Just five more minutes” is how a lot of nights get shorter. A phone in bed can affect sleep in more than one way, and the most talked-about one, blue light, is usually not the whole story.'),
+    explain('Three levers', 'Time: scrolling has no natural end, so bedtime drifts later and the night gets shorter. Arousal: an argument in a group chat, a competitive game or an intense clip keeps your mind switched on when it should be winding down. Light: a bright screen close to your eyes late at night can push your body clock a little later. Night mode alone changes only the third lever.'),
+    visual('evening-levers'),
+    evidence('What studies in young people found', 'A review of 67 studies in school-aged children and adolescents found that more screen time went with shorter and later sleep in 90 % of them. A meta-analysis of 20 studies with 125,198 children and teenagers found that using a device at bedtime went with higher odds of not getting enough sleep (odds ratio 2.17), and even having one in the bedroom without using it went with less sleep. All these studies measured at one time point, so they can’t show which came first: phones may shorten sleep, or people who can’t sleep may pick up their phones.',
+      ['screens-sleep-review', 'bedtime-device-sleep'], { simple: 'Teens with phones in bed tend to sleep less. The studies can’t say for sure which causes which.' }),
+    evidence('The light question', 'In a sleep-lab study, adults who read on a light-emitting eReader before bed took longer to fall asleep, made less melatonin and felt less alert the next morning than when they read a printed book. That shows light can matter, but it was adults reading on a device in a lab, not teenagers scrolling or messaging, so it doesn’t mean light explains everything.',
+      ['ereader-light-sleep'], { simple: 'Bright screens can shift the body clock a bit. What you do and for how long matters too.' }),
+    example('Marcus’s experiment (a made-up example)', 'Marcus, 17, is tired at morning lifts. He picks one lever to test for two weeks: time. A Focus mode starts at 10:15 p.m., and the phone charges in the hallway. He keeps the same music he likes and doesn’t change anything else, so he knows what he tested. His sleep times in his check-ins move earlier on most nights; on the nights he skipped the hallway charger, they didn’t. He keeps it on school nights.'),
+    scenario([
+      node('a', 'You switch on night mode but still scroll until after midnight. Which lever have you changed?', [
+        ['Only light. Time and arousal are the same.', 'best', 'Night mode can help a little with light, but the night is still just as short.'],
+        ['All of them: night mode fixes the phone.', 'more_info', 'It changes the screen’s colour, not how long you stay up or how switched-on you are.'],
+      ], 'b'),
+      node('b', 'You use your phone for calm music and an alarm. What fits an evening experiment?', [
+        ['Keep the music and alarm, but put a stop time on everything else, or charge the phone out of reach once the music is set.', 'best', 'It keeps what helps you and changes the part that costs sleep.'],
+        ['Ban the phone from your room completely.', 'reasonable', 'That works for some people, but you’d lose the parts that help. Start with the part that costs sleep.'],
+        ['Change everything at once.', 'more_info', 'Then you won’t know which change helped. One lever at a time tells you more.'],
+      ]),
+    ]),
+    retrieve('Which part of an evening experiment is actually being changed?', 'Name the lever: time (when the phone goes away), arousal (what you do on it late) or light (how bright and close the screen is). Changing one at a time tells you what helps you.',
+      'Blue light is the only reason phones affect sleep.'),
+    reflect('Which lever costs you the most sleep: time, arousal or light? What one change could you try for two weeks?'),
+    closing('You don’t need a phone-free life. You need a night that is long enough and a mind that is calm enough to use it.'),
+  ],
+};
+
+export default { sources, claims, visuals, lessons: [studyRecall, feeds, onlineSafety, phoneWindows, switching, notifications, comparison, bedtimeScroll] };

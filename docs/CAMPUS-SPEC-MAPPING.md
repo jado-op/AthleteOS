@@ -35,13 +35,16 @@ still open. Live numbers per concept: `docs/CAMPUS-STATUS.md` (generated; a test
 - **Campus explains the plan, never changes it.** The recommendation reads the plan's own reasons.
 
 ## Not done yet (honest list)
-- Most concepts are not yet fully authored; see `docs/CAMPUS-STATUS.md` for the per-concept table.
-  Expansion runs in batches across all eleven subcategories.
+- **All 156 concepts are fully authored and source-checked** (2026-12-09, second session finished the last 42
+  in the same batches). 37 are held for an outside domain review (nutrition, supplements, substances, pain,
+  emergency); where a held lesson upgrades an old one, the old short lesson stays visible until the review.
 - **No outside expert or domain review** has happened for any lesson. "Source-checked" means numbers were
   checked against the source's own abstract or text.
 - The specification's companion files (package README, JSON appendices, schemas, chart data) weren't in
   the repository; the mapping was built from the specification text itself.
-- The pack is **bundled only**: not signed, not served by the backend, no download or rollback yet.
-- Check-in and evening-reflection links beyond the plan-reason recommendation, and a Twin entry point
-  per lesson, are not built yet.
-- The library list doesn't show the "Updated" mark yet (only the reader does).
+- The pack is **bundled only**: not signed, not served by the backend, no download or rollback yet (§7.10).
+  Needs a signing key kept on the server and a backend change — an owner decision.
+- Done since: the library shows "Updated · read the new version" for a learned lesson with a newer full
+  version; sleep and body-signals lessons end with "See your sleep / recovery in your twin" (the reading,
+  one level down); lessons route to the check-in through their `checkin` route. Not built: an evening-
+  reflection entry point per lesson.

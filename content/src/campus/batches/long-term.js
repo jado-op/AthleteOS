@@ -124,6 +124,16 @@ const sources = [
     finding: 'Specialising too early may have detrimental physical and psychological effects; young athletes who train intensively, specialised or not, can also be at risk.',
     limitation: 'Guidance for counselling, not a measured effect or a personal timetable.',
   }),
+  source('E387', {
+    authors: 'Sabbagh, Boyland, Hankey & Parrett', year: 2020, title: 'Analysing Credibility of UK Social Media Influencers’ Weight-Management Blogs: A Pilot Study',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/33287374/', doi: '10.3390/ijerph17239022', pmid: '33287374',
+    kind: 'observational', design: 'Pilot content analysis with a credibility checklist',
+    population: 'Weight-management blogs of nine popular UK social media influencers with verified accounts.',
+    studyCount: null, studyCountMissing: 'not_applicable', participantCount: null, participantCountMissing: 'not_applicable',
+    countScope: '9 influencer blogs, 13 credibility indicators under four themes (transparency, use of other resources, trustworthiness and nutritional criteria, bias)',
+    finding: 'Credibility scores ranged from 23 % to 85 %; the highest score went to a registered nutritionist. The authors conclude the blogs may not be credible weight-management resources.',
+    limitation: 'A pilot with nine blogs, a new checklist and one topic and country; it describes these blogs, not every creator.',
+  }),
 ];
 
 const claims = [
@@ -188,6 +198,13 @@ const claims = [
     statement: 'Specialising in one sport too early may have physical and psychological downsides, and intensive training carries risks whether or not an athlete specialises.',
     population: 'Young athletes and their families.',
     limitations: ['Guidance for doctors and families, not a personal timetable'],
+  }),
+  claim('influencer-credibility', {
+    sourceIDs: ['E387'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'When the weight-management blogs of nine popular UK influencers were checked against 13 credibility indicators, scores ranged from 23 % to 85 %, and the highest went to a registered nutritionist.',
+    population: 'Nine popular UK influencer blogs.',
+    limitations: ['A pilot with nine blogs', 'One topic and one country', 'A new checklist'],
+    forbiddenInterpretations: [NO_PREVALENCE, NO_CAUSAL],
   }),
 ];
 
@@ -290,6 +307,18 @@ const visuals = [
       { title: 'Full version', items: ['The session as planned'] },
       { title: 'Shorter version', items: ['The main lifts only'] },
       { title: 'Smallest useful action', items: ['The warm-up, then decide'] },
+    ],
+  },
+  {
+    id: 'athle.visual.lt-claim-three-threads', evidenceClass: 'concept', chartType: 'columns',
+    title: 'Three threads in one post',
+    caption: 'A teaching map: pull the threads apart before you decide; it is not a verdict on any creator.',
+    altText: 'Three columns. Expertise: what are they trained in, and is this claim inside it. Money: paid, gifted, an affiliate code, their own product. Evidence: what was tested, in whom, and could you find it without their link.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'Expertise', items: ['What are they trained in?', 'Is this claim inside that?'] },
+      { title: 'Money', items: ['Paid, gifted or a discount code', 'Their own product or programme'] },
+      { title: 'Evidence', items: ['What was tested, in whom?', 'Can you find it without their link?'] },
     ],
   },
 ];
@@ -581,6 +610,39 @@ const askWhy = {
   ],
 };
 
-const lessons = [learnToLearn, changeMind, responsibility, beginner, transitions, success, years, balance, lowEnergy, askWhy];
+const influencers = {
+  id: 'sc-influencers', revision: 1, title: 'Influencers: expertise, money and evidence', subcategory: 'long-term', minutes: 6,
+  stage: 'compare', age: mental, concepts: ['long-term.influencers-and-incentives'],
+  tags: ['social media', 'marketing', 'evidence'], related: ['dg-feeds', 'sc-read-claims', 'su-marketing'],
+  blocks: [
+    opening('A creator with a big following, great results and a confident voice tells you what to eat, how to train or what to buy. Some of it may be good advice. The skill is pulling apart three threads that arrive in one post.'),
+    explain('Three threads', 'Expertise: what is this person actually trained in? A great sprinter knows a lot about sprinting, and not necessarily about nutrition, injuries or teenage growth. Money: are they paid, gifted products, using a discount code or selling their own programme? Evidence: what was tested, in whom, and can you find it without going through their link? A post can be strong on one thread and weak on the others.'),
+    visual('lt-claim-three-threads'),
+    explain('Money doesn’t make it false', 'A sponsored post can still be true, and an unpaid one can be wrong. Money is a reason to ask more carefully, not a verdict. The same goes for expertise: a qualification makes good advice more likely within that field, but it doesn’t make every claim right. Evidence is the thread that has to carry the weight.'),
+    evidence('What the rules say', 'US consumer-protection guidance says influencers should disclose any financial, employment, personal or family relationship with a brand, including free or discounted products, in the post itself. Other countries have their own rules, and not every creator follows them, so a missing label doesn’t prove there is no deal.',
+      ['influencer-disclosure'], { cls: 'guidance', simple: 'Creators are supposed to say when a brand gave them something. Not all do.' }),
+    evidence('What one study of influencer advice found', 'Researchers checked the weight-management blogs of nine popular UK influencers against 13 credibility indicators, such as transparency, use of other sources and bias. Scores ranged from 23 % to 85 %, and the highest went to a registered nutritionist. It was a small pilot on one topic in one country, but it shows that popularity and accuracy are different things.',
+      ['influencer-credibility'], { simple: 'Popular isn’t the same as reliable. In one small study, the most credible blog was by a trained nutritionist.' }),
+    example('The recovery programme (a made-up example)', 'Tom, 16, a rugby player, follows a former pro who posts about a “recovery protocol” and sells a programme for it. Tom pulls the threads apart. Expertise: years of top-level rugby, no training in sports medicine. Money: the programme is his own product, and the supplements in it have a discount code. Evidence: a story about his own career, no study he could find. Tom keeps watching his tackling clips, which he is clearly expert in, and asks his athletic trainer about recovery instead.'),
+    scenario([
+      node('a', 'A fitness creator with a million followers says a new training method “doubles your speed” and links a paid plan. What is most useful?', [
+        ['Ask: what is their expertise, what are they selling, and what was tested in whom? Then look for an independent source.', 'best', 'It separates the three threads, and the claim has to stand on its evidence.'],
+        ['A million followers can’t all be wrong.', 'more_info', 'Popularity shows reach, not accuracy.'],
+        ['They are selling something, so it must be a lie.', 'more_info', 'Money is a reason to look harder, not proof the claim is false.'],
+      ], 'b'),
+      node('b', 'A post about a supplement has no “ad” label. What can you conclude?', [
+        ['Not much: rules ask for disclosure, but a missing label doesn’t prove there is no deal. Check the evidence anyway.', 'best', 'Labels help when they are there, but the evidence thread still decides.'],
+        ['It is independent, so it is trustworthy.', 'more_info', 'Not every creator follows the rules, and unpaid advice can still be wrong.'],
+      ]),
+    ]),
+    rule('Supplements and anything that hurts', 'ATHLE doesn’t recommend supplements. If a post makes you curious about one, ask a doctor or a sports dietitian and check your sport’s anti-doping rules. If a training idea causes pain, stop and get checked.'),
+    retrieve('What is being sold alongside the claim?', 'Look for paid posts, gifted products, discount codes, affiliate links or the creator’s own programme. Then judge the claim on expertise and evidence, not on the sale or the follower count.',
+      'If someone is good at a sport, their advice about everything in it is reliable.'),
+    reflect('Which creator do you trust most, and which of the three threads is that trust built on?'),
+    closing('You don’t have to unfollow anyone. Just keep expertise, money and evidence in separate hands.'),
+  ],
+};
+
+const lessons = [learnToLearn, changeMind, responsibility, beginner, transitions, success, years, balance, lowEnergy, askWhy, influencers];
 
 export default { sources, claims, visuals, lessons };

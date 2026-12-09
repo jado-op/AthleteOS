@@ -67,14 +67,15 @@ public struct CampusFact: Sendable, Hashable {
 
 public enum CampusFacts {
     public static let byLesson: [String: CampusFact] = [
-        "sub-alcohol": CampusFact(value: "4", unit: "×", label: "the chance of alcohol dependence for people who started drinking before 15, compared with 21 or later",
-                                  source: "Grant & Dawson, Journal of Substance Abuse, 1997"),
+        // The three substance facts follow the full lessons' checked claims (2026-12-09).
+        "sub-alcohol": CampusFact(value: "40", unit: "%+", label: "of adults who started drinking at 14 or younger became alcohol dependent — about 10 % of those who started at 20 or older",
+                                  share: 0.4, source: "Grant & Dawson, Journal of Substance Abuse, 1997 (27,616 adults)"),
         "sub-alcohol-recovery": CampusFact(value: "37", unit: "%", label: "less muscle rebuilding when alcohol replaced protein after hard training (24 % less even with protein)",
                                            share: 0.37, source: "Parr et al., PLoS One, 2014"),
-        "sub-nicotine": CampusFact(value: "20", unit: "cigarettes", label: "about as much nicotine as one 5 % vape pod can hold",
-                                   source: "US Centers for Disease Control and Prevention"),
-        "sub-cannabis": CampusFact(value: "15", unit: "%", label: "average THC in seized US cannabis in 2018, up from about 4 % in 1995",
-                                   share: 0.15, source: "ElSohly et al.; US National Institute on Drug Abuse"),
+        "sub-nicotine": CampusFact(value: "60", unit: "of 95", label: "seventh-graders who had started smoking already showed a sign of nicotine dependence",
+                                   share: 60.0 / 95.0, source: "DiFranza et al., Tobacco Control, 2000"),
+        "sub-cannabis": CampusFact(value: "72", unit: "h", label: "without cannabis before young users' thinking no longer clearly differed from non-users' in 69 studies",
+                                   source: "Scott et al., JAMA Psychiatry, 2018"),
         "su-checklist": CampusFact(value: "14.8", unit: "%", label: "of 634 supplements bought in 13 countries contained steroids not on the label",
                                    share: 0.148, source: "Geyer et al., International Journal of Sports Medicine, 2004"),
         "sleep-power": CampusFact(value: "1.7", unit: "×", label: "the injury risk for teenage athletes who slept under 8 hours, compared with 8 or more",

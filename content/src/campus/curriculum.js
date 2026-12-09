@@ -329,7 +329,7 @@ export const CONCEPTS = [
   "transfer": "Does smoke-free mean risk-free?",
   "status": "existing",
   "lessons": [
-   "sub-nicotine"
+   "sub-vapes-pouches"
   ]
  },
  {
@@ -393,7 +393,6 @@ export const CONCEPTS = [
   "transfer": "Which part of an evening can you influence and which requires support?",
   "status": "existing",
   "lessons": [
-   "sr-consistency",
    "sr-school-stress"
   ]
  },
@@ -1150,7 +1149,7 @@ export const CONCEPTS = [
   "transfer": "What is being sold alongside the claim?",
   "status": "partial",
   "lessons": [
-   "su-marketing"
+   "sc-influencers"
   ]
  },
  {
@@ -1465,7 +1464,7 @@ export const CONCEPTS = [
   "transfer": "What instruction would you ask a coach to demonstrate?",
   "status": "existing",
   "lessons": [
-   "am-squat-hinge"
+   "am-hinge"
   ]
  },
  {
@@ -1605,6 +1604,7 @@ export const CONCEPTS = [
   "transfer": "What observation would change your first prediction?",
   "status": "partial",
   "lessons": [
+   "iq-anticipation",
    "reading"
   ]
  },

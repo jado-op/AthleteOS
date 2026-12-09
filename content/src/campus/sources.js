@@ -386,8 +386,8 @@ export const SOURCES = [
     limitation: 'Dose, timing and people vary; no personal cut-off and no caffeine advice for teenagers.',
   }),
   source('E039', {
-    authors: null, year: 2023, title: 'Creatine supplementation in the pediatric and adolescent athlete',
-    url: 'https://pubmed.ncbi.nlm.nih.gov/37008451/', pmid: '37008451',
+    authors: 'Metzger GA et al.', year: 2023, title: 'Creatine supplementation in the pediatric and adolescent athlete',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/37008451/', pmid: '37008451', doi: '10.1016/j.jor.2023.03.010',
     kind: 'review', design: 'Literature review',
     population: 'Research on children and teenage athletes.',
     participantCountMissing: 'not_extracted',
@@ -395,8 +395,8 @@ export const SOURCES = [
     limitation: 'Missing evidence is not proof of harm; adult benefit can’t settle what suits a teenager.',
   }),
   source('E040', {
-    authors: null, year: 2026, title: 'Evaluating creatine monohydrate safety in adolescents',
-    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13158627/',
+    authors: 'Rubinchuk A et al.', year: 2026, title: 'Evaluating creatine monohydrate safety in adolescents',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13158627/', pmid: '42124755', doi: '10.7759/cureus.106808',
     kind: 'review', design: 'Systematic review',
     population: 'Teenage athletes and young people, some with medical conditions.',
     participantCountMissing: 'not_extracted',

@@ -130,6 +130,55 @@ const sources = [
     finding: 'All athletes have a right to safe sport; psychological abuse is at the core of other forms; bullying and hazing are mechanisms of harassment; athletes can also be perpetrators; cultures of secrecy and deference let abuse continue.',
     limitation: 'Guidance; not a prevalence figure for any team and not a way to judge a single situation from outside.',
   }),
+  source('E328', {
+    authors: 'Chua, Jimenez-Diaz, Lewthwaite, Kim & Wulf', year: 2021, title: 'Superiority of external attentional focus for motor performance and learning: Systematic reviews and meta-analyses',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/34843301/', pmid: '34843301', doi: '10.1037/bul0000335',
+    kind: 'meta_analysis', design: 'Systematic reviews and meta-analyses',
+    population: 'People of different ages, health conditions and skill levels learning or performing motor skills.',
+    studyCount: 73, studyCountMissing: null, participantCount: 1824, participantCountMissing: null,
+    countScope: 'performance: 73 studies, 1,824 participants; learning: 40 studies, 1,274 participants',
+    finding: 'An external focus (on the movement’s effect) beat an internal focus (on body parts) for performance, g = 0.264 (95 % CI 0.217–0.310), retention, g = 0.583 (0.425–0.741), and transfer, g = 0.584 (0.325–0.842); age, health and skill level did not moderate it.',
+    limitation: 'Did not correct the averages for publication bias; a later re-analysis of the same data (E329) found the corrected effects negligible.',
+  }),
+  source('E329', {
+    authors: 'McKay, Corson, Seedu, De Faveri, Hasan, Arnold, Adams & Carter', year: 2024, title: 'Reporting bias, not external focus: A robust Bayesian meta-analysis and systematic review of the external focus of attention literature',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/39480294/', pmid: '39480294', doi: '10.1037/bul0000451',
+    kind: 'meta_analysis', design: 'Robust Bayesian re-analysis of earlier meta-analytic data',
+    population: 'The studies in the earlier external-focus meta-analyses.',
+    studyCount: null, studyCountMissing: 'not_extracted', participantCountMissing: 'not_extracted',
+    finding: 'Moderate to strong evidence of publication bias in every analysis; after correcting for it, mean effects were negligible, g = 0.01 (performance), 0.15 (retention), 0.09 (transfer); clear heterogeneity, so the effect of attentional focus seems to depend on unknown context.',
+    limitation: 'A re-analysis with modelling choices of its own; it doesn’t show external cues are harmful, only that the average benefit is uncertain.',
+  }),
+  source('E330', {
+    authors: 'Wisniewski, Zierer & Hattie', year: 2020, title: 'The Power of Feedback Revisited: A Meta-Analysis of Educational Feedback Research',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/32038429/', pmid: '32038429', doi: '10.3389/fpsyg.2019.03087',
+    kind: 'meta_analysis', design: 'Random-effects meta-analysis',
+    population: 'Students in education research; not specifically athletes.',
+    studyCount: 435, studyCountMissing: null, participantCount: null, participantCountMissing: 'approximate_only',
+    countScope: '435 studies, 994 effects, more than 61,000 participants',
+    finding: 'Feedback had a medium average effect on learning (d = 0.48) with large heterogeneity; its impact depended strongly on the information it carried, and it was higher for cognitive and motor skill outcomes than for motivational and behavioural ones.',
+    limitation: 'School and university learning; feedback is many different things, so one average hides a wide spread.',
+  }),
+  source('E331', {
+    authors: 'Fransen, Vanbeselaere, De Cuyper, Vande Broek & Boen', year: 2014, title: 'The myth of the team captain as principal leader: extending the athlete leadership classification within sport teams',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/24660668/', pmid: '24660668', doi: '10.1080/02640414.2014.891291',
+    kind: 'observational', design: 'Online survey',
+    population: 'Players and coaches in nine team sports in Flanders (Belgium), all levels.',
+    studyCount: 1, studyCountMissing: null, participantCount: 4451, participantCountMissing: null,
+    countScope: '4,451 participants: 3,193 players and 1,258 coaches',
+    finding: 'Four leadership roles (task, motivational, social, external) were seen as distinct; 44 % of participants did not see their captain as the main leader in any of the four roles; leadership was spread across the team.',
+    limitation: 'Perceptions in one survey in one region; it shows who people see as leaders, not what makes teams win.',
+  }),
+  source('E332', {
+    authors: 'Gardner, Magee & Vella', year: 2017, title: 'Enjoyment and Behavioral Intention Predict Organized Youth Sport Participation and Dropout',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/28682655/', pmid: '28682655', doi: '10.1123/jpah.2016-0572',
+    kind: 'observational', design: 'Prospective cohort with one-year follow-up',
+    population: 'Regular youth sport participants, mean age 13.01 at baseline.',
+    studyCount: 1, studyCountMissing: null, participantCount: 327, participantCountMissing: null,
+    countScope: '327 at baseline; 247 still in their main sport and 26 dropped out after one year',
+    finding: 'Enjoyment and intentions to continue were both linked with less dropout a year later; before they were added, age, parental support, coach–athlete relationship and peer acceptance were linked with dropout, and peer acceptance stayed linked afterwards.',
+    limitation: 'One cohort and an association; few dropouts, so estimates are imprecise.',
+  }),
 ];
 
 const claims = [
@@ -213,6 +262,47 @@ const claims = [
     statement: 'Every athlete has a right to sport that is respectful and free from harassment and abuse, including psychological abuse, bullying and hazing; secrecy lets it continue.',
     population: 'Athletes of all ages and their sport organisations.',
     limitations: ['Guidance, not a way to judge one situation from outside'],
+  }),
+  claim('external-focus', {
+    sourceIDs: ['E328'], evidenceClass: 'empirical', chartable: false, editorialStatus: 'contested',
+    statement: 'Across 73 studies with 1,824 participants, focusing on the movement’s effect rather than on body parts went with better motor performance on average, and with better learning in 40 studies.',
+    population: 'People of different ages, health conditions and skill levels.', outcome: 'Motor performance', comparator: 'Internal focus on body movements',
+    effect: { type: 'standardized', metric: 'g', value: 0.264, interval: ci95(0.217, 0.310), nullValue: 0 },
+    sample: { studies: 73, totalParticipants: 1824 },
+    limitations: ['Not corrected for publication bias', 'Mostly short lab tasks'],
+    forbiddenInterpretations: [NO_PERCENT, NO_PERSONAL],
+  }),
+  claim('external-focus-bias', {
+    sourceIDs: ['E329'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'contested',
+    statement: 'A re-analysis of the same literature found strong signs of publication bias; after correcting for it, the average advantage of an external focus was negligible and the effect varied with unknown context.',
+    population: 'Studies in earlier external-focus meta-analyses.',
+    limitations: ['A re-analysis with its own modelling choices', 'Doesn’t show external cues are harmful'],
+    forbiddenInterpretations: [NO_PERCENT, NO_PERSONAL],
+  }),
+  claim('feedback-information', {
+    sourceIDs: ['E330'], evidenceClass: 'empirical', chartable: false, editorialStatus: 'context_limited',
+    statement: 'Across 435 studies, feedback helped students learn on average, but the effect varied widely: it depended strongly on how much information the feedback carried, and was larger for cognitive and motor skills than for motivation or behaviour.',
+    population: 'Students in education research.', outcome: 'Learning', comparator: 'Less or no feedback',
+    effect: { type: 'standardized', metric: 'd', value: 0.48, interval: null, intervalMissing: 'not_extracted', nullValue: 0 },
+    sample: { studies: 435, totalParticipants: null, totalParticipantsMissing: 'approximate_only' },
+    limitations: ['Classrooms, not sport', 'Large heterogeneity'],
+    forbiddenInterpretations: [NO_PERCENT, NO_PERSONAL],
+  }),
+  claim('leadership-shared', {
+    sourceIDs: ['E331'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'In a survey of 4,451 players and coaches in nine team sports, 44 % did not see their captain as the main leader in any of four roles (task, motivational, social, external); leadership was spread across the team.',
+    population: 'Players and coaches in Flemish team sports.',
+    sample: { studies: 1, totalParticipants: 4451 },
+    limitations: ['Perceptions in one survey', 'One region'],
+    forbiddenInterpretations: [NO_PREVALENCE, NO_CAUSAL],
+  }),
+  claim('enjoyment-dropout', {
+    sourceIDs: ['E332'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'In 327 regular youth sport players (mean age 13.01), 26 had dropped out a year later; those who enjoyed their sport more and intended to continue were less likely to drop out, and feeling accepted by peers mattered too.',
+    population: 'Youth sport participants around age 13.',
+    sample: { studies: 1, totalParticipants: 327 },
+    limitations: ['One cohort', 'Associations', 'Few dropouts'],
+    forbiddenInterpretations: [NO_CAUSAL, NO_PERSONAL, NO_PREVALENCE],
   }),
 ];
 
@@ -352,6 +442,64 @@ const visuals = [
       label: 'Hedges’ g', metric: 'g', nullValue: 0, scale: 'linear', units: null,
       rows: [{ label: 'Breathwork vs control', claimID: 'athle.claim.breathwork-stress', value: -0.35, lower: -0.55, upper: -0.14, intervalType: 'confidence' }],
     }],
+  },
+  {
+    id: 'athle.visual.goal-ladder', evidenceClass: 'concept', chartType: 'flow',
+    title: 'From ambition to the next play',
+    caption: 'A teaching model: the outcome stays; the cue is what you think about in the moment.',
+    altText: 'Four steps down a ladder. Outcome: win the league or make the team. Performance: a number or standard you can improve. Process: what you do to get there. Cue: one or two words for the next play.',
+    sourceIDs: [], claimIDs: [],
+    steps: [
+      { title: 'Outcome', text: 'Win, make the team' }, { title: 'Performance', text: 'A standard you can improve' },
+      { title: 'Process', text: 'What you do to get there' }, { title: 'Cue', text: 'One or two words for the next play' },
+    ],
+  },
+  {
+    id: 'athle.visual.focus-cue', evidenceClass: 'concept', chartType: 'columns',
+    title: 'One cue, pointed at the task',
+    caption: 'A teaching map: examples of cues, not a rule that one kind always works.',
+    altText: 'Two columns. A crowded head: five body-part instructions at once, thinking about the score, what the coach will say. One task cue: push the ground away, through the back of the net, soft over the front of the rim, eyes on the server’s hand.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'A crowded head', items: ['Five body-part instructions at once', 'The score', 'What people will say'] },
+      { title: 'One task cue', items: ['Push the ground away', 'Through the back of the net', 'Soft over the front of the rim', 'Eyes on the server’s hand'] },
+    ],
+  },
+  {
+    id: 'athle.visual.feedback-ask', evidenceClass: 'concept', chartType: 'flow',
+    title: 'Turning vague feedback into one change',
+    caption: 'A teaching model for a feedback conversation; the words are yours to adapt.',
+    altText: 'Four steps. Listen to the end. Ask what it looks like: what would I do differently. Repeat it back in one sentence. Try it and check back after a session.',
+    sourceIDs: [], claimIDs: [],
+    steps: [
+      { title: 'Listen to the end' }, { title: 'Ask what it looks like', text: 'What would I do differently?' },
+      { title: 'Say it back in one sentence' }, { title: 'Try it, then check back' },
+    ],
+  },
+  {
+    id: 'athle.visual.leadership-behaviours', evidenceClass: 'concept', chartType: 'columns',
+    title: 'Leadership is a set of behaviours',
+    caption: 'A teaching map of the four roles researchers describe, with behaviours anyone can use.',
+    altText: 'Four columns. Task: knows the plan, helps others with it. Motivational: steady energy, encourages after mistakes. Social: includes the new and the quiet, listens. External: speaks with coaches or officials for the team, represents it well.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'Task', items: ['Knows the plan', 'Helps others with it'] },
+      { title: 'Motivational', items: ['Steady energy', 'Encourages after mistakes'] },
+      { title: 'Social', items: ['Includes the new and the quiet', 'Listens'] },
+      { title: 'External', items: ['Speaks up for the team', 'Represents it well'] },
+    ],
+  },
+  {
+    id: 'athle.visual.what-still-matters', evidenceClass: 'concept', chartType: 'columns',
+    title: 'What keeps sport yours',
+    caption: 'A teaching map: questions for when enjoyment changes, not a test you pass or fail.',
+    altText: 'Three columns. What I enjoy: the people, getting better, competing, moving, being outside. What changed: load, school, a coach, a role, friends leaving. What I could adjust: talk to the coach, change the role or level, add something fun, try another sport, take a planned break.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'What I enjoy', items: ['The people', 'Getting better', 'Competing', 'Moving, being outside'] },
+      { title: 'What changed', items: ['Load or school', 'A coach or a role', 'Friends leaving'] },
+      { title: 'What I could adjust', items: ['Talk to the coach', 'A different role or level', 'Another sport alongside', 'A planned break'] },
+    ],
   },
 ];
 
@@ -684,9 +832,167 @@ const perfectionism = {
   ],
 };
 
+const goals = {
+  id: 'ps-goals', revision: 2, replaces: 'ps-goals', title: 'From a big goal to the next play', subcategory: 'psychology', minutes: 6,
+  stage: 'apply', age: mental, concepts: ['psychology.process-and-outcome-goals'],
+  tags: ['goals', 'focus', 'competition'], related: ['ps-control', 'ps-focus', 'sc-wish-plan'],
+  changeSummary: 'Rewritten as a ladder from outcome to a cue for the next play, without dismissing winning, and with what goal-setting studies can and can’t say. Keeps the three kinds of goals and “specific beats vague”; drops the unsourced claim that process-focused athletes are less anxious and perform better.',
+  blocks: [
+    opening('Wanting to win is fine. Wanting to make the team, set a best time or beat a rival is fine too. The question is what you think about in the middle of the game, when the outcome is still undecided.'),
+    explain('Three kinds of goals', 'Outcome goals are about results: win the league, make varsity, get picked for the tournament. Performance goals are about a standard you can improve: a faster split, more first serves in, fewer turnovers. Process goals are about how you play: call early for the ball, drive the arms, stay low on defence.\n\nThey do different jobs. The outcome gives direction and is a perfectly good reason to train. The performance goal tells you whether you are getting closer. The process goal is the thing you can actually do on the next play, whatever the score.'),
+    visual('goal-ladder'),
+    explain('From process to a cue', 'Under pressure, a whole goal is too long to think about. Shrink the process goal to one or two words you can use in the moment: “early call”, “low and wide”, “arms”. Choose them before the game, so you don’t have to invent them when you are tired or behind.'),
+    example('Amir’s state final (a made-up example)', 'Amir, 17, a 200 m runner, wants to reach the state final. That stays his outcome goal. With his coach he adds a performance goal, a faster season best, and two process goals: relaxed shoulders and a fast first part of the bend. On race day his cue is “loose and quick”. In the heat he runs into a headwind and his time is slower than he hoped, but he can still say whether he ran the bend the way he planned, and that is what he and his coach work on next.'),
+    evidence('What goal studies can and can’t say', 'A meta-analysis of 27 goal-setting studies in sport reported different effects for process, performance and outcome goals, but 20 of the 27 weren’t randomised and the subgroups came from different studies, so the kinds can’t be ranked against each other. Outside sport, a meta-analysis of studies across many kinds of goals found that pairing a wish with its obstacle and an if-then plan helped on average (g = 0.336), with signs of publication bias. Averages don’t predict what happens to one athlete.',
+      ['goal-types-sport', 'mcii-goal-attainment'], { simple: 'Turning a goal into a plan for what you will do helps on average. Which kind of goal works best in sport isn’t settled.' }),
+    scenario([
+      node('a', 'Your team is down by two goals with ten minutes left. What do you think about on the next play?', [
+        ['My cue: “early call, show for the ball”.', 'best', 'It is something you can do right now, whatever the score.'],
+        ['We have to win this.', 'more_info', 'True, and it is fine to want it, but it doesn’t tell you what to do on the next play.'],
+        ['Whose fault the second goal was.', 'more_info', 'That analysis can wait for the debrief. Right now it takes attention from the next play.'],
+      ], 'b'),
+      node('b', 'A teammate says process goals are for people who don’t care about winning. What fits?', [
+        ['Process goals are how you chase the win: the outcome gives direction, the cue gives you something to do.', 'best', 'They work together. Nobody has to stop wanting to win.'],
+        ['Agree and drop your process goals.', 'more_info', 'Then you have a wish with nothing to do in the moment.'],
+      ]),
+    ]),
+    retrieve('What could you do on the next play even if the score is bad?', 'Use your process cue: the one or two words that tell you what to do, like “early call” or “low and wide”. The outcome still matters; the cue is the part you can act on now.',
+      'Process goals mean you shouldn’t care about winning.'),
+    reflect('What is your outcome goal this season, and what would your cue for the next play be?'),
+    closing('Keep the big goal. Carry a small cue into the game.'),
+  ],
+};
+
+const focus = {
+  id: 'ps-focus', revision: 2, replaces: 'ps-focus', title: 'Attention under pressure: one useful thing', subcategory: 'psychology', minutes: 7,
+  stage: 'apply', age: mental, concepts: ['psychology.attention-under-pressure'],
+  tags: ['focus', 'pressure', 'cues'], related: ['ps-self-talk', 'ps-routines', 'ps-goals'],
+  changeSummary: 'Rewritten around choosing one task cue and not overloading yourself with instructions, with the external-focus research and its newer, more cautious re-analysis. Keeps narrow and broad focus, “noticing and returning is the skill” and Diego’s free throws; softens “outside beats inside” from a rule to something to test.',
+  blocks: [
+    opening('Under pressure, your head can fill up fast: the score, the crowd, five technique tips at once. Focus isn’t trying harder. It is picking the one thing worth noticing now.'),
+    explain('Too many instructions', 'Thinking through a skill step by step can help when you are learning it in practice. In a game, a list of body instructions, “knees, elbow, wrist, follow through”, tends to crowd the moment and make a well-learned movement stiff. One short cue leaves room for the skill you already trained.'),
+    explain('Pointing the cue at the task', 'Many coaches use cues about the effect you want rather than the body part: “push the ground away”, “through the back of the net”, “soft over the front of the rim”. Others are about what to look at: the server’s hand, the gap, the pass. Try both kinds in practice and keep the one that works for you. There is no single correct cue.'),
+    visual('focus-cue'),
+    explain('Narrow, broad, and coming back', 'Some moments need a narrow focus, like a free throw or a serve. Others need a broad one, like reading the field before you receive. Everyone drifts. The skill is noticing the drift and coming back, often with the same cue word or one breath.'),
+    evidence('What the research says, and why it is debated', 'A 2021 meta-analysis of 73 studies with 1,824 participants found that focusing on the movement’s effect rather than on body parts went with better performance on average (g = 0.264), and with better learning in 40 studies. A 2024 re-analysis of the same literature found strong signs that positive results were more likely to be published; after correcting for that, the average advantage was negligible and varied with unknown context. So an external cue is worth testing, not a guaranteed upgrade.',
+      ['external-focus', 'external-focus-bias'], { simple: 'Cues about the effect you want may help, but the newest analysis says the average benefit is small or unclear. Test what works for you.' }),
+    example('Diego’s free throws (a made-up example)', 'Diego, 16, a basketball player, used to think “elbow in, wrist snap, bend the knees” at the line and felt tight. In practice he tried two single cues for a week: “soft over the front of the rim” and “eyes on the hooks”. The first felt calmer, so he kept it for games. On a missed shot he says the cue again for the next one, instead of adding a new instruction.'),
+    scenario([
+      node('a', 'Penalty shootout. Your head is full of tips from the warm-up. What fits?', [
+        ['Pick one cue you practised, like “through the side netting”, and take your normal run-up.', 'best', 'One familiar cue leaves room for the skill you trained.'],
+        ['Run through every tip one more time.', 'more_info', 'A long list in the moment tends to crowd the movement.'],
+        ['Think about what happens if you miss.', 'more_info', 'Natural, but it points attention at the outcome rather than the kick. Come back to your cue.'],
+      ], 'b'),
+      node('b', 'In practice your coach gives you a body cue, “hips lower”, that works for you. Should you drop it because of this lesson?', [
+        ['No. If it helps, keep it; you can also test an effect cue like “sit into the chair” and compare.', 'best', 'The research is mixed, so what works for you in practice matters more than a rule.'],
+        ['Yes, body cues are always worse.', 'more_info', 'The newest analysis doesn’t support “always”. Effects vary.'],
+      ]),
+    ]),
+    retrieve('What is the single useful thing to notice now?', 'One cue for the task in front of you: the effect you want, or where to look. Not a list of instructions, and not the score.',
+      'Thinking through every technique point during a game helps you perform better.'),
+    reflect('What one cue could you test in practice this week for a moment that feels pressured?'),
+    closing('You can’t think about everything. Pick one useful thing, and come back to it when you drift.'),
+  ],
+};
+
+const feedbackTalk = {
+  id: 'coach', revision: 2, replaces: 'coach', title: 'Feedback conversations with your coach', subcategory: 'psychology', minutes: 6,
+  stage: 'apply', age: mental, concepts: ['psychology.feedback-conversations'],
+  tags: ['coach', 'communication', 'feedback'], related: ['teammates', 'sc-ask-why', 'ps-control'],
+  changeSummary: 'Rewritten around turning vague feedback into one observable change, with research on what makes feedback useful. Keeps asking for one thing to work on, telling your coach problems early and listen, thank, try; adds how to clarify words like “try harder”.',
+  blocks: [
+    opening('“Be more aggressive.” “Try harder.” “Sharper.” Coaches often say a lot in a few words, and sometimes you don’t know what they want you to do differently. Asking is part of the skill.'),
+    explain('Vague words, specific movements', 'Words like “harder”, “aggressive” or “switched on” can mean many things: start the sprint earlier, close down faster, call for the ball, lift the knees. A good follow-up question turns the word into something you can see: “When you say more aggressive, what would I do differently in that drill?” It isn’t talking back. It shows you want to get it right.'),
+    explain('One thing at a time', 'Asking for one change you can try in the next session works better than collecting a list. Repeat it back in one sentence so you both agree, try it, then check: “Was that closer to what you meant?” If you disagree, or a drill hurts, you can say so calmly; pain is always worth mentioning.'),
+    visual('feedback-ask'),
+    evidence('What research says about feedback', 'A meta-analysis of 435 studies with more than 61,000 students found that feedback helped learning on average (d = 0.48), but the effect varied a lot. How much information the feedback carried made a big difference, and feedback helped more with thinking and motor skills than with motivation. These were classrooms, not teams, but it suggests a specific answer to “what should I change?” is worth asking for.',
+      ['feedback-information'], { simple: 'Feedback helps most when it tells you something specific you can change.' }),
+    example('Hannah’s batting (a made-up example)', 'Hannah, 16, a softball player, hears “be more aggressive at the plate” after a game. Instead of guessing, she asks the next day: “What would aggressive look like for me?” Her coach says: “Swing at the first good pitch instead of waiting for two strikes.” Hannah repeats it back, works on it in two batting sessions, then asks whether it looks closer. Now “aggressive” means something she can do.'),
+    rule('Telling your coach early', 'Coaches can adjust a plan they know about. Tell them early about pain, illness, exams or being worn out. In ATHLE, pain always means stop and get checked, and your check-in answers stay yours: the app doesn’t send them to your coach.'),
+    scenario([
+      node('a', 'After practice your coach says, “You need to try harder in defence.” What is the most useful reply?', [
+        ['“Thanks. What would trying harder look like in that drill: closing down sooner, or staying lower?”', 'best', 'It turns a vague word into one thing you can see and practise.'],
+        ['“I was trying hard.”', 'more_info', 'Maybe true, but it closes the conversation before you learn what they saw.'],
+        ['Nod and guess what they meant.', 'reasonable', 'Sometimes there is no time to ask. Ask at the next calm moment so you don’t practise the wrong thing.'],
+      ], 'b'),
+      node('b', 'Your coach answers, “Close down faster.” What now?', [
+        ['Say it back, try it in the next session, and ask afterwards whether it was closer.', 'best', 'Checking back makes sure you are both talking about the same change.'],
+        ['Work on five other things too, just in case.', 'more_info', 'One change at a time is easier to learn and to check.'],
+      ]),
+    ]),
+    retrieve('What does “try harder” mean in a specific movement?', 'It depends, and that is the point: ask. It might mean starting the sprint earlier, closing down faster or calling for the ball. A clarifying question turns it into one thing you can see and practise.',
+      'Asking a coach what they mean shows you weren’t listening.'),
+    reflect('Which piece of feedback have you heard lately that you are not sure how to act on? What question could you ask?'),
+    closing('Good feedback is a conversation. One clear change beats ten guesses.'),
+  ],
+};
+
+const leadership = {
+  id: 'leadership', revision: 2, replaces: 'leadership', title: 'Leadership is what you do', subcategory: 'psychology', minutes: 6,
+  stage: 'understand', age: mental, concepts: ['psychology.leadership-as-behavior'],
+  tags: ['team', 'leadership', 'communication'], related: ['teammates', 'coach', 'ps-control'],
+  changeSummary: 'Rewritten around listening, preparation and repair instead of being the loudest, with research on how leadership is shared in teams. Keeps leading by example, including new and quiet players and raising problems early and privately.',
+  blocks: [
+    opening('Leadership is often pictured as the loudest voice in the huddle or the player with the armband. On most teams it looks quieter and is spread across more people than that.'),
+    explain('Behaviours, not a title', 'Leading can mean knowing the plan and helping someone who is lost in a drill. It can mean steady energy when the team is tired. It can mean noticing who is left out and including them, or speaking calmly to an official for the team. None of it needs a title, and none of it needs you to dominate anyone.'),
+    visual('leadership-behaviours'),
+    explain('Listening, preparing, repairing', 'Three behaviours do a lot. Listening: asking a teammate how they see it before telling them what to do. Preparing: arriving ready, knowing the set plays, so others can lean on you. Repairing: when you snap at someone in the heat of a game, going back afterwards and saying so. Repair keeps trust, and trust is what lets a team hear hard things from each other.'),
+    evidence('What a large survey found', 'In a survey of 4,451 players and coaches in nine team sports in Belgium, people described four leadership roles: task, motivational, social and external. 44 % did not see their captain as the main leader in any of the four. Leadership was spread across the team. This is about who people see as leaders, in one region, not a recipe for winning.',
+      ['leadership-shared'], { simple: 'On many teams the captain isn’t the only leader. Others lead in different ways.' }),
+    example('Isabella (a made-up example)', 'Isabella, 16, a field hockey player, isn’t captain and doesn’t like speaking in front of the group. She is early to warm-up, knows the corner routines and quietly helps the two new players with them. When she snapped at a teammate during a close game, she found her afterwards and apologised. By mid-season the new players go to her first when they are unsure.'),
+    scenario([
+      node('a', 'A new player keeps getting the press wrong in practice. What fits leadership as behaviour?', [
+        ['At a break, show them the press once and ask what is unclear.', 'best', 'Preparation shared quietly, plus a question that lets them say what is confusing.'],
+        ['Shout the correction across the pitch.', 'more_info', 'It may be fast, but it can embarrass them and doesn’t check whether they understood.'],
+        ['Leave it to the coach; you are not captain.', 'reasonable', 'The coach may handle it, but you don’t need a title to help.'],
+      ], 'b'),
+      node('b', 'You yelled at a teammate after a mistake in a close game. What now?', [
+        ['Find them afterwards and say you were out of line, and what you meant to say.', 'best', 'Repair keeps trust, and it shows others it is safe to make mistakes.'],
+        ['Say nothing; it was the heat of the game.', 'more_info', 'They may still be carrying it. A short repair costs little.'],
+      ]),
+    ]),
+    retrieve('What can a quiet teammate contribute to leadership?', 'Preparation others can rely on, help for a teammate who is lost, including people who are left out, steady effort when everyone is tired, and listening. None of it needs a loud voice or a title.',
+      'Leaders are the loudest people on the team.'),
+    reflect('Which of the four roles do you already fill sometimes, and which one behaviour could you add?'),
+    closing('You don’t need the armband. You need to be someone others can rely on.'),
+  ],
+};
+
+const enjoyment = {
+  id: 'ps-keep-it-fun', revision: 2, replaces: 'ps-keep-it-fun', title: 'When enjoyment changes', subcategory: 'psychology', minutes: 6,
+  stage: 'understand', age: mental, concepts: ['psychology.enjoyment-and-commitment'],
+  tags: ['motivation', 'enjoyment', 'dropout'], related: ['ps-burnout', 'ps-identity', 'tr-more-than-one-sport'],
+  changeSummary: 'Rewritten around noticing that enjoyment can change and that goals can be reconsidered, with the dropout research kept. Keeps the 327-athlete study, “protect the fun” and speaking up before quitting; drops the 70 % myth paragraph and the US survey and team-sport figures that weren’t re-checked.',
+  blocks: [
+    opening('The sport you loved at eleven can feel different at fifteen. That isn’t a failure. Enjoyment changes as you, your team and your load change, and it is worth looking at before you decide anything.'),
+    explain('Enjoyment is information', 'When practice starts to feel like a chore, the useful question is what changed. More load or school pressure? A new coach, role or level? Friends who left? Sometimes it is one fixable thing. Sometimes it is a sign that what you want from sport has shifted, and that is allowed.'),
+    visual('what-still-matters'),
+    explain('Commitment that can be reconsidered', 'Committing to a season is a good thing; teammates rely on you. But a commitment can be reviewed. You might change your role, level or sport, play a second sport alongside, or step back for a planned break. Talking it through with your coach or family before you walk away keeps more options open. Feeling drained and joyless for weeks is different from a dip: that is worth telling someone about.'),
+    evidence('What research on staying in sport found', 'In 327 regular youth sport players, about 13 years old, 26 had dropped out a year later. Those who enjoyed their sport more and intended to continue were less likely to drop out, and feeling accepted by teammates mattered too. A systematic review of 43 studies grouped the reasons young people leave into five areas: lack of enjoyment, feeling less competent, social pressures, competing priorities and physical factors like growth and injury. These are patterns across groups, not predictions about you.',
+      ['enjoyment-dropout', 'dropout-factors'], { simple: 'Young athletes who enjoy their sport and feel accepted tend to keep playing.' }),
+    example('Priya’s season (a made-up example)', 'Priya, 14, a basketball player, was ready to quit after a season of only drills. Before deciding, she wrote down what she still liked: playing with her friends and scrimmages. She told her coach she missed game play and asked a friend to join the team. Her coach added a short scrimmage to Fridays. She decided to stay for the season and look again in the summer.'),
+    scenario([
+      node('a', 'You have dreaded practice for a few weeks. What is a useful first step?', [
+        ['Notice what changed and tell your coach or a parent what you miss.', 'best', 'It turns a vague feeling into something that can sometimes be changed.'],
+        ['Quit tonight so the feeling stops.', 'more_info', 'Stepping back can be the right choice, but deciding in the middle of a low patch is hard. Talking first keeps options open.'],
+        ['Push through and say nothing; real athletes don’t complain.', 'unsafe', 'Weeks of dread are information, not weakness. Hiding it usually makes it heavier.'],
+      ], 'b'),
+      node('b', 'After talking, you realise you want a different level or a second sport. What fits?', [
+        ['Finish what you promised this season if you can, and plan the change with your coach and family.', 'best', 'It respects your teammates and your own change of direction.'],
+        ['Stay forever because you committed once.', 'more_info', 'Commitments can be reviewed. Changing your goal is allowed.'],
+      ]),
+    ], { personalRoute: 'support' }),
+    safety('If sport has felt heavy and joyless for weeks, or you feel hopeless, talk to someone you trust. “Need to talk to someone?” in the app lists free, confidential help.', 'support'),
+    retrieve('What part of sport still matters to you?', 'Only you can answer that: the people, getting better, competing, moving. Naming it helps you decide what to protect or change, and whether your goal needs reconsidering.',
+      'If you stop enjoying a sport, you have to quit or keep going exactly as before.'),
+    reflect('What part of your sport still feels like yours? Is there one thing you could change to protect it?'),
+    closing('Enjoyment can change. You are allowed to look at why, and to change your plan.'),
+  ],
+};
+
 export default {
   sources,
   claims,
   visuals,
-  lessons: [control, breathing, acceptance, pressureFromOthers, teammates, burnout, debrief, selfTalk, imagery, routines, perfectionism],
+  lessons: [control, breathing, acceptance, pressureFromOthers, teammates, burnout, debrief, selfTalk, imagery, routines, perfectionism, goals, focus, feedbackTalk, leadership, enjoyment],
 };

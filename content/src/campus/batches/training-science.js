@@ -261,6 +261,37 @@ const sources = [
     finding: 'Repeated-sprint training improved 10-m sprint (effect size 1.01, 95 % CI 0.52–1.50), change of direction and best repeated sprint; no significant differences in vertical jump or maximum aerobic performance.',
     limitation: 'Few small studies; protocols varied; the 20-m result depended on one study; maturation not reported.',
   }),
+  source('E440', {
+    authors: 'Harper DJ, Carling C, Kiely J', year: 2019,
+    title: 'High-Intensity Acceleration and Deceleration Demands in Elite Team Sports Competitive Match Play: A Systematic Review and Meta-Analysis of Observational Studies',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/31506901/', doi: '10.1007/s40279-019-01170-1', pmid: '31506901',
+    kind: 'meta_analysis', design: 'Systematic review and meta-analysis of observational GPS studies',
+    population: 'Elite adult male team-sport players (mean age 18–29 years) in competitive matches: American football, Australian football, hockey, rugby league, rugby sevens, rugby union and soccer.',
+    studyCount: 19, studyCountMissing: null, participantCount: 469, participantCountMissing: null,
+    countScope: '19 studies, 469 male participants, seven team sports',
+    finding: 'Only American football had more high-intensity accelerations than decelerations (SMD 1.26, 95 % CI 1.06–1.43); every other sport had more high and very high intensity decelerations than accelerations, soccer with the biggest difference (high SMD −1.74, 95 % CI −1.28 to −2.21; very high SMD −3.19, 95 % CI −2.05 to −4.33).',
+    limitation: 'Adult elite men only; GPS counts of hard speed changes, not injuries or performance; 40 % of studies at high risk of bias in data collection.',
+  }),
+  source('E441', {
+    authors: 'Almonroeder TG, Garcia E, Kurt M', year: 2015,
+    title: 'The effects of anticipation on the mechanics of the knee during single-leg cutting tasks: a systematic review',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4675193/', doi: null, pmid: '26673276',
+    kind: 'review', design: 'Systematic review (no pooled estimate)',
+    population: 'Athletes and active people in lab studies comparing pre-planned with unanticipated single-leg cutting tasks.',
+    studyCount: 13, studyCountMissing: null, participantCount: null, participantCountMissing: 'not_reported',
+    countScope: '13 studies (from 284 found); the abstract gives no participant total',
+    finding: 'Tasks that did not allow the athlete to pre-plan the movement went with knee mechanics the authors judged may increase injury risk; they suggest screening and prevention include tasks without time to pre-plan.',
+    limitation: 'Lab biomechanics, not injuries; studies differed in tasks and measures; no pooled effect size.',
+  }),
+  source('E442', {
+    authors: 'Sheppard JM, Young WB', year: 2006,
+    title: 'Agility literature review: classifications, training and testing',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/16882626/', doi: '10.1080/02640410500457109', pmid: '16882626',
+    kind: 'review', design: 'Narrative literature review',
+    population: 'Sport-science literature on agility, change of direction speed and anticipation.',
+    finding: 'Proposes defining agility as “a rapid whole-body movement with change of velocity or direction in response to a stimulus”; agility relates to strength, power and technique and to cognitive components such as visual scanning and anticipation; most tests measure only change of direction speed or only the cognitive part.',
+    limitation: 'A narrative review and a proposed definition, not a pooled estimate.',
+  }),
 ];
 
 // ---------------------------------------------------------------------------
@@ -465,6 +496,27 @@ const claims = [
     limitations: ['Performance, not injuries', 'Mostly football'],
     forbiddenInterpretations: [NO_PERCENT, NO_YOUTH_DOSE],
   }),
+  claim('decel-frequent-team-sports', {
+    sourceIDs: ['E440'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'In GPS studies of elite adult team-sport matches, hard decelerations were more frequent than hard accelerations in every sport except American football.',
+    population: 'Elite adult male team-sport players.',
+    sample: { studies: 19, totalParticipants: 469, outcomeParticipants: null, outcomeParticipantsMissing: 'not_extracted' },
+    limitations: ['Adult elite men only', 'Counts of speed changes, not injuries or performance', 'Some studies at high risk of bias in data collection'],
+    forbiddenInterpretations: [NO_YOUTH_DOSE, NO_PERCENT],
+  }),
+  claim('unplanned-cut-knee', {
+    sourceIDs: ['E441'], evidenceClass: 'empirical', ...QUAL, editorialStatus: 'context_limited',
+    statement: 'In lab studies, cuts the athlete could not plan ahead changed knee mechanics compared with planned cuts, in ways the reviewers thought may raise injury risk.',
+    population: 'Athletes and active people in lab cutting studies.',
+    limitations: ['Lab mechanics, not injuries', 'No pooled effect', 'Different tasks and measures'],
+    forbiddenInterpretations: [NO_CAUSAL, NO_PERSONAL],
+  }),
+  claim('agility-needs-a-stimulus', {
+    sourceIDs: ['E442'], evidenceClass: 'guidance', ...QUAL,
+    statement: 'Agility has been defined as a fast whole-body change of speed or direction in response to something seen or heard; it draws on strength, power and technique and on scanning and anticipation.',
+    population: 'Athletes in sports with changes of direction.',
+    limitations: ['A proposed definition from a narrative review'],
+  }),
 ];
 
 // ---------------------------------------------------------------------------
@@ -472,6 +524,18 @@ const claims = [
 // ---------------------------------------------------------------------------
 
 const visuals = [
+  {
+    id: 'athle.visual.three-direction-changes', evidenceClass: 'concept', chartType: 'columns',
+    title: 'Braking, a planned cut, a reactive cut',
+    caption: 'A teaching model of three tasks that look alike from the stands; most games mix all three.',
+    altText: 'Three columns. Braking: slow down hard, absorb the force, stay balanced. Planned cut: you know the turn before you start, the footwork can be rehearsed. Reactive cut: an opponent, a teammate or the ball decides the direction, so you read first and then move.',
+    sourceIDs: [], claimIDs: [],
+    columns: [
+      { title: 'Braking', items: ['Slow down hard', 'Absorb the force', 'Stay balanced over the feet'] },
+      { title: 'Planned cut', items: ['You know the turn before you start', 'Footwork can be rehearsed'] },
+      { title: 'Reactive cut', items: ['Something you see decides the direction', 'Read first, then move', 'Less time to set up'] },
+    ],
+  },
   {
     id: 'athle.visual.effort-words', evidenceClass: 'concept', chartType: 'columns',
     title: 'How much is left in the tank',
@@ -701,6 +765,40 @@ const visuals = [
 const painStop = 'Pain during a set or a sprint isn’t an effort signal. Stop, use “Something hurts” in the workout or tell the check-in, and get it checked.';
 
 const lessons = [
+  {
+    id: 'am-deceleration', revision: 2, replaces: 'am-deceleration', title: 'Braking, cutting and reacting', subcategory: 'training-science', minutes: 7,
+    stage: 'understand', age: all, concepts: ['training-science.deceleration-and-direction'],
+    tags: ['deceleration', 'change-of-direction', 'agility'], related: ['landing', 'ts-acceleration', 'am-single-leg', 'iq-anticipation'],
+    changeSummary: 'Kept braking as a trainable skill, landing and single-leg work, and building cuts up gradually. Separates braking, planned cuts and reactive agility; drops the unsourced line about where most injuries happen and the “faster cuts in six weeks” promise; adds match and lab research with its limits.',
+    blocks: [
+      opening('Speeding up gets the attention. Slowing down, turning and reacting to an opponent are quieter skills, and in many sports they happen more often.'),
+      explain('Braking', 'Braking means taking speed out of your body in a few steps. The legs absorb a lot of force while the muscles lengthen, especially at the front and back of the thigh, and the trunk has to stay over the feet so you don’t topple forward. Athletes who brake well can stop under control, and they are ready to go again sooner.'),
+      explain('A planned change of direction', 'In a planned cut you know the turn before you start: a cone drill, a set play, a turn at the end of a pool length or a shuttle run. Because the route is known, you can rehearse the footwork: lowering the hips a few steps early, planting with the knee over the foot, pushing off in the new direction.'),
+      explain('Reactive agility', 'In a game the direction is often decided by something else: the defender leans, the ball bounces, a teammate makes a run. Now you have to see, decide and then move, all in less time and with less chance to set up your body. That reading part is a skill of its own, so a player who is quick around cones isn’t automatically quick in a game.'),
+      visual('three-direction-changes'),
+      evidence('What research shows, and what it doesn’t', 'A meta-analysis of 19 match studies with 469 elite adult male players in seven team sports found that hard decelerations were more frequent than hard accelerations in every sport except American football. Separately, a systematic review of 13 lab studies found that cuts athletes could not plan ahead changed knee mechanics compared with planned cuts, in a way the reviewers thought may raise injury risk. The first counted speed changes in adult men, not injuries; the second measured movement in a lab, not injuries in a season. Neither says what your own knees will do.',
+        ['decel-frequent-team-sports', 'unplanned-cut-knee'], { simple: 'In matches, hard braking happens a lot. Unplanned cuts load the knee differently from planned ones.' }),
+      evidence('How agility is defined', 'A widely used review proposed defining agility as a rapid whole-body movement with a change of speed or direction in response to a stimulus. By that definition, agility draws on strength, power and technique, and also on scanning and anticipation, which most cone tests leave out.',
+        ['agility-needs-a-stimulus'], { cls: 'guidance', simple: 'Agility includes reacting to something, not only turning fast.' }),
+      rule('How your plan uses it', 'ATHLE builds landing and single-leg strength work into your sessions and keeps a limit on hard landings. Reading and reacting mostly come from practice with your team, and the plan counts that practice as training.'),
+      example('A cone drill and a defender', 'A made-up example. Hailey, 15, a soccer player, was quick through cones but often got beaten one-on-one. Her coach kept the cone work for footwork and added a version where a teammate pointed left or right at the last moment, then one with a real defender. At first her cuts looked messier, because now she had to read first. Over the season she got turned less often in games.'),
+      scenario([
+        node('a', 'You are fast in a planned cone drill but slow to react in games. What is the most useful next step?', [
+          ['More cone reps, faster.', 'reasonable', 'Footwork still matters, but the problem seems to be the reading part, which a known route doesn’t train.'],
+          ['Ask your coach for a version where someone else decides the direction.', 'best', 'Adding a signal or a defender trains the extra demand of an unknown direction.'],
+          ['Stop doing cone drills altogether.', 'more_info', 'Planned drills are a good way to learn footwork. They’re a step, not the whole skill.'],
+        ], 'b'),
+        node('b', 'In a reactive drill your knee suddenly hurts on the outside when you plant. What now?', [
+          ['Finish the drill and ice it later.', 'unsafe', 'Pain isn’t a technique problem to finish first. It goes to the safety route.'],
+          ['Stop, tell your coach, log it in the check-in and get it checked.', 'best', 'Pain means stop and get checked; the plan keeps that area out until you report no pain.'],
+        ]),
+      ], { personalRoute: 'checkin' }),
+      safety('Pain in a knee or ankle when you brake, land or cut means stop and get checked, not push on to the end of the drill.', 'checkin'),
+      retrieve('What extra demand appears when the direction is unknown?', 'You have to read a cue, decide and only then move, with less time to set up your body. A planned cut skips the reading part.', 'Being fast around cones means being agile in a game.'),
+      reflect('In your sport, which happens more: braking, planned turns, or reacting to someone?'),
+      closing('Stopping well, turning well and reading well are three skills. Your sport probably asks for all of them.'),
+    ],
+  },
   {
     id: 'ts-sets-reps', revision: 2, replaces: 'ts-sets-reps', title: 'Stopping before failure is a choice', subcategory: 'training-science', minutes: 7,
     stage: 'understand', age: all, concepts: ['training-science.effort-and-reps-in-reserve'],
