@@ -24,6 +24,7 @@ import { createAppleRevoker } from './lib/appleRevoke.js';
 import { createApns } from './lib/apns.js';
 import { createNotifier } from './lib/notifier.js';
 import { pushRouter } from './routes/push.js';
+import { campusRouter } from './routes/campus.js';
 import { rateLimit } from './lib/rateLimit.js';
 
 // §19: this must run before any route is registered. Installing it here, at
@@ -36,6 +37,9 @@ export function createApp({
   sessionSecret = process.env.SESSION_SECRET,
   appleKeyStore = createAppleKeyStore(),
   packsDir = process.env.PACKS_DIR,
+  // The signed Campus pack (routes/campus.js): built pack + its private key, both optional.
+  campusDir = process.env.CAMPUS_DIR,
+  campusKeyPath = process.env.CAMPUS_SIGNING_KEY_PATH ?? '/run/secrets/siwa/campus-signing.pem',
   appStoreVerifier = createAppStoreVerifier(),
   appleRevoker = createAppleRevoker(),
   webDir = process.env.WEB_DIR ?? new URL('../web', import.meta.url).pathname,
@@ -136,6 +140,7 @@ export function createApp({
   // content/) this route simply 404s every request rather than crashing the
   // whole app, since packs are one of four responsibilities, not a
   // precondition for the other three to work.
+  app.use(campusRouter({ campusDir, keyPath: campusKeyPath }));
   if (packsDir && fs.existsSync(packsDir)) {
     app.use('/packs', express.static(packsDir, { etag: true, index: false }));
   }

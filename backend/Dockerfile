@@ -10,6 +10,9 @@ WORKDIR /content
 COPY content/package.json content/package-lock.json ./
 RUN npm ci
 COPY content/ ./
+# The Campus build checks lesson ids against the app's own Swift lessons (content/src/campus/index.js
+# existingLessonIDs reads ../app/Shared/Sources from /content, i.e. /app/Shared/Sources here).
+COPY app/Shared/Sources/ /app/Shared/Sources/
 RUN npm run build
 
 
@@ -36,6 +39,7 @@ RUN apt-get update \
 
 ENV NODE_ENV=production
 ENV PACKS_DIR=/app/packs
+ENV CAMPUS_DIR=/app/campus
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY backend/package.json backend/package-lock.json ./
@@ -43,6 +47,8 @@ COPY backend/prisma ./prisma
 COPY backend/src ./src
 COPY backend/web ./web
 COPY --from=content-packs /content/dist ./packs
+# The signed Campus pack (routes/campus.js); its key is backend/secrets/campus-signing.pem on the server.
+COPY --from=content-packs /content/build/campus ./campus
 
 USER node
 EXPOSE 8080

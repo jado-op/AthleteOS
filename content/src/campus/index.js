@@ -106,15 +106,30 @@ export function campusPayload() {
   });
 }
 
+/**
+ * The served pack's order (owner, 2026-12-09: "ja" to a signed pack from the server, spec §7.10):
+ * `release.json` holds the last release number and its pack's sha256. A pack whose sha256 differs is
+ * the next release (stored + 1) — the same number in the app's bundle (CI) and on the server (Docker
+ * build) for the same commit, so the app only takes a server pack that is really newer. The build
+ * writes the new pair back; commit it (a test fails while it is stale).
+ */
+export const RELEASE_FILE = path.join(path.dirname(new URL(import.meta.url).pathname), 'release.json');
+
+export function campusRelease(json) {
+  const sha256 = crypto.createHash('sha256').update(json, 'utf8').digest('hex');
+  const stored = JSON.parse(fs.readFileSync(RELEASE_FILE, 'utf8'));
+  return { release: stored.sha256 === sha256 ? stored.release : stored.release + 1, sha256, stored };
+}
+
 export function campusManifest(json) {
   const payload = JSON.parse(json);
+  const { release } = campusRelease(json);
   return {
-    schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION,
+    release, schemaVersion: SCHEMA_VERSION, contentVersion: CONTENT_VERSION,
     sha256: crypto.createHash('sha256').update(json, 'utf8').digest('hex'),
     bytes: Buffer.byteLength(json, 'utf8'),
     lessons: payload.lessons.length, held: LESSONS.length - payload.lessons.length,
     claims: payload.claims.length, sources: payload.sources.length, visuals: payload.visuals.length,
     concepts: CONCEPTS.length,
-    signature: null, // not signed yet: the pack ships inside the app, nothing is downloaded
   };
 }

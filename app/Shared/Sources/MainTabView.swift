@@ -376,6 +376,8 @@ public struct MainTabView: View {
         await KnowledgeReleaseStore.refresh(baseURL: apiClient.baseURL)
         // Tell ATHLE's extra words from the server (offline: the last download stays in use).
         await TellLexiconStore.shared.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
+        // A newer signed Campus pack (used from the next launch; offline the bundled one stays).
+        await CampusPackUpdater.refresh(packsBaseURL: apiClient.baseURL.appending(path: "packs"))
     }
 
     private func askForHealthIfNeeded() {

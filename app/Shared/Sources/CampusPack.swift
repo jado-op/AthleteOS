@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CryptoKit)
+import CryptoKit
+#endif
 
 /// Campus's evidence pack (content/src/campus → Generated/CampusPackContent.swift):
 /// the full lessons with their claims, sources and visuals, bundled in the app so
@@ -327,12 +330,80 @@ public struct CampusVisual: Decodable, Sendable, Identifiable, Hashable {
     public var isIllustrative: Bool { synthetic == true || evidenceClass == "illustrative" }
 }
 
+// MARK: The downloaded pack
+
+/// A Campus pack the server published after this build (owner, 2026-12-09; spec §7.10). The updater
+/// (`CampusPackUpdater`, iPhone) checks the manifest's Ed25519 signature, the size and the sha256 before
+/// anything is written; here it is only read back — and used only when its sha256 still matches, its
+/// schema is the one this build reads, and its release is higher than the bundled one. A failed or
+/// half-finished update leaves the bundled pack in use. Takes effect at the next launch.
+public enum CampusPackCache {
+    public static let schemaVersion = 1
+    public struct Info: Codable, Equatable, Sendable {
+        public var release: Int
+        public var sha256: String
+        public var schemaVersion: Int
+        public init(release: Int, sha256: String, schemaVersion: Int) {
+            self.release = release
+            self.sha256 = sha256
+            self.schemaVersion = schemaVersion
+        }
+    }
+
+    public static var directory: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("campus", isDirectory: true)
+    }
+
+    public static func info(in dir: URL? = directory) -> Info? {
+        guard let dir, let data = try? Data(contentsOf: dir.appendingPathComponent("release.json")) else { return nil }
+        return try? JSONDecoder().decode(Info.self, from: data)
+    }
+
+    /// The downloaded pack, or nil (then the bundled one is used).
+    public static func load(from dir: URL? = directory, bundledRelease: Int = campusPackRelease) -> CampusPackContent? {
+        guard let dir, let info = info(in: dir), info.release > bundledRelease, info.schemaVersion == schemaVersion,
+              let data = try? Data(contentsOf: dir.appendingPathComponent("pack.json")),
+              let hash = sha256Hex(data), hash == info.sha256,
+              let json = String(data: data, encoding: .utf8),
+              let pack = CampusPackStore.decode(json), !pack.lessons.isEmpty else { return nil }
+        return pack
+    }
+
+    /// Writes a verified pack: the new file first, then its release record (a crash in between leaves a
+    /// record that no longer matches the file, so the bundled pack is used). The last pack is kept beside it.
+    public static func install(_ pack: Data, info: Info, in dir: URL? = directory) throws {
+        guard let dir else { return }
+        let fm = FileManager.default
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let current = dir.appendingPathComponent("pack.json")
+        let previous = dir.appendingPathComponent("pack.previous.json")
+        let incoming = dir.appendingPathComponent("pack.incoming.json")
+        try pack.write(to: incoming, options: .atomic)
+        if fm.fileExists(atPath: current.path) {
+            try? fm.removeItem(at: previous)
+            try fm.moveItem(at: current, to: previous)
+        }
+        try fm.moveItem(at: incoming, to: current)
+        try JSONEncoder().encode(info).write(to: dir.appendingPathComponent("release.json"), options: .atomic)
+    }
+
+    public static func sha256Hex(_ data: Data) -> String? {
+        #if canImport(CryptoKit)
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        #else
+        return nil // Linux (the engine harness): no downloaded packs there.
+        #endif
+    }
+}
+
 // MARK: The store
 
-/// The bundled pack, decoded once. An undecodable pack means no rich lessons:
-/// the older short lessons stay, nothing crashes.
+/// The pack, decoded once at launch: a downloaded, verified pack when it is newer than the
+/// bundled one (`CampusPackCache`), else the bundled pack. An undecodable pack means no rich
+/// lessons: the older short lessons stay, nothing crashes.
 public enum CampusPackStore {
-    public static let shared: CampusPackContent = decode(campusPackJSON) ?? .empty
+    public static let shared: CampusPackContent = CampusPackCache.load() ?? decode(campusPackJSON) ?? .empty
 
     public static func decode(_ json: String) -> CampusPackContent? {
         guard let data = json.data(using: .utf8) else { return nil }

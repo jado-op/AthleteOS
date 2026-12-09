@@ -729,6 +729,10 @@ Reading files, CI logs or the GitHub API needs no lock.
   server** — cloud sessions can't reach it (port 22 closed); say so instead. Rebuild after a lost folder:
   `sudo sh backend/deploy/restore-on-server.sh` (looks only) then `… run` (keeps the DB volume, takes passwords/keys
   from the old container, dumps the DB first).
+- **Signed Campus pack** (owner, 2026-12-09): `backend/src/routes/campus.js` signs the built pack's manifest
+  (Ed25519, key `backend/secrets/campus-signing.pem` on the server, never in the repo; the app holds the public
+  key in `CampusPackUpdater`). A Campus content change raises `content/src/campus/release.json` on build —
+  commit it (a content test fails while stale); a downloaded pack is used only when its release is higher.
 - Every page the API serves (coach dashboard `backend/web/dashboard`, parent page, consent, invite links, legal, support,
   QR login) is V9 (owner, 2026-12-08): light mist, glass cards, charcoal pill, the wordmark — shared shell `backend/src/lib/webPage.js`.
 - Apache on that server: `systemctl restart apache2`, never reload/graceful. DB passwords

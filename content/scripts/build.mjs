@@ -38,7 +38,7 @@ import { GUIDES, SOURCES, validateGuides } from '../src/guides/index.js';
 import { BRIEFINGS } from '../src/academy/briefings/index.js';
 import { INTAKE } from '../src/academy/intake.js';
 import { academyPayload, validateBriefings, validateIntake } from '../src/academy/validate.js';
-import { campusManifest, campusPayload, existingLessonIDs, validateCampus } from '../src/campus/index.js';
+import { RELEASE_FILE, campusManifest, campusPayload, existingLessonIDs, validateCampus } from '../src/campus/index.js';
 import {
   generatedHeader, swiftArray, swiftDict, swiftDoubleLiteral,
   swiftStringArrayLiteral, swiftStringLiteral,
@@ -741,6 +741,8 @@ function genCampusSwift() {
 
 /// Decoded by CampusPack.swift (CampusPackStore). sha256 of the JSON: ${manifest.sha256}
 public let campusPackSHA256 = "${manifest.sha256}"
+/// The pack's release number (content/src/campus/release.json): a served pack is used only when higher.
+public let campusPackRelease = ${manifest.release}
 public let campusPackJSON = #"""
 ${json}
 """#
@@ -767,8 +769,9 @@ function main() {
   writeFile(path.join(SWIFT_OUT, 'Props.swift'), genPropsSwift());
 
   buildPacks();
-  // The Campus pack is bundled in the app only (not served yet), so it stays out of dist/,
-  // whose every file must be listed in the served manifest.
+  // The Campus pack is bundled in the app and served signed by the backend (/packs/campus/, the
+  // Docker build copies build/campus); it stays out of dist/, whose every file is in the packs manifest.
+  fs.writeFileSync(RELEASE_FILE, `${JSON.stringify({ release: campusSwift.manifest.release, sha256: campusSwift.manifest.sha256 }, null, 2)}\n`, 'utf8');
   const campusOut = path.join(CONTENT_ROOT, 'build', 'campus');
   fs.mkdirSync(campusOut, { recursive: true });
   fs.writeFileSync(path.join(campusOut, 'pack.json'), campusSwift.json, 'utf8');

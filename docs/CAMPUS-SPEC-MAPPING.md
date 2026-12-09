@@ -42,8 +42,12 @@ still open. Live numbers per concept: `docs/CAMPUS-STATUS.md` (generated; a test
   checked against the source's own abstract or text.
 - The specification's companion files (package README, JSON appendices, schemas, chart data) weren't in
   the repository; the mapping was built from the specification text itself.
-- The pack is **bundled only**: not signed, not served by the backend, no download or rollback yet (§7.10).
-  Needs a signing key kept on the server and a backend change — an owner decision.
+- **The pack is served signed** (owner, 2026-12-09): the backend serves `/packs/campus/manifest.json` (an
+  Ed25519 signature over the manifest text: release, schema, sha256, size) and `/packs/campus/pack.json`;
+  the app checks signature → limits → size and sha256 → decodes, keeps the last pack, and uses a downloaded
+  pack only when its release is higher than the bundled one (`content/src/campus/release.json`, raised by the
+  build; commit it). Private key: `backend/secrets/campus-signing.pem` on the server only. Not built:
+  revocation stubs (§7.10) — a withdrawn lesson needs a new release.
 - Done since: the library shows "Updated · read the new version" for a learned lesson with a newer full
   version; sleep and body-signals lessons end with "See your sleep / recovery in your twin" (the reading,
   one level down); lessons route to the check-in through their `checkin` route. Not built: an evening-

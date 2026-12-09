@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BATCHES, CLAIMS, SOURCES, VISUALS, WORKED_LESSONS } from '../src/campus/all.js';
 import { CONCEPTS } from '../src/campus/curriculum.js';
-import { campusManifest, campusPayload, existingLessonIDs, LESSONS, tableFor, validateCampus } from '../src/campus/index.js';
+import { campusManifest, campusPayload, campusRelease, existingLessonIDs, LESSONS, tableFor, validateCampus } from '../src/campus/index.js';
 import { validateClaims, validateLessons, validateSources, validateVisuals } from '../src/campus/validate.js';
 
 const known = existingLessonIDs(new URL('../../app/Shared/Sources', import.meta.url).pathname);
@@ -122,4 +122,12 @@ test('docs/CAMPUS-STATUS.md is up to date with the content (run node scripts/cam
   const fs = await import('node:fs');
   const written = fs.readFileSync(new URL('../../docs/CAMPUS-STATUS.md', import.meta.url), 'utf8');
   assert.equal(written, `${campusStatusMarkdown()}\n`);
+});
+
+test('release.json matches the pack (run npm run build and commit it)', () => {
+  // The served pack is taken by the app only when its release is higher than the bundled one; a pack
+  // change without a new release number would never reach phones that already have that number.
+  const r = campusRelease(JSON.stringify(campusPayload()));
+  assert.equal(r.stored.sha256, r.sha256, 'the Campus pack changed: npm run build raises content/src/campus/release.json');
+  assert.equal(Number.isInteger(r.release) && r.release >= 1, true);
 });

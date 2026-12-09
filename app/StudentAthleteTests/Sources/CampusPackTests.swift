@@ -127,4 +127,22 @@ final class CampusPackTests: XCTestCase {
         XCTAssertNotEqual(LessonPicker.forToday(day)?.id, "tr-practice-counts", "a learned lesson isn't pushed again")
         XCTAssertNotEqual(LessonPicker.forToday(LessonPicker.Context(planReasons: ["GAME_TOMORROW"]))?.id, "tr-practice-counts")
     }
+
+    /// A downloaded pack is used only when newer, intact and readable; anything else keeps the bundled pack.
+    func testADownloadedPackIsUsedOnlyWhenNewerAndIntact() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("campus-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let data = Data(campusPackJSON.utf8)
+        guard let hash = CampusPackCache.sha256Hex(data) else { return } // no CryptoKit (Linux): never downloaded
+        let newer = CampusPackCache.Info(release: campusPackRelease + 1, sha256: hash, schemaVersion: CampusPackCache.schemaVersion)
+        try CampusPackCache.install(data, info: newer, in: dir)
+        XCTAssertNotNil(CampusPackCache.load(from: dir), "newer and intact")
+        try CampusPackCache.install(data, info: .init(release: campusPackRelease, sha256: hash, schemaVersion: 1), in: dir)
+        XCTAssertNil(CampusPackCache.load(from: dir), "not newer than the bundled pack")
+        try CampusPackCache.install(data, info: .init(release: campusPackRelease + 1, sha256: String(repeating: "0", count: 64), schemaVersion: 1), in: dir)
+        XCTAssertNil(CampusPackCache.load(from: dir), "the file doesn't match its record")
+        try CampusPackCache.install(data, info: .init(release: campusPackRelease + 1, sha256: hash, schemaVersion: 99), in: dir)
+        XCTAssertNil(CampusPackCache.load(from: dir), "a schema this build can't read")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: dir.appendingPathComponent("pack.previous.json").path), "the last pack is kept")
+    }
 }
