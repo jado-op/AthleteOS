@@ -684,6 +684,8 @@ struct LearningAreaView: View {
 
     private func row(_ lesson: CampusLesson) -> some View {
         let done = learned.contains(lesson.id)
+        // A learned lesson that has a newer full version since it was read (owner's Campus spec, 2026-12-09).
+        let updated = CampusRevisionSeen.isUpdated(lesson.id, learned: done)
         return Button { onPlay(lesson) } label: {
             HStack(spacing: Space.s) {
                 Circle()
@@ -696,12 +698,12 @@ struct LearningAreaView: View {
                         .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .multilineTextAlignment(.leading)
-                    Text(done ? "Done · replay any time" : "\(lesson.minutes) min")
+                    Text(updated ? "Updated · read the new version" : done ? "Done · replay any time" : "\(lesson.minutes) min")
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
                 Spacer(minLength: Space.xs)
-                Image(systemName: done ? "arrow.counterclockwise" : "play.fill")
+                Image(systemName: updated ? "arrow.up.circle" : done ? "arrow.counterclockwise" : "play.fill")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(done ? AppTheme.secondaryText : AppTheme.ink)
                     .accessibilityHidden(true)

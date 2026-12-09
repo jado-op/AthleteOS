@@ -100,6 +100,22 @@ struct CampusReader: View {
                     }
                 }
             }
+            // The athlete's own numbers for what this lesson explains live in the twin (spec §8.4): the lesson
+            // explains, the twin's reading keeps its own data and evidence.
+            if let twin = twinReading {
+                Button {
+                    onFinish()
+                    dismiss()
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(500))
+                        AcademyNavigation.shared.openTwin(twin.part)
+                    }
+                } label: {
+                    ListRow(systemImage: "figure.stand", color: AppTheme.secondaryText, title: twin.title,
+                            detail: "Your own numbers against your usual")
+                }
+                .buttonStyle(.pressable)
+            }
             Button("Done") {
                 onFinish()
                 dismiss()
@@ -144,6 +160,15 @@ struct CampusReader: View {
     }
 
     /// "This is happening to me": the check-in, someone to talk to, or the emergency number.
+    /// Lessons about sleep or the body's signals link to the matching twin reading.
+    private var twinReading: (part: String, title: String)? {
+        switch lesson.subcategory {
+        case "sleep": ("reading.sleep", "See your sleep in your twin")
+        case "body-signals": ("reading.recovery", "See your recovery in your twin")
+        default: nil
+        }
+    }
+
     private func route(_ route: CampusRoute) {
         switch route {
         case .checkin:

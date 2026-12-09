@@ -334,6 +334,9 @@ struct AcademyHomeView: View {
         // What it knows and is learning live under "Extra information" (owner's notebook, 2026-12-08).
         case "know", "learning", "evidence":
             path = [.extra]
+        // A Campus lesson's "See yours in your twin" (owner's Campus spec, 2026-12-09): that reading, one level down.
+        case "reading.sleep": path = [.reading(.sleep)]
+        case "reading.recovery": path = [.reading(.recovery)]
         default: break
         }
     }
