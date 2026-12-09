@@ -38,6 +38,7 @@ import { GUIDES, SOURCES, validateGuides } from '../src/guides/index.js';
 import { BRIEFINGS } from '../src/academy/briefings/index.js';
 import { INTAKE } from '../src/academy/intake.js';
 import { academyPayload, validateBriefings, validateIntake } from '../src/academy/validate.js';
+import { campusManifest, campusPayload, existingLessonIDs, validateCampus } from '../src/campus/index.js';
 import {
   generatedHeader, swiftArray, swiftDict, swiftDoubleLiteral,
   swiftStringArrayLiteral, swiftStringLiteral,
@@ -725,6 +726,26 @@ public let academyContentJSON = #"""
 ${json}
 """#
 `;
+  return { swift, json, manifest };
+}
+
+/** Campus's evidence pack (content/src/campus): validated, canonical, bundled in the app. */
+function genCampusSwift() {
+  const problems = validateCampus({ knownLessonIDs: existingLessonIDs(path.join(REPO_ROOT, 'app/Shared/Sources')) });
+  if (problems.length) throw new Error(`campus content is invalid:\n  ${problems.join('\n  ')}`);
+  const json = JSON.stringify(campusPayload());
+  if (json.includes('"#')) throw new Error('campus content contains "#, which would end the raw Swift string');
+  const manifest = campusManifest(json);
+  console.log(`campus: ${manifest.lessons} lessons (${manifest.held} held for review), ${manifest.claims} claims, ${manifest.visuals} visuals, sha256 ${manifest.sha256.slice(0, 12)}`);
+  const swift = `${generatedHeader('content/src/campus')}import Foundation
+
+/// Decoded by CampusPack.swift (CampusPackStore). sha256 of the JSON: ${manifest.sha256}
+public let campusPackSHA256 = "${manifest.sha256}"
+public let campusPackJSON = #"""
+${json}
+"""#
+`;
+  return { swift, json, manifest };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -738,12 +759,18 @@ function main() {
   writeFile(path.join(SWIFT_OUT, 'AllSports.swift'), genAllSportsSwift());
   writeFile(path.join(SWIFT_OUT, 'SportGuides.swift'), genSportGuidesSwift());
   writeFile(path.join(SWIFT_OUT, 'AcademyContent.swift'), genAcademySwift());
+  const campusSwift = genCampusSwift();
+  writeFile(path.join(SWIFT_OUT, 'CampusPackContent.swift'), campusSwift.swift);
   writeFile(path.join(SWIFT_OUT, 'Muscles.swift'), genMusclesSwift());
   writeFile(path.join(SWIFT_OUT, 'MuscleMapPaths.swift'), genAnatomySwift(buildAnatomy()));
   writeFile(path.join(SWIFT_OUT, 'PosePatterns.swift'), genPosePatternsSwift());
   writeFile(path.join(SWIFT_OUT, 'Props.swift'), genPropsSwift());
 
   buildPacks();
+  // After buildPacks, which empties dist/.
+  fs.mkdirSync(path.join(PACKS_OUT, 'campus'), { recursive: true });
+  fs.writeFileSync(path.join(PACKS_OUT, 'campus', 'pack.json'), campusSwift.json, 'utf8');
+  fs.writeFileSync(path.join(PACKS_OUT, 'campus', 'manifest.json'), JSON.stringify(campusSwift.manifest, null, 2), 'utf8');
 }
 
 main();
