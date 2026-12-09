@@ -5,5 +5,5 @@ together", before you start. Use `tools/work-lock.sh`; do not edit this by hand.
 
 - status: in-use
 - by: claude-fb3e2636
-- since: 2026-12-09T15:01:23Z
-- task: Campus spec: evidence pack, reader, 18 lessons
+- since: 2026-12-09T16:00:45Z
+- task: Campus spec: reader fix + batches
