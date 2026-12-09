@@ -53,7 +53,7 @@ public struct AgeGateView: View {
                     .frame(width: 52, height: 52)
                     .clipShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("ATHLE")
                         .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)

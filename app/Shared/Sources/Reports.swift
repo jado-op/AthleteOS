@@ -214,7 +214,7 @@ struct ReportPage: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 GridRow {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, item in
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text(item.1).font(.system(size: 18, weight: .semibold))
                             Text(item.0).font(.system(size: 10)).foregroundStyle(.secondary)
                         }

@@ -397,7 +397,7 @@ public struct FigureStat: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             BigFigure(value, unit: unit, size: size)
             Text(label)
                 .font(.footnote.weight(.semibold))
@@ -494,7 +494,7 @@ public struct RingTimer: View {
                 .stroke(AppTheme.ink, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(countdown ? .linear(duration: 1) : .easeOut(duration: 0.5), value: progress)
-            VStack(spacing: 2) {
+            VStack(spacing: Space.xxs) {
                 Text(caption)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink.opacity(0.75))

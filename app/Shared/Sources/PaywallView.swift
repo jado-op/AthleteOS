@@ -430,7 +430,7 @@ public struct SubscriptionRow: View {
                         .foregroundStyle(store.isPro ? AppTheme.amber : AppTheme.secondaryText)
                         .frame(width: 28)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(store.isPro ? "ATHLE Pro" : "Upgrade to Pro")
                             .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)

@@ -279,7 +279,7 @@ struct BodyScoreDetail: View {
             ForEach(today.muscles) { muscle in
                 HStack(spacing: Space.s) {
                     MuscleScoreBox(score: muscle.score)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text("\(muscle.label) · \(muscle.word)").font(.body).foregroundStyle(AppTheme.ink)
                         Text(muscle.reason).font(.footnote).foregroundStyle(AppTheme.secondaryText)
                     }
@@ -294,7 +294,7 @@ struct BodyScoreDetail: View {
 
     private func partRow(_ name: String, _ value: String, note: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(name).font(.body).foregroundStyle(AppTheme.ink)
                 Text(value).font(.footnote.monospacedDigit()).foregroundStyle(AppTheme.secondaryText)
             }

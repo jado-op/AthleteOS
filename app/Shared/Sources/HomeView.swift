@@ -845,11 +845,12 @@ struct HomeView: View {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(AppTheme.ink)
+                // Two lines kept for every door, so the three titles sit on one line whatever the details say.
                 Text(detail)
                     .font(.caption)
                     .foregroundStyle(AppTheme.secondaryText)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2, reservesSpace: true)
+                    .multilineTextAlignment(.leading)
             }
             .padding(Layout.tile)
             .frame(maxWidth: .infinity, minHeight: 132, maxHeight: .infinity, alignment: .topLeading)
@@ -880,15 +881,28 @@ struct HomeView: View {
                     }
                 }
                 if status != .concussion, let tomorrow = tomorrowLine {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.xs) {
-                        Text("Tomorrow")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(AppTheme.secondaryText)
-                        tomorrowText(tomorrow)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(2)
+                    // The same row as the next competition, so the list reads as one list; it opens the week.
+                    Button { selectedTab = .workout } label: {
+                        HStack(spacing: Space.s) {
+                            Image(systemName: "calendar")
+                                .foregroundStyle(AppTheme.secondaryText)
+                                .frame(width: 24)
+                                .accessibilityHidden(true)
+                            Text("Tomorrow").foregroundStyle(AppTheme.ink)
+                            Spacer(minLength: Space.s)
+                            tomorrowText(tomorrow)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(AppTheme.quietText).accessibilityHidden(true)
+                        }
+                        .font(.subheadline)
+                        .padding(.horizontal, Layout.tile)
+                        .frame(minHeight: 48)
+                        .glassSurface(cornerRadius: Radius.control)
                     }
+                    .buttonStyle(.pressable)
                     .accessibilityElement(children: .combine)
+                    .accessibilityHint("Opens your week")
                 }
                 if status != .concussion, todayPlan.next != .sleep { whySection }
                 if status != .concussion, todayPlan.next != .sleep { alsoToday }

@@ -72,7 +72,7 @@ struct ExerciseProgressListView: View {
                                 }
                                 Spacer(minLength: 0)
                                 if let best = summary.best {
-                                    VStack(alignment: .trailing, spacing: 2) {
+                                    VStack(alignment: .trailing, spacing: Space.xxs) {
                                         Text(best)
                                             .font(.subheadline.weight(.medium).monospacedDigit())
                                             .foregroundStyle(AppTheme.ink)
@@ -223,7 +223,7 @@ struct ExerciseProgressDetailView: View {
                     ForEach(Array(points.reversed().enumerated()), id: \.element.id) { index, point in
                         if index > 0 { Divider().overlay(AppTheme.hairline) }
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(point.date.formatted(.dateTime.weekday(.abbreviated).month().day()))
                                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)

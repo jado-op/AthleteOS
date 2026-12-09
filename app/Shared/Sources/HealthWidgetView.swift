@@ -370,6 +370,12 @@ struct HealthSleepWidget: View {
         return shown.isEmpty ? 0 : shown.reduce(0, +) / Double(shown.count)
     }
 
+    private var sleepDomain: ClosedRange<Double> {
+        let hours = nights.suffix(14).map(\.asleepHours)
+        guard let low = hours.min(), let high = hours.max() else { return 0...11 }
+        return max(0, low.rounded(.down) - 1)...(high.rounded(.up) + 1)
+    }
+
     var body: some View {
         AuraCard(.calm) {
             VStack(alignment: .leading, spacing: Space.s) {
@@ -404,7 +410,9 @@ struct HealthSleepWidget: View {
                     }
                 }
                 .chartYAxis(.hidden)
-                .chartYScale(domain: 0...11)
+                // Fitted to the athlete's own nights (an hour either side), so the line fills the plot instead of
+                // hugging its top edge over an empty band.
+                .chartYScale(domain: sleepDomain)
                 .frame(height: 110)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Sleep each night, the last two weeks")

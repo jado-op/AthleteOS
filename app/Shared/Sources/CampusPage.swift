@@ -263,7 +263,7 @@ struct CampusReadingSection: View {
                             RoundedRectangle(cornerRadius: 2).fill(briefing.topic.color).frame(width: 3, height: 24)
                                 .frame(width: 28)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(briefing.title)
                                     .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)

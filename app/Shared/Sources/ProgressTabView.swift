@@ -563,7 +563,7 @@ struct ProgressTabView: View {
                     let kind = kinds[session.clientId] ?? .gym
                     HStack(spacing: Self.rowGap) {
                         Circle().fill(color(kind)).frame(width: 10, height: 10).frame(width: 28).accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text(label(kind)).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
                             Text(session.startedAt.formatted(.dateTime.weekday(.abbreviated).month().day()) + " · " + HealthWorkoutInbox.historyLine(session, effort: false))
                                 .font(.subheadline)
@@ -698,7 +698,7 @@ struct DayDetailSheet: View {
             }
             .frame(width: 16)
             .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(item.title).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
                 if let detail = item.detail {
                     Text(detail).font(.subheadline).foregroundStyle(AppTheme.secondaryText).fixedSize(horizontal: false, vertical: true)

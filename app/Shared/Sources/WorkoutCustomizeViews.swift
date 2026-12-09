@@ -51,7 +51,7 @@ struct WorkoutEditorView: View {
                         Button { showingPaywall = true } label: {
                             HStack(alignment: .top, spacing: Space.s) {
                                 Image(systemName: "arrow.left.arrow.right.circle.fill").font(.title3)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Space.xxs) {
                                     Text("Swap any exercise for free").font(.headline)
                                     Text("With Pro you can also add, remove and reorder exercises and set your own sets, reps and rest.")
                                         .font(.subheadline)
@@ -193,7 +193,7 @@ struct WorkoutEditorView: View {
             Button { if fullAccess { dosing = item } else { showingPaywall = true } } label: {
                 HStack(spacing: Space.s) {
                     ItemThumbnail(item: catalogue.item(item.itemSlug), size: 48)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(name(item.itemSlug))
                             .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
@@ -369,7 +369,7 @@ struct ExercisePickerView: View {
         } label: {
             HStack(spacing: Space.s) {
                 ItemThumbnail(item: item, size: 44)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text(item.name).scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
                     Text(DoseFormatter.text(item.defaultDose)).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 }
@@ -662,7 +662,7 @@ struct SharedWorkoutSheet: View {
                     HStack(spacing: Space.s) {
                         Text("\(index + 1)").font(.headline.monospacedDigit()).foregroundStyle(AppTheme.secondaryText).frame(width: 24)
                         ItemThumbnail(item: catalogue.item(item.itemSlug), size: 44)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
                             Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
                                 .scaledFont(size: 17, weight: .medium, relativeTo: .body).foregroundStyle(AppTheme.ink)
                             Text(DoseFormatter.text(item.dose)).font(.subheadline).foregroundStyle(AppTheme.secondaryText)

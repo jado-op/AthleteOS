@@ -174,7 +174,7 @@ struct ScheduleSheet: View {
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 28)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(feed.name)
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
@@ -298,7 +298,7 @@ struct ScheduleSheet: View {
                 VStack(spacing: 0) {
                     ForEach(Array(coming.enumerated()), id: \.element.id) { index, extra in
                         HStack(spacing: Space.s) {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(extra.title)
                                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)
@@ -465,7 +465,7 @@ struct ScheduleEventRow: View {
                 .foregroundStyle(event.cancelled ? AppTheme.quietText : AppTheme.secondaryText)
                 .frame(width: 28)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(event.title)
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(event.cancelled ? AppTheme.secondaryText : AppTheme.ink)

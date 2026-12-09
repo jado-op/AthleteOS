@@ -413,7 +413,7 @@ struct AcademyHomeView: View {
         if watch { sources.append("Watch") }
         if checkIns > 0 { sources.append(countedNoun(checkIns, "check-in")) }
         // Two short lines in the stage's narrow column: when, then from what.
-        provenance = "Read \(now.formatted(date: .omitted, time: .shortened))" + (sources.isEmpty ? "" : "\n" + sources.joined(separator: " · "))
+        provenance = "Read \(now.formatted(date: .omitted, time: .shortened))" + (sources.isEmpty ? "" : "\n" + sources.joined(separator: "\n"))
         let today = calendar.startOfDay(for: now)
         readinessDays = (0..<7).reversed().compactMap { back -> (date: Date, band: ReadinessBand?)? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
@@ -756,7 +756,7 @@ struct AcademyHomeView: View {
                 Image(systemName: "text.bubble")
                     .foregroundStyle(AppTheme.ink)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("Talk to ATHLE").font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                     Text("Your body, your schedule, your workouts").font(.footnote).foregroundStyle(AppTheme.secondaryText)
                 }

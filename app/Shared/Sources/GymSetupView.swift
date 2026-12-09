@@ -199,7 +199,7 @@ struct GymSetupView: View {
                                 .fill(anchor ? AuraTone.training.mark : AppTheme.ink.opacity(0.25))
                                 .frame(width: 8, height: 8)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
                                     .font(.body.weight(anchor ? .semibold : .regular))
                                     .foregroundStyle(AppTheme.ink)

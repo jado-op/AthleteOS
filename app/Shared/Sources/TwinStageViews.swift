@@ -442,12 +442,14 @@ struct TwinStage: View {
                     .minimumScaleFactor(0.75)
                 ForEach(muscles) { muscle in
                     HStack(spacing: Space.xs) {
+                        // The slot is 104 pt: "Upper body" has to fit beside its box, never "Upper bo…".
                         Text(muscle.label)
-                            .font(.subheadline)
+                            .font(.footnote)
                             .foregroundStyle(AppTheme.ink)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        Spacer(minLength: 0)
+                            .minimumScaleFactor(0.7)
+                            .layoutPriority(1)
+                        Spacer(minLength: Space.xxs)
                         MuscleScoreBox(score: muscle.score)
                     }
                 }

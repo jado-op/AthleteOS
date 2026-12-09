@@ -138,7 +138,7 @@ struct MyTeamView: View {
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(width: 28)
                                 .accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                 Text("You're \(team.nickname)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                             }
@@ -335,7 +335,7 @@ struct CoachView: View {
                                     .foregroundStyle(AppTheme.secondaryText)
                                     .frame(width: 28)
                                     .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Space.xxs) {
                                     Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                     Text("\(countedNoun(team.memberCount, "athlete")) · code \(team.code)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                                 }
@@ -545,7 +545,7 @@ struct TeamBoardView: View {
                                 }
                             }
                             Spacer()
-                            VStack(alignment: .trailing, spacing: 2) {
+                            VStack(alignment: .trailing, spacing: Space.xxs) {
                                 Text("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min")
                                     .font(.subheadline.weight(.medium).monospacedDigit())
                                     .foregroundStyle(AppTheme.ink)
@@ -572,7 +572,7 @@ struct TeamBoardView: View {
             SectionHeader("Workouts you sent", subtitle: "They show on each athlete's Home screen on that day, ready to start.")
             ForEach(assignments) { assignment in
                 HStack(spacing: Space.s) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(assignment.title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                         Text("\(assignment.date) · \(assignment.items.count) exercises").font(.caption).foregroundStyle(AppTheme.secondaryText)
                     }
@@ -761,7 +761,7 @@ struct AssignWorkoutSheet: View {
                     Text("Exercises").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
                     ForEach(Array(chosen.enumerated()), id: \.offset) { index, item in
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? item.itemSlug).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
                                 Text(item.seconds.map { "\(item.sets) × \($0) s" } ?? "\(item.sets) × \(item.reps ?? 10)")
                                     .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
@@ -1020,7 +1020,7 @@ struct HealthLine: View {
     let health: APIClient.HealthStatus
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Space.xxs) {
             if health.paused {
                 Label("Training paused\(health.pausedSince.map { " since \(HealthLine.day($0))" } ?? "") — head injury", systemImage: "pause.circle.fill")
                     .foregroundStyle(AppTheme.danger)

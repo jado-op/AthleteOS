@@ -158,7 +158,7 @@ struct SidelineView: View {
         ]
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: Space.s)], spacing: Space.s) {
             ForEach(counts, id: \.0) { item in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Space.xxs) {
                     Text("\(item.1)").font(.system(size: 40, weight: .light).monospacedDigit()).foregroundStyle(item.2)
                     Text(item.0).font(.subheadline.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
                 }

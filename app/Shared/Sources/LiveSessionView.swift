@@ -907,7 +907,7 @@ public struct LiveSessionView: View {
                                 // The rows' one glyph column.
                                 .frame(width: 28, height: 28)
                                 .accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Space.xxs) {
                                     Text(catalogue.item(item.itemSlug)?.name ?? displayName(forSlug: item.itemSlug))
                                         .font(.body.weight(position == index ? .semibold : .regular))
                                         .foregroundStyle(AppTheme.ink)

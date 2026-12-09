@@ -436,7 +436,7 @@ struct MeView: View {
                                             @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: Space.s) {
             menuIcon(icon, tint: tint)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(title)
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
