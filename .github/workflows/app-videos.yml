@@ -61,7 +61,7 @@ jobs:
           for key in DidShowContinuousPathIntroduction DidShowGestureKeyboardIntroduction; do
             xcrun simctl spawn "$UDID" defaults write com.apple.Preferences "$key" -bool true || true
           done
-          APP=$(find app/build/Build/Products -maxdepth 2 -name 'Sportvisor.app' -path '*iphonesimulator*' | head -1)
+          APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
           rm -rf "$APP/PlugIns" "$APP/Watch"
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" com.studentathlete.app -demoData >/dev/null

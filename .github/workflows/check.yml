@@ -200,7 +200,7 @@ jobs:
         run: |
           fail=0
           for pair in \
-            'Sportvisor.app:Debug-iphonesimulator:com.studentathlete.app'
+            'ATHLE.app:Debug-iphonesimulator:com.studentathlete.app'
           do
             name="${pair%%:*}"; rest="${pair#*:}"; config="${rest%%:*}"; expected="${rest##*:}"
             path=$(find ~/Library/Developer/Xcode/DerivedData -type d -name "$name" -path "*${config}*" | head -1)
@@ -330,7 +330,7 @@ jobs:
 
       - name: 'Evidence: the built Watch app has a resolved CFBundleIdentifier'
         run: |
-          path=$(find ~/Library/Developer/Xcode/DerivedData -type d -name Sportvisor.app -path "*Debug-watchsimulator*" | head -1)
+          path=$(find ~/Library/Developer/Xcode/DerivedData -type d -name ATHLE.app -path "*Debug-watchsimulator*" | head -1)
           [ -n "$path" ] || { echo "::error::no built Watch app found"; exit 1; }
           actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$path/Info.plist" 2>/dev/null || echo '<MISSING>')
           echo "$path CFBundleIdentifier = $actual"

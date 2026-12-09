@@ -225,7 +225,7 @@ jobs:
         run: |
           set -uo pipefail
           archive="$RUNNER_TEMP/StudentAthlete.xcarchive"
-          app="$archive/Products/Applications/Sportvisor.app"
+          app="$archive/Products/Applications/ATHLE.app"
           echo "### Signed entitlements" >> "$GITHUB_STEP_SUMMARY"
           # -d find: every bundle inside the archive, not just the top-level app.
           while IFS= read -r bundle; do

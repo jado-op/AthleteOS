@@ -45,7 +45,7 @@ Reading files, CI logs or the GitHub API needs no lock.
 ## Name, version, identity
 - Name **ATHLE** (owner, 2026-12-07: "AthleteOS already exists more than 5 times"; was AthleteOS / AOS until then).
   App Store name "ATHLE: Train & Learn" (`tools/asc-metadata.mjs` NAMES). Bundle IDs stay `com.studentathlete.app*`;
-  internal PRODUCT_NAME stays Sportvisor (CI paths depend on it); internal paths, keys, file and conf names with
+  PRODUCT_NAME is ATHLE (owner, 2026-12-09: no old names in the upload either; was Sportvisor); internal paths, keys, file and conf names with
   "athleteos" stay. Logo: the A is two chevrons on one baseline (inner = outer moved in by weight + gap, edges
   parallel), "THLE" in Michroma (OFL, `website/art/fonts/`), A weight 9 % of cap height — `website/logo.py` writes
   `src/assets/logo/athle.svg`; the app icon draws the same A (`tools/make-app-icon.py`, 10.5 %).

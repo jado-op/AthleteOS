@@ -16,11 +16,11 @@
       "localizations": [
         {
           "description": "Unlimited skill plans, the full season calendar and every trend.",
-          "displayName": "Sportvisor Pro",
+          "displayName": "ATHLE Pro",
           "locale": "en_US"
         }
       ],
-      "name": "Sportvisor Pro",
+      "name": "ATHLE Pro",
       "subscriptions": [
         {
           "adHocOffers": [],
@@ -32,7 +32,7 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "A full year of Sportvisor Pro.",
+              "description": "A full year of ATHLE Pro.",
               "displayName": "Pro Yearly",
               "locale": "en_US"
             }
@@ -59,7 +59,7 @@
           },
           "localizations": [
             {
-              "description": "One month of Sportvisor Pro.",
+              "description": "One month of ATHLE Pro.",
               "displayName": "Pro Monthly",
               "locale": "en_US"
             }

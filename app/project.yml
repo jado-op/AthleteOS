@@ -72,7 +72,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app
         # iOS 26 on-device language model (Tell ATHLE); weak so iOS 17/18 still launch.
         OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
-        PRODUCT_NAME: Sportvisor
+        PRODUCT_NAME: ATHLE
         # Google Health API (Fitbit, Pixel Watch): the iOS OAuth client ID from Google Cloud. Public, not a
         # secret; empty keeps the connection hidden. Set it here once the owner has created the client.
         GOOGLE_HEALTH_CLIENT_ID: ""
@@ -137,7 +137,7 @@ targets:
         # Shared/Sources compiles into this extension too; APP_EXTENSION
         # fences off the few app-only APIs (UIApplication.shared).
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_EXTENSION"
-        PRODUCT_NAME: Sportvisor Widget
+        PRODUCT_NAME: ATHLE Widget
         INFOPLIST_FILE: StudentAthleteWidget/Info.plist
         CODE_SIGN_ENTITLEMENTS: StudentAthleteWidget/StudentAthleteWidget.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -172,7 +172,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.watchkitapp
-        PRODUCT_NAME: Sportvisor
+        PRODUCT_NAME: ATHLE
         INFOPLIST_FILE: StudentAthleteWatch/Info.plist
         CODE_SIGN_ENTITLEMENTS: StudentAthleteWatch/StudentAthleteWatch.entitlements
         # Trap 3: "4" is watchOS. Inheriting "1,2" is a 2.3 rejection.
@@ -251,7 +251,7 @@ targets:
         # not a real collision, just a blocked keyword. Named for what it is
         # anyway: this extension is the watch face complication.
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.watchkitapp.watchface
-        PRODUCT_NAME: Sportvisor Complication
+        PRODUCT_NAME: ATHLE Complication
         INFOPLIST_FILE: StudentAthleteWatchWidget/Info.plist
         CODE_SIGN_ENTITLEMENTS: StudentAthleteWatchWidget/StudentAthleteWatchWidget.entitlements
         TARGETED_DEVICE_FAMILY: "4"

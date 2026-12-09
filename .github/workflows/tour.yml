@@ -48,7 +48,7 @@ jobs:
           UDID=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro Max" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}')
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          APP=$(find app/build/Build/Products -maxdepth 2 -name 'Sportvisor.app' -path '*iphonesimulator*' | head -1)
+          APP=$(find app/build/Build/Products -maxdepth 2 -name 'ATHLE.app' -path '*iphonesimulator*' | head -1)
           rm -rf "$APP/PlugIns" "$APP/Watch"
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" com.studentathlete.app -demoData >/dev/null
