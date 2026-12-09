@@ -438,12 +438,17 @@ struct HomeView: View {
                 loaded = true
                 askAboutHealthWorkout()
             }
+            // The day chip or search tapped on another tab (the app has switched to Home).
+            .onReceive(TopBarRoute.shared.$pending) { request in
+                if request != nil { takeTopBarRequest() }
+            }
             .sheet(item: $activeSheet, onDismiss: {
                 zoomFromTile = nil
                 planChange = nil
                 planReactionArmed = .now
                 status = DayStatusStore.status()
                 revision += 1
+                TopBarRoute.shared.revision += 1
                 if openDayStatusNext {
                     openDayStatusNext = false
                     activeSheet = .dayStatus
@@ -1082,60 +1087,24 @@ struct HomeView: View {
 
     /// Small floating glass controls: the kind of day and search. Everything the
     /// athlete adds goes through one door, Tell ATHLE (owner, 2026-11-26).
+    /// The shared top bar (`TabTopBar`); on Home its chip and search open Home's own sheets.
     private var topBar: some View {
-        HStack(spacing: Space.xs) {
-            ProfileButton(name: athlete.displayName)
-            TabTitle(title: "Home")
-                .padding(.horizontal, Space.xxs)
-            // A normal day: what's on today (the athlete's word), changeable
-            // any time. Sick, travel or holiday: that status, as before.
-            Button { activeSheet = status == .active ? .todayPlan : .dayStatus } label: {
-                HStack(spacing: Space.xs) {
-                    Image(systemName: dayChipImage)
-                        // V9: the hour's pastels don't read on the mist; a changed day shows in the text-safe mark.
-                        .foregroundStyle(status == .active ? AppTheme.secondaryText : AppTheme.brand)
-                        .accessibilityHidden(true)
-                    Text(dayChipTitle)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
-                    Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(AppTheme.secondaryText)
-                        .accessibilityHidden(true)
-                }
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AppTheme.ink)
-                .padding(.horizontal, Space.s)
-                // The same 40 pt glass as the profile and search buttons beside it (grows with large text).
-                .frame(minHeight: 40)
-                .glassCapsule()
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Today is: \(dayChipTitle). Change what's on today.")
-            // Takes the room it needs, never more than the bar has: a long day ("game + something light") truncates
-            // instead of pushing search off the screen.
-            .layoutPriority(1)
-            Spacer(minLength: Space.xxs)
-            searchButton
+        TabTopBar(name: athlete.displayName, title: "Home")
+            .environment(\.topBarAction, TopBarAction { handleTopBar($0) })
+    }
+
+    private func handleTopBar(_ request: TopBarRoute.Request) {
+        switch request {
+        case .today: activeSheet = status == .active ? .todayPlan : .dayStatus
+        case .search: activeSheet = .search
         }
     }
 
-    /// The athlete's answer to "What's on today?" (nil: left to ATHLE).
-    private var saidToday: DayAnswer? {
-        _ = revision
-        return TodayEngine.said(on: .now)
-    }
-
-    private var dayChipTitle: String {
-        guard status == .active, let said = saidToday else { return status.title }
-        return "Today: \(said.label)"
-    }
-
-    private var dayChipImage: String {
-        guard status == .active, let first = saidToday?.ordered.first else { return status.systemImage }
-        return first.systemImage
+    /// A chip or search tap on another tab: the app switched here, now open it.
+    private func takeTopBarRequest() {
+        guard let request = TopBarRoute.shared.pending else { return }
+        TopBarRoute.shared.pending = nil
+        DispatchQueue.main.async { handleTopBar(request) }
     }
 
     private var gameWord: String {
@@ -1149,23 +1118,6 @@ struct HomeView: View {
     private var todayHint: String {
         DayChoicePicker.scheduleHint(practiceToday: practiceToday, practiceTime: PracticeSchedule.time(on: .now),
                                      game: gameToday?.date, gameWord: gameWord)
-    }
-
-    /// Search everything, at the end of the top bar.
-    private var searchButton: some View {
-        Button { activeSheet = .search } label: {
-            Image(systemName: "magnifyingglass")
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.ink)
-                .frame(width: 40, height: 40)
-                .glassCapsule()
-                // A 44 pt target around the 40 pt glass circle.
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.pressable)
-        .accessibilityLabel("Search")
-        .accessibilityHint("Find any part of the app, a workout, a lesson or an exercise")
     }
 
     private var firstName: String? {

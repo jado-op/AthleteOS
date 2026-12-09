@@ -91,6 +91,11 @@ public struct MainTabView: View {
         }
         #endif
         .environment(\.openMe, OpenMeAction { showingMe = true })
+        // The top bar's day chip and search on Twin, Campus and Workout: their sheets live on Home (owner, 2026-12-09).
+        .environment(\.topBarAction, TopBarAction { request in
+            selectedTab = .today
+            TopBarRoute.shared.pending = request
+        })
         // V5: the selected tab is lit red; each screen keeps the white tint.
         .tint(AppTheme.accent)
         // Counted after the switch, never inside the tab bar's own binding

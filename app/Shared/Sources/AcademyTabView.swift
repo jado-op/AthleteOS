@@ -53,18 +53,10 @@ final class WorkoutNavigation: ObservableObject {
 struct AcademyPageSwitcher: View {
     let name: String?
     /// The tab's name beside the profile button ("Twin", "Campus").
-    var title: String? = nil
+    var title: String = ""
 
     var body: some View {
-        HStack(spacing: Space.s) {
-            ProfileButton(name: name)
-            if let title { TabTitle(title: title) }
-            Spacer(minLength: 0)
-            // Twin and Campus are tabs now (owner, 2026-12-08): no switch, the bar keeps its 44 pt so the
-            // profile button sits on the same pixel as on every tab.
-            Color.clear.frame(width: Layout.barButton, height: Layout.barButton)
-        }
-        // No extra top padding (owner, 2026-12-08: "the profile button on all pages on the exact same pixel"):
-        // every tab's scroll content starts Space.xs down, the bar is 44 pt on each.
+        // The same bar as every tab (owner, 2026-12-09); 44 pt tall, so the profile button sits on the same pixel.
+        TabTopBar(name: name, title: title)
     }
 }
