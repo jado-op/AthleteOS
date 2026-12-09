@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct StudentAthleteComplicationBundle: WidgetBundle {
+struct AthleComplicationBundle: WidgetBundle {
     var body: some Widget {
         TodayComplication()
     }

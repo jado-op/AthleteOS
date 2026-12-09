@@ -46,8 +46,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
@@ -86,12 +86,12 @@ jobs:
             python3 -c 'import time; print(time.time())' > "out/$name.recstart"
             sleep 1
             (cd app && TEST_RUNNER_AOS_VIDEO=1 xcodebuild test-without-building \
-              -project StudentAthlete.xcodeproj \
-              -scheme StudentAthlete \
+              -project ATHLE.xcodeproj \
+              -scheme ATHLE \
               -destination "id=$UDID" \
               -derivedDataPath build \
               -resultBundlePath "../out/$name.xcresult" \
-              -only-testing:StudentAthleteUITests/WebsiteVideoUITests/testVideo$flow \
+              -only-testing:ATHLEUITests/WebsiteVideoUITests/testVideo$flow \
               CODE_SIGNING_ALLOWED=NO > "../out/$name.log" 2>&1) || echo "::warning::$flow test failed"
             sleep 1
             kill -INT $REC; wait $REC || true

@@ -41,8 +41,8 @@ Research for AthleteOS, 2026-11-28. Read-only pass; no repo files changed. Compa
 | Layout | `DesignSystem.swift:755` `ChoiceGrid` | Adaptive 2-column grid, 56 pt rows, `.isSelected` trait. Good targets; poor scale reading |
 | Evening | `MindsetViews.swift:184` `ReflectionSheet.steps` | Game played → rating → effort; practice → effort + minutes; hardness (only when unknown); body; pain (where/how much); went well; needs work; Sunday next week. Auto-advance; "Skip today" on the first page; Campus review at the end |
 | Reminders | `ReminderScheduler.swift` | Local notifications. Morning at a fixed time (weekends +75 min), body "30 seconds: how did you sleep?…". Evening ≈1 h after practice ("Tomorrow: <plan>…"). **No `categoryIdentifier`, no actions**: every reminder means open app, then find the card |
-| Widgets | `StudentAthleteWidgetBundle.swift` `MorningCardWidget` | Rectangular, inline and small widgets with `widgetURL` → `athleteos://checkin`. Not interactive. Deployment target iOS 17.0, so `Button(intent:)` is available |
-| App Intents | `StudentAthlete/Sources/AppShortcuts.swift` | `CheckInIntent` and `ReflectionIntent` only open the app (`openAppWhenRun`). `TodaysPlanIntent` answers in Siri without opening |
+| Widgets | `AthleWidgetBundle.swift` `MorningCardWidget` | Rectangular, inline and small widgets with `widgetURL` → `athleteos://checkin`. Not interactive. Deployment target iOS 17.0, so `Button(intent:)` is available |
+| App Intents | `ATHLE/Sources/AppShortcuts.swift` | `CheckInIntent` and `ReflectionIntent` only open the app (`openAppWhenRun`). `TodaysPlanIntent` answers in Siri without opening |
 
 **Current cost, measured from the code (taps; time estimated, not measured):**
 - Usual day via Home: open app, then 1 tap. About 5–8 s.
@@ -356,7 +356,7 @@ Not verified: whether Lock Screen accessory widgets run intents while locked; St
 
 ## Second opinion (independent review, 2026-11-28) — this section wins where it disagrees
 
-Review of `CHECKIN-UX-research.md`, 2026-11-28. Read-only; no repo files changed. Checked against `app/Shared/Sources` and `app/StudentAthlete*` at HEAD, Apple's documentation (JSON doc endpoints, read in full) and the primary or secondary sources named below. **Where this review disagrees with the report, this review wins.**
+Review of `CHECKIN-UX-research.md`, 2026-11-28. Read-only; no repo files changed. Checked against `app/Shared/Sources` and `app/ATHLE*` at HEAD, Apple's documentation (JSON doc endpoints, read in full) and the primary or secondary sources named below. **Where this review disagrees with the report, this review wins.**
 
 ### Verdict in five lines
 
@@ -383,7 +383,7 @@ Review of `CHECKIN-UX-research.md`, 2026-11-28. Read-only; no repo files changed
 | Step-by-step auto-advance 220 ms | **Confirmed** | CheckInCard.swift:328–333 |
 | Reminders: no `categoryIdentifier`, no actions | **Confirmed**, and incomplete | ReminderScheduler.swift:221–227. **Missed:** (a) local reminders carry no `userInfo`, so `NotificationRouter.didReceive` (AppDelegate.swift:55) routes nothing, and a tap opens the app wherever it was last; (b) `Settings.default.checkInEnabled == false` (ReminderScheduler.swift:117), and the only switch is in SettingsSheets.swift:23. Most athletes never get a morning notification at all |
 | Category `checkin.quick` "when `isOffered` was true the evening before" | **Not workable** | Reminders are scheduled **14 days ahead** in one pass (ReminderScheduler.swift:209–228). The category is fixed at schedule time and can't reflect a later day's state. Use one category always and re-check at answer time |
-| `MorningCardWidget` rect/inline/small, `widgetURL`, not interactive; target iOS 17 | **Confirmed** | StudentAthleteWidgetBundle.swift:383–438; project.yml:23. **Missed:** a Home Screen `TodayWidget` (small/medium) already exists with "Check in" (lines 140–262). Add any button there, not in a new widget ("one place per job") |
+| `MorningCardWidget` rect/inline/small, `widgetURL`, not interactive; target iOS 17 | **Confirmed** | AthleWidgetBundle.swift:383–438; project.yml:23. **Missed:** a Home Screen `TodayWidget` (small/medium) already exists with "Check in" (lines 140–262). Add any button there, not in a new widget ("one place per job") |
 | `CheckInIntent`/`ReflectionIntent` open-only; `TodaysPlanIntent` answers in Siri | **Confirmed** | AppShortcuts.swift |
 | Evening steps (game → practice → hardness → body → pain → went well → needs work → next week), Skip on first page, Campus review | **Confirmed** | MindsetViews.swift:183–206, 371–383, 651–661. The review comes **after** the answers are saved and has a close button, so it doesn't stand between the athlete and saving; it only delays "Day done" |
 | Tap counts | **Roughly right** | Summary day without a watch: pain, ill (when not set today), sleep hours, energy, Confirm, Done = 6. Correct |

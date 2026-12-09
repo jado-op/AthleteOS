@@ -100,8 +100,8 @@ jobs:
         working-directory: app
         run: |
           fail=0
-          for target in StudentAthlete StudentAthleteWidget StudentAthleteWatch StudentAthleteWatchWidget; do
-            value=$(xcodebuild -project StudentAthlete.xcodeproj -target "$target" \
+          for target in ATHLE ATHLEWidget ATHLEWatch ATHLEWatchWidget; do
+            value=$(xcodebuild -project ATHLE.xcodeproj -target "$target" \
               -showBuildSettings 2>/dev/null \
               | awk -F' = ' '/ CODE_SIGN_ENTITLEMENTS = /{print $2; exit}')
             printf '%-28s CODE_SIGN_ENTITLEMENTS = %s\n' "$target" "${value:-<UNSET>}"
@@ -133,8 +133,8 @@ jobs:
         working-directory: app
         run: |
           fail=0
-          for target in StudentAthleteWatch StudentAthleteWatchWidget; do
-            value=$(xcodebuild -project StudentAthlete.xcodeproj -target "$target" \
+          for target in ATHLEWatch ATHLEWatchWidget; do
+            value=$(xcodebuild -project ATHLE.xcodeproj -target "$target" \
               -showBuildSettings 2>/dev/null \
               | awk -F' = ' '/ TARGETED_DEVICE_FAMILY = /{print $2; exit}')
             printf '%-28s TARGETED_DEVICE_FAMILY = %s\n' "$target" "${value:-<UNSET>}"
@@ -184,10 +184,10 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:StudentAthleteTests \
+            -only-testing:ATHLETests \
             CODE_SIGNING_ALLOWED=NO
 
       # A hand-written Info.plist that omits CFBundleIdentifier (or the other
@@ -277,10 +277,10 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:StudentAthleteUITests \
+            -only-testing:ATHLEUITests \
             CODE_SIGNING_ALLOWED=NO
 
   watch-build:
@@ -322,8 +322,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthleteWatch \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLEWatch \
             -configuration Debug \
             -destination 'generic/platform=watchOS Simulator' \
             CODE_SIGNING_ALLOWED=NO

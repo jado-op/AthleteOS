@@ -166,11 +166,11 @@ jobs:
         run: |
           set -euo pipefail -o pipefail
           xcodebuild archive \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -configuration Release \
             -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/StudentAthlete.xcarchive" \
+            -archivePath "$RUNNER_TEMP/ATHLE.xcarchive" \
             DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || {
@@ -214,7 +214,7 @@ jobs:
         run: |
           set -euo pipefail
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/StudentAthlete.xcarchive" \
+            -archivePath "$RUNNER_TEMP/ATHLE.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
             | tail -40
@@ -224,7 +224,7 @@ jobs:
       - name: 'Evidence: signed entitlements of the app and every nested bundle'
         run: |
           set -uo pipefail
-          archive="$RUNNER_TEMP/StudentAthlete.xcarchive"
+          archive="$RUNNER_TEMP/ATHLE.xcarchive"
           app="$archive/Products/Applications/ATHLE.app"
           echo "### Signed entitlements" >> "$GITHUB_STEP_SUMMARY"
           # -d find: every bundle inside the archive, not just the top-level app.

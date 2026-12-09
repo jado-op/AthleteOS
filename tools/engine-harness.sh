@@ -10,7 +10,7 @@
 set -eu
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 SRC="$REPO/app/Shared/Sources"
-TESTS="$REPO/app/StudentAthleteTests/Sources"
+TESTS="$REPO/app/ATHLETests/Sources"
 H=${1:-/tmp/aos-engine-harness}
 rm -rf "$H"
 mkdir -p "$H/Sources/Engine" "$H/Tests/EngineTests"

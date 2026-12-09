@@ -25,7 +25,7 @@ dark = Image.open(renders / "ios-Dark.png").convert("RGBA")
 
 # In-app logo (onboarding, age gate): the default and dark renditions, and the winter edition
 # (Dec–Feb, `AppLogo` in the app). 512 px is plenty for a 64 pt picture at 3x.
-assets = repo / "app/StudentAthlete/Resources/Assets.xcassets"
+assets = repo / "app/ATHLE/Resources/Assets.xcassets"
 for name, light, darkfile in (("Logo", "ios-Default.png", "ios-Dark.png"),
                               ("LogoWinter", "winter-ios-Default.png", "winter-ios-Dark.png")):
     folder = assets / f"{name}.imageset"

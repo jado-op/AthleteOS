@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct StudentAthleteWatchApp: App {
+struct AthleWatchApp: App {
     private let container: ModelContainer
 
     init() {

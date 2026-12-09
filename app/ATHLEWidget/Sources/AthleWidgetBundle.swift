@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct StudentAthleteWidgetBundle: WidgetBundle {
+struct AthleWidgetBundle: WidgetBundle {
     var body: some Widget {
         TodayWidget()
         MorningCardWidget()

@@ -36,8 +36,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
@@ -65,12 +65,12 @@ jobs:
         run: |
           set -o pipefail
           TEST_RUNNER_AOS_TOUR=1 xcodebuild test-without-building \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -destination "id=$(cat ../udid.txt)" \
             -derivedDataPath build \
             -resultBundlePath ../tour.xcresult \
-            -only-testing:StudentAthleteUITests/AppTourUITests/testTour${{ matrix.tab == 'today' && 'Today' || matrix.tab == 'campus' && 'Campus' || matrix.tab == 'workout' && 'Workout' || matrix.tab == 'progress' && 'Progress' || 'Me' }} \
+            -only-testing:ATHLEUITests/AppTourUITests/testTour${{ matrix.tab == 'today' && 'Today' || matrix.tab == 'campus' && 'Campus' || matrix.tab == 'workout' && 'Workout' || matrix.tab == 'progress' && 'Progress' || 'Me' }} \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Export screenshots and report

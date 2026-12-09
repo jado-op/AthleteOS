@@ -12,7 +12,7 @@
 #      project-wide "1,2" ships a watch binary claiming iPhone, which App Review
 #      rejects under 2.3.
 
-name: StudentAthlete
+name: ATHLE
 
 options:
   bundleIdPrefix: com.studentathlete.app
@@ -59,13 +59,13 @@ configs:
 targets:
 
   # ─────────────────────────────────────────────────────────── iPhone app
-  StudentAthlete:
+  ATHLE:
     type: application
     platform: iOS
     sources:
-      - path: StudentAthlete/Sources
+      - path: ATHLE/Sources
       - path: Shared/Sources
-      - path: StudentAthlete/Resources
+      - path: ATHLE/Resources
         buildPhase: resources
     settings:
       base:
@@ -76,9 +76,9 @@ targets:
         # Google Health API (Fitbit, Pixel Watch): the iOS OAuth client ID from Google Cloud. Public, not a
         # secret; empty keeps the connection hidden. Set it here once the owner has created the client.
         GOOGLE_HEALTH_CLIENT_ID: ""
-        INFOPLIST_FILE: StudentAthlete/Info.plist
+        INFOPLIST_FILE: ATHLE/Info.plist
         # Trap 1: must be stated explicitly.
-        CODE_SIGN_ENTITLEMENTS: StudentAthlete/StudentAthlete.entitlements
+        CODE_SIGN_ENTITLEMENTS: ATHLE/ATHLE.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -95,7 +95,7 @@ targets:
           CODE_SIGN_IDENTITY: Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER: "SA AppStore com.studentathlete.app"
     entitlements:
-      path: StudentAthlete/StudentAthlete.entitlements
+      path: ATHLE/ATHLE.entitlements
       # Trap 2: properties must be present or this file is blanked on generate.
       properties:
         com.apple.developer.healthkit: true
@@ -116,20 +116,20 @@ targets:
           - applinks:athle.lejacob.dev
           - applinks:athleteos.lejacob.dev
     dependencies:
-      - target: StudentAthleteWatch
+      - target: ATHLEWatch
         embed: true
-      - target: StudentAthleteWidget
+      - target: ATHLEWidget
         embed: true
 
   # ─────────────────────────────────────────────────────────── iOS widget
-  StudentAthleteWidget:
+  ATHLEWidget:
     type: app-extension
     platform: iOS
     sources:
-      - path: StudentAthleteWidget/Sources
+      - path: ATHLEWidget/Sources
       - path: Shared/Sources
       # The privacy manifest (required-reason APIs: UserDefaults).
-      - path: StudentAthleteWidget/Resources
+      - path: ATHLEWidget/Resources
         buildPhase: resources
     settings:
       base:
@@ -138,8 +138,8 @@ targets:
         # fences off the few app-only APIs (UIApplication.shared).
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_EXTENSION"
         PRODUCT_NAME: ATHLE Widget
-        INFOPLIST_FILE: StudentAthleteWidget/Info.plist
-        CODE_SIGN_ENTITLEMENTS: StudentAthleteWidget/StudentAthleteWidget.entitlements
+        INFOPLIST_FILE: ATHLEWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ATHLEWidget/ATHLEWidget.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         SKIP_INSTALL: YES
       # Release (TestFlight/App Store) signs manually with the imported
@@ -152,29 +152,29 @@ targets:
           CODE_SIGN_IDENTITY: Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER: "SA AppStore com.studentathlete.app.widget"
     entitlements:
-      path: StudentAthleteWidget/StudentAthleteWidget.entitlements
+      path: ATHLEWidget/ATHLEWidget.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.studentathlete.app
 
   # ─────────────────────────────────────────────────────────── Watch app
-  StudentAthleteWatch:
+  ATHLEWatch:
     type: application
     platform: watchOS
     sources:
-      - path: StudentAthleteWatch/Sources
+      - path: ATHLEWatch/Sources
       - path: Shared/Sources
-      - path: StudentAthleteWatch/Resources
+      - path: ATHLEWatch/Resources
         buildPhase: resources
       # The same Icon Composer icon as the iPhone (watchOS draws it as a circle).
-      - path: StudentAthlete/Resources/AppIcon.icon
+      - path: ATHLE/Resources/AppIcon.icon
         buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.watchkitapp
         PRODUCT_NAME: ATHLE
-        INFOPLIST_FILE: StudentAthleteWatch/Info.plist
-        CODE_SIGN_ENTITLEMENTS: StudentAthleteWatch/StudentAthleteWatch.entitlements
+        INFOPLIST_FILE: ATHLEWatch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ATHLEWatch/ATHLEWatch.entitlements
         # Trap 3: "4" is watchOS. Inheriting "1,2" is a 2.3 rejection.
         TARGETED_DEVICE_FAMILY: "4"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -189,14 +189,14 @@ targets:
           CODE_SIGN_IDENTITY: Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER: "SA AppStore com.studentathlete.app.watchkitapp"
     entitlements:
-      path: StudentAthleteWatch/StudentAthleteWatch.entitlements
+      path: ATHLEWatch/ATHLEWatch.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
         com.apple.security.application-groups:
           - group.com.studentathlete.app
     dependencies:
-      - target: StudentAthleteWatchWidget
+      - target: ATHLEWatchWidget
         embed: true
 
   # ─────────────────────────────────────────────────── iOS unit tests (§21)
@@ -204,11 +204,11 @@ targets:
   # this target the same way it is compiled into the other four, so the
   # tests reference APIClient/AthleteModels/etc. directly with no @testable
   # import and no dependency on the host app being built first.
-  StudentAthleteTests:
+  ATHLETests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: StudentAthleteTests/Sources
+      - path: ATHLETests/Sources
       - path: Shared/Sources
     settings:
       base:
@@ -220,28 +220,28 @@ targets:
   # ─────────────────────────────────────── iOS UI tests (the real app)
   # Launches the app in the simulator with -demoData and taps through the
   # flows that broke on a phone before (a lesson opening the Me tab).
-  StudentAthleteUITests:
+  ATHLEUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: StudentAthleteUITests
+      - path: ATHLEUITests
     dependencies:
-      - target: StudentAthlete
+      - target: ATHLE
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: StudentAthlete
+        TEST_TARGET_NAME: ATHLE
 
   # ────────────────────────────────────── Watch complication (WidgetKit)
-  StudentAthleteWatchWidget:
+  ATHLEWatchWidget:
     type: app-extension
     platform: watchOS
     sources:
-      - path: StudentAthleteWatchWidget/Sources
+      - path: ATHLEWatchWidget/Sources
       - path: Shared/Sources
       # The privacy manifest (required-reason APIs: UserDefaults).
-      - path: StudentAthleteWatchWidget/Resources
+      - path: ATHLEWatchWidget/Resources
         buildPhase: resources
     settings:
       base:
@@ -252,8 +252,8 @@ targets:
         # anyway: this extension is the watch face complication.
         PRODUCT_BUNDLE_IDENTIFIER: com.studentathlete.app.watchkitapp.watchface
         PRODUCT_NAME: ATHLE Complication
-        INFOPLIST_FILE: StudentAthleteWatchWidget/Info.plist
-        CODE_SIGN_ENTITLEMENTS: StudentAthleteWatchWidget/StudentAthleteWatchWidget.entitlements
+        INFOPLIST_FILE: ATHLEWatchWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ATHLEWatchWidget/ATHLEWatchWidget.entitlements
         TARGETED_DEVICE_FAMILY: "4"
         WATCHOS_DEPLOYMENT_TARGET: "10.0"
         SKIP_INSTALL: YES
@@ -267,29 +267,29 @@ targets:
           CODE_SIGN_IDENTITY: Apple Distribution
           PROVISIONING_PROFILE_SPECIFIER: "SA AppStore com.studentathlete.app.watchkitapp.watchface"
     entitlements:
-      path: StudentAthleteWatchWidget/StudentAthleteWatchWidget.entitlements
+      path: ATHLEWatchWidget/ATHLEWatchWidget.entitlements
       properties:
         com.apple.security.application-groups:
           - group.com.studentathlete.app
 
 schemes:
-  StudentAthlete:
+  ATHLE:
     build:
       targets:
-        StudentAthlete: all
-        StudentAthleteTests: [test]
-        StudentAthleteUITests: [test]
+        ATHLE: all
+        ATHLETests: [test]
+        ATHLEUITests: [test]
     test:
       targets:
-        - StudentAthleteTests
-        - StudentAthleteUITests
+        - ATHLETests
+        - ATHLEUITests
     run:
       config: Debug
     archive:
       config: Release
-  StudentAthleteWatch:
+  ATHLEWatch:
     build:
       targets:
-        StudentAthleteWatch: all
+        ATHLEWatch: all
     run:
       config: Debug

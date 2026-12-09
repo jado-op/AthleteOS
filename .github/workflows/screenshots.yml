@@ -47,8 +47,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthlete \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLE \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build \
@@ -60,8 +60,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build \
-            -project StudentAthlete.xcodeproj \
-            -scheme StudentAthleteWatch \
+            -project ATHLE.xcodeproj \
+            -scheme ATHLEWatch \
             -configuration Debug \
             -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath build \

@@ -38,7 +38,7 @@ echo "Build number $BUILD"
 
 OUT="$(mktemp -d)"
 xcodebuild archive \
-  -project app/StudentAthlete.xcodeproj -scheme StudentAthlete -configuration Release \
+  -project app/ATHLE.xcodeproj -scheme ATHLE -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$OUT/ATHLE.xcarchive" \
   -allowProvisioningUpdates \
   DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \

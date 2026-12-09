@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct StudentAthleteApp: App {
+struct AthleApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// Light by default; dark only when the athlete turns it on (Me → Settings → Dark mode).
     @AppStorage(AppAppearance.storageKey) private var darkMode = false

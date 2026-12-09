@@ -1,6 +1,6 @@
 name: app-icon
 
-# Renders the Icon Composer document (app/StudentAthlete/Resources/AppIcon.icon)
+# Renders the Icon Composer document (app/ATHLE/Resources/AppIcon.icon)
 # with Apple's own renderer, ictool from Icon Composer inside Xcode, so the
 # Liquid Glass in every picture of the icon (website, in-app logo, Watch) is
 # Apple's, never a copy. Also checks the document opens: ictool fails on a bad one.
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths: ['app/StudentAthlete/Resources/AppIcon.icon/**', 'app/StudentAthlete/Resources/AppIconWinter.icon/**']
+    paths: ['app/ATHLE/Resources/AppIcon.icon/**', 'app/ATHLE/Resources/AppIconWinter.icon/**']
 
 permissions:
   contents: read
@@ -30,13 +30,13 @@ jobs:
           [ -x "$ICTOOL" ] || { echo "::error::ictool not found in this Xcode"; exit 1; }
           "$ICTOOL" --version
           mkdir -p renders
-          ICON=app/StudentAthlete/Resources/AppIcon.icon
+          ICON=app/ATHLE/Resources/AppIcon.icon
           for r in Default Dark TintedLight TintedDark ClearLight ClearDark; do
             "$ICTOOL" "$ICON" --export-image --output-file "renders/ios-$r.png" --platform iOS --rendition "$r" --width 1024 --height 1024 --scale 1
           done
           "$ICTOOL" "$ICON" --export-image --output-file renders/watchos-Default.png --platform watchOS --rendition Default --width 1024 --height 1024 --scale 1
           # The winter edition (an alternate icon, iPhone only).
-          WINTER=app/StudentAthlete/Resources/AppIconWinter.icon
+          WINTER=app/ATHLE/Resources/AppIconWinter.icon
           for r in Default Dark; do
             "$ICTOOL" "$WINTER" --export-image --output-file "renders/winter-ios-$r.png" --platform iOS --rendition "$r" --width 1024 --height 1024 --scale 1
           done

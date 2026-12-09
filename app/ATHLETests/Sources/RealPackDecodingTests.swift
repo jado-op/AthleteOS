@@ -10,7 +10,7 @@ final class RealPackDecodingTests: XCTestCase {
     private var distDirectory: URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent() // Sources
-            .deletingLastPathComponent() // StudentAthleteTests
+            .deletingLastPathComponent() // ATHLETests
             .deletingLastPathComponent() // app
             .deletingLastPathComponent() // repo root
             .appending(path: "content/dist")

@@ -19,7 +19,7 @@ still open. Live numbers per concept: `docs/CAMPUS-STATUS.md` (generated; a test
 | Decoding, lookups, review questions, "Updated" tracking | `app/Shared/Sources/CampusPack.swift` |
 | Reader (blocks, evidence drawer, charts + tables, scenarios, retrieval, reflection, safety, sources) | `app/Shared/Sources/CampusReader.swift` |
 | Recommendation that explains today's plan | `LessonPicker` (`CampusToday.swift`): plan reasons from `TodayEngine.decision` |
-| Tests | `content/test/campus.test.js`, `app/StudentAthleteTests/Sources/CampusPackTests.swift` (engine harness) |
+| Tests | `content/test/campus.test.js`, `app/ATHLETests/Sources/CampusPackTests.swift` (engine harness) |
 
 ## Decisions taken while mapping (reversible)
 - **No duplicates, history kept.** A manuscript that teaches what an old lesson teaches becomes that

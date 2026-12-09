@@ -33,8 +33,8 @@ import shutil
 from PIL import Image, ImageDraw
 
 repo = pathlib.Path(__file__).resolve().parent.parent
-doc = repo / "app/StudentAthlete/Resources/AppIcon.icon"
-winter = repo / "app/StudentAthlete/Resources/AppIconWinter.icon"   # the winter edition, an alternate icon
+doc = repo / "app/ATHLE/Resources/AppIcon.icon"
+winter = repo / "app/ATHLE/Resources/AppIconWinter.icon"   # the winter edition, an alternate icon
 
 CANVAS = 1024            # Icon Composer's design canvas, in points
 SS = 4                   # draw large, downsample once

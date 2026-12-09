@@ -408,11 +408,11 @@ Reading files, CI logs or the GitHub API needs no lock.
   aura tiles in their area's tone. The Watch stays dark with its V8 card colours.
 - Where V8 below says black canvas, white type, white primary button or "one aura per screen", V9 wins.
 - **Dark mode is opt-in** (owner, 2026-12-07: "only when the user turns it on, default light"): app Me → Settings → Dark mode
-  (`AppAppearance.storageKey` = `ui.darkMode`, `.preferredColorScheme` in `StudentAthleteApp` plus `AppAppearance.apply` on
+  (`AppAppearance.storageKey` = `ui.darkMode`, `.preferredColorScheme` in `AthleApp` plus `AppAppearance.apply` on
   every window so an open sheet switches at once — owner, 2026-12-08); the dynamic ink tokens,
   `MistBackground` and the calm aura follow the scheme. Website: the moon button (`data-theme="dark"`, localStorage `aos-theme`).
 - **App icon V9** (owner, 2026-12-07: "real native Apple Liquid Glass… use Icon Composer, don't recreate it"): an Icon
-  Composer document `app/StudentAthlete/Resources/AppIcon.icon` (iPhone and Watch), written by `tools/make-app-icon.py`
+  Composer document `app/ATHLE/Resources/AppIcon.icon` (iPhone and Watch), written by `tools/make-app-icon.py`
   (lemon gradient, two glass chevrons, dark variant). `.github/workflows/app-icon.yml` renders it with Apple's `ictool` on
   macOS (all appearances) → artifact `app-icon-renders`; `tools/icon-renders.py` copies them into `Logo.imageset` and
   `website/art/icon/`, then `website/make-icons.py` makes the web icons and og.png. Never draw the glass by hand.
