@@ -1,7 +1,7 @@
 name: asc-team-codes
 
 # Team plan by hand: one-time App Store offer codes for a club or school's
-# players (Me → Subscription → Redeem a team or gift code). The repo is
+# players (Me → Subscription → Redeem a code). The repo is
 # public, so the codes are never printed: the CSV is encrypted with the
 # OFFER_CODES_PASSPHRASE secret, kept as an artifact for one day, and
 # decrypted on the owner's server. Dispatch-only.

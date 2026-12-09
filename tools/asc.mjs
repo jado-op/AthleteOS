@@ -978,6 +978,95 @@ const commands = {
     console.log(`${csv.trim().split('\n').length} codes, valid until ${expires}, written to ${out} (not printed)`);
   },
 
+  /**
+   * Creator partnerships (launch roadmap, owner 2026-12-09): one offer code per creator, with one
+   * custom code they can say out loud ("MAYA"), so App Store Connect reports redemptions per creator.
+   * The discount isn't settled by the roadmap — it is passed in:
+   *   free:<ONE_WEEK|ONE_MONTH|TWO_MONTHS|THREE_MONTHS|SIX_MONTHS|ONE_YEAR>   a free period, then the normal price
+   *   pay:<usd>:<periods>                                                     <usd> per billing period for <periods> periods
+   * creator-code <bundle> com.studentathlete.app.pro.monthly MAYA pay:0.99:3 [limit=1000] [days=90]
+   * New subscribers only. Prints the redemption link to share; never prints anything else secret.
+   */
+  async 'creator-code'(identifier, productId, code, offer, limit = '1000', days = '90') {
+    if (!identifier || !productId || !code || !offer) {
+      throw new Error('usage: creator-code <bundle-id> <product-id> <CODE> <free:DURATION|pay:USD:PERIODS> [limit] [days]');
+    }
+    const custom = code.toUpperCase();
+    if (!/^[A-Z0-9]{3,32}$/.test(custom)) throw new Error('the code must be 3–32 letters or digits');
+    const [kind, a, b] = offer.split(':');
+    if (!['free', 'pay'].includes(kind) || !a || (kind === 'pay' && !b)) throw new Error(`not an offer: ${offer}`);
+    const app = await appFor(identifier);
+    const groups = await api(`/v1/apps/${app.id}/subscriptionGroups?limit=50`);
+    let sub;
+    for (const group of groups.data) {
+      const subs = await api(`/v1/subscriptionGroups/${group.id}/subscriptions?limit=50`);
+      sub = sub ?? subs.data.find((x) => x.attributes.productId === productId);
+    }
+    if (!sub) throw new Error(`no subscription ${productId}`);
+    const period = sub.attributes.subscriptionPeriod; // ONE_MONTH or ONE_YEAR
+
+    const name = `Creator ${custom}`;
+    const existing = await api(`/v1/subscriptions/${sub.id}/offerCodes?limit=200`);
+    let offerCode = existing.data.find((o) => o.attributes.name === name);
+    if (!offerCode) {
+      // Free: one price entry per territory. Pay: the USD price point and its equalizations.
+      let prices;
+      if (kind === 'free') {
+        const territories = await api('/v1/territories?limit=200');
+        prices = territories.data.map((t) => ({ territory: t.id }));
+      } else {
+        const points = await api(`/v1/subscriptions/${sub.id}/pricePoints?filter[territory]=USA&limit=800`);
+        const point = points.data.find((p) => p.attributes.customerPrice === a);
+        if (!point) throw new Error(`no USA price point at ${a}`);
+        const equal = await api(`/v1/subscriptionPricePoints/${point.id}/equalizations?limit=200&include=territory`);
+        prices = [{ territory: 'USA', point: point.id },
+          ...equal.data.map((eq) => ({ territory: eq.relationships?.territory?.data?.id, point: eq.id }))];
+      }
+      const included = prices.map((p, i) => ({
+        type: 'subscriptionOfferCodePrices', id: `\${price-${i}}`,
+        relationships: {
+          territory: { data: { type: 'territories', id: p.territory } },
+          ...(p.point ? { subscriptionPricePoint: { data: { type: 'subscriptionPricePoints', id: p.point } } } : {}),
+        },
+      }));
+      offerCode = (await api('/v1/subscriptionOfferCodes', {
+        method: 'POST',
+        body: {
+          data: {
+            type: 'subscriptionOfferCodes',
+            attributes: kind === 'free'
+              ? { name, customerEligibilities: ['NEW'], offerEligibility: 'REPLACE_INTRO_OFFERS', offerMode: 'FREE_TRIAL', duration: a, numberOfPeriods: 1 }
+              : { name, customerEligibilities: ['NEW'], offerEligibility: 'REPLACE_INTRO_OFFERS', offerMode: 'PAY_AS_YOU_GO', duration: period, numberOfPeriods: Number(b) },
+            relationships: {
+              subscription: { data: { type: 'subscriptions', id: sub.id } },
+              prices: { data: included.map((p) => ({ type: p.type, id: p.id })) },
+            },
+          },
+          included,
+        },
+      })).data;
+      console.log(`created offer "${name}" (${offer}) on ${productId}`);
+    } else {
+      console.log(`offer "${name}" exists`);
+    }
+    const expires = new Date(Date.now() + Number(days) * 86_400_000).toISOString().slice(0, 10);
+    const customCodes = await api(`/v1/subscriptionOfferCodes/${offerCode.id}/customCodes?limit=200`);
+    if (customCodes.data.some((c) => c.attributes.customCode === custom)) {
+      console.log(`code ${custom} exists`);
+    } else {
+      await api('/v1/subscriptionOfferCodeCustomCodes', {
+        method: 'POST',
+        body: { data: {
+          type: 'subscriptionOfferCodeCustomCodes',
+          attributes: { customCode: custom, numberOfCodes: Number(limit), expirationDate: expires },
+          relationships: { offerCode: { data: { type: 'subscriptionOfferCodes', id: offerCode.id } } },
+        } },
+      });
+      console.log(`code ${custom}: up to ${limit} redemptions, valid until ${expires}`);
+    }
+    console.log(`share: https://apps.apple.com/redeem?ctx=offercodes&id=${app.id}&code=${custom}`);
+  },
+
   async 'set-intro-offer'(identifier, productId, usd, months = '3') {
     if (!identifier || !productId || !usd) throw new Error('usage: set-intro-offer <bundle-id> <product-id> <usd> [months]');
     const app = await appFor(identifier);

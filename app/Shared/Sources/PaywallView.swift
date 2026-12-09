@@ -464,7 +464,7 @@ public struct SubscriptionRow: View {
             }
             if !store.isPro {
                 // Team plans: a club or school gets codes for its players.
-                Button("Redeem a team or gift code") { redeeming = true }
+                Button("Redeem a code") { redeeming = true }
                     .buttonStyle(.quiet)
                     // Starts on the row's text edge (glyph column 28 + 12).
                     .padding(.leading, 28 + Space.s)

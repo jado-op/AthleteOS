@@ -1,0 +1,50 @@
+name: asc-creator-code
+
+# Launch roadmap (owner, 2026-12-09): one App Store offer code per creator partner, with a custom
+# code the creator says out loud (e.g. MAYA). App Store Connect then reports redemptions per
+# creator (Sales and Trends → offer codes). The code is meant to be public, so it may be printed.
+# The discount isn't fixed by the roadmap: pick it here when dispatching. Dispatch-only.
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'Creator code, letters and digits (e.g. MAYA)'
+        required: true
+      offer:
+        description: 'free:ONE_MONTH (a free period) or pay:0.99:3 (USD per period, number of periods)'
+        required: true
+      product:
+        description: 'Plan the code applies to'
+        required: false
+        default: 'com.studentathlete.app.pro.monthly'
+      limit:
+        description: 'How many redemptions at most'
+        required: false
+        default: '1000'
+      days:
+        description: 'Valid for how many days'
+        required: false
+        default: '90'
+
+# Dispatch inputs reach the shell only as environment variables, never pasted into the script.
+env:
+  IN_CODE: ${{ inputs.code }}
+  IN_OFFER: ${{ inputs.offer }}
+  IN_PRODUCT: ${{ inputs.product }}
+  IN_LIMIT: ${{ inputs.limit }}
+  IN_DAYS: ${{ inputs.days }}
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Make the creator code
+        run: node tools/asc.mjs creator-code com.studentathlete.app "$IN_PRODUCT" "$IN_CODE" "$IN_OFFER" "$IN_LIMIT" "$IN_DAYS"
