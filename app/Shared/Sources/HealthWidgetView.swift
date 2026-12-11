@@ -197,6 +197,11 @@ struct HealthChart: View {
 
     private var metric: HealthMetric { series.metric }
     private var days: [HealthDay] { series.days }
+    /// The day the finger is on, for one selection tick per day passed.
+    private var selectedDate: Date? {
+        guard let selected else { return nil }
+        return days.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }?.date
+    }
 
     var body: some View {
         Chart {
@@ -233,6 +238,9 @@ struct HealthChart: View {
                     RuleMark(x: .value("Day", day.date))
                         .foregroundStyle(AppTheme.ink.opacity(0.35))
                         .lineStyle(StrokeStyle(lineWidth: 1))
+                    PointMark(x: .value("Day", day.date), y: .value(metric.title, day.value))
+                        .foregroundStyle(AppTheme.ink)
+                        .symbolSize(40)
                 }
             } else if metric.aggregation == .average, let last = days.last {
                 PointMark(x: .value("Day", last.date), y: .value(metric.title, last.value))
@@ -241,6 +249,7 @@ struct HealthChart: View {
             }
         }
         .chartXSelection(value: $selected)
+        .sensoryFeedback(Haptics.pick, trigger: selectedDate)
         .drawIn()
         .chartXAxis {
             AxisMarks(values: .stride(by: .day, count: 7)) { _ in
@@ -700,6 +709,11 @@ struct HealthMetricDetail: View {
     @State private var selected: Date?
 
     private var metric: HealthMetric { summary.metric }
+    /// The day under the finger while the chart is dragged (as on the card): its value and date replace today's.
+    private var selectedDay: HealthDay? {
+        guard let selected else { return nil }
+        return series.days.min { abs($0.date.timeIntervalSince(selected)) < abs($1.date.timeIntervalSince(selected)) }
+    }
     private var lowest: Double? { series.days.suffix(28).map { $0.low ?? $0.value }.min() }
     private var highest: Double? { series.days.suffix(28).map { $0.high ?? $0.value }.max() }
 
@@ -708,8 +722,15 @@ struct HealthMetricDetail: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     Headline([.icon(metric.symbol), .strong(" " + metric.title + ".")], size: 34)
-                    if let value = summary.shownValue {
-                        BigFigure((metric.showsDeviation && value > 0 ? "+" : "") + metric.format(value), unit: metric.unit(), size: 64)
+                    if let value = selectedDay?.value ?? summary.shownValue {
+                        VStack(alignment: .leading, spacing: Space.xxs) {
+                            BigFigure((metric.showsDeviation && value > 0 ? "+" : "") + metric.format(value), unit: metric.unit(), size: 64)
+                                .animation(.smooth(duration: 0.2), value: selectedDay?.date)
+                            Text(selectedDay.map { $0.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)) }
+                                 ?? HealthTime.updated(summary.currentDate) ?? " ")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(AppTheme.secondaryText)
+                        }
                     }
                     HealthPlate(tint: metric.tint) {
                         HealthChart(series: series, usual: summary.usual, goal: nil, tint: metric.tint, selected: $selected)
