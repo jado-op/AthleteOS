@@ -1,0 +1,32 @@
+{
+  "title": "Gymnast, 14, high practice volume",
+  "focus": "Young athlete, many hours of practice: what little the gym adds, technique limits by age.",
+  "athlete": {
+    "id": "sim-gym14",
+    "sport": "gymnastics",
+    "age": 14,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "practiceIntensity": {
+      "1": "hard",
+      "3": "hard",
+      "5": "hard"
+    },
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 56,
+  "seed": "1"
+}

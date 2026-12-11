@@ -1,0 +1,69 @@
+{
+  "title": "Basketball guard, 16, 12 weeks in season",
+  "focus": "Typical in-season block: four practices, two games a week, a tournament, a moved game, an ankle that hurts and comes back.",
+  "athlete": {
+    "id": "sim-bb16",
+    "sport": "basketball",
+    "position": "guard",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "power",
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "practiceIntensity": {
+      "1": "hard",
+      "2": "normal",
+      "4": "light"
+    },
+    "gameDays": [
+      3,
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "gameMoved",
+      "day": 25,
+      "to": 26,
+      "announced": 23
+    },
+    {
+      "kind": "keyEvent",
+      "day": 61,
+      "until": 62,
+      "announced": 0,
+      "value": "tournament"
+    },
+    {
+      "kind": "pain",
+      "day": 36,
+      "area": "ankle",
+      "level": "some",
+      "resolved": 39
+    },
+    {
+      "kind": "shortSleep",
+      "day": 42,
+      "until": 44,
+      "value": "5.5"
+    },
+    {
+      "kind": "examWeek",
+      "day": 70,
+      "until": 74
+    }
+  ],
+  "seed": "1"
+}

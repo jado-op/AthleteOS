@@ -1,0 +1,24 @@
+{
+  "title": "Alpine skier, 16, summer off-season",
+  "focus": "A winter sport trained in summer: strength base, no on-snow items in the gym.",
+  "athlete": {
+    "id": "sim-ski16",
+    "sport": "skiing",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      3
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "seed": "1"
+}

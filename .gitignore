@@ -44,6 +44,7 @@ __pycache__/
 # Developer portal: engine sources copied in at build time
 devportal/engine/Sources/aos-engine/*
 !devportal/engine/Sources/aos-engine/main.swift
+!devportal/engine/Sources/aos-engine/Simulation.swift
 devportal/engine/.build/
 
 # Local agent tooling (worktrees hold full repo copies)

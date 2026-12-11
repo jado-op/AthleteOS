@@ -579,37 +579,3 @@ public enum ScheduleStore {
         data.flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 }
-
-// MARK: - Exam weeks
-
-/// Exam weeks get fewer, shorter gym sessions: at most two, one set less of
-/// everything. Enough to keep what was built, with time and sleep left for
-/// studying.
-public enum ExamWeek {
-    /// Two sessions at most, as far apart as the week allows (the engine's own
-    /// sessions are already shorter in an exam week: `examOrLongDay`).
-    public static func fewer(_ week: GeneratedWeek) -> GeneratedWeek {
-        guard week.sessions.count > 2 else { return week }
-        return GeneratedWeek(phase: week.phase, weekStart: week.weekStart,
-                             sessions: [week.sessions[0], week.sessions[week.sessions.count - 1]])
-    }
-
-    public static func lighten(_ week: GeneratedWeek) -> GeneratedWeek {
-        guard !week.sessions.isEmpty else { return week }
-        let kept = fewer(week).sessions
-        let lighter = kept.map { session in
-            GeneratedSession(
-                date: session.date, title: session.title, focusQualities: session.focusQualities,
-                estimatedMinutes: max(15, Int((Double(session.estimatedMinutes) * 0.7).rounded())),
-                items: session.items.map { item in
-                    var dose = item.dose
-                    dose.sets = max(1, dose.sets - 1)
-                    return GeneratedPlannedItem(itemSlug: item.itemSlug, order: item.order, dose: dose, restSec: item.restSec,
-                                                rationale: item.rationale, quality: item.quality)
-                },
-                slot: session.slot
-            )
-        }
-        return GeneratedWeek(phase: week.phase, weekStart: week.weekStart, sessions: lighter)
-    }
-}

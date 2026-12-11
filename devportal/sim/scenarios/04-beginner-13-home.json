@@ -1,0 +1,28 @@
+{
+  "title": "13-year-old soccer beginner, home equipment only",
+  "focus": "Youngest athletes, unsupervised, a few dumbbells and bands: nothing technical, nothing coached, real progressions.",
+  "athlete": {
+    "id": "sim-soc13",
+    "sport": "soccer",
+    "position": "midfielder",
+    "age": 13,
+    "experience": "beginner",
+    "equipment": "home",
+    "goals": [
+      "acceleration"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "seed": "1"
+}

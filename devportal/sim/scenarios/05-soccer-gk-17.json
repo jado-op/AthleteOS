@@ -1,0 +1,41 @@
+{
+  "title": "Soccer goalkeeper, 17, pre-season into season",
+  "focus": "Position work every session, the shift from pre-season to in-season volume.",
+  "athlete": {
+    "id": "sim-gk17",
+    "sport": "soccer",
+    "position": "goalkeeper",
+    "age": 17,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "power",
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "practiceCancelled",
+      "day": 43
+    },
+    {
+      "kind": "extraPractice",
+      "day": 44,
+      "intensity": "hard"
+    }
+  ],
+  "seed": "1"
+}

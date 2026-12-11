@@ -1,0 +1,28 @@
+{
+  "title": "Powerlifter, 18, 24 weeks",
+  "focus": "Long horizon: deloads, stalled anchors swapping, progression over six blocks.",
+  "athlete": {
+    "id": "sim-pl18",
+    "sport": "powerlifting",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 168,
+  "events": [
+    {
+      "kind": "struggle",
+      "day": 63,
+      "until": 77
+    }
+  ],
+  "seed": "1"
+}

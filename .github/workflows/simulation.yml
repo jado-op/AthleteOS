@@ -1,0 +1,50 @@
+name: simulation
+
+# The workout simulation lab (devportal/sim): every fictional athlete in
+# devportal/sim/scenarios is run day by day through the app's real engine.
+# Fails when any scenario breaks a safety rule; the full results are an
+# artifact for review. Linux only, no Xcode.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'app/Shared/Sources/**'
+      - 'devportal/engine/**'
+      - 'devportal/sim/**'
+      - 'tools/engine-sources.sh'
+      - 'content/src/**'
+      - '.github/workflows/simulation.yml'
+  workflow_dispatch:
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Content packs
+        run: cd content && npm ci && npm run build
+      - name: Build the engine with the simulator
+        run: |
+          mkdir -p "$RUNNER_TEMP/sim"
+          cp -r devportal/engine/. "$RUNNER_TEMP/sim/"
+          sh tools/engine-sources.sh "$RUNNER_TEMP/sim/Sources/aos-engine" copy
+          docker run --rm -v "$RUNNER_TEMP/sim:/w" -w /w swift:6.0 swift build -c release
+      - name: Run every scenario
+        run: |
+          node devportal/sim/make-scenarios.mjs
+          git diff --exit-code devportal/sim/scenarios || { echo "scenarios/ is stale: run node devportal/sim/make-scenarios.mjs"; exit 1; }
+          docker run --rm -v "$RUNNER_TEMP/sim:/w" -v "$PWD:/repo" -w /w -e AOS_CONTENT_DIST=/repo/content/dist swift:6.0 \
+            sh -c '.build/release/aos-engine suite /repo/devportal/sim/scenarios /w/results > /w/summary.json; echo $? > /w/status'
+          python3 devportal/sim/summary.py "$RUNNER_TEMP/sim/summary.json" >> "$GITHUB_STEP_SUMMARY"
+          exit "$(cat "$RUNNER_TEMP/sim/status")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-results
+          path: |
+            ${{ runner.temp }}/sim/summary.json
+            ${{ runner.temp }}/sim/results/

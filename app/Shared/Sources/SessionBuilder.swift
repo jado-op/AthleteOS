@@ -413,9 +413,9 @@ private struct BuildState {
                 return l != r ? l > r : lhs.item.slug < rhs.item.slug
             }
             var choices = Array(matching.prefix(2))
-            if choices.count > 1, choices.contains(where: { stalled.contains($0.item.slug) }) {
-                choices.removeAll { stalled.contains($0.item.slug) }
-            }
+            // Both stalled (a long plateau): keep both rather than leave nothing to pick.
+            let fresh = choices.filter { !stalled.contains($0.item.slug) }
+            if choices.count > 1, !fresh.isEmpty { choices = fresh }
             var anchorRng = SeededGenerator(seed: "\(seed)|\(group)")
             let item = choices[Int(anchorRng.next() % UInt64(choices.count))].item
             let replaced = matching.prefix(2).contains { stalled.contains($0.item.slug) } && !stalled.contains(item.slug)

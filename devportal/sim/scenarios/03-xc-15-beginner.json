@@ -1,0 +1,48 @@
+{
+  "title": "Cross-country runner, 15, first season, beginner in the gym",
+  "focus": "Endurance athlete with daily running: strength without extra running, beginner progression, short sleep.",
+  "athlete": {
+    "id": "sim-xc15",
+    "sport": "cross-country",
+    "age": 15,
+    "experience": "beginner",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "practiceIntensity": {
+      "2": "hard",
+      "4": "hard"
+    },
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "shortSleep",
+      "day": 21,
+      "until": 25,
+      "value": "6"
+    },
+    {
+      "kind": "pain",
+      "day": 50,
+      "area": "knee",
+      "level": "some"
+    }
+  ],
+  "seed": "1"
+}

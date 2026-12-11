@@ -1,0 +1,56 @@
+{
+  "title": "Conflicting inputs: tired legs, a game tomorrow, a gym day planned",
+  "focus": "Constraints that disagree: told leg fatigue, short sleep, a planned gym day before a game, \"I want the gym\".",
+  "athlete": {
+    "id": "sim-conf16",
+    "sport": "soccer",
+    "position": "forward",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 28,
+  "events": [
+    {
+      "kind": "gameAdded",
+      "day": 10,
+      "announced": 7
+    },
+    {
+      "kind": "legFatigue",
+      "day": 8,
+      "until": 9,
+      "level": "3"
+    },
+    {
+      "kind": "shortSleep",
+      "day": 9,
+      "value": "5"
+    },
+    {
+      "kind": "said",
+      "day": 9,
+      "value": "gym"
+    },
+    {
+      "kind": "flatDays",
+      "day": 14,
+      "until": 18
+    }
+  ],
+  "seed": "1"
+}

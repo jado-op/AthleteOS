@@ -1,0 +1,38 @@
+{
+  "title": "Field hockey goalkeeper, 15, ankle pain with a return",
+  "focus": "Ankle pain, said gone on day 5: ten-day return ramp; no jump or sprint while in stage 1.",
+  "athlete": {
+    "id": "sim-fhgk15",
+    "sport": "field-hockey",
+    "position": "goalkeeper",
+    "age": 15,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "agility"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 7,
+      "until": 9,
+      "area": "ankle",
+      "level": "some",
+      "resolved": 12
+    }
+  ],
+  "seed": "1"
+}

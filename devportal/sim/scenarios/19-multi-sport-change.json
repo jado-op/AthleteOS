@@ -1,0 +1,40 @@
+{
+  "title": "Two sports: soccer in autumn, then basketball",
+  "focus": "A sport change mid-block: plans move to the new sport own exercises and drills only.",
+  "athlete": {
+    "id": "sim-multi15",
+    "sport": "soccer",
+    "position": "defender",
+    "age": 15,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 70,
+  "events": [
+    {
+      "kind": "sportChange",
+      "day": 35,
+      "value": "basketball"
+    },
+    {
+      "kind": "positionChange",
+      "day": 35,
+      "value": "forward"
+    }
+  ],
+  "seed": "1"
+}

@@ -7,6 +7,8 @@ import Foundation
 //
 //   aos-engine meta            -> sports, choices and the scenario matrix (JSON)
 //   aos-engine plan < req.json -> decision, explanation, session (JSON)
+//   aos-engine simulate < sim.json -> a whole simulated block, day by day (Simulation.swift)
+//   aos-engine suite <dir> [outdir] -> every scenario in <dir>; summary JSON, exit 1 on a safety failure
 //
 // AOS_CONTENT_DIST points at the built content packs (content/dist).
 
@@ -360,6 +362,16 @@ if catalogue.itemsBySlug.isEmpty {
 switch command {
 case "meta":
     emit(meta())
+case "simulate":
+    let input = FileHandle.standardInput.readDataToEndOfFile()
+    do {
+        emit(simulate(try JSONDecoder().decode(SimRequest.self, from: input)))
+    } catch {
+        FileHandle.standardError.write("Bad simulation: \(error)\n".data(using: .utf8)!)
+        exit(1)
+    }
+case "suite":
+    exit(runSuite(Array(CommandLine.arguments.dropFirst(2))))
 default:
     let input = FileHandle.standardInput.readDataToEndOfFile()
     do {

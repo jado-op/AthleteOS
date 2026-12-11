@@ -1,0 +1,39 @@
+{
+  "title": "Baseball pitcher, 17, shoulder pain that is never said gone",
+  "focus": "Time is never clearance: the shoulder stays out until the athlete says \"no pain\".",
+  "athlete": {
+    "id": "sim-pitch17",
+    "sport": "baseball",
+    "position": "pitcher",
+    "format": "standard",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "upperStrength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "gameDays": [
+      3,
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 8,
+      "area": "shoulder",
+      "level": "some"
+    }
+  ],
+  "seed": "1"
+}

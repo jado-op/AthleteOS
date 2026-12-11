@@ -1,0 +1,27 @@
+{
+  "title": "Volleyball middle blocker, 18, experienced, off-season",
+  "focus": "Six-day off-season plan for a performance-stage athlete: landings, jump contacts, balance across six days.",
+  "athlete": {
+    "id": "sim-vb18",
+    "sport": "volleyball",
+    "position": "middle-blocker",
+    "format": "indoor",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "verticalJump",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "seed": "1"
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Sprint swimmer, 16, in season with a meet",
+  "focus": "Water practice daily; dry land in the gym, taper before a championship meet.",
+  "athlete": {
+    "id": "sim-swim16",
+    "sport": "swimming-diving",
+    "position": "sprinter",
+    "format": "standard",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "gameDays": [
+      6
+    ],
+    "noGamesWeeks": [
+      3,
+      7
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "keyEvent",
+      "day": 74,
+      "until": 76,
+      "announced": 0,
+      "value": "championship meet"
+    }
+  ],
+  "seed": "1"
+}

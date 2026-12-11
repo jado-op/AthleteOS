@@ -1,0 +1,36 @@
+{
+  "title": "Wrestler, 16, illness mid-season",
+  "focus": "Five days sick, then the return: nothing on return days 1–2, eased after.",
+  "athlete": {
+    "id": "sim-wr16",
+    "sport": "wrestling",
+    "age": 16,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "gameDays": [
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "illness",
+      "day": 22,
+      "until": 26
+    }
+  ],
+  "seed": "1"
+}

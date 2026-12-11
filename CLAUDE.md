@@ -841,6 +841,12 @@ Reading files, CI logs or the GitHub API needs no lock.
   **Ökosystem** tree (hover lights a node's whole path) and the **Sportarten** tree. A new reason code gets its
   input card and German label in `REASON`.
 
+- **Simulation lab** (owner's spec, 2026-12-11): `aos-engine simulate` / `suite` (`devportal/engine/Sources/aos-engine/Simulation.swift`)
+  runs fictional athletes day by day for weeks on the real engine (safety gate, week plan, taper, deload, pain return, progression);
+  the app-only glue (`TodayEngine.trainingDay`, `.kit`, `GymHistoryBuilder`) is mirrored there — change one, change both.
+  Athletes in `devportal/sim/make-scenarios.mjs` (writes `scenarios/`), CI `simulation.yml` fails on any safety violation.
+  Twelve dimensions, never one score. Findings: `docs/ENGINE-AUDIT.md`, `docs/SIMULATION-BASELINE.md`.
+
 ## Cloud sessions (claude.ai/code)
 - No `gh` CLI: use the GitHub MCP tools (e.g. dispatch `testflight.yml` via actions_run_trigger).
 - Node 22 is available: `npm test` in `content/` and `backend/` runs locally.

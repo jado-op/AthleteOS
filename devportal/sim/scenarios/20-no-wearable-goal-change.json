@@ -1,0 +1,46 @@
+{
+  "title": "Softball infielder, 15, no watch, changes goals",
+  "focus": "Missing wearable data, a goal change midway, a day of \"something light\".",
+  "athlete": {
+    "id": "sim-sb15",
+    "sport": "softball",
+    "position": "infield",
+    "age": 15,
+    "experience": "beginner",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      3,
+      4
+    ],
+    "gameDays": [
+      5
+    ],
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 70,
+  "events": [
+    {
+      "kind": "noWearable",
+      "day": 0,
+      "until": 70
+    },
+    {
+      "kind": "goalChange",
+      "day": 35,
+      "value": "acceleration,power"
+    },
+    {
+      "kind": "said",
+      "day": 15,
+      "value": "light"
+    }
+  ],
+  "seed": "1"
+}

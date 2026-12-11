@@ -1,0 +1,51 @@
+{
+  "title": "Rower, 18, runs outside the plan",
+  "focus": "Hard runs logged from Health count as leg load; an outside gym session counts too.",
+  "athlete": {
+    "id": "sim-row18",
+    "sport": "rowing",
+    "age": 18,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "aerobicFitness"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 56,
+  "events": [
+    {
+      "kind": "healthRun",
+      "day": 12,
+      "minutes": 75,
+      "effort": 8,
+      "value": "Run"
+    },
+    {
+      "kind": "healthRun",
+      "day": 26,
+      "minutes": 95,
+      "effort": 7,
+      "value": "Run"
+    },
+    {
+      "kind": "outsideWorkout",
+      "day": 40,
+      "minutes": 60,
+      "effort": 8,
+      "value": "legs"
+    }
+  ],
+  "seed": "1"
+}

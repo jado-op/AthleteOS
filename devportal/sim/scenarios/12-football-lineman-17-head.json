@@ -1,0 +1,40 @@
+{
+  "title": "Football lineman, 17, head knock",
+  "focus": "Head pain: no training at all that day; no return ramp for the head.",
+  "athlete": {
+    "id": "sim-fb17",
+    "sport": "football",
+    "position": "lineman",
+    "age": 17,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "gameDays": [
+      5
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 42,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 19,
+      "until": 22,
+      "area": "head",
+      "level": "some",
+      "resolved": 24
+    }
+  ],
+  "seed": "1"
+}

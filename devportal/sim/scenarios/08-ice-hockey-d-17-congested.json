@@ -1,0 +1,32 @@
+{
+  "title": "Ice hockey defence, 17, congested schedule",
+  "focus": "Three games a week, practices between: how little the engine adds, and whether legs are kept fresh.",
+  "athlete": {
+    "id": "sim-hockey17",
+    "sport": "ice-hockey",
+    "position": "defence",
+    "format": "ice",
+    "age": 17,
+    "experience": "experienced",
+    "equipment": "fullGym",
+    "goals": [
+      "strength"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      4
+    ],
+    "gameDays": [
+      3,
+      5,
+      6
+    ],
+    "seasonStartDay": -21,
+    "seasonEndDay": 120
+  },
+  "days": 56,
+  "seed": "1"
+}

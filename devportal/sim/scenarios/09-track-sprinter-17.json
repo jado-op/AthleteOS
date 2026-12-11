@@ -1,0 +1,41 @@
+{
+  "title": "Track sprinter, 17, pre-season",
+  "focus": "Sprint practice covers max speed; the gym should not add sprint volume after sprint days.",
+  "athlete": {
+    "id": "sim-sprint17",
+    "sport": "track-and-field",
+    "position": "sprints",
+    "format": "standard",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "maxSpeed",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "practiceIntensity": {
+      "2": "hard",
+      "4": "hard"
+    },
+    "seasonStartDay": 35,
+    "seasonEndDay": 160
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "sprintPractice",
+      "day": 8,
+      "until": 78
+    }
+  ],
+  "seed": "1"
+}

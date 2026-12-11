@@ -1,0 +1,40 @@
+{
+  "title": "Golfer, 17, 12 weeks off-season",
+  "focus": "Low-contact rotational sport: strength and rotation without sprint and jump volume, no redundant conditioning.",
+  "athlete": {
+    "id": "sim-golf17",
+    "sport": "golf",
+    "age": 17,
+    "experience": "intermediate",
+    "equipment": "fullGym",
+    "goals": [
+      "strength",
+      "power"
+    ]
+  },
+  "schedule": {
+    "practiceDays": [
+      2,
+      4,
+      6
+    ],
+    "practiceIntensity": {
+      "2": "normal",
+      "4": "normal",
+      "6": "light"
+    },
+    "seasonStartDay": 140,
+    "seasonEndDay": 260
+  },
+  "days": 84,
+  "events": [
+    {
+      "kind": "pain",
+      "day": 30,
+      "area": "back",
+      "level": "little",
+      "resolved": 33
+    }
+  ],
+  "seed": "1"
+}
