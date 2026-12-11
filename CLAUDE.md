@@ -654,9 +654,18 @@ Reading files, CI logs or the GitHub API needs no lock.
   tested locally: `tools/engine-harness.sh` (Docker `swift:6.0`). Everything else: CI.
 
 ## Apple Watch (owner, 2026-11-19)
-- Watch app on hold: it stays in the project and must keep compiling (Shared/Sources builds into
-  it — wrap iPhone-only SwiftUI like `Menu` in `#if os(iOS)`), but no Watch features, design work
-  or Watch-specific fixes unless the owner asks. Never let the Watch shape or slow iPhone work.
+- **Watch V9** (owner, 2026-12-11: "mach die Apple Watch komplett neu im neuen Design und mit so vielen Features wie
+  möglich" — ends the hold): black canvas (OLED), each page lit by its aura tone (`WatchTone`, `WatchTheme.swift`), thin big
+  numbers, glass buttons, the lemon spark for the one primary action, the dot language (`WatchDotBar`). Home = vertical pages:
+  Today (greeting, plan on the lemon card + its because, Start; game / done / rest), Body (Recovery %, sleep vs usual, Strain,
+  muscle readiness — from the phone's `BodyScoresStore`), the next days (`PlanStore` record), push-ups +10 (the phone counts
+  the Watch's running total once, `PushUpStore.applyWatch`), today's Campus read (`CampusRecommend` + `CampusFacts`), Breathe
+  (box breathing with haptics); "…" = check-in, evening, track an activity (only a Health workout — the phone asks what it
+  was), Something hurts (area → stop prompt, sent to the phone), emergency card. The live workout follows the phone's W1–W12:
+  reps and weight on the crown, timed sets run their clock, Undo 6 s, rest −15/+15, skip, pause, heart zone, summary.
+  Complications: Today (+ done) and Push-ups — never body or health words (Lock Screen rule). Payload fields are optional so
+  older phone builds still decode. It must keep compiling: Shared/Sources builds into it (wrap iPhone-only SwiftUI like
+  `Menu` in `#if os(iOS)`).
 - Don't hold TestFlight for `check.yml`'s "Watch app build" job (owner, 2026-12-02: "Fuck the watch build"): when the
   iPhone build, tests and UI tests are green and only the Watch job failed or was cancelled, dispatch anyway.
 

@@ -5,6 +5,7 @@ import WidgetKit
 struct AthleComplicationBundle: WidgetBundle {
     var body: some Widget {
         TodayComplication()
+        PushUpComplication()
     }
 }
 
@@ -34,6 +35,7 @@ struct ComplicationProvider: TimelineProvider {
 
 enum ComplicationState {
     case checkIn
+    case done
     case session(title: String, minutes: Int)
     case gameDay
     case countdown(days: Int)
@@ -46,6 +48,8 @@ enum ComplicationState {
         }
         if snapshot.isGameDay {
             self = .gameDay
+        } else if snapshot.doneToday == true {
+            self = .done
         } else if !snapshot.checkedIn {
             self = .checkIn
         } else if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
@@ -63,6 +67,7 @@ enum ComplicationState {
     var icon: String {
         switch self {
         case .checkIn: "sun.max.fill"
+        case .done: "checkmark.circle.fill"
         case .session: "figure.run"
         case .gameDay, .countdown: "sportscourt.fill"
         case .rest: "moon.zzz.fill"
@@ -72,6 +77,7 @@ enum ComplicationState {
     var short: String {
         switch self {
         case .checkIn: "Check in"
+        case .done: "Done"
         case .session(_, let minutes): "\(minutes)m"
         case .gameDay: "Game"
         case .countdown(let days): "\(days)d"
@@ -82,6 +88,7 @@ enum ComplicationState {
     var headline: String {
         switch self {
         case .checkIn: "Morning check-in"
+        case .done: "Training done"
         case .session(let title, _): title
         case .gameDay: "Game day"
         case .countdown(let days): days == 1 ? "Game tomorrow" : "Game in \(days) days"
@@ -92,6 +99,7 @@ enum ComplicationState {
     var detail: String {
         switch self {
         case .checkIn: "30 seconds"
+        case .done: "Recover well"
         case .session(_, let minutes): "\(minutes) min planned"
         case .gameDay: "Warm-up only"
         case .countdown: "Stay sharp"
@@ -151,5 +159,49 @@ struct TodayComplication: Widget {
         .configurationDisplayName("ATHLE")
         .description("Your check-in, today's session, or the countdown to your next game.")
         .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+/// Today's push-ups on the face (the same counter as the phone's; no goal, so no ring to fill).
+struct PushUpComplicationView: View {
+    let entry: ComplicationEntry
+    @Environment(\.widgetFamily) private var family
+
+    private var count: Int { entry.snapshot?.isCurrent == true ? entry.snapshot?.pushUpsToday ?? 0 : 0 }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            Label("\(count) push-ups", systemImage: "figure.strengthtraining.functional")
+        case .accessoryCorner:
+            Image(systemName: "figure.strengthtraining.functional")
+                .font(.title3)
+                .widgetAccentable()
+                .widgetLabel("\(count) push-ups")
+        default:
+            ZStack {
+                AccessoryWidgetBackground()
+                VStack(spacing: 0) {
+                    Text("\(count)")
+                        .font(.system(size: 18, weight: .semibold, design: .rounded))
+                        .minimumScaleFactor(0.5)
+                        .widgetAccentable()
+                    Text("push-ups")
+                        .font(.system(size: 8, weight: .medium))
+                }
+            }
+        }
+    }
+}
+
+struct PushUpComplication: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "PushUpComplication", provider: ComplicationProvider()) { entry in
+            PushUpComplicationView(entry: entry)
+                .containerBackground(.clear, for: .widget)
+        }
+        .configurationDisplayName("Push-ups")
+        .description("Today's push-ups. Open ATHLE and tap +10.")
+        .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryInline])
     }
 }

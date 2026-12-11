@@ -46,22 +46,33 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
         let hardness = userInfo["hardness"] as? Int
         let body = userInfo["body"] as? Int
         let pain = userInfo["pain"] as? Bool ?? false
+        let areas = (userInfo["painAreas"] as? [String] ?? []).compactMap(PainArea.init(rawValue:))
+        let level = (userInfo["painLevel"] as? String).flatMap(PainLevel.init(rawValue:))
+        let pushUps = userInfo["pushUpsTotal"] as? Int
         Task { @MainActor in
-            Self.apply(day: day, hardness: hardness, body: body, pain: pain)
+            if let pushUps { PushUpStore.applyWatch(total: pushUps, on: day) }
+            Self.apply(day: day, hardness: hardness, body: body, pain: pain, areas: areas, level: level)
         }
     }
 
     /// The Watch's answers on the phone: a reflection only when there isn't
     /// one for that day yet; pain only when none is reported.
     @MainActor
-    static func apply(day: String, hardness: Int?, body: Int?, pain: Bool, calendar: Calendar = .current) {
+    static func apply(day: String, hardness: Int?, body: Int?, pain: Bool, areas: [PainArea] = [], level: PainLevel? = nil,
+                      calendar: Calendar = .current) {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) else { return }
         if hardness != nil || body != nil, MindsetStore.reflection(on: date, calendar: calendar) == nil {
             MindsetStore.saveEvening(hardness: hardness, body: body, practice: nil, wentWell: [], needsWork: [], learned: nil, on: date, calendar: calendar)
         }
-        if pain, PainStore.report(on: date, calendar: calendar) == nil {
-            PainStore.set(PainReport(day: day, areas: [.other], level: .some), on: date, calendar: calendar)
+        // Where it hurts, said on the Watch: merged into the day's report (a head always wins: pause).
+        if pain {
+            let existing = PainStore.report(on: date, calendar: calendar)
+            let said = areas.isEmpty ? [PainArea.other] : areas
+            if existing == nil || !areas.isEmpty {
+                let merged = Array(Set((existing?.areas ?? []).filter { $0 != .other } + said)).sorted { $0.rawValue < $1.rawValue }
+                PainStore.set(PainReport(day: day, areas: merged, level: level ?? existing?.level ?? .some), on: date, calendar: calendar)
+            }
         }
     }
 
@@ -75,11 +86,15 @@ public final class PhoneWatchBridge: NSObject, WCSessionDelegate, @unchecked Sen
 
     #if os(watchOS)
     /// Sends the Watch's evening reflection or a pain flag to the phone.
-    public func sendToPhone(day: String, hardness: Int? = nil, body: Int? = nil, pain: Bool = false) {
+    public func sendToPhone(day: String, hardness: Int? = nil, body: Int? = nil, pain: Bool = false,
+                            painAreas: [PainArea] = [], painLevel: PainLevel? = nil, pushUpsTotal: Int? = nil) {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         var info: [String: Any] = ["day": day, "pain": pain]
         if let hardness { info["hardness"] = hardness }
         if let body { info["body"] = body }
+        if !painAreas.isEmpty { info["painAreas"] = painAreas.map(\.rawValue) }
+        if let painLevel { info["painLevel"] = painLevel.rawValue }
+        if let pushUpsTotal { info["pushUpsTotal"] = pushUpsTotal }
         WCSession.default.transferUserInfo(info)
     }
 

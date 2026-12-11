@@ -126,6 +126,27 @@ public enum PushUpStore {
         defaults.set(sets, forKey: workoutKey)
     }
 
+    static let watchKey = "progress.pushUpWatchTaps"
+
+    /// How many of the Watch's "+10" taps for `day` the phone has already counted.
+    public static func watchTaps(on day: String, _ defaults: UserDefaults = .standard) -> Int {
+        (defaults.dictionary(forKey: watchKey) as? [String: Int])?[day] ?? 0
+    }
+
+    /// The Watch sends its running total for a day (taps and take-backs): the phone counts only the difference, so a
+    /// message that arrives twice or late never counts push-ups twice.
+    public static func applyWatch(total: Int, on day: String, _ defaults: UserDefaults = .standard) {
+        var taps = defaults.dictionary(forKey: watchKey) as? [String: Int] ?? [:]
+        let delta = max(0, total) - (taps[day] ?? 0)
+        guard delta != 0 else { return }
+        var log = load(defaults)
+        if delta > 0 { log.add(delta, on: day) } else { log.remove(-delta, on: day) }
+        save(log, defaults)
+        taps[day] = max(0, total)
+        if taps.count > 40 { taps = Dictionary(uniqueKeysWithValues: taps.sorted { $0.key > $1.key }.prefix(30).map { ($0.key, $0.value) }) }
+        defaults.set(taps, forKey: watchKey)
+    }
+
     /// A push-up set logged in a workout: into the counter, on the workout's day.
     public static func addWorkoutSet(id: String, slug: String, reps: Int?, setIndex: Int, date: Date,
                                      _ defaults: UserDefaults = .standard, calendar: Calendar = .current) {

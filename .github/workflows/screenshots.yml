@@ -88,6 +88,15 @@ jobs:
           xcrun simctl launch "$UDID" "$BUNDLE" -demoData -checkIn >/dev/null
           sleep 6
           xcrun simctl io "$UDID" screenshot "screenshots/Watch-2-checkin.png"
+          # The V9 Watch's other pages (2026-12-11).
+          n=3
+          for page in body week pushUps learn calm; do
+            xcrun simctl terminate "$UDID" "$BUNDLE" || true
+            xcrun simctl launch "$UDID" "$BUNDLE" -demoData -page "$page" >/dev/null
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "screenshots/Watch-$n-$page.png"
+            n=$((n + 1))
+          done
           xcrun simctl shutdown "$UDID" || true
           ls -la screenshots/Watch-* || true
 

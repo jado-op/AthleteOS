@@ -31,6 +31,8 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public var tomorrowMinutes: Int?
     public var tomorrowWhy: String?
     public var tomorrowIsGame: Bool?
+    /// Today's push-ups (the Watch complication; written by the Watch).
+    public var pushUpsToday: Int?
 
     public init(
         day: Date, sportName: String, sessionTitle: String?, sessionMinutes: Int?, exerciseCount: Int,
