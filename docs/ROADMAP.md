@@ -1,99 +1,55 @@
-# AthleteOS roadmap
+# ATHLE roadmap
 
-Proposed 2026-09-26. Status 2026-10-01: everything is built except what's marked below.
+First proposed 2026-09-26 (61 items). Rewritten 2026-12-11 to show the real state: almost every item is built.
+What's left waits on Apple, Google, an outside review or the owner. The launch dates live in `docs/LAUNCH-ROADMAP.md`.
 
-- **Waiting on the App Store launch:** #52 team codes (the "Team plan" offer code exists;
-  Apple only issues codes once the app is live and the subscription approved — then run
-  `asc-team-codes.yml`), #54 product page A/B tests.
-- **Waiting on the owner:** Blomp login for off-machine backups (#61; nightly encrypted
-  backups already run on the server), a review of build 90 (V5) before new screenshots and
-  listing texts (#8, #9 were done for V3).
-- **Not doing:** #47 languages (owner: English for now), #22 filmed videos (AI-generated
-  technique videos could teach wrong form).
+## Still open
 
-## 1. Finish Version 3 (already promised)
-1. Optional first name, so Home says "Good morning, Name".
-2. Training Experience in Training Setup, and have it change the plan (beginner vs. experienced lifter).
-3. Smarter Movement Prep: 5–15 minutes, different before practice than in the evening.
-4. Rewrite Campus lessons as hook, explanation, athlete example, "what this means for you".
-5. Calm down the Campus lesson player (still Duolingo-style hearts and chunky buttons).
-6. Cut text on the screens V3 hasn't touched yet: Library, Sport Guide, Food, Tests, Skill plans, Mindset, Team/Coach, onboarding, paywall, live workout.
-7. Remove the remaining repeated disclaimers and the small "PRO" badges.
-8. Update App Store texts, review notes and screenshots for V3. Must happen before submitting.
-9. Take simulator screenshots of every screen and check the layout.
+**Waiting on Apple**
+- App Store review of 1.0 (submitted 2026-12-08 with the ATHLE Pro subscriptions). While it is in review,
+  App Store Connect takes no new metadata or screenshots.
+- #52 team codes: Apple only issues offer codes once the app is live and the subscription is approved
+  (then `asc-team-codes.yml`). Creator codes (10 %, `asc-creator-code.yml`) the same; the wording of the
+  renewal price for creators is still to be written.
+- #54 product page A/B tests: only on a live app.
 
-## 2. Wearables and Health
-10. Use Apple Watch / Health workouts as training load: a hard run makes today's plan lighter automatically.
-11. Detect practice from the watch: a workout at practice time counts as "practice done".
-12. Heart rate and effort in the post-workout summary.
-13. Suggest a bedtime from sleep data and tomorrow's schedule.
-14. Check-in and evening reflection on the watch in two taps.
-15. Live Activities / Dynamic Island for a running workout and rest timer.
+**Waiting on an outside review**
+- Campus: 37 full lessons (nutrition, supplements, alcohol/nicotine, pain, emergency) are written and
+  source-checked but held until a real domain review; until then the app shows the old short lessons for
+  27 of these concepts and nothing for 10. No lesson has had an outside expert review yet.
+  Live numbers: `docs/CAMPUS-STATUS.md`.
 
-Wearables come in through Apple Health only (owner, 2026-11-19): no brand APIs (Suunto, Garmin, Fitbit/Google).
-Garmin Connect, Suunto, Fitbit, Polar Flow and the rest write to Health, and the twin's "More insights into your health" reads it.
-Android (Health Connect) only once there is an Android app.
+**Waiting on the owner**
+- Fitbit / Pixel Watch: the Google Health connection is built but hidden until the build has an iOS OAuth
+  client (`GOOGLE_HEALTH_CLIENT_ID` in `app/project.yml`); more than 100 test users need Google's review.
+- #61 off-machine backups: nightly encrypted backups and uptime checks run; the Blomp login for the
+  off-machine copy is still missing.
+- App privacy labels: entered by hand in the App Store Connect web UI (no API).
 
-## 3. Training quality
-16. Progressive overload: suggest next week's weight or reps from what was logged.
-17. Deload weeks, planned automatically every 4–6 weeks.
-18. Sport-specific warm-up built into every workout.
-19. Build the plan from the actual free time (60 minutes free → 25-minute session).
-20. In-season vs. off-season plans that look clearly different, with a visible "phase" explanation.
-21. Injury return plans after reported pain: conservative 1–2 week ramp, never a diagnosis.
-22. Video or photo alternatives where an animation is weak.
-23. More catalogue items (original goal 1,000+ exercises).
+**Not checked lately** (built in parts, no full pass since V9)
+- #48 a full VoiceOver and Dynamic Type pass on every screen.
+- #50 iPad layout.
+- #53 onboarding that shows value before sign-in.
 
-## 4. Daily loop and motivation
-24. Smart notifications: check-in on wake-up, reflection after practice, bedtime. Quiet and limited.
-25. Weekly review every Sunday: what you did, one highlight, next week's focus.
-26. Streak freeze for sick, travel and holiday days.
-27. Measurable goals (e.g. vertical jump +5 cm by March), tracked from the tests.
-28. Celebrate personal records in tests and lifts.
-29. Home-screen widgets in the V3 style: readiness, training, next game.
+## On hold or not doing (owner's decisions)
+- Apple Watch app (#14 and everything else on the Watch): on hold, it only has to keep compiling.
+- #22 filmed or AI technique videos: could teach wrong form.
+- #47 more app languages: English for now (Tell ATHLE reads German and Spanish).
+- #30, #31 meal logging and hydration reminders: no nutrition tracking; nutrition stays learning only.
+- #51 free trial on the yearly plan: replaced by the intro offer ($0.99/month for 3 months).
+- Garmin direct: no usable API; Garmin Connect writes to Apple Health.
 
-## 5. Nutrition and recovery
-30. Meal logging by photo or quick picks ("Did you eat before practice?"), not calories.
-31. Hydration reminder on hot days and game days.
-32. Game-day timeline tied to game time: meal 3 hours before, snack, warm-up.
-33. Travel-day food tips for away games.
+## Built
 
-## 6. Team, coach and parents
-34. Coach dashboard: readiness trend, missed check-ins, pain reports (with the athlete's consent).
-35. Coach assigns a workout for a specific day.
-36. One-way team announcements (no chat).
-37. Weekly parent summary by email or push.
-38. School / athletic trainer mode: pain reports and head-injury pauses for their team.
-
-## 7. Campus and learning
-39. Lesson recommendation from today (poor night → sleep lesson; before a game → nerves).
-40. Short audio versions of lessons.
-41. Position-specific lessons ("Know your position").
-42. Review questions inside the evening reflection (spaced repetition).
-
-## 8. Progress and data
-43. Test progress page: jump, sprint and strength over the season in one chart.
-44. Shareable season report at season end.
-45. Readable PDF export for coaches, recruiters and parents.
-46. Recruiting profile for college-bound athletes (could be Pro).
-
-## 9. Accessibility and reach
-47. Languages: German first, then Spanish.
-48. Full VoiceOver pass and Dynamic Type check on every screen.
-49. Metric/imperial check everywhere.
-50. iPad layout (at least not broken).
-
-## 10. Business and App Store
-51. Free trial on the yearly plan.
-52. Family or team plan (a coach buys Pro for the team).
-53. Onboarding that shows value before sign-in, with a 60-second "your first day" demo.
-54. Product page A/B tests (icons, screenshots).
-55. Ratings prompt after a good moment, never after a pain report.
-56. Privacy-respecting analytics: on-device or aggregate only.
-
-## 11. Reliability and engineering
-57. Crash reporting with MetricKit, no third-party SDKs.
-58. Offline daily loop as a tested scenario.
-59. CI keeps building after the first compile error, so one run shows all errors.
-60. Snapshot tests of key screens.
-61. Backend: off-machine database backups and uptime monitoring for api.lejacob.dev.
+| Area | Items |
+|---|---|
+| Version 3 | 1 first name · 2 training experience changes the plan · 3 movement prep · 4–5 Campus rewritten (full lessons, calm reader) · 6–7 text cuts, no PRO badges · 8–9 store texts and screenshots |
+| Wearables and Health | 10 Health workouts as training load · 11 practice from the watch · 12 heart rate and effort · 13 bedtime from sleep and schedule · 15 Live Activity for a running workout · Google Health for Fitbit/Pixel |
+| Training quality | 16 progressive overload · 17 deloads · 18 warm-up in every workout · 19 plan from the free time · 20 season phases · 21 back after pain · 23 1,020 catalogue items |
+| Daily loop | 24 quiet reminders · 25 week review · 26 rest and frozen days never break the streak · 27 test goals · 28 new bests · 29 widgets and the Lock Screen morning card |
+| Recovery | 32 game-day fuel briefing · 33 tournament and travel mode |
+| Team, coach, parents | 34 coach dashboard (with consent) · 35 coach workouts · 36 one-way announcements · 37 parent email · 38 athletic trainers |
+| Campus | 39 lessons recommended from the day and the twin · 40 read aloud · 41 your-position lessons · 42 review questions in the evening |
+| Progress and data | 43 test progress · 44 season review · 45 printable report · 46 recruiting profile |
+| Reach and business | 49 kg/lb everywhere · 55 rating prompt after a good moment · 56 on-phone counts only |
+| Reliability | 57 MetricKit crash reports · 58 offline daily loop test · 59 CI keeps building after errors · 60 snapshot tests · 61 uptime monitoring |
