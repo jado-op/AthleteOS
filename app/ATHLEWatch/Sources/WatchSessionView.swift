@@ -327,13 +327,13 @@ struct WatchSessionView: View {
                 TabView(selection: $model.page) {
                     WatchCurrentItemPage(model: model)
                         .tag(WatchSessionModel.Page.current)
-                        .containerBackground(WatchTone.training.page, for: .tabView)
+                        .containerBackground(for: .tabView) { WatchTone.training.page }
                     WatchSessionListPage(model: model)
                         .tag(WatchSessionModel.Page.list)
-                        .containerBackground(WatchTone.calm.page, for: .tabView)
+                        .containerBackground(for: .tabView) { WatchTone.calm.page }
                     WatchMetricsPage(model: model, onEnd: { model.isFinishing = true })
                         .tag(WatchSessionModel.Page.metrics)
-                        .containerBackground(WatchTone.body.page, for: .tabView)
+                        .containerBackground(for: .tabView) { WatchTone.body.page }
                 }
                 .tabViewStyle(.verticalPage)
                 }
@@ -700,7 +700,7 @@ struct WatchRPEView: View {
                     .foregroundStyle(WatchInk.secondary)
             }
         }
-        .containerBackground(WatchTone.training.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.training.page }
     }
 }
 
@@ -735,7 +735,7 @@ struct WatchSummaryView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .containerBackground(WatchTone.training.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.training.page }
     }
 }
 
@@ -765,7 +765,7 @@ struct WatchPainAreaPicker: View {
                     .foregroundStyle(WatchInk.secondary)
             }
         }
-        .containerBackground(WatchTone.calm.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.calm.page }
     }
 }
 
@@ -794,6 +794,6 @@ struct WatchStopPrompt: View {
                     .buttonStyle(.spark)
             }
         }
-        .containerBackground(WatchTone.mind.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.mind.page }
     }
 }

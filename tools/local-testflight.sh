@@ -32,6 +32,8 @@ git fetch -q origin master
 LAST=$(gh run list --workflow testflight.yml -L 1 --json number --jq '.[0].number')
 BUILD="${BUILD:-${LAST}.${LOCAL_N:-1}}"
 echo "Build number $BUILD"
+# Food logging is off by default; FOOD_LOGGING=1 builds with it (it always stays in the code; owner, 2026-12-11).
+if [ "${FOOD_LOGGING:-0}" = "1" ]; then FOOD_FLAG=YES; echo "Food logging: on"; else FOOD_FLAG=NO; echo "Food logging: off"; fi
 
 (cd content && npm ci --silent && npm run build --silent)
 (cd app && xcodegen generate --spec project.yml --quiet)
@@ -41,7 +43,7 @@ xcodebuild archive \
   -project app/ATHLE.xcodeproj -scheme ATHLE -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$OUT/ATHLE.xcarchive" \
   -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
+  DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="$BUILD" FOOD_LOGGING_ENABLED="$FOOD_FLAG" \
   CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" PROVISIONING_PROFILE_SPECIFIER= \
   > "$OUT/archive.log" 2>&1 || {
     grep -E "error:" "$OUT/archive.log" | sort -u | head -40

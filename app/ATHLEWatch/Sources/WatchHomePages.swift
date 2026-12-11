@@ -211,7 +211,7 @@ struct WatchRecoveryDetail: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle("Recovery")
-        .containerBackground(WatchTone.body.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.body.page }
     }
 }
 
@@ -419,7 +419,7 @@ struct WatchMoreView: View {
             }
         }
         .navigationTitle("ATHLE")
-        .containerBackground(WatchTone.calm.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.calm.page }
         .sheet(isPresented: $askingPain) {
             NavigationStack {
                 if let painArea {

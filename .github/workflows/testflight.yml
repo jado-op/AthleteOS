@@ -11,6 +11,11 @@ on:
         description: 'What is in this build (goes in the run summary)'
         required: false
         default: 'M0 pipeline proof — placeholder screen'
+      food_logging:
+        description: 'Food logging in this build (off by default; the code always stays)'
+        type: boolean
+        required: false
+        default: false
   # A safety net independent of any particular Claude Code session: whatever
   # is on master gets a real signed build uploaded once a day regardless of
   # whether anyone dispatches this manually. 06:00 UTC, after the previous
@@ -173,6 +178,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/ATHLE.xcarchive" \
             DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            FOOD_LOGGING_ENABLED="${{ github.event.inputs.food_logging == 'true' && 'YES' || 'NO' }}" \
             > "$RUNNER_TEMP/archive.log" 2>&1 || {
               # The full log is huge; show the actual compiler errors.
               grep -E "error:|Stack dump|signal|Assertion failed" "$RUNNER_TEMP/archive.log" | sort -u | head -80

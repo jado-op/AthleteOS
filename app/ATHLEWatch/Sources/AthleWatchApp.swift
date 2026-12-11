@@ -189,7 +189,7 @@ struct WatchRootView: View {
                 .foregroundStyle(WatchInk.secondary)
                 .multilineTextAlignment(.center)
         }
-        .containerBackground(WatchTone.training.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.training.page }
     }
 
     private func home(payload: WatchTodayPayload, athlete: Athlete) -> some View {
@@ -200,15 +200,15 @@ struct WatchRootView: View {
                 onStart: { showingSession = true }, onCheckIn: { showingCheckIn = true }, onReflect: { showingReflection = true }
             )
             .tag(HomePage.today)
-            .containerBackground(WatchTone.training.page, for: .tabView)
+            .containerBackground(for: .tabView) { WatchTone.training.page }
 
             WatchBodyPage(reading: payload.isForToday ? payload.body : nil)
                 .tag(HomePage.body)
-                .containerBackground(WatchTone.body.page, for: .tabView)
+                .containerBackground(for: .tabView) { WatchTone.body.page }
 
             WatchWeekPage(days: payload.days ?? [], nextEvent: payload.nextGameDate, eventWord: eventWord)
                 .tag(HomePage.week)
-                .containerBackground(WatchTone.game.page, for: .tabView)
+                .containerBackground(for: .tabView) { WatchTone.game.page }
 
             WatchPushUpPage(count: pushUps) { change in
                 let day = PushUpStore.today()
@@ -219,15 +219,15 @@ struct WatchRootView: View {
                 WatchSnapshotWriter.write(payload: payload, athlete: athlete)
             }
             .tag(HomePage.pushUps)
-            .containerBackground(WatchTone.training.page, for: .tabView)
+            .containerBackground(for: .tabView) { WatchTone.training.page }
 
             WatchLearnPage(lesson: payload.lesson)
                 .tag(HomePage.learn)
-                .containerBackground(WatchTone.mind.page, for: .tabView)
+                .containerBackground(for: .tabView) { WatchTone.mind.page }
 
             WatchCalmPage { breathe = $0 }
                 .tag(HomePage.calm)
-                .containerBackground(WatchTone.calm.page, for: .tabView)
+                .containerBackground(for: .tabView) { WatchTone.calm.page }
         }
         .tabViewStyle(.verticalPage)
         .toolbar {

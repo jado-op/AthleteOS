@@ -41,7 +41,7 @@ struct WatchCheckInView: View {
                     question(questions[min(step, questions.count - 1)])
                 }
             }
-            .containerBackground(WatchTone.body.page, for: .navigation)
+            .containerBackground(for: .navigation) { WatchTone.body.page }
         }
         .task { await load() }
     }
@@ -177,7 +177,7 @@ struct WatchReflectionView: View {
                     }
                 }
             }
-            .containerBackground(WatchTone.mind.page, for: .navigation)
+            .containerBackground(for: .navigation) { WatchTone.mind.page }
         }
     }
 

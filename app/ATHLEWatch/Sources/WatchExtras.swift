@@ -64,7 +64,7 @@ struct WatchBreatheView: View {
                     }
                 }
             }
-            .containerBackground(WatchTone.mind.page, for: .navigation)
+            .containerBackground(for: .navigation) { WatchTone.mind.page }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { onDone() } label: { Image(systemName: "xmark") }
@@ -116,7 +116,7 @@ struct WatchActivityPicker: View {
             }
         }
         .navigationTitle("Track")
-        .containerBackground(WatchTone.game.page, for: .navigation)
+        .containerBackground(for: .navigation) { WatchTone.game.page }
     }
 }
 
@@ -165,8 +165,8 @@ struct WatchActivityView: View {
                     }
                 } else {
                     TabView {
-                        live.containerBackground(WatchTone.game.page, for: .tabView)
-                        controls.containerBackground(WatchTone.calm.page, for: .tabView)
+                        live.containerBackground(for: .tabView) { WatchTone.game.page }
+                        controls.containerBackground(for: .tabView) { WatchTone.calm.page }
                     }
                     .tabViewStyle(.verticalPage)
                 }
