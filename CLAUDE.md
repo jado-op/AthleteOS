@@ -34,6 +34,12 @@ Reading files, CI logs or the GitHub API needs no lock.
 - No nutrition tracking (owner, 2026-11-18: "not our product right now"): no food log,
   water counter, meal cards or hydration reminders. Nutrition stays as learning only
   (Campus lessons, sport-guide fuel paragraphs, the game-day fuel briefing) and safety text.
+  **Track performance. Teach nutrition. Develop independence.** (team, 2026-12-11; position paper "Ernährungskompetenz
+  statt Ernährungskontrolle": no calorie budgets, macro trackers, calorie barcode scanners, mandatory food diaries or meal
+  ratings; food is never earned or paid off by training; the Nutrition Campus is where the effort goes.) Ask "what do we
+  really need?" before building. A food-logging foundation exists (`FoodLog.swift`, USDA database) behind a build switch
+  that stays **off** (`FoodFeature.isEnabled`; FOOD_LOGGING=1 / testflight.yml `food_logging`) — Jacob: keep the code, never
+  delete it, only disable. Don't build its UI or switch it on without Jacob; if ever, only a plain "what I ate" log, never tracking.
 - Focus cut (owner, 2026-11-18): no habit badges, partner "Train together", Wind down
   screen, offline Downloads row, Mindset season goals, separate Off-season program or
   "Build a new gym plan". One place per job: games live in the Competitions hub, one
