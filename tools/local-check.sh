@@ -29,8 +29,9 @@ print(pref[-1]['udid'] if pref else '')")
 
 if [ "${TESTS:-1}" = "1" ]; then
   step "iPhone build + unit tests"
-  (cd app && xcodebuild test -project ATHLE.xcodeproj -scheme ATHLE -destination "id=$udid" \
-    -only-testing:ATHLETests CODE_SIGNING_ALLOWED=NO) > "$OUT/tests.log" 2>&1 || fail "$OUT/tests.log"
+  # Same language, region and time zone as CI (a German Mac writes "18,5" and starts the week on Monday).
+  (cd app && TEST_RUNNER_TZ=UTC xcodebuild test -project ATHLE.xcodeproj -scheme ATHLE -destination "id=$udid" \
+    -testLanguage en -testRegion en_US -only-testing:ATHLETests CODE_SIGNING_ALLOWED=NO) > "$OUT/tests.log" 2>&1 || fail "$OUT/tests.log"
   echo "ok ($(grep -Eo 'Executed [0-9]+ tests' "$OUT/tests.log" | tail -1))"
 else
   step "iPhone build"
