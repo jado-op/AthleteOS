@@ -2243,7 +2243,7 @@
 "Legs" = "Gambe";
 "Light" = "Leggero";
 "Lower" = "Più basso";
-"Match" = "Abbina";
+"Match" = "Partita";
 "Match the tool to the week" = "Abbina lo strumento alla settimana";
 "Mobility" = "Mobilità";
 "Muscle readiness" = "Prontezza muscolare";
@@ -2319,3 +2319,6 @@
 "Wrestling" = "Lotta";
 "Yes" = "Sì";
 "You" = "Tu";
+"Your body" = "Il tuo corpo";
+"Your position" = "Il tuo ruolo";
+"Your week" = "La tua settimana";
