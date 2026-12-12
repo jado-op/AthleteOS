@@ -61,16 +61,16 @@ public enum WearableRead {
         let value = Int(reading.today.rounded())
         guard let diff = reading.difference else { return "\(name) \(value)." }
         let beats = Int(abs(diff).rounded())
-        if beats <= 1 { return "\(name) \(value), your usual." }
-        return "\(name) \(value), \(beats) \(diff > 0 ? "above" : "below") your usual."
+        if beats <= 1 { return tr("\(name) \(value), your usual.") }
+        return tr("\(name) \(value), \(beats) \(diff > 0 ? "above" : "below") your usual.")
     }
 
     public static func variabilityLine(_ reading: SignalReading) -> String {
         let value = Int(reading.today.rounded())
-        guard let usual = reading.usual, usual > 0 else { return "Variability \(value) ms." }
+        guard let usual = reading.usual, usual > 0 else { return tr("Variability \(value) ms.") }
         let change = (reading.today - usual) / usual
-        if abs(change) < 0.1 { return "Variability \(value) ms, your usual." }
-        return "Variability \(value) ms, \(change > 0 ? "above" : "below") your usual \(Int(usual.rounded()))."
+        if abs(change) < 0.1 { return tr("Variability \(value) ms, your usual.") }
+        return tr("Variability \(value) ms, \(change > 0 ? "above" : "below") your usual \(Int(usual.rounded())).")
     }
 
     /// One sentence about the last two weeks of nights, against the athlete's own nights only (no population
@@ -80,7 +80,7 @@ public enum WearableRead {
         let average = nights.map(\.value).reduce(0, +) / Double(nights.count)
         let longest = nights.map(\.value).max() ?? average
         let night = nights.count == 1 ? "night" : "nights"
-        return "\(nights.count) \(night), \(SleepMath.label(average)) on average, longest \(SleepMath.label(longest))."
+        return tr("\(nights.count) \(night), \(SleepMath.label(average)) on average, longest \(SleepMath.label(longest)).")
     }
 
     /// One sentence about the last two weeks of nights (older wording with a population value; not shown).
@@ -88,8 +88,8 @@ public enum WearableRead {
         guard !nights.isEmpty else { return nil }
         let average = nights.map(\.value).reduce(0, +) / Double(nights.count)
         let enough = nights.filter { $0.value >= 8 }.count
-        if average >= 8 { return "\(enough) of \(nights.count) nights at 8 hours or more. Right where your body builds." }
-        return "Average \(SleepMath.label(average)) a night. Teens need 8–10: an earlier night is the easiest extra strength."
+        if average >= 8 { return tr("\(enough) of \(nights.count) nights at 8 hours or more. Right where your body builds.") }
+        return tr("Average \(SleepMath.label(average)) a night. Teens need 8–10: an earlier night is the easiest extra strength.")
     }
 }
 
@@ -162,6 +162,6 @@ public struct SleepStages: Sendable, Equatable {
 
     /// "Deep 1h 24m · REM 1h 52m": the two stages athletes ask about.
     public var line: String {
-        "Deep \(SleepMath.label(deep / 60)) · REM \(SleepMath.label(rem / 60))"
+        tr("Deep \(SleepMath.label(deep / 60)) · REM \(SleepMath.label(rem / 60))")
     }
 }

@@ -236,7 +236,7 @@ struct LiftTrendWidget: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
-                        .accessibilityLabel("\(name(trend.slug)): about \(Self.kg(trend.last)), \(Self.signed(trend.change)) in 12 weeks")
+                        .accessibilityLabel(tr("\(name(trend.slug)): about \(Self.kg(trend.last)), \(Self.signed(trend.change)) in 12 weeks"))
                     }
                 }
                 Text("Estimated one-rep strength from your sets · last 12 weeks")
@@ -250,7 +250,7 @@ struct LiftTrendWidget: View {
         let rising = trends.filter { $0.change >= 1 }
         if rising.count == trends.count { return "All your main lifts are going up." }
         if let best = trends.max(by: { $0.change < $1.change }), best.change >= 1 {
-            return "\(name(best.slug)) is up \(Self.kg(best.change))."
+            return tr("\(name(best.slug)) is up \(Self.kg(best.change)).")
         }
         return "Holding steady — the next step comes with consistent sessions."
     }
@@ -360,8 +360,8 @@ struct LoadWidget: View {
                 Spacer(minLength: 0)
             }
             if usual > 0 {
-                Text(thisWeek > usual * 3 / 2 ? "Well above your usual \(usual) min — keep tomorrow easy."
-                     : "Your usual week: about \(usual) min.")
+                Text(thisWeek > usual * 3 / 2 ? tr("Well above your usual \(usual) min — keep tomorrow easy.")
+                     : tr("Your usual week: about \(usual) min."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -404,7 +404,7 @@ struct SleepReadinessWidget: View {
                     BigFigure(String(format: "%.1f", average), unit: "h a night", size: 44)
                     Spacer(minLength: 0)
                 }
-                Text("Your average over the last \(nights.count) \(nights.count == 1 ? "night" : "nights").")
+                Text(tr("Your average over the last \(nights.count) \(nights.count == 1 ? "night" : "nights")."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -447,7 +447,7 @@ struct SleepReadinessWidget: View {
                 }
                 .padding(.top, Space.xxs)
                 if let today = days.last?.band {
-                    Text("This morning: \(TwinTrends.readinessWord(today).lowercased()).")
+                    Text(tr("This morning: \(TwinTrends.readinessWord(today).lowercased())."))
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(TwinTrends.readinessColor(today))
                 }

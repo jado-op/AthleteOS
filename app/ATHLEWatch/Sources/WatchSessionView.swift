@@ -411,7 +411,7 @@ struct WatchCurrentItemPage: View {
                     .multilineTextAlignment(.center)
                 HStack(spacing: 6) {
                     if current.sets > 1 {
-                        Text("Set \(min(model.setsLogged[model.index] + 1, current.sets)) of \(current.sets)")
+                        Text(tr("Set \(min(model.setsLogged[model.index] + 1, current.sets)) of \(current.sets)"))
                     }
                     if model.workout.heartRate > 0 {
                         Label("\(Int(model.workout.heartRate))", systemImage: "heart.fill")
@@ -438,13 +438,13 @@ struct WatchCurrentItemPage: View {
                                 model.reps.start()
                             }
                         } label: {
-                            Text(model.reps.isCounting ? "Counted \(model.reps.count) · stop" : "Count my reps")
+                            Text(model.reps.isCounting ? tr("Counted \(model.reps.count) · stop") : "Count my reps")
                                 .font(.system(size: 13, weight: .medium))
                         }
                         .buttonStyle(.glass)
                     }
                     if current.doseKind == "time" {
-                        Button("Start \(Int(model.value)) s") { model.startHold() }
+                        Button(tr("Start \(Int(model.value)) s")) { model.startHold() }
                             .buttonStyle(.spark)
                         Button("Log without the clock") { model.logSet(context: modelContext) }
                             .font(.system(size: 13))
@@ -544,7 +544,7 @@ struct WatchCurrentItemPage: View {
             }
             .frame(width: 104, height: 104)
             if let next = model.nextLine {
-                Text("Then: \(next)")
+                Text(tr("Then: \(next)"))
                     .font(.system(size: 12))
                     .foregroundStyle(WatchInk.secondary)
                     .lineLimit(2)
@@ -565,7 +565,7 @@ struct WatchCurrentItemPage: View {
                 .foregroundStyle(AppTheme.spark)
             Text("All done")
                 .font(.system(size: 18, weight: .semibold))
-            Text("\(model.loggedSets) sets logged")
+            Text(tr("\(model.loggedSets) sets logged"))
                 .font(.system(size: 13))
                 .foregroundStyle(WatchInk.secondary)
             Button("Finish") { model.isFinishing = true }
@@ -580,7 +580,7 @@ struct WatchSessionListPage: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                WatchEyebrow(text: "\(model.loggedSets) of \(model.totalSets) sets")
+                WatchEyebrow(text: tr("\(model.loggedSets) of \(model.totalSets) sets"))
                 ForEach(Array(model.items.enumerated()), id: \.offset) { position, item in
                     Button {
                         model.jump(to: position)
@@ -588,7 +588,7 @@ struct WatchSessionListPage: View {
                         WatchRow(
                             icon: icon(position, item),
                             title: item.name,
-                            detail: model.skipped.contains(position) ? "Skipped" : "\(model.setsLogged[position]) of \(countedNoun(item.sets, "set"))",
+                            detail: model.skipped.contains(position) ? "Skipped" : tr("\(model.setsLogged[position]) of \(countedNoun(item.sets, "set"))"),
                             tint: model.setsLogged[position] >= item.sets ? AppTheme.spark : WatchInk.secondary
                         )
                     }
@@ -623,7 +623,7 @@ struct WatchMetricsPage: View {
                         .multilineTextAlignment(.center)
                 }
                 WatchDotBar(value: Double(model.loggedSets) / Double(model.totalSets))
-                Text("\(model.loggedSets)/\(countedNoun(model.totalSets, "set")) · \(Int(model.workout.activeEnergy)) kcal")
+                Text(tr("\(model.loggedSets)/\(countedNoun(model.totalSets, "set")) · \(Int(model.workout.activeEnergy)) kcal"))
                     .font(.system(size: 12))
                     .foregroundStyle(WatchInk.secondary)
                 Button(model.workout.isPaused ? "Resume" : "Pause") {
@@ -657,7 +657,7 @@ struct WatchHeartLine: View {
                             .frame(width: 5, height: 5)
                     }
                 }
-                Text("Zone \(zone)").font(.system(size: 11)).foregroundStyle(WatchInk.secondary)
+                Text(tr("Zone \(zone)")).font(.system(size: 11)).foregroundStyle(WatchInk.secondary)
             }
         }
         .accessibilityElement(children: .combine)

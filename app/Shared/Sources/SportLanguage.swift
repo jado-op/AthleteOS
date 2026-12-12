@@ -85,13 +85,13 @@ public struct SportLanguage: Sendable, Equatable {
     public var Event: String { event.prefix(1).uppercased() + event.dropFirst() }
     public var Events: String { events.prefix(1).uppercased() + events.dropFirst() }
     /// "Race day".
-    public var eventDay: String { "\(Event) day" }
+    public var eventDay: String { tr("\(Event) day") }
     /// "Practice", "Training".
     public var Practice: String { practice.prefix(1).uppercased() + practice.dropFirst() }
     /// "Did you race?"
-    public var didYou: String { "Did you \(verb)?" }
+    public var didYou: String { tr("Did you \(verb)?") }
     /// "How did you race?" reads oddly; "How did the race go?" works for every sport.
-    public var howDidItGo: String { "How did the \(event) go?" }
+    public var howDidItGo: String { tr("How did the \(event) go?") }
     /// More than one kind of practice to choose from.
     public var hasKinds: Bool { kinds.count > 1 }
 

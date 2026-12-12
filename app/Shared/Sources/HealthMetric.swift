@@ -486,13 +486,13 @@ public struct HealthSummary: Sendable, Equatable {
         switch metric.aggregation {
         case .sum:
             guard let week else { return "Nothing this week yet." }
-            var text = "\(metric.format(week, metric: system)) \(unit) a day this week"
+            var text = tr("\(metric.format(week, metric: system)) \(unit) a day this week")
             if let previousWeek, previousWeek > 0 {
                 let change = (week - previousWeek) / previousWeek
                 if abs(change) < 0.05 {
                     text += ", about the same as last week"
                 } else {
-                    text += ", \(Int((abs(change) * 100).rounded())) % \(change > 0 ? "more" : "less") than last week"
+                    text += tr(", \(Int((abs(change) * 100).rounded())) % \(change > 0 ? "more" : "less") than last week")
                 }
             }
             return text + "."
@@ -501,14 +501,14 @@ public struct HealthSummary: Sendable, Equatable {
                 guard let deviation else { return learningLine }
                 if abs(deviation) < 0.1 { return "Right at your usual." }
                 let sign = deviation > 0 ? "+" : "−"
-                return "\(sign)\(metric.format(abs(deviation), metric: system)) \(unit) against your usual."
+                return tr("\(sign)\(metric.format(abs(deviation), metric: system)) \(unit) against your usual.")
             }
             guard let current else { return learningLine }
             guard let usual, usual != 0 else { return learningLine }
             let change = (current - usual) / abs(usual)
-            if abs(change) < 0.03 { return "Right at your usual \(metric.format(usual, metric: system)) \(unit)." }
+            if abs(change) < 0.03 { return tr("Right at your usual \(metric.format(usual, metric: system)) \(unit).") }
             let difference = metric.format(abs(current - usual), metric: system)
-            return "\(difference) \(unit) \(current > usual ? "above" : "below") your usual \(metric.format(usual, metric: system))."
+            return tr("\(difference) \(unit) \(current > usual ? "above" : "below") your usual \(metric.format(usual, metric: system)).")
         }
     }
 
@@ -516,10 +516,10 @@ public struct HealthSummary: Sendable, Equatable {
     /// say what is there instead of pretending to compare.
     private var learningLine: String {
         if metric == .vo2Max || metric == .bodyMass || metric == .heartRateRecovery || metric == .bodyTemperature {
-            return dayCount > 1 ? "\(dayCount) readings in the last four weeks." : "Your latest reading."
+            return dayCount > 1 ? tr("\(dayCount) readings in the last four weeks.") : "Your latest reading."
         }
         let needed = max(1, 7 - priorDays)
-        return "Learning your usual: \(needed) more \(needed == 1 ? "day" : "days")."
+        return tr("Learning your usual: \(needed) more \(needed == 1 ? "day" : "days").")
     }
 }
 
@@ -595,6 +595,6 @@ public enum SleepSchedule {
     public static func line(_ summary: Summary) -> String {
         let spread = Int(summary.spread.rounded())
         if spread <= 30 { return "A steady rhythm: most nights within half an hour of the same time." }
-        return "Your bedtime moves about \(spread) minutes night to night. A steadier time makes the same hours count for more."
+        return tr("Your bedtime moves about \(spread) minutes night to night. A steadier time makes the same hours count for more.")
     }
 }

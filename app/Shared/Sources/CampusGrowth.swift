@@ -270,11 +270,11 @@ public enum CampusRecommend {
         if body.restingRaised, let pick = fresh(["bs-resting-hr"], "Your resting heart is higher than your usual.") { return pick }
         if let last = body.lastNight, let usual = body.usualNight, last <= usual - 1,
            let pick = fresh(["sleep-power", "sr-how-much", "sr-routine", "sr-consistency"],
-                            "You slept \(BodyScores.hours(last)), an hour under your usual \(BodyScores.hours(usual)).") {
+                            tr("You slept \(BodyScores.hours(last)), an hour under your usual \(BodyScores.hours(usual)).")) {
             return pick
         }
         if let percent = body.recoveryPercent, percent <= 33,
-           let pick = fresh(["bs-recovery-strain", "rest-days"], "Your Recovery is \(percent) % this morning.") {
+           let pick = fresh(["bs-recovery-strain", "rest-days"], tr("Your Recovery is \(percent) % this morning.")) {
             return pick
         }
         if let strain = body.strain, strain >= 8,

@@ -29,7 +29,7 @@ struct PerformanceTile: View {
               let delta = record.improvement(since: since), abs(delta) > 0.0001 else { return nil }
         let amount = record.unit == "kg" ? WeightUnit.current.format(kg: abs(delta))
             : "\(Performances.number(abs(delta), unit: record.unit))\(record.unit.isEmpty ? "" : " \(record.unit)")"
-        return delta > 0 ? "+\(amount) in 6 weeks" : "−\(amount) in 6 weeks"
+        return delta > 0 ? tr("+\(amount) in 6 weeks") : tr("−\(amount) in 6 weeks")
     }
 
     var body: some View {
@@ -67,7 +67,7 @@ struct PerformanceTile: View {
         .background(AppTheme.glass, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: Radius.tile, style: .continuous).strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")")
+        .accessibilityLabel(tr("\(record.name): best \(record.best.map { record.formatted($0.value) } ?? "none")"))
     }
 }
 
@@ -241,7 +241,7 @@ struct AddPerformanceSheet: View {
                             }
                         }
                     }
-                    field(fixedUnit == "kg" || (fixedUnit == nil && unit == "weight") ? "Result (\(WeightUnit.current.rawValue))" : "Result",
+                    field(fixedUnit == "kg" || (fixedUnit == nil && unit == "weight") ? tr("Result (\(WeightUnit.current.rawValue))") : "Result",
                           valueField)
                     DatePicker("Day", selection: $date, in: ...Date.now, displayedComponents: .date)
                         .foregroundStyle(AppTheme.ink)

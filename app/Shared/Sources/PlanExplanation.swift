@@ -30,7 +30,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             var gave: [String] = []
             if day.demands.practiceLegLoad >= 2 || practice == .hard { gave.append(practice == .hard ? "substantial lower-body" : "lower-body") }
             if day.demands.practiceConditioning >= 2 { gave.append("conditioning") }
-            practiceCovered = gave.isEmpty ? "Practice trained your sport skills today." : "Practice already gave you \(list(gave)) load today."
+            practiceCovered = gave.isEmpty ? "Practice trained your sport skills today." : tr("Practice already gave you \(list(gave)) load today.")
         }
 
         // Summary.
@@ -39,21 +39,21 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         case .afterPractice:
             summary = (practiceCovered ?? "You trained with the team today.") + " "
             if r.contains(.strengthAfterPractice) {
-                summary += "This week has no free day away from your \(day.events), so your strength session comes after \(day.practiceWord): \(targets), longer than the usual add-on, with few leg sets so you still recover."
+                summary += tr("This week has no free day away from your \(day.events), so your strength session comes after \(day.practiceWord): \(targets), longer than the usual add-on, with few leg sets so you still recover.")
             } else if r.contains(.weeklyHeavyLegs) {
                 summary += "Your legs haven't lifted for a week, so this short session adds one heavy leg lift with few sets: enough to keep your strength, not enough to slow your recovery."
             } else {
                 summary += decision.legBudget >= 2
-                    ? "This short session adds \(targets) with only a little leg work, so you still recover."
-                    : "This short session focuses on \(targets) without adding unnecessary leg fatigue."
+                    ? tr("This short session adds \(targets) with only a little leg work, so you still recover.")
+                    : tr("This short session focuses on \(targets) without adding unnecessary leg fatigue.")
             }
             if r.contains(.choseGym) { summary += " You said gym too: after a full practice, this is the gym part — more would only add fatigue." }
         case .gymDevelopment:
             summary = r.contains(.choseGym)
-                ? (day.practice != nil ? "You said gym after a short, easy practice, so this is a full development session: \(targets)."
-                    : "You said gym today, so this is your main development session: \(targets).")
-                : day.practice != nil ? "After practice, this is your development session: \(targets)."
-                : "No practice today, so this is your main development session: \(targets)."
+                ? (day.practice != nil ? tr("You said gym after a short, easy practice, so this is a full development session: \(targets).")
+                    : tr("You said gym today, so this is your main development session: \(targets)."))
+                : day.practice != nil ? tr("After practice, this is your development session: \(targets).")
+                : tr("No practice today, so this is your main development session: \(targets).")
             if r.contains(.gameYesterday) { summary += " You played yesterday, so the legs get less and the upper body more." }
             else if r.contains(.gameWithin48h) { summary += " Leg volume is lower because you compete in two days." }
             else if r.contains(.lowerBodyTrainedRecently) { summary += " Your legs worked hard recently, so lower-body lifting is lighter." }
@@ -62,16 +62,16 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             else if r.contains(.inSeason) { summary += " In season the aim is to keep strength, so sets are lower." }
             // The athlete's own gym session: its focus and why, first.
             if let focus = decision.gymFocus {
-                let note = decision.gymNote ?? "\(focus.title) today, your choice."
+                let note = decision.gymNote ?? tr("\(focus.title) today, your choice.")
                 summary = note + " The anchor lifts stay the same for four weeks so you can see them go up; the rest changes every session."
-                    + (decision.conditioning != nil && decision.conditioningMinutes > 0 ? " It ends with \(decision.conditioningMinutes) minutes of conditioning on a bike or rower." : "")
+                    + (decision.conditioning != nil && decision.conditioningMinutes > 0 ? tr(" It ends with \(decision.conditioningMinutes) minutes of conditioning on a bike or rower.") : "")
             }
         case .primer:
             summary = r.contains(.choseGym)
                 ? "You said gym, and you compete tomorrow — so it's a short, sharp session instead of a full one. You'll feel quick, not tired."
                 : "You compete tomorrow. A short, sharp session keeps you feeling quick without adding fatigue."
         case .conditioning:
-            summary = "Your sport isn't giving you enough \((decision.conditioning ?? .aerobicBase).title.lowercased()) right now, so this is a programmed conditioning session."
+            summary = tr("Your sport isn't giving you enough \((decision.conditioning ?? .aerobicBase).title.lowercased()) right now, so this is a programmed conditioning session.")
         case .recovery:
             if r.contains(.gameYesterday) { summary = "You played yesterday. Today is easy movement — recovery is part of the plan." }
             else if r.contains(.reflectionSomethingHurt) { summary = "You said something hurt last night, so today is gentle movement only. If it still hurts, tell a coach or athletic trainer." }
@@ -82,13 +82,13 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
             if r.contains(.choseGymMadeLighter) { summary = "You said gym, but your body needs an easy day first. " + summary }
         case .mobility:
             switch decision.mobilityPurpose ?? .targeted {
-            case .preTraining: summary = r.contains(.gameToday) ? "\(day.Event) day: a short movement prep, then save everything for the \(day.event)." : "Movement prep: raise your temperature and get the joints moving before you train."
+            case .preTraining: summary = r.contains(.gameToday) ? tr("\(day.Event) day: a short movement prep, then save everything for the \(day.event).") : "Movement prep: raise your temperature and get the joints moving before you train."
             case .targeted: summary = "Range for the areas your sport loads most."
-            case .recovery: summary = practiceCovered.map { "\($0) Easy movement now helps you feel fresher tomorrow." } ?? "Easy movement to feel fresher. It isn't training."
+            case .recovery: summary = practiceCovered.map { tr("\($0) Easy movement now helps you feel fresher tomorrow.") } ?? "Easy movement to feel fresher. It isn't training."
             case .eveningDownshift: summary = "A calm few minutes before bed: slower movement and slower breathing."
             }
             if r.contains(.choseLight) { summary = "You said something light today. " + summary }
-            else if r.contains(.choseGymMadeLighter) { summary = (r.contains(.gameToday) ? "You said gym, but the \(day.event) is today's training. " : "You said gym, but your body needs an easy day first. ") + summary }
+            else if r.contains(.choseGymMadeLighter) { summary = (r.contains(.gameToday) ? tr("You said gym, but the \(day.event) is today's training. ") : "You said gym, but your body needs an easy day first. ") + summary }
         case .travel:
             summary = "Away from home: strength with no equipment, so the week stays on track."
         case .rest:
@@ -112,7 +112,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         // What the athlete told ATHLE about today: their word wins over the schedule.
         let said = DayChoice.order.filter { day.said.contains($0) && $0 != .auto }
         if !said.isEmpty {
-            var answer = "You said: \(list(said.map(\.shortTitle))) today. Your word wins over the schedule."
+            var answer = tr("You said: \(list(said.map(\.shortTitle))) today. Your word wins over the schedule.")
             if r.contains(.choseGymMadeLighter) { answer += " Safety still comes first, so the session is lighter than a full gym day." }
             add("What did you tell ATHLE?", answer)
         }
@@ -135,15 +135,15 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         // 2. Why this session type?
         if !day.painAreas.isEmpty {
             let areas = day.painAreas.map { $0.title.lowercased() }.sorted().joined(separator: ", ")
-            add("What about the pain?", "Nothing today loads your \(areas). Train around it, not through it — if it's sharp, swelling or getting worse, stop and get it checked.")
+            add("What about the pain?", tr("Nothing today loads your \(areas). Train around it, not through it — if it's sharp, swelling or getting worse, stop and get it checked."))
         }
         add("Why this kind of session?", sessionTypeReason(decision, r))
         // 3. Why this duration?
         add("Why this long?", durationReason(decision, day, r))
         // 4. Why these qualities?
         if !decision.primaryTargets.isEmpty {
-            var answer = "Main focus: \(targets)."
-            if !decision.maintain.isEmpty { answer += " Kept up with less volume: \(list(decision.maintain.map(\.title)))." }
+            var answer = tr("Main focus: \(targets).")
+            if !decision.maintain.isEmpty { answer += tr(" Kept up with less volume: \(list(decision.maintain.map(\.title))).") }
             add("Why these qualities?", answer)
         }
         // What it builds: qualities and the muscles that do the work.
@@ -177,18 +177,18 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         add("What did practice already train?", practiceCovered)
         // 8. What are we avoiding?
         if !decision.avoidToday.isEmpty {
-            add("What are we avoiding today?", "Not today: \(list(decision.avoidToday.map(\.phrase))). Good exercise, wrong day.")
+            add("What are we avoiding today?", tr("Not today: \(list(decision.avoidToday.map(\.phrase))). Good exercise, wrong day."))
         }
         // 9. How does it fit your goals?
         if !day.goals.isEmpty {
             let hits = day.goals.filter { decision.primaryTargets.contains($0) || decision.maintain.contains($0) }
             add("How does it fit your goals?", hits.isEmpty
-                ? "Your goal of \(day.goals[0].title) gets its turn on another day this week — today's job is different."
-                : "It trains \(list(hits.map(\.title))), which you chose as a development goal.")
+                ? tr("Your goal of \(day.goals[0].title) gets its turn on another day this week — today's job is different.")
+                : tr("It trains \(list(hits.map(\.title))), which you chose as a development goal."))
         }
         // What the twin knows about this athlete that changed today.
         var twin: [String] = []
-        if r.contains(.twinSlowGameRecovery) { twin.append("you usually still feel a \(day.event) two days later, so today stays light on the legs") }
+        if r.contains(.twinSlowGameRecovery) { twin.append(tr("you usually still feel a \(day.event) two days later, so today stays light on the legs")) }
         if r.contains(.twinLoadSpike) { twin.append("this week was bigger than your usual, so there's a little less volume and no hard conditioning") }
         if r.contains(.twinSpeedFocus) { twin.append("your strength is rising faster than your speed, so power and acceleration come first") }
         if r.contains(.twinShortSleep) { twin.append("your last nights were short for you, so it's a bit shorter with nothing all-out") }
@@ -203,11 +203,11 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.strengthBeforeCardio) { behind.append("Lifting first, conditioning after — on a bike or rower where possible, because running straight after leg work gets in the way of strength more than cycling.") }
         if r.contains(.sportInjuryRisk) { behind.append("Your sport has a well-known injury risk, and this session includes the exercise that measurably lowers it.") }
         if r.contains(.pullBalancesPush) { behind.append("A little more pulling than pressing keeps the shoulders healthy.") }
-        if r.contains(.weekPullBehind) { behind.append("This week had a lot more pushing than pulling\(day.pushUpsThisWeek ? ", push-ups included" : ""), so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.") }
+        if r.contains(.weekPullBehind) { behind.append(tr("This week had a lot more pushing than pulling\(day.pushUpsThisWeek ? ", push-ups included" : ""), so pulling comes first until it catches up: a strong upper back keeps the shoulders healthy.")) }
         if r.contains(.hardLegCardio), let cardio = day.legCardio {
-            behind.append("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : "\(cardio.daysAgo) days ago") was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet.")
+            behind.append(tr("Your \(cardio.noun) \(cardio.daysAgo == 0 ? "today" : cardio.daysAgo == 1 ? "yesterday" : "\(cardio.daysAgo) days ago") was hard on the legs. Legs stay a little weaker for a day or two after that, so no heavy or jumping leg work yet."))
         }
-        if r.contains(.dryLandToday) { behind.append("Today's \(day.practiceKindNoun ?? "dry land") already trains strength and fitness, so after it there's only easy movement — the next session on its own day builds on it.") }
+        if r.contains(.dryLandToday) { behind.append(tr("Today's \(day.practiceKindNoun ?? "dry land") already trains strength and fitness, so after it there's only easy movement — the next session on its own day builds on it.")) }
         if r.contains(.weekSetsFull) { behind.append("You've already done a lot of hard sets this week. The main lifts stay and the extras are shorter: past a point, more sets add tiredness, not strength.") }
         if easing.count > 1 { behind.append(contentsOf: easing.dropFirst()) }
         if r.contains(.firstSessionsBack) { behind.append("Your first strength sessions back are a bit lighter: muscles get sorest after the first one, and they adapt fast — by the third session you're back to full.") }
@@ -239,19 +239,19 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         let sprint = r.contains(.recentHighSprintExposure)
         if r.contains(.highLowerBodyFatigue) {
             lines.append(sprint
-                ? "Practice gave you a lot of sprinting, and you said \(regions) \(are) still very tired. Today stays away from hard leg work, jumps and sprints."
-                : "You said \(regions) \(are) still very tired, so today stays away from hard leg work, jumps and sprints.")
+                ? tr("Practice gave you a lot of sprinting, and you said \(regions) \(are) still very tired. Today stays away from hard leg work, jumps and sprints.")
+                : tr("You said \(regions) \(are) still very tired, so today stays away from hard leg work, jumps and sprints."))
         } else if r.contains(.lowerBodyFatigue) {
             lines.append(sprint
-                ? "Practice gave you a lot of sprinting, and \(regions) \(are) still a bit tired, so leg work is lighter and there's no sprinting."
-                : "You said \(regions) \(are) a bit tired, so leg work is lighter today.")
+                ? tr("Practice gave you a lot of sprinting, and \(regions) \(are) still a bit tired, so leg work is lighter and there's no sprinting.")
+                : tr("You said \(regions) \(are) a bit tired, so leg work is lighter today."))
         } else if sprint {
             lines.append("Practice already gave you a lot of sprinting, so there's no sprinting or hard conditioning here.")
         }
         if r.contains(.highUpperBodyFatigue) { lines.append("You said your upper body is tired, so no heavy pressing or pulling today.") }
         if r.contains(.practiceCoveredConditioning), !sprint { lines.append("Practice already covered the conditioning, so none is added.") }
         if r.contains(.availableTimeToday) {
-            lines.append("You said you have \(day.context.minutes ?? decision.durationTarget) minutes, so the session is built for that time: the most important work first, the rest left out.")
+            lines.append(tr("You said you have \(day.context.minutes ?? decision.durationTarget) minutes, so the session is built for that time: the most important work first, the rest left out."))
         }
         if r.contains(.limitedEquipment) { lines.append("You told ATHLE what equipment you have these days, so every exercise uses only that.") }
         return lines
@@ -266,7 +266,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         let groups = SessionTrains.sets(items.filter { ![.prep, .cooldown].contains($0.block) }, catalogue: catalogue)
             .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key.order < $1.key.order }
             .prefix(3).map(\.key.name)
-        if !groups.isEmpty { answer += " — most of the work for your \(list(Array(groups)))" }
+        if !groups.isEmpty { answer += tr(" — most of the work for your \(list(Array(groups)))") }
         return answer + "."
     }
 
@@ -293,7 +293,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         case .primer: return "The day before competition: short, fast and light, so you feel sharp — not tired."
         case .conditioning: return r.contains(.sportProvidesConditioning) ? "Practice gives some conditioning, but not the kind your sport needs most." : "Your sport's practice doesn't build the fitness you need, so it's programmed here."
         case .recovery: return "Hard days only work if easy days are really easy."
-        case .mobility: return "Mobility with a purpose: \((d.mobilityPurpose ?? .targeted).title.lowercased())."
+        case .mobility: return tr("Mobility with a purpose: \((d.mobilityPurpose ?? .targeted).title.lowercased()).")
         case .travel: return "No gym on the road, so bodyweight strength keeps the habit."
         case .rest: return "Rest is when the body adapts to the training."
         }
@@ -315,18 +315,18 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         if r.contains(.examOrLongDay) { why.append("it's a long school day") }
         if r.contains(.limitedTime) { why.append("you have limited time") }
         if r.contains(.availableTimeToday) { why.append("that's the time you said you have today") }
-        return "About \(d.durationTarget) minutes: " + (why.isEmpty ? "the right amount for today" : why.joined(separator: "; ")) + "."
+        return tr("About \(d.durationTarget) minutes: ") + (why.isEmpty ? "the right amount for today" : why.joined(separator: "; ")) + "."
     }
 
     static func progression(_ d: SessionDecision, _ day: TrainingDay) -> String? {
         guard [.gymDevelopment, .afterPractice].contains(d.sessionType) else { return nil }
         var parts: [String] = []
         if let lower = d.lowerPattern, d.legBudget >= 2 {
-            parts.append(day.recent.lastLowerPattern == nil ? "The first \(lower) session of the week."
-                : "Last time the main leg exercise was a \(day.recent.lastLowerPattern!); today it's a \(lower), so both get trained each week.")
+            parts.append(day.recent.lastLowerPattern == nil ? tr("The first \(lower) session of the week.")
+                : tr("Last time the main leg exercise was a \(day.recent.lastLowerPattern!); today it's a \(lower), so both get trained each week."))
         }
         if let upper = d.upperPattern {
-            parts.append("The main upper-body pattern is \(upper)\(day.recent.lastUpperPattern.map { $0 != upper ? " (last time: \($0))" : "" } ?? "").")
+            parts.append(tr("The main upper-body pattern is \(upper)\(day.recent.lastUpperPattern.map { $0 != upper ? " (last time: \($0))" : "" } ?? "")."))
         }
         parts.append("When every set feels smooth, add a little weight or a couple of reps next time.")
         return parts.joined(separator: " ")
@@ -336,7 +336,7 @@ public struct PlanExplanation: Sendable, Equatable, Codable {
         switch items.count {
         case 0: return ""
         case 1: return items[0]
-        case 2: return "\(items[0]) and \(items[1])"
+        case 2: return tr("\(items[0]) and \(items[1])")
         default: return items.dropLast().joined(separator: ", ") + " and " + items.last!
         }
     }
@@ -363,14 +363,14 @@ public extension PlanExplanation {
     static func because(_ reasons: [PlanReason], event: String = "Game") -> String? {
         let r = Set(reasons)
         let ordered: [(PlanReason, String)] = [
-            (.gameToday, "\(event) today"),
-            (.gameTomorrow, "\(event) tomorrow"),
-            (.gameWithin48h, "\(event) in 2 days"),
+            (.gameToday, tr("\(event) today")),
+            (.gameTomorrow, tr("\(event) tomorrow")),
+            (.gameWithin48h, tr("\(event) in 2 days")),
             (.gameYesterday, "Played yesterday"),
             (.reflectionSomethingHurt, "Something hurt yesterday"),
             (.returnAfterIllness, "Back from being sick"),
             (.painReturn, "Easing back in after pain"),
-            (.taper, "\(event) day close: fewer sets"),
+            (.taper, tr("\(event) day close: fewer sets")),
             (.highLowerBodyFatigue, "Legs very tired"),
             (.lowerBodyFatigue, "Legs tired"),
             (.highUpperBodyFatigue, "Upper body tired"),

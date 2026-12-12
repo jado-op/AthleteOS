@@ -113,7 +113,7 @@ public extension SportGuide {
         return CampusLesson(
             id: "position-\(slug)-\(positionSlug)", title: "Know your position", minutes: 2,
             sections: [
-                CampusSection(heading: "The \(positionName.lowercased())", body: "What the best at your position do, in your sport."),
+                CampusSection(heading: tr("The \(positionName.lowercased())"), body: "What the best at your position do, in your sport."),
                 CampusSection(heading: "Your job", body: tip),
             ],
             takeaways: succeed.prefix(2).map(\.title)

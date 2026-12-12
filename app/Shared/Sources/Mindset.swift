@@ -218,15 +218,15 @@ public struct VisualizationStep: Sendable, Equatable {
 
 public enum GameDayVisualization {
     public static func steps(sportName: String, cueWord: String) -> [VisualizationStep] {
-        let place = sportName.isEmpty ? "where you play" : "where you play \(sportName.lowercased())"
+        let place = sportName.isEmpty ? "where you play" : tr("where you play \(sportName.lowercased())")
         return [
             VisualizationStep(title: "Get comfortable", text: "Sit or lie down somewhere quiet. Close your eyes. Take three slow breaths, longer out than in.", seconds: 25),
-            VisualizationStep(title: "See the place", text: "Picture \(place): the lights, the sounds, the smell, your teammates, the crowd. Make it as real as you can.", seconds: 40),
+            VisualizationStep(title: "See the place", text: tr("Picture \(place): the lights, the sounds, the smell, your teammates, the crowd. Make it as real as you can."), seconds: 40),
             VisualizationStep(title: "Your warm-up", text: "Feel yourself warming up: loose, quick, strong. Your body is ready.", seconds: 30),
             VisualizationStep(title: "Your first three plays", text: "See yourself doing your first three actions well — through your own eyes, at real speed. Feel the ball, the ground, your breath.", seconds: 60),
-            VisualizationStep(title: "A mistake, and your reset", text: "Now something goes wrong. See it. Take one breath, say \"\(cueWord)\" in your head, and see yourself doing the very next play well.", seconds: 45),
+            VisualizationStep(title: "A mistake, and your reset", text: tr("Now something goes wrong. See it. Take one breath, say \"\(cueWord)\" in your head, and see yourself doing the very next play well."), seconds: 45),
             VisualizationStep(title: "Your best moment", text: "Picture the play you want to make today. See it, feel it, hear it. Enjoy it.", seconds: 40),
-            VisualizationStep(title: "Ready", text: "Take one last deep breath. Say \"\(cueWord)\". Open your eyes — you've already played it once. Go play.", seconds: 15),
+            VisualizationStep(title: "Ready", text: tr("Take one last deep breath. Say \"\(cueWord)\". Open your eyes — you've already played it once. Go play."), seconds: 15),
         ]
     }
 }

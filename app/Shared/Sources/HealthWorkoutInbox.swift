@@ -172,10 +172,10 @@ enum HealthWorkoutInbox {
         if let twin = ExternalWorkoutStore.recent.first(where: { other in
             other.id != id && other.id.map(inIDs.contains) == true && overlapShare(other, workout) > 0.5
         }) {
-            return ("Same session as your \(twin.activity.lowercased()) from \(twin.source ?? "Health")", false)
+            return (tr("Same session as your \(twin.activity.lowercased()) from \(twin.source ?? "Health")"), false)
         }
         guard let since = calendar.date(byAdding: .day, value: -(importDays - 1), to: calendar.startOfDay(for: now)),
-              workout.start >= since else { return ("Older than \(importDays) days", false) }
+              workout.start >= since else { return (tr("Older than \(importDays) days"), false) }
         if workout.end > now { return ("Still going", false) }
         // Practice time: it is the practice (never also a workout, so no "Count it").
         if duringPractice(workout, calendar: calendar) { return ("Practice time: it counts as your practice", false) }
@@ -186,7 +186,7 @@ enum HealthWorkoutInbox {
         if removed.contains(id) { return ("You said it wasn't training", true) }
         if forced.contains(id) { return ("Counts next time the app opens", false) }
         let needs = WorkoutTagging.minimumMinutes(activity: workout.activity, averageHeartRate: workout.averageHeartRate, age: age)
-        if workout.minutes < needs { return ("Not counted: under \(needs) min", true) }
+        if workout.minutes < needs { return (tr("Not counted: under \(needs) min"), true) }
         return ("Not counted yet", true)
     }
 
@@ -304,7 +304,7 @@ enum HealthWorkoutInbox {
             existing.sessionRPE = answer.rating
             let old = activity(of: existing)
             let merged = merge(old == "Workout" ? [] : old.components(separatedBy: ", ").flatMap { $0.components(separatedBy: " and ") }, names)
-            existing.notes = "\(toldTitle(merged)) · told ATHLE"
+            existing.notes = tr("\(toldTitle(merged)) · told ATHLE")
             if !regions.isEmpty { SessionKinds.record(existing.clientId, .gym) }
             bump()
             try? context.save()
@@ -316,7 +316,7 @@ enum HealthWorkoutInbox {
         // Told for today, it stays today: just after midnight it never starts yesterday.
         let start = max(end.addingTimeInterval(-Double(length) * 60), calendar.startOfDay(for: day))
         let session = Session(startedAt: start, endedAt: end, sessionRPE: rating, minutes: length,
-                              source: .phone, notes: "\(toldTitle(names)) · told ATHLE", syncedAt: now, athlete: athlete)
+                              source: .phone, notes: tr("\(toldTitle(names)) · told ATHLE"), syncedAt: now, athlete: athlete)
         context.insert(session)
         if !regions.isEmpty { SessionKinds.record(session.clientId, .gym) }
         map[session.clientId] = toldPrefix + session.clientId
@@ -335,9 +335,9 @@ enum HealthWorkoutInbox {
     /// says what it was, and no minutes when none were told.
     static func historyLine(_ session: Session, effort: Bool) -> String {
         var parts: [String] = []
-        if session.minutes > 0 { parts.append("\(session.minutes) min") }
+        if session.minutes > 0 { parts.append(tr("\(session.minutes) min")) }
         parts.append(session.sets.isEmpty && isImported(session) ? activity(of: session) : countedNoun(session.sets.count, "set"))
-        if effort, let rpe = session.sessionRPE { parts.append("effort \(rpe)/10") }
+        if effort, let rpe = session.sessionRPE { parts.append(tr("effort \(rpe)/10")) }
         return parts.joined(separator: " · ")
     }
 
@@ -428,7 +428,7 @@ enum HealthWorkoutInbox {
             let session = Session(startedAt: workout.start, endedAt: workout.end,
                                   sessionRPE: workout.effort(age: age),
                                   minutes: workout.minutes, source: .watch, healthKitWorkoutId: id,
-                                  notes: "\(workout.activity) · from your \(workout.device)", syncedAt: now, athlete: athlete)
+                                  notes: tr("\(workout.activity) · from your \(workout.device)"), syncedAt: now, athlete: athlete)
             context.insert(session)
             if WorkoutTagging.kind(ofActivity: workout.activity) == .strength { SessionKinds.record(session.clientId, .gym) }
             logCardio(session: session.clientId, workout: workout, activity: workout.activity)
@@ -496,7 +496,7 @@ enum HealthWorkoutInbox {
         }
         if let named = answer.activity {
             let device = (session.notes ?? "").components(separatedBy: " · from your ").dropFirst().first ?? "watch"
-            session.notes = "\(named) · from your \(device)"
+            session.notes = tr("\(named) · from your \(device)")
             if WorkoutTagging.kind(ofActivity: named) == .strength {
                 SessionKinds.record(session.clientId, .gym)
             } else if SessionKinds.kind(of: session.clientId) == .gym {
@@ -527,7 +527,7 @@ enum HealthWorkoutInbox {
                                                               to: calendar.startOfDay(for: .now)).day, days <= 1 {
             let regions: [ContextRegion] = tired.sorted { $0.rawValue < $1.rawValue }.map { $0 == .lower ? .legs : $0 == .upper ? .upperBody : .core }
             AthleteContextStore.add(AthleteContextEvent(from: calendar.startOfDay(for: session.startedAt), kind: .fatigue, source: .healthWorkout,
-                                                        reported: ["Very hard \(activity(of: session).lowercased())"], regions: regions, level: 2))
+                                                        reported: [tr("Very hard \(activity(of: session).lowercased())")], regions: regions, level: 2))
         }
         bump()
         try? context.save()
@@ -573,7 +573,7 @@ enum HealthWorkoutInbox {
         let effort = rating ?? session.sessionRPE ?? WearableLoad.effort(averageHeartRate: nil, minutes: session.minutes, age: 16)
         var log = PracticeLogStore.log(on: day, sportSlug: sportSlug)
             ?? PracticeLog(day: day, sportSlug: sportSlug, types: [], hard: PracticeLog.hard(fromRPE: effort), went: 0, mood: 0,
-                           note: "From your \(device)")
+                           note: tr("From your \(device)"))
         if log.minutes == nil { log.minutes = session.minutes }
         if let rating {
             log.rpe = rating

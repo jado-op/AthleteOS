@@ -118,7 +118,7 @@ public enum TwinReadings {
             guard let lastPoint, lastPoint.date < today else { return "Last night" }
             let names = DateFormatter()
             names.locale = Locale(identifier: "en_US_POSIX")
-            return "Your night to \(names.weekdaySymbols[calendar.component(.weekday, from: lastPoint.date) - 1])"
+            return tr("Your night to \(names.weekdaySymbols[calendar.component(.weekday, from: lastPoint.date) - 1])")
         }()
         let lit = last.map { band?.isLit($0) ?? false } ?? false
         let hours = TwinKnowledgeEngine.hours
@@ -126,16 +126,16 @@ public enum TwinReadings {
         var title: String
         var note = ""
         if let band, let last {
-            note = "usual \(hours(band.usual))"
+            note = tr("usual \(hours(band.usual))")
             let gap = band.usual - last
-            if band.isLit(last) { title = "\(lastName) was \(hours(gap)) shorter than your usual." }
-            else if last < band.low { title = "\(lastName) was a little under your usual." }
-            else if last > band.high { title = "\(lastName) was longer than your usual." }
-            else { title = "\(lastName) was close to your usual." }
+            if band.isLit(last) { title = tr("\(lastName) was \(hours(gap)) shorter than your usual.") }
+            else if last < band.low { title = tr("\(lastName) was a little under your usual.") }
+            else if last > band.high { title = tr("\(lastName) was longer than your usual.") }
+            else { title = tr("\(lastName) was close to your usual.") }
         } else if let band {
-            title = "No night measured since yesterday. Your usual is \(hours(band.usual))."
+            title = tr("No night measured since yesterday. Your usual is \(hours(band.usual)).")
         } else {
-            title = "Your twin learns your usual sleep from 14 nights: \(min(series.suffix(28).count, 14)) so far."
+            title = tr("Your twin learns your usual sleep from 14 nights: \(min(series.suffix(28).count, 14)) so far.")
         }
         let shortNights = band.map { band in recent28.filter { band.isLit($0.value) }.count }
         return TwinReading(kind: .sleep, slotValue: last.map(hours) ?? "–", title: title, figure: last.map(hours) ?? "–", figureNote: note,
@@ -144,7 +144,7 @@ public enum TwinReadings {
                                    band.map { TwinReading.Stat(value: "\(hours($0.low)) – \(hours($0.high))", label: "your middle half") },
                                    shortNights.map { TwinReading.Stat(value: "\($0)", label: "short nights, 4 weeks") }].compactMap { $0 },
                            factors: [], lineIDs: ["habits.sleep", "habits.bedtime", "habits.activeSleep", "training.sleep", "games.best.sleep"],
-                           learning: band == nil ? "\(min(series.suffix(28).count, 14)) of 14 nights" : nil,
+                           learning: band == nil ? tr("\(min(series.suffix(28).count, 14)) of 14 nights") : nil,
                            progress: band == nil ? .init(have: min(series.suffix(28).count, 14), need: 14) : nil)
     }
 
@@ -173,7 +173,7 @@ public enum TwinReadings {
                 factors.append(.init(name: "Resting heart", value: "\(Int(latest.rounded())) · usual \(Int(usual.rounded()))", outside: morning.raised))
             }
             if let recent = morning.variabilityRecent, let usual = morning.variabilityUsual {
-                factors.append(.init(name: "Heart rate variability", value: "\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))",
+                factors.append(.init(name: "Heart rate variability", value: tr("\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))"),
                                      outside: morning.variabilityLow))
             } else if morning.variabilityLow {
                 factors.append(.init(name: "Heart rate variability", value: "lower than your usual", outside: true))
@@ -201,12 +201,12 @@ public enum TwinReadings {
         return TwinReading(kind: .recovery, slotValue: slot, title: title, figure: slot,
                            figureNote: word == nil && input.checkInWord != nil ? "from your check-in" : "",
                            lit: signs >= 2, series: series, band: band, bars: false, unit: "bpm", daily: true, latest: latest,
-                           stats: [band.map { TwinReading.Stat(value: "\(Int($0.usual.rounded())) bpm", label: "usual resting heart") },
-                                   morning?.variabilityUsual.map { TwinReading.Stat(value: "\(Int($0.rounded())) ms", label: "usual HRV") },
+                           stats: [band.map { TwinReading.Stat(value: tr("\(Int($0.usual.rounded())) bpm"), label: "usual resting heart") },
+                                   morning?.variabilityUsual.map { TwinReading.Stat(value: tr("\(Int($0.rounded())) ms"), label: "usual HRV") },
                                    measured ? TwinReading.Stat(value: "\(signs)", label: signs == 1 ? "sign outside your usual" : "signs outside your usual") : nil]
                                .compactMap { $0 },
                            factors: factors, lineIDs: ["body.flat", "body.heart", "body.hrv", "body.easyRuns"],
-                           learning: word == .learning ? "\(min(series.count, 14)) of 14 nights" : nil,
+                           learning: word == .learning ? tr("\(min(series.count, 14)) of 14 nights") : nil,
                            progress: word == .learning ? .init(have: min(series.count, 14), need: 14) : nil)
     }
 
@@ -216,8 +216,8 @@ public enum TwinReadings {
         // The usual week: earlier weeks with any training, 3 needed. Never lit: a big or a light week isn't a warning.
         let band = TwinBand.of(weeks.dropLast().map(\.value).filter { $0 > 0 }, need: 3)
         let figure = minutes(thisWeek)
-        let title = band.map { "\(figure) so far this week. Your usual week is \(minutes($0.usual))." }
-            ?? "\(figure) so far this week. Your twin learns your usual week from 3 weeks of training."
+        let title = band.map { tr("\(figure) so far this week. Your usual week is \(minutes($0.usual)).") }
+            ?? tr("\(figure) so far this week. Your twin learns your usual week from 3 weeks of training.")
         return TwinReading(kind: .week, slotValue: figure, title: title, figure: figure, figureNote: "so far",
                            lit: false, series: weeks, band: band, bars: true, unit: "min", daily: false, latest: thisWeek,
                            stats: [band.map { TwinReading.Stat(value: minutes($0.usual), label: "your usual week") },
@@ -234,13 +234,13 @@ public enum TwinReadings {
         let dayName = names.weekdaySymbols[calendar.component(.weekday, from: ready) - 1]
         let slot = input.legsReadyIn <= 0 ? "Ready" : input.legsReadyIn == 1 ? "Tomorrow" : dayName
         let title = input.legsReadyIn <= 0 ? "Your legs are ready for heavy work."
-            : "Your legs are still recovering. Ready for heavy work \(input.legsReadyIn == 1 ? "tomorrow" : "on \(dayName)")."
+            : tr("Your legs are still recovering. Ready for heavy work \(input.legsReadyIn == 1 ? "tomorrow" : "on \(dayName)").")
         let usual = input.legRecoveryDays ?? TwinKnowledgeEngine.defaultLegRecoveryDays
         return TwinReading(kind: .legs, slotValue: slot, title: title, figure: slot,
                            figureNote: input.legsReadyIn <= 0 ? "for heavy work" : "ready for heavy work",
                            lit: false, series: input.legEpisodes, band: TwinBand.of(input.legEpisodes.map(\.value), need: 4), bars: true,
                            unit: "days", daily: false, latest: input.legEpisodes.last?.value,
-                           stats: [TwinReading.Stat(value: "\(usual) days", label: input.legRecoveryDays == nil ? "what your plan gives them" : "your legs usually need"),
+                           stats: [TwinReading.Stat(value: tr("\(usual) days"), label: input.legRecoveryDays == nil ? "what your plan gives them" : "your legs usually need"),
                                    TwinReading.Stat(value: "\(input.legEpisodes.count)", label: "hard leg sessions read")],
                            factors: [], lineIDs: ["body.legs"], learning: nil,
                            // Recovery days gone of the days the legs get: all filled = ready.
@@ -249,6 +249,6 @@ public enum TwinReadings {
 
     /// "5 h 40 min", "45 min".
     public static func minutes(_ value: Double) -> String {
-        value >= 60 ? TwinKnowledgeEngine.hours(value / 60) : "\(Int(value.rounded())) min"
+        value >= 60 ? TwinKnowledgeEngine.hours(value / 60) : tr("\(Int(value.rounded())) min")
     }
 }

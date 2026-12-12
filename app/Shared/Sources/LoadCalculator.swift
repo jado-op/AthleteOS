@@ -45,10 +45,10 @@ public struct LoadSummary: Sendable, Equatable {
         guard let change else { return nil }
         let percent = Int((abs(change) * 100).rounded())
         if isSharpJump {
-            return "Your training load is up \(percent)% on your four-week average — that's a big jump. Consider easing the next couple of days."
+            return tr("Your training load is up \(percent)% on your four-week average — that's a big jump. Consider easing the next couple of days.")
         }
         if change <= -0.3 {
-            return "Your training load is down \(percent)% on your four-week average — a lighter week."
+            return tr("Your training load is down \(percent)% on your four-week average — a lighter week.")
         }
         return "Your training load is in line with your four-week average."
     }

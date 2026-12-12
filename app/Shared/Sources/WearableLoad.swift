@@ -36,7 +36,7 @@ public enum WearableLoad {
         }
         guard let latest = hard.max(by: { $0.start < $1.start }) else { return nil }
         let when = latest.start >= today ? "earlier today" : "last night"
-        return "Your \(latest.device) saw a hard \(latest.activity.lowercased()) \(when), so the gym work is lighter."
+        return tr("Your \(latest.device) saw a hard \(latest.activity.lowercased()) \(when), so the gym work is lighter.")
     }
 
     /// Whether a workout falls in the practice window (30 minutes either side).
@@ -55,7 +55,7 @@ public enum WearableLoad {
         let effort = workout.effort(age: age)
         let hard = PracticeLog.hard(fromRPE: effort)
         return PracticeLog(day: DayKey.of(day, calendar: calendar), sportSlug: sportSlug, types: [], hard: hard, went: 0, mood: 0,
-                           minutes: workout.minutes, note: "From your \(workout.device)")
+                           minutes: workout.minutes, note: tr("From your \(workout.device)"))
     }
 }
 

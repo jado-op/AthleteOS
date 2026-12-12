@@ -135,7 +135,7 @@ public enum PainFollowUp {
     }
 
     public static func reason(_ report: PainReport) -> String {
-        "You reported pain recently (\(report.areas.map(\.title).joined(separator: ", ").lowercased())), so today stays lighter until you tell us in the check-in that it's gone. If it comes back, stop and tell an adult."
+        tr("You reported pain recently (\(report.areas.map(\.title).joined(separator: ", ").lowercased())), so today stays lighter until you tell us in the check-in that it's gone. If it comes back, stop and tell an adult.")
     }
 }
 
@@ -341,7 +341,7 @@ public enum DailyLoop {
         // a really short night lightens the day on its own, and several short
         // nights in a row count as one more signal.
         if let measuredSleep, let hours = measuredSleep.lastNight, hours < 5 {
-            candidates.append((.reduced, "Your watch measured \(SleepMath.label(hours)) of sleep, so today is a bit lighter."))
+            candidates.append((.reduced, tr("Your watch measured \(SleepMath.label(hours)) of sleep, so today is a bit lighter.")))
         }
         if let answers {
             var named: [String] = []
@@ -396,10 +396,10 @@ public enum DailyLoop {
         case .holiday: return "Your plan is paused. A light workout is optional."
         case .active: break
         }
-        if gameToday { return "\(eventWord) day: no workout — save your energy for the \(eventWord.lowercased())." }
+        if gameToday { return tr("\(eventWord) day: no workout — save your energy for the \(eventWord.lowercased()).") }
         if let readiness, readiness.level > .normal { return readiness.reason }
         if let days = daysToNextGame, days <= 2, mode == .gymDay || mode == .afterPractice {
-            return "\(eventWord) in \(days == 1 ? "1 day" : "\(days) days"), so today stays short and sharp."
+            return tr("\(eventWord) in \(days == 1 ? "1 day" : "\(days) days"), so today stays short and sharp.")
         }
         switch mode {
         case .afterPractice?: return "You have practice today, so the gym work is short and complements it."

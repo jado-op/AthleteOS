@@ -233,7 +233,7 @@ public enum SkillMenuEngine {
                 if halveSets { dose.sets = max(1, dose.sets / 2) }
                 items.append(GeneratedPlannedItem(
                     itemSlug: picked.slug, order: 0, dose: dose, restSec: picked.restSeconds,
-                    rationale: "A \(input.skillName.lowercased()) drill — it trains the skill itself, not just the qualities behind it.",
+                    rationale: tr("A \(input.skillName.lowercased()) drill — it trains the skill itself, not just the qualities behind it."),
                     quality: picked.primaryQuality?.id ?? ""
                 ))
             }
@@ -311,7 +311,7 @@ public enum SkillMenuEngine {
     /// rather than following a black box."
     private static func rationale(for quality: String, skillName: String) -> String {
         let name = qualitiesBySlug[quality]?.name.lowercased() ?? quality
-        return "Builds \(name), which \(skillName.lowercased()) depends on."
+        return tr("Builds \(name), which \(skillName.lowercased()) depends on.")
     }
 
     /// §8: "seven days of work will not transform a shot... for under two
@@ -319,10 +319,10 @@ public enum SkillMenuEngine {
     /// fundamentally stronger.'"
     private static func expectation(windowDays: Int, totalDaysOut: Int, skillName: String) -> String {
         if totalDaysOut > maxWindowDays {
-            return "Your game is \(totalDaysOut) days out — here's a focused \(maxWindowDays + 1)-day run-in. "
-                + "In that window, expect \(skillName.lowercased()) to feel sharper and better coordinated, not fundamentally stronger. "
+            return tr("Your game is \(totalDaysOut) days out — here's a focused \(maxWindowDays + 1)-day run-in. ")
+                + tr("In that window, expect \(skillName.lowercased()) to feel sharper and better coordinated, not fundamentally stronger. ")
                 + "Real physical change needs a longer block in the off-season."
         }
-        return "In \(windowDays + 1) days, expect \(skillName.lowercased()) to feel sharper and better coordinated, not fundamentally stronger — real physical change takes a longer block in the off-season."
+        return tr("In \(windowDays + 1) days, expect \(skillName.lowercased()) to feel sharper and better coordinated, not fundamentally stronger — real physical change takes a longer block in the off-season.")
     }
 }

@@ -96,7 +96,7 @@ public enum ProgressionEngine {
                     return ProgressionTarget(reps: target, weightKg: weight + stepKg, seconds: nil,
                                              note: "Two reps past the target last time: one step heavier.", state: .progress)
                 }
-                return holding(target, weight, nil, "Same weight: aim for \(target) on every set.")
+                return holding(target, weight, nil, tr("Same weight: aim for \(target) on every set."))
             }
             let best = sets.compactMap(\.reps).min() ?? target
             if deload { return ProgressionTarget(reps: max(1, best - 2), weightKg: nil, seconds: nil, note: "Deload week: a few reps fewer.", state: .deload) }

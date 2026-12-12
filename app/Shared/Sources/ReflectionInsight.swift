@@ -26,19 +26,19 @@ public enum ReflectionInsight {
         }
         let greatPractices = ([today] + week).filter { $0.practice == 4 }.count
         if greatPractices >= 3, today.practice == 4 {
-            candidates.append(("great", "You rated practice great \(greatPractices) times this week. What did you do differently? Worth writing down."))
+            candidates.append(("great", tr("You rated practice great \(greatPractices) times this week. What did you do differently? Worth writing down.")))
         }
         for area in today.wentWell ?? [] where EveningOptions.areas.contains(area) {
             let times = ([today] + week).filter { $0.wentWell?.contains(area) == true }.count
             if times >= 3 {
-                candidates.append(("well-\(area)", "\(area) went well \(times) times this week. That's a strength you're building — keep doing what's working."))
+                candidates.append(("well-\(area)", tr("\(area) went well \(times) times this week. That's a strength you're building — keep doing what's working.")))
                 break
             }
         }
         for area in today.needsWork ?? [] where EveningOptions.areas.contains(area) {
             let times = ([today] + week).filter { $0.needsWork?.contains(area) == true }.count
             if times >= 3 {
-                candidates.append(("work-\(area)", "\(area) has come up as needing work \(times) times this week. Pick one small thing to try in the next practice."))
+                candidates.append(("work-\(area)", tr("\(area) has come up as needing work \(times) times this week. Pick one small thing to try in the next practice.")))
                 break
             }
         }

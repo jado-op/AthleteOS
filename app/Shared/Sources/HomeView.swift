@@ -239,7 +239,7 @@ struct HomeView: View {
         let week = athlete.checkIns.filter { $0.date > calendar.date(byAdding: .day, value: -7, to: .now) ?? .now }.compactMap(\.sleepHours)
         let average = week.isEmpty ? nil : week.reduce(0, +) / Double(week.count)
         if let average, average < 8 {
-            return (minutes, "You've averaged \(average.formatted(.number.precision(.fractionLength(1)))) h this week")
+            return (minutes, tr("You've averaged \(average.formatted(.number.precision(.fractionLength(1)))) h this week"))
         }
         return (minutes, early != nil ? "Early start tomorrow: 9 h of sleep" : "9 h before tomorrow")
     }
@@ -421,7 +421,7 @@ struct HomeView: View {
                 let planningContext = PlanningRules.context(athlete, sessions: allSessions)
                 let evaluation = PlanningRules.evaluate(planningContext, disabled: Set(KnowledgeReleaseStore.current.disabledRules))
                 DecisionTraceStore.record(evaluation, context: planningContext,
-                                          selected: todaysWorkout.map { "\($0.mode.title) · \($0.session.estimatedMinutes) min" }
+                                          selected: todaysWorkout.map { tr("\($0.mode.title) · \($0.session.estimatedMinutes) min") }
                                               ?? (evaluation.decision.allowsAddedTraining ? "No workout planned" : "No added workout"))
                 status = DayStatusStore.status()
                 refreshTwinBriefing()
@@ -776,7 +776,7 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: Space.s) {
                     Image(systemName: "checkmark.circle").accessibilityHidden(true)
-                    Text("Checked in at \(checkIn.date.formatted(date: .omitted, time: .shortened))")
+                    Text(tr("Checked in at \(checkIn.date.formatted(date: .omitted, time: .shortened))"))
                     Spacer(minLength: 0)
                     Text("Change").foregroundStyle(AppTheme.secondaryText)
                 }
@@ -822,7 +822,7 @@ struct HomeView: View {
     private var doors: some View {
         HStack(spacing: Space.s) {
             door("Twin", symbol: "figure.stand.line.dotted.figure.stand", tone: .body,
-                 detail: bodyToday.recovery.map { "Recovery \($0.percent) %" } ?? twinTile ?? "Your body today") {
+                 detail: bodyToday.recovery.map { tr("Recovery \($0.percent) %") } ?? twinTile ?? "Your body today") {
                 AcademyNavigation.shared.page = .twin
                 selectedTab = .academy
             }
@@ -832,7 +832,7 @@ struct HomeView: View {
             }
             .riseIn(1)
             door("Workout", symbol: "figure.strengthtraining.traditional", tone: .training,
-                 detail: workoutDoneToday ? "Done today" : todaysWorkout.map { "\($0.session.estimatedMinutes) min today" } ?? "Your week") {
+                 detail: workoutDoneToday ? "Done today" : todaysWorkout.map { tr("\($0.session.estimatedMinutes) min today") } ?? "Your week") {
                 selectedTab = .workout
             }
             .riseIn(2)
@@ -870,7 +870,7 @@ struct HomeView: View {
         }
         .buttonStyle(.pressable)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens \(title)")
+        .accessibilityHint(tr("Opens \(title)"))
     }
 
     /// Under the doors, only when something is there: a workout left open, pain and other notices, the next
@@ -882,7 +882,7 @@ struct HomeView: View {
                 if let open = unfinishedWorkout { resumeCard(open) }
                 notices
                 if status == .active || status == .travel, gameGlance.value != "None" {
-                    quietRow(symbol: "trophy", title: "Next \(eventWord.lowercased())", value: "\(gameGlance.value) · \(gameGlance.detail)") {
+                    quietRow(symbol: "trophy", title: tr("Next \(eventWord.lowercased())"), value: "\(gameGlance.value) · \(gameGlance.detail)") {
                         openHub(.overview)
                     }
                 }
@@ -1142,7 +1142,7 @@ struct HomeView: View {
         AuraCard(.training, focus: UnitPoint(x: 0.85, y: 0.2), radius: 180) {
         VStack(alignment: .leading, spacing: Space.s) {
             Headline([.strong("Workout not finished. "), .soft("Pick it up where you left off.")], size: 26)
-            Text("Started \(open.startedAt.formatted(date: .omitted, time: .shortened)) · \(countedNoun(open.sets.count, "set")) logged")
+            Text(tr("Started \(open.startedAt.formatted(date: .omitted, time: .shortened)) · \(countedNoun(open.sets.count, "set")) logged"))
                 .font(.subheadline.weight(.medium).monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
             ButtonRow {
@@ -1256,7 +1256,7 @@ struct HomeView: View {
             return [hello, .soft("Training is "), .strong("paused"), .soft(" until a doctor clears you.")]
         }
         let plan = todayPlan
-        let progress: Headline.Part = .soft(plan.total > 0 ? " \(plan.doneCount) of \(plan.total) done." : "")
+        let progress: Headline.Part = .soft(plan.total > 0 ? tr(" \(plan.doneCount) of \(plan.total) done.") : "")
         switch plan.next {
         case .checkIn:
             if QuickCheckIn.isOffered(athlete) {
@@ -1264,7 +1264,7 @@ struct HomeView: View {
             }
             return [hello, .soft("Start with a "), .icon("waveform.path.ecg"), .strong(" 30-second check-in"), .soft(" — today's plan is built from it.")]
         case .game:
-            var parts: [Headline.Part] = [hello, .soft("It's "), .icon("trophy.fill"), .strong(" \(eventWord.lowercased()) day")]
+            var parts: [Headline.Part] = [hello, .soft("It's "), .icon("trophy.fill"), .strong(tr(" \(eventWord.lowercased()) day"))]
             if let game = gameToday {
                 parts += [.soft(" at "), .strong(game.date.formatted(date: .omitted, time: .shortened))]
             }
@@ -1273,14 +1273,14 @@ struct HomeView: View {
             if let workout = todaysWorkout {
                 let after = workout.mode == .afterPractice
                     ? " after \(SportLanguage.of(athlete.activeSport?.sportSlug, format: athlete.activeSport?.formatSlug).practice)" : ""
-                return [hello, .soft("Today: "), .icon("flame.fill"), .strong(" \(workout.session.estimatedMinutes) min of training"),
+                return [hello, .soft("Today: "), .icon("flame.fill"), .strong(tr(" \(workout.session.estimatedMinutes) min of training")),
                         .soft(after + (readinessBand != nil ? ", lighter than usual." : ".")), progress]
             }
             return [hello, .strong("Training is next."), progress]
         case .lesson:
             if twinInterviewDue { return [hello, .soft("Next: "), .icon("person.crop.circle"), .strong(" meet your twin"), .soft(" — 5 minutes.")] }
             if let briefing = twinBriefing {
-                return [hello, .soft("Your twin has a "), .icon("book.fill"), .strong(" \(briefing.minutes)-minute read"), .soft(" for you.")]
+                return [hello, .soft("Your twin has a "), .icon("book.fill"), .strong(tr(" \(briefing.minutes)-minute read")), .soft(" for you.")]
             }
             return [hello, .soft("Next: "), .icon("book.fill"), .strong(" a short lesson"), .soft("."), progress]
         case .reflection:
@@ -1330,9 +1330,9 @@ struct HomeView: View {
         guard a.count == 2, b.count == 2 else { return nil }
         if a[0].isEmpty, b[0].isEmpty { return nil }
         if b[0].isEmpty { return "Changed: no workout today" }
-        if a[0].isEmpty { return "Changed: \(b[0]) added" }
-        if a[0] != b[0] { return "Changed: \(a[0]) → \(b[0])" }
-        if a[1] != b[1] { return "Changed: \(a[1]) → \(b[1]) min" }
+        if a[0].isEmpty { return tr("Changed: \(b[0]) added") }
+        if a[0] != b[0] { return tr("Changed: \(a[0]) → \(b[0])") }
+        if a[1] != b[1] { return tr("Changed: \(a[1]) → \(b[1]) min") }
         return nil
     }
 
@@ -1446,7 +1446,7 @@ struct HomeView: View {
             GameTime.start($0.date, usualMinutes: usual).addingTimeInterval(2 * 3600) >= .now
         }) else { return ("None", "Add one in a sentence") }
         let days = AthleteStats.daysUntil(next.date)
-        let value = days == 0 ? "Today" : days == 1 ? "Tomorrow" : "\(days) days"
+        let value = days == 0 ? "Today" : days == 1 ? "Tomorrow" : tr("\(days) days")
         // Midnight = no time was said: the day alone, never "12:00 AM".
         let parts = Calendar.current.dateComponents([.hour, .minute], from: next.date)
         let untimed = parts.hour == 0 && parts.minute == 0
@@ -1487,8 +1487,8 @@ struct HomeView: View {
         let because = workout?.session.decision.flatMap { PlanExplanation.because($0.reasons, event: eventWord) }
         return VStack(alignment: .leading, spacing: Space.s) {
             NextStepEyebrow("Already planned for you", accent: AppTheme.ink)
-            heroTitle(workout.map { "\($0.session.estimatedMinutes) min · \($0.session.title)" } ?? "Rest day")
-            if let because { heroMeta("Because: \(because)") }
+            heroTitle(workout.map { tr("\($0.session.estimatedMinutes) min · \($0.session.title)") } ?? "Rest day")
+            if let because { heroMeta(tr("Because: \(because)")) }
             Button {
                 QuickCheckIn.save(athlete, context: modelContext)
                 revision += 1
@@ -1556,7 +1556,7 @@ struct HomeView: View {
     private var gameHero: some View {
         if let game = gameToday {
             VStack(alignment: .leading, spacing: Space.s) {
-                NextStepEyebrow("\(eventWord) day", accent: AppTheme.ink)
+                NextStepEyebrow(tr("\(eventWord) day"), accent: AppTheme.ink)
                 heroTitle(gameTitle(game))
                 clockNumber(game.date)
                 heroMeta(game.isHome ? "Home" : "Away")
@@ -1714,7 +1714,7 @@ struct HomeView: View {
     private func loadLine(_ session: GeneratedSession) -> String {
         var parts: [String] = []
         parts.append(loadWord == "Optional" ? "Optional" : loadWord + " load")
-        if session.decision == nil { parts.append("\(session.items.count) exercises") }
+        if session.decision == nil { parts.append(tr("\(session.items.count) exercises")) }
         if let tag = focusTag, tag != "Lighter today" { parts.append(tag) }
         return parts.joined(separator: " · ")
     }
@@ -1804,7 +1804,7 @@ struct HomeView: View {
     private func planPanel(_ plan: TodayPlan) -> some View {
         VStack(spacing: 0) {
             SectionLabel("Today's plan") {
-                Text("\(plan.doneCount) of \(plan.total) done")
+                Text(tr("\(plan.doneCount) of \(plan.total) done"))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: plan.doneCount)
@@ -1861,14 +1861,14 @@ struct HomeView: View {
             return ("Team practice", practiceStart?.formatted(date: .omitted, time: .shortened))
         case .workout:
             guard let workout = todaysWorkout else { return ("Workout", nil) }
-            return (focusTitle(workout.session, mode: workout.mode), done ? nil : "\(workout.session.estimatedMinutes) min")
+            return (focusTitle(workout.session, mode: workout.mode), done ? nil : tr("\(workout.session.estimatedMinutes) min"))
         case .rest:
             return (status == .sick ? "Rest and recover" : "Rest day", nil)
         case .lesson:
             if !done, twinInterviewDue { return ("Meet your twin", "5 min") }
-            if !done, let briefing = twinBriefing { return (briefing.title, "\(briefing.minutes) min read") }
+            if !done, let briefing = twinBriefing { return (briefing.title, tr("\(briefing.minutes) min read")) }
             guard !done, let next = nextLesson else { return ("Lesson", nil) }
-            return (next.lesson.title, "\(next.lesson.minutes) min")
+            return (next.lesson.title, tr("\(next.lesson.minutes) min"))
         case .reflection:
             return ("Reflection", done ? nil : (minuteNow >= TodayPlan.eveningStart ? "45 sec" : "Tonight"))
         }
@@ -1940,8 +1940,8 @@ struct HomeView: View {
         if isTrainingDay {
             for day in skillPlanDays {
                 rows.append(AnyView(Button { preview = PreviewBox(session: day.session) } label: {
-                    HomeDetailRow(systemImage: "target", color: AppTheme.orange, title: "\(day.skillName) drills") {
-                        Text("\(day.session.items.count) drills · \(day.session.estimatedMinutes) min")
+                    HomeDetailRow(systemImage: "target", color: AppTheme.orange, title: tr("\(day.skillName) drills")) {
+                        Text(tr("\(day.session.items.count) drills · \(day.session.estimatedMinutes) min"))
                     }
                 }.buttonStyle(.pressable)))
             }
@@ -1965,7 +1965,7 @@ struct HomeView: View {
         if let movementPrep = movementPrep {
             rows.append(AnyView(Button { preview = PreviewBox(session: movementPrep, kind: .mobility) } label: {
                 HomeDetailRow(systemImage: "figure.flexibility", color: AppTheme.cyan, title: movementPrep.title) {
-                    if mobilityDoneToday { Image(systemName: "checkmark.circle.fill").foregroundStyle(AppTheme.green) } else { Text("\(movementPrep.estimatedMinutes) min") }
+                    if mobilityDoneToday { Image(systemName: "checkmark.circle.fill").foregroundStyle(AppTheme.green) } else { Text(tr("\(movementPrep.estimatedMinutes) min")) }
                 }
             }.buttonStyle(.pressable)))
         }
@@ -1994,7 +1994,7 @@ struct HomeView: View {
                 if showingWhy {
                     if todaysCheckIn != nil, let readiness = readiness {
                         VStack(alignment: .leading, spacing: Space.xs) {
-                            Text("Readiness: \(readiness.level.title)")
+                            Text(tr("Readiness: \(readiness.level.title)"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                             ReadinessScale(level: readiness.level)
@@ -2099,7 +2099,7 @@ struct HomeView: View {
 
     /// "Sleep well, Dom. Bed by 10:15 PM."
     private var sleepParts: [Headline.Part] {
-        var parts: [Headline.Part] = [.strong(firstName.map { "Sleep well, \($0). " } ?? "Sleep well. ")]
+        var parts: [Headline.Part] = [.strong(firstName.map { tr("Sleep well, \($0). ") } ?? "Sleep well. ")]
         if let bedtime = bedtimeTonight {
             parts.append(.soft("Bed by "))
             parts.append(.strong(Bedtime.label(bedtime.minutes)))
@@ -2174,12 +2174,12 @@ struct HomeView: View {
     private var doneRows: [DoneRow] {
         var rows: [DoneRow] = []
         if let log = practiceLogToday {
-            rows.append(DoneRow(icon: "person.3.fill", color: AppTheme.orange, title: "Practice", value: log.minutes.map { "\($0) min" } ?? "Logged"))
+            rows.append(DoneRow(icon: "person.3.fill", color: AppTheme.orange, title: "Practice", value: log.minutes.map { tr("\($0) min") } ?? "Logged"))
         }
         let workoutMinutes = todaysSessions.filter { SessionKinds.kind(of: $0.clientId) != .mobility }.reduce(0) { $0 + $1.minutes }
-        if workoutDoneToday { rows.append(DoneRow(icon: "dumbbell.fill", color: AppTheme.red, title: "Workout", value: workoutMinutes > 0 ? "\(workoutMinutes) min" : "Done")) }
+        if workoutDoneToday { rows.append(DoneRow(icon: "dumbbell.fill", color: AppTheme.red, title: "Workout", value: workoutMinutes > 0 ? tr("\(workoutMinutes) min") : "Done")) }
         let mobilityMinutes = todaysSessions.filter { SessionKinds.kind(of: $0.clientId) == .mobility }.reduce(0) { $0 + $1.minutes }
-        if mobilityDoneToday { rows.append(DoneRow(icon: "figure.flexibility", color: AppTheme.water, title: "Mobility", value: "\(mobilityMinutes) min")) }
+        if mobilityDoneToday { rows.append(DoneRow(icon: "figure.flexibility", color: AppTheme.water, title: "Mobility", value: tr("\(mobilityMinutes) min"))) }
         if learnedToday { rows.append(DoneRow(icon: "graduationcap.fill", color: AppTheme.purple, title: "Learning", value: "Done")) }
         return rows
     }
@@ -2552,7 +2552,7 @@ struct AnnouncementCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("From your coach\(announcement.teamName.map { " · \($0)" } ?? "")")
+            Text(tr("From your coach\(announcement.teamName.map { " · \($0)" } ?? "")"))
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(1)

@@ -226,7 +226,7 @@ struct SessionEditSheet: View {
 
     private func setRow(_ number: Int, _ index: Int) -> some View {
         HStack(spacing: Space.xs) {
-            Text("Set \(number)")
+            Text(tr("Set \(number)"))
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.secondaryText)
                 .frame(width: 48, alignment: .leading)
@@ -248,7 +248,7 @@ struct SessionEditSheet: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Remove set \(number)")
+            .accessibilityLabel(tr("Remove set \(number)"))
         }
     }
 

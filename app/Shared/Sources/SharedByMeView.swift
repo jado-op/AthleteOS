@@ -28,7 +28,7 @@ struct SharedByMeView: View {
                             HStack(spacing: Space.s) {
                                 VStack(alignment: .leading, spacing: Space.xxs) {
                                     Text(workout.title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                    Text("\(workout.code) · \(workout.itemCount) exercises")
+                                    Text(tr("\(workout.code) · \(workout.itemCount) exercises"))
                                         .font(.subheadline.monospacedDigit())
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }

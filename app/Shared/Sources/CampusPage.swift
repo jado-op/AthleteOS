@@ -95,7 +95,7 @@ struct CampusAsksSection: View {
         AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 220) {
             VStack(alignment: .leading, spacing: Space.m) {
                 HStack {
-                    Text("Campus asks · \(answeredCount + 1) of \(questions.count)")
+                    Text(tr("Campus asks · \(answeredCount + 1) of \(questions.count)"))
                         .font(.footnote.weight(.medium).monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
                     Spacer()
@@ -241,7 +241,7 @@ struct CampusReadingSection: View {
         VStack(alignment: .leading, spacing: Space.s) {
             SectionLabel("Long reads") {
                 Button { withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() } } label: {
-                    Text(showingAll ? "Less" : "All \(AcademyContent.briefings.count)")
+                    Text(showingAll ? "Less" : tr("All \(AcademyContent.briefings.count)"))
                         .font(.subheadline.weight(.medium).monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
                         .frame(minWidth: 44, minHeight: 44)
@@ -268,7 +268,7 @@ struct CampusReadingSection: View {
                                     .scaledFont(size: 18, weight: .medium, relativeTo: .body)
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
-                                Text("\(briefing.topic.title) · \(briefing.minutes) min\(assigned.contains(briefing.id) ? " · picked for you" : "")")
+                                Text(tr("\(briefing.topic.title) · \(briefing.minutes) min\(assigned.contains(briefing.id) ? " · picked for you" : "")"))
                                     .font(.subheadline)
                                     .foregroundStyle(AppTheme.secondaryText)
                                     .multilineTextAlignment(.leading)

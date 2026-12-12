@@ -49,7 +49,7 @@ struct PracticeAskCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Label("Yesterday's \(noun)", systemImage: "person.3")
+            Label(tr("Yesterday's \(noun)"), systemImage: "person.3")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text("It was on your schedule. How was it?")
@@ -83,7 +83,7 @@ struct RoutineOfferCard: View {
     var body: some View {
         AuraCard(.body, focus: UnitPoint(x: 0.85, y: 0.2), radius: 180) {
             VStack(alignment: .leading, spacing: Space.s) {
-                Headline([.icon("person.3.fill"), .strong(" Practice on \(PracticeRoutine.names(weekdays))?"),
+                Headline([.icon("person.3.fill"), .strong(tr(" Practice on \(PracticeRoutine.names(weekdays))?")),
                           .soft(" You've logged it there most weeks.")], size: 24)
                 Text("Say yes and your gym days plan around it.")
                     .font(.subheadline)
@@ -121,7 +121,7 @@ struct ReminderOfferCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Space.xs) {
                 // V9: the one action is the charcoal pill, the other glass.
-                Button("Yes, at \(time)") { answer(true) }
+                Button(tr("Yes, at \(time)")) { answer(true) }
                     .buttonStyle(.primary)
                 Button("No thanks") { answer(false) }
                     .buttonStyle(.secondary)

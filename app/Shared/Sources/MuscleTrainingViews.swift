@@ -61,7 +61,7 @@ struct MuscleTrainingSection: View {
         }
         .buttonStyle(.pressable)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Your training by muscle group. \(report?.summary ?? "")")
+        .accessibilityLabel(tr("Your training by muscle group. \(report?.summary ?? "")"))
         .accessibilityHint(report?.hasHistory == true ? "Opens each muscle group in turn" : "")
         .task(id: inputKey) { recompute() }
         .fullScreenCover(isPresented: $showingDetail) {
@@ -142,7 +142,7 @@ struct MuscleTrainingDetailView: View {
 
     private var nextTitle: String {
         if isLast { return "Done" }
-        return "Next: \(report.groups[page].group.title)"
+        return tr("Next: \(report.groups[page].group.title)")
     }
 
     // MARK: Overview
@@ -210,7 +210,7 @@ struct MuscleTrainingDetailView: View {
 
     private func groupPage(_ stats: MuscleTraining.GroupStats) -> some View {
         VStack(alignment: .leading, spacing: Space.xl) {
-            Text("\(stats.rank) of \(report.groups.count) · \(rankWord(stats))")
+            Text(tr("\(stats.rank) of \(report.groups.count) · \(rankWord(stats))"))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Headline([.strong(stats.group.title)], size: 34)
@@ -260,13 +260,13 @@ struct MuscleTrainingDetailView: View {
         let name = stats.group.title
         guard stats.sets > 0 else {
             if let days = stats.daysSince {
-                return "\(name): not trained in the last four weeks. Last worked \(MuscleTraining.ago(days))."
+                return tr("\(name): not trained in the last four weeks. Last worked \(MuscleTraining.ago(days)).")
             }
-            return "\(name): not trained since you started logging."
+            return tr("\(name): not trained since you started logging.")
         }
-        let last = stats.daysSince.map { " Last worked \(MuscleTraining.ago($0))." } ?? ""
+        let last = stats.daysSince.map { tr(" Last worked \(MuscleTraining.ago($0)).") } ?? ""
         if stats.daysTrained == 0 {
-            return "\(name) \(stats.group.plural ? "only get" : "only gets") a little work, as a helper in other exercises.\(last)"
+            return tr("\(name) \(stats.group.plural ? "only get" : "only gets") a little work, as a helper in other exercises.\(last)")
         }
         return "\(name): \(MuscleTraining.frequency(stats.timesPerWeek)).\(last)"
     }

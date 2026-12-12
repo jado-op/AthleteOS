@@ -142,7 +142,7 @@ enum AppSearch {
     /// The active sport's skills, each opening its skill plan.
     static func skills(_ sport: SportInfo?) -> [AppSearchEntry] {
         (sport?.skills ?? []).map { skill in
-            AppSearchEntry(id: "skill.\(skill.slug)", section: .skills, title: skill.name, detail: "Skill plan · \(sport?.name ?? "")",
+            AppSearchEntry(id: "skill.\(skill.slug)", section: .skills, title: skill.name, detail: tr("Skill plan · \(sport?.name ?? "")"),
                            systemImage: "scope", keywords: ["skill", "improve", "plan", "get better"], target: .skill(skill.slug))
         }
     }
@@ -162,15 +162,15 @@ enum AppSearch {
 
     static func gymDays(_ week: GeneratedWeek?) -> [AppSearchEntry] {
         (week?.sessions ?? []).enumerated().map { index, session in
-            AppSearchEntry(id: "gym.\(index)", section: .workouts, title: "Gym day \(index + 1): \(session.title)",
-                           detail: "\(session.date.formatted(.dateTime.weekday(.wide))) · \(session.estimatedMinutes) min",
+            AppSearchEntry(id: "gym.\(index)", section: .workouts, title: tr("Gym day \(index + 1): \(session.title)"),
+                           detail: tr("\(session.date.formatted(.dateTime.weekday(.wide))) · \(session.estimatedMinutes) min"),
                            systemImage: "dumbbell.fill", keywords: ["gym", "plan", "week", "session"], target: .gymDay(index))
         }
     }
 
     static func myWorkouts(_ workouts: [CustomWorkout]) -> [AppSearchEntry] {
         workouts.map { workout in
-            AppSearchEntry(id: "mine.\(workout.id)", section: .workouts, title: workout.title, detail: "Your workout · \(workout.items.count) exercises",
+            AppSearchEntry(id: "mine.\(workout.id)", section: .workouts, title: workout.title, detail: tr("Your workout · \(workout.items.count) exercises"),
                            systemImage: "star.fill", keywords: ["my workout", "own", "custom", "saved"], target: .myWorkout(workout.id))
         }
     }
@@ -182,7 +182,7 @@ enum AppSearch {
                 let done = learned.contains(lesson.id)
                 guard done || index == 0 || learned.contains(topic.lessons[index - 1].id) else { return nil }
                 return AppSearchEntry(id: "lesson.\(lesson.id)", section: .lessons, title: lesson.title,
-                                      detail: "\(topic.title) · \(lesson.minutes) min\(done ? " · done" : "")",
+                                      detail: tr("\(topic.title) · \(lesson.minutes) min\(done ? " · done" : "")"),
                                       systemImage: "graduationcap.fill", keywords: [topic.title, topic.subtitle], target: .lesson(lesson.id))
             }
         }
@@ -228,7 +228,7 @@ struct AppSearchSheet: View {
                     if trimmed.isEmpty {
                         suggestions
                     } else if hits.isEmpty && exerciseHits.isEmpty {
-                        EmptyNote(systemImage: "magnifyingglass", title: "Nothing found for \"\(trimmed)\".")
+                        EmptyNote(systemImage: "magnifyingglass", title: tr("Nothing found for \"\(trimmed)\"."))
                             .padding(.top, Space.xs)
                     } else {
                         ForEach(AppSearchEntry.Section.allCases, id: \.self) { section in

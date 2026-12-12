@@ -114,7 +114,7 @@ struct EmergencyCardDisplay: View {
             if !card.medications.isEmpty { field("Medications", card.medications) }
             if !card.medicalNotes.isEmpty { field("Medical notes", card.medicalNotes) }
             ForEach(card.contacts) { contact in
-                field(contact.relation.isEmpty ? "Call" : "Call · \(contact.relation)", "\(contact.name)  \(contact.phone)")
+                field(contact.relation.isEmpty ? "Call" : tr("Call · \(contact.relation)"), "\(contact.name)  \(contact.phone)")
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

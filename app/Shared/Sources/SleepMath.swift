@@ -22,6 +22,6 @@ public enum SleepMath {
 
     public static func label(_ hours: Double) -> String {
         let minutes = Int((hours * 60).rounded())
-        return "\(minutes / 60)h \(minutes % 60)m"
+        return tr("\(minutes / 60)h \(minutes % 60)m")
     }
 }

@@ -83,7 +83,7 @@ struct BlockedSessionList: View {
 
     private func minutes(_ items: [GeneratedPlannedItem]) -> String {
         let seconds = items.reduce(0) { $0 + SessionBuilder.seconds($1) }
-        return "~\(max(1, Int((Double(seconds) / 60).rounded()))) min"
+        return tr("~\(max(1, Int((Double(seconds) / 60).rounded()))) min")
     }
 
     private func row(_ item: GeneratedPlannedItem) -> some View {
@@ -113,10 +113,10 @@ struct BlockedSessionList: View {
     /// Conditioning reads as its protocol ("12 × 30 s, 15 s easy between").
     private func conditioningText(_ item: GeneratedPlannedItem) -> String {
         let work = item.dose.seconds ?? 30
-        if item.dose.sets <= 1 { return "\(work / 60) min, easy and steady" }
-        let w = work >= 60 ? "\(work / 60) min" : "\(work) s"
-        let r = item.restSec >= 60 ? "\(item.restSec / 60) min" : "\(item.restSec) s"
-        return "\(item.dose.sets) × \(w), \(r) easy between"
+        if item.dose.sets <= 1 { return tr("\(work / 60) min, easy and steady") }
+        let w = work >= 60 ? tr("\(work / 60) min") : "\(work) s"
+        let r = item.restSec >= 60 ? tr("\(item.restSec / 60) min") : "\(item.restSec) s"
+        return tr("\(item.dose.sets) × \(w), \(r) easy between")
     }
 }
 

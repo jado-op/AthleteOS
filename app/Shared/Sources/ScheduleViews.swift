@@ -113,10 +113,10 @@ struct ScheduleSheet: View {
 
     private var headlineParts: [Headline.Part] {
         var parts: [Headline.Part] = [.soft("Built around ")]
-        parts.append(.strong(practiceDays.isEmpty ? "no set practice days" : "practice \(practiceDayNames)"))
+        parts.append(.strong(practiceDays.isEmpty ? "no set practice days" : tr("practice \(practiceDayNames)")))
         let games = upcoming.filter { $0.kind == .game }.count
         if games > 0 {
-            parts += [.soft(", "), .strong(games == 1 ? "1 game ahead" : "\(games) games ahead")]
+            parts += [.soft(", "), .strong(games == 1 ? "1 game ahead" : tr("\(games) games ahead"))]
         }
         if examThisWeek {
             parts += [.soft(" and "), .strong("exams this week")]
@@ -163,9 +163,9 @@ struct ScheduleSheet: View {
         let events = (imported.byFeed[feed.id] ?? []).filter { !$0.cancelled }
         let games = events.filter { $0.kind == .game }
         let parts = [
-            games.isEmpty ? nil : "\(games.count) games (\(games.filter(\.isAway).count) away)",
-            events.contains { $0.kind == .practice } ? "\(events.filter { $0.kind == .practice }.count) practices" : nil,
-            events.contains { $0.kind == .exam } ? "\(events.filter { $0.kind == .exam }.count) exams" : nil,
+            games.isEmpty ? nil : tr("\(games.count) games (\(games.filter(\.isAway).count) away)"),
+            events.contains { $0.kind == .practice } ? tr("\(events.filter { $0.kind == .practice }.count) practices") : nil,
+            events.contains { $0.kind == .exam } ? tr("\(events.filter { $0.kind == .exam }.count) exams") : nil,
         ].compactMap { $0 }
         return HStack(spacing: Self.rowGap) {
             // V9: the glyph stands on its own, no tinted tile (ListRow's glyph column).
@@ -182,7 +182,7 @@ struct ScheduleSheet: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
                 if let fetched = imported.fetchedAt {
-                    Text("Updated \(fetched.formatted(.relative(presentation: .named)))")
+                    Text(tr("Updated \(fetched.formatted(.relative(presentation: .named)))"))
                         .font(.caption)
                         .foregroundStyle(AppTheme.quietText)
                 }
@@ -197,7 +197,7 @@ struct ScheduleSheet: View {
                     .overlay { Circle().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Disconnect \(feed.name)")
+            .accessibilityLabel(tr("Disconnect \(feed.name)"))
         }
         .cardStyle(padding: Layout.tile)
     }
@@ -317,7 +317,7 @@ struct ScheduleSheet: View {
                                     .frame(width: 44, height: 44)
                             }
                             .buttonStyle(.pressable)
-                            .accessibilityLabel("Remove \(extra.title)")
+                            .accessibilityLabel(tr("Remove \(extra.title)"))
                         }
                         .frame(minHeight: 56)
                         if index < coming.count - 1 { Divider().overlay(AppTheme.hairline) }
@@ -569,7 +569,7 @@ struct AddCalendarSheet: View {
         }
     }
 
-    private var feedName: String { role == .team ? (sportName.isEmpty ? "Team calendar" : "\(sportName) team") : "School calendar" }
+    private var feedName: String { role == .team ? (sportName.isEmpty ? "Team calendar" : tr("\(sportName) team")) : "School calendar" }
 
     var body: some View {
         StepScaffold(
@@ -702,9 +702,9 @@ struct AddCalendarSheet: View {
         let live = events.filter { !$0.cancelled }
         let games = live.filter { $0.kind == .game }
         let lines = [
-            games.isEmpty ? nil : "\(games.count) games — \(games.filter(\.isAway).count) away",
-            live.contains { $0.kind == .practice } ? "\(live.filter { $0.kind == .practice }.count) practices" : nil,
-            live.contains { $0.kind == .exam } ? "\(live.filter { $0.kind == .exam }.count) exams" : nil,
+            games.isEmpty ? nil : tr("\(games.count) games — \(games.filter(\.isAway).count) away"),
+            live.contains { $0.kind == .practice } ? tr("\(live.filter { $0.kind == .practice }.count) practices") : nil,
+            live.contains { $0.kind == .exam } ? tr("\(live.filter { $0.kind == .exam }.count) exams") : nil,
         ].compactMap { $0 }
         return VStack(alignment: .leading, spacing: Space.xs) {
             Label(lines.isEmpty ? "The link works, but nothing is on it for the next months." : "Found in the next months:", systemImage: "checkmark.circle.fill")

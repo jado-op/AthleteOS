@@ -58,7 +58,7 @@ public struct SetupFlowView: View {
                 }
             case .season:
                 QuestionStep(
-                    progress: progress, question: "When's your season?", hint: "We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's.",
+                    progress: progress, question: "When's your season?", hint: tr("We filled in the usual dates for \(sport?.name ?? "your sport"). Adjust them to your team's."),
                     onBack: { go(sport?.hasRoleChoice == true ? .position : .sport) }, tone: .game, onContinue: { go(.equipment) }
                 ) {
                     SeasonEditor(start: $seasonStart, end: $seasonEnd)
@@ -86,7 +86,7 @@ public struct SetupFlowView: View {
                 .foregroundStyle(AuraTone.training.mark)
                 .accessibilityHidden(true)
             Headline([.strong(finishingMessage),
-                      .soft(" Downloading your \(sport?.name ?? "sport") library and generating this week.")], size: 34)
+                      .soft(tr(" Downloading your \(sport?.name ?? "sport") library and generating this week."))], size: 34)
             ProgressView()
                 .tint(AppTheme.ink)
             Spacer()

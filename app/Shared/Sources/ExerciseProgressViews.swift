@@ -175,9 +175,9 @@ struct ExerciseProgressDetailView: View {
     }
 
     private var changeLine: String {
-        let best = ExerciseProgress.bestLabel(sets).map { "Best \($0)" } ?? "Nothing measured yet"
+        let best = ExerciseProgress.bestLabel(sets).map { tr("Best \($0)") } ?? "Nothing measured yet"
         guard let change else { return best }
-        return "\(change >= 0 ? "+" : "")\(Int((change * 100).rounded()))% since your first · " + best.lowercased()
+        return tr("\(change >= 0 ? "+" : "")\(Int((change * 100).rounded()))% since your first · ") + best.lowercased()
     }
 
     var body: some View {

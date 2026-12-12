@@ -141,9 +141,9 @@ public enum PainReturn {
     public static func effort(area: PainArea, stage: Stage) -> String {
         let name = area.title.lowercased()
         switch stage {
-        case .light: return "Easing your \(name) back in: stop each set with 4 or more reps left."
-        case .moderate: return "Easing your \(name) back in: stop each set with 3–4 reps left, nothing all-out."
-        case .steady: return "Your \(name) is nearly back to normal: weights you know, no new bests for it yet."
+        case .light: return tr("Easing your \(name) back in: stop each set with 4 or more reps left.")
+        case .moderate: return tr("Easing your \(name) back in: stop each set with 3–4 reps left, nothing all-out.")
+        case .steady: return tr("Your \(name) is nearly back to normal: weights you know, no new bests for it yet.")
         }
     }
 
@@ -156,7 +156,7 @@ public enum PainReturn {
         case .moderate: what = "its usual exercises with one set fewer, nothing all-out"
         case .steady: what = "normal work for it, just no new bests yet"
         }
-        return "\(area.title): day \(day) of \(days) easing back in after the pain cleared — \(what). If it hurts again, stop and say so in the check-in."
+        return tr("\(area.title): day \(day) of \(days) easing back in after the pain cleared — \(what). If it hurts again, stop and say so in the check-in.")
     }
 
     /// The first of these areas on its light days (1–3), for the gym advisor: that half of

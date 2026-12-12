@@ -593,7 +593,7 @@ private struct BuildState {
         let areas = loadAreas.isEmpty ? [] : Array(loadAreas[(offset % loadAreas.count)...] + loadAreas[..<(offset % loadAreas.count)])
         for area in areas {
             let groups = (SessionBuilder.resilienceGroups[area] ?? []).filter { group in !picks.contains { $0.item.planProfile.group == group } }
-            if !groups.isEmpty, pickGroup(.accessory, groups, why: "Protects your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads a lot.") { return }
+            if !groups.isEmpty, pickGroup(.accessory, groups, why: tr("Protects your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads a lot.")) { return }
         }
         pickGroup(.accessory, ["hamstring-eccentric", "shoulder-health", "calf-ankle"], why: "Small strength that prevents common injuries.")
     }
@@ -713,7 +713,7 @@ private struct BuildState {
                 let group = ["hamstrings": "mobility-hamstring", "hips": "mobility-hip", "hip-flexors": "mobility-hip", "groin": "mobility-hip",
                              "ankles": "mobility-ankle", "shoulder": "mobility-shoulder", "shoulders": "mobility-shoulder",
                              "upper-back": "mobility-thoracic", "lower-back": "mobility-spine"][area] ?? "mobility-hip"
-                pickGroup(.mobility, [group, "mobility-hip"], why: "Range for your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads.")
+                pickGroup(.mobility, [group, "mobility-hip"], why: tr("Range for your \(area.replacingOccurrences(of: "-", with: " ")), which your sport loads."))
             }
             pickGroup(.mobility, ["mobility-flow"], why: "Moves everything once.")
             pickGroup(.mobility, ["mobility-thoracic"], why: "Upper-back rotation for throwing, swinging and breathing.")
@@ -1028,7 +1028,7 @@ private struct BuildState {
             title = focus == .lower && decision.legBudget < 2 ? "Legs, kept light" : focus.title
         case .gymDevelopment:
             let focus = decision.primaryTargets.first.map { $0 == .strength ? "Strength" : $0 == .upperStrength ? "Upper-body strength" : $0.title.capitalized } ?? "Development"
-            title = "\(focus) day"
+            title = tr("\(focus) day")
         default: title = decision.sessionType.title
         }
         var session = GeneratedSession(date: day.date, title: title, focusQualities: decision.primaryTargets.map(\.rawValue),

@@ -38,12 +38,12 @@ struct SessionRow: View {
                         .lineLimit(1)
                 }
                 HStack(spacing: Space.s) {
-                    if session.minutes > 0 { Label("\(session.minutes) min", systemImage: "clock") }
+                    if session.minutes > 0 { Label(tr("\(session.minutes) min"), systemImage: "clock") }
                     if !session.sets.isEmpty || !HealthWorkoutInbox.isImported(session) {
-                        Label("\(countedNoun(session.sets.count, "set")) done", systemImage: "list.bullet")
+                        Label(tr("\(countedNoun(session.sets.count, "set")) done"), systemImage: "list.bullet")
                     }
                     if let rpe = session.sessionRPE {
-                        Label("Effort \(rpe)/10", systemImage: "flame")
+                        Label(tr("Effort \(rpe)/10"), systemImage: "flame")
                     }
                 }
                 .font(.caption.weight(.medium))

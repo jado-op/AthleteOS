@@ -48,6 +48,19 @@ Reading files, CI logs or the GitHub API needs no lock.
   guides, 3D rig → generated Swift + packs), `backend/` (Express + Prisma + Postgres),
   `tools/asc.mjs` (App Store Connect API client).
 
+## Languages (owner, 2026-12-11: "mach alles in verschiedenen Sprachen… in vollem Ausmaß… Tell ATHLE vollständig übersetzt")
+- English, German, Spanish, French, Portuguese (Brazil), Italian, Japanese; the app follows the iPhone, Me → Settings →
+  Language picks another (`AppLanguage`, `ui.language`; the whole app redraws at once). Everything is translated — UI,
+  engine sentences, Campus, guides, briefings, exercise names, Tell ATHLE. Machine translation without native review is
+  accepted by the owner (pain and emergency text included).
+- One system (`Localization.swift`, works on Linux too): the English sentence is the key. `Text`/`Button`/`Toggle`/`Label`/
+  `navigationTitle`/`accessibilityLabel` given a `String` look it up themselves; a sentence with values is written
+  `tr("Ready in \(days) days")` (key keeps `%@`). Never build a sentence from pieces when one `tr` fits. Never wrap
+  code strings (headers, keys, URLs) in `tr`.
+- `node tools/l10n.mjs extract` → `l10n/en.json` (commit it); translations in `l10n/<lang>.json`; `node tools/l10n.mjs build`
+  writes every target's `<lang>.lproj/Localizable.strings`; `status` shows what's open; `wrap` marks new interpolated
+  sentences. After adding UI text: extract, translate the new keys, build.
+
 ## Name, version, identity
 - Name **ATHLE** (owner, 2026-12-07: "AthleteOS already exists more than 5 times"; was AthleteOS / AOS until then).
   App Store name "ATHLE: Train & Learn" (`tools/asc-metadata.mjs` NAMES). Bundle IDs stay `com.studentathlete.app*`;

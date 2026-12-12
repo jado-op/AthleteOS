@@ -177,11 +177,11 @@ enum HealthNotes {
             guard let week = summary.week, let before = summary.previousWeek, before > 0 else { return nil }
             let change = (week - before) / before
             if abs(change) < 0.05 { return "Like last week" }
-            return "\(change > 0 ? "+" : "−")\(Int((abs(change) * 100).rounded())) % vs last week"
+            return tr("\(change > 0 ? "+" : "−")\(Int((abs(change) * 100).rounded())) % vs last week")
         case .average:
             guard let current = summary.current, let usual = summary.usual, usual != 0 else { return nil }
             if abs(current - usual) / abs(usual) < 0.03 { return "Your usual" }
-            return "\(metric.format(abs(current - usual))) \(current > usual ? "above" : "below") usual"
+            return tr("\(metric.format(abs(current - usual))) \(current > usual ? "above" : "below") usual")
         }
     }
 }
@@ -450,7 +450,7 @@ struct HealthSleepScheduleWidget: View {
     var body: some View {
         HealthPlate(tint: AuraTone.body.mark) {
             VStack(alignment: .leading, spacing: Space.s) {
-                HealthLabel(title: "Sleep rhythm", symbol: "bed.double.fill", tint: AuraTone.body.mark, trailing: "\(summary.nights) nights")
+                HealthLabel(title: "Sleep rhythm", symbol: "bed.double.fill", tint: AuraTone.body.mark, trailing: tr("\(summary.nights) nights"))
                 HStack(alignment: .top, spacing: Space.xl) {
                     FigureStat(SleepSchedule.clock(summary.bedtime), label: "Asleep", size: 30)
                     FigureStat(SleepSchedule.clock(summary.wake), label: "Awake", size: 30)
@@ -548,7 +548,7 @@ struct SleepStagesBar: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Last night by stage: deep \(SleepMath.label(stages.deep / 60)), core \(SleepMath.label(stages.core / 60)), REM \(SleepMath.label(stages.rem / 60)), awake \(SleepMath.label(stages.awake / 60))")
+        .accessibilityLabel(tr("Last night by stage: deep \(SleepMath.label(stages.deep / 60)), core \(SleepMath.label(stages.core / 60)), REM \(SleepMath.label(stages.rem / 60)), awake \(SleepMath.label(stages.awake / 60))"))
     }
 }
 
@@ -591,9 +591,9 @@ struct HealthWorkoutsWidget: View {
 
     private func row(_ workout: HealthWorkout) -> some View {
         let effort = WearableLoad.effort(averageHeartRate: workout.averageHeartRate, minutes: workout.minutes, age: age)
-        var details = [workout.start.formatted(.dateTime.weekday(.wide)), "\(workout.minutes) min"]
+        var details = [workout.start.formatted(.dateTime.weekday(.wide)), tr("\(workout.minutes) min")]
         if let km = workout.distanceKm { details.append("\(HealthMetric.distance.format(km)) \(HealthMetric.distance.unit())") }
-        if let bpm = workout.averageHeartRate { details.append("\(Int(bpm.rounded())) bpm") }
+        if let bpm = workout.averageHeartRate { details.append(tr("\(Int(bpm.rounded())) bpm")) }
         return HStack(spacing: Space.s) {
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(workout.activity)
@@ -620,7 +620,7 @@ struct HealthWorkoutsWidget: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
-                .accessibilityLabel("Route of the \(workout.activity.lowercased())")
+                .accessibilityLabel(tr("Route of the \(workout.activity.lowercased())"))
             }
             Text(Self.effortWord(effort))
                 .font(.caption.weight(.medium))
@@ -680,7 +680,7 @@ struct HealthRouteSheet: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(.easeOut(duration: 0.3), value: points?.count)
-                Text("Recorded by \(workout.source). Your route stays on your phone.")
+                Text(tr("Recorded by \(workout.source). Your route stays on your phone."))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.quietText)
             }
@@ -764,7 +764,7 @@ struct HealthMetricDetail: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .cardStyle()
-                    Text(([series.latestSource.map { "Recorded by \($0)" }, HealthTime.updated(summary.currentDate)].compactMap { $0 }
+                    Text(([series.latestSource.map { tr("Recorded by \($0)") }, HealthTime.updated(summary.currentDate)].compactMap { $0 }
                            + ["From Apple Health, compared only with your own usual, never a diagnosis."]).joined(separator: " · "))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.quietText)

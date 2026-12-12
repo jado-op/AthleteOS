@@ -119,7 +119,7 @@ enum WidgetSnapshotWriter {
             // The Lock Screen is seen by anyone nearby: a sick, paused or away
             // day says only "Rest day" there (Home says the rest).
             let off = day.kind == .off
-            snapshot.tomorrowTitle = off ? "Rest day" : day.isGame ? "\(day.title) day" : day.title
+            snapshot.tomorrowTitle = off ? "Rest day" : day.isGame ? tr("\(day.title) day") : day.title
             snapshot.tomorrowMinutes = day.minutes
             snapshot.tomorrowWhy = off && day.title != PlanRecord.cantTrain ? nil : day.publicBecause
         }

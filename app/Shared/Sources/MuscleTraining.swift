@@ -286,7 +286,7 @@ public enum MuscleTraining {
             let recent = report.groups.filter { $0.daysSince != nil }.min { ($0.daysSince ?? 0) < ($1.daysSince ?? 0) }
             if let recent, let days = recent.daysSince {
                 let verb = recent.group.plural ? "were" : "was"
-                return "No workouts in the last four weeks. Your \(recent.group.name) \(verb) trained last, \(ago(days))."
+                return tr("No workouts in the last four weeks. Your \(recent.group.name) \(verb) trained last, \(ago(days)).")
             }
             return "No workouts in the last four weeks."
         }
@@ -295,7 +295,7 @@ public enum MuscleTraining {
         var leaders = [top]
         if trained.count > 1, trained[1].sets >= top.sets * 0.75 { leaders.append(trained[1]) }
         let leaderNames = list(leaders.map(\.group.name))
-        let first = "Most of your training goes to your \(leaderNames), \(frequency(top.timesPerWeek))."
+        let first = tr("Most of your training goes to your \(leaderNames), \(frequency(top.timesPerWeek)).")
 
         // Sentence 2: what's been left out, or what gets the least.
         let untrained = report.groups.filter { $0.sets == 0 }
@@ -304,12 +304,12 @@ public enum MuscleTraining {
             // Longest waiting first: never trained, then the oldest last day.
             let waiting = untrained.sorted { ($0.daysSince ?? .max) > ($1.daysSince ?? .max) }
             let names = waiting.map(\.group.name)
-            let shown = names.count > 2 ? "\(names[0]), \(names[1]) and \(names.count - 2) more" : list(names)
+            let shown = names.count > 2 ? tr("\(names[0]), \(names[1]) and \(names.count - 2) more") : list(names)
             let plural = names.count > 1 || waiting[0].group.plural
-            second = "\(capitalized(shown)) \(plural ? "haven't" : "hasn't") been trained in four weeks."
+            second = tr("\(capitalized(shown)) \(plural ? "haven't" : "hasn't") been trained in four weeks.")
         } else if let least = report.groups.last, least.group != top.group {
-            let when = least.daysSince.map { ", last \(ago($0))" } ?? ""
-            second = "\(capitalized(least.group.name)) \(least.group.plural ? "get" : "gets") the least\(when)."
+            let when = least.daysSince.map { tr(", last \(ago($0))") } ?? ""
+            second = tr("\(capitalized(least.group.name)) \(least.group.plural ? "get" : "gets") the least\(when).")
         } else {
             second = ""
         }
@@ -322,7 +322,7 @@ public enum MuscleTraining {
         case ..<0.75: return "less than once a week"
         case ..<1.5: return "about once a week"
         case ..<2.5: return "about twice a week"
-        default: return "about \(Int(perWeek.rounded())) times a week"
+        default: return tr("about \(Int(perWeek.rounded())) times a week")
         }
     }
 
@@ -331,7 +331,7 @@ public enum MuscleTraining {
         switch days {
         case ..<1: return "today"
         case 1: return "yesterday"
-        default: return "\(days) days ago"
+        default: return tr("\(days) days ago")
         }
     }
 

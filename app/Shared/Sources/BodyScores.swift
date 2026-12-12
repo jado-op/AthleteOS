@@ -66,15 +66,15 @@ public enum BodyScores {
         var terms: [(weight: Double, z: Double, part: Part)] = []
         if let recent = input.hrvRecent, let usual = input.hrvUsual, recent > 0, usual > 0 {
             let z = clamp(log(recent / usual) / 0.10)
-            terms.append((0.35, z, Part(name: "Heart rate variability", value: "\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))", pull: z / 2.5)))
+            terms.append((0.35, z, Part(name: "Heart rate variability", value: tr("\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))"), pull: z / 2.5)))
         }
         if let latest = input.restingLatest, let usual = input.restingUsual, usual > 0 {
             let z = clamp(-(latest - usual) / max(3, usual * 0.05))
-            terms.append((0.2, z, Part(name: "Resting heart", value: "\(Int(latest.rounded())) bpm · usual \(Int(usual.rounded()))", pull: z / 2.5)))
+            terms.append((0.2, z, Part(name: "Resting heart", value: tr("\(Int(latest.rounded())) bpm · usual \(Int(usual.rounded()))"), pull: z / 2.5)))
         }
         if let last = input.sleepLast, let usual = input.sleepUsual {
             let z = clamp(last - usual)
-            terms.append((0.2, z, Part(name: "Sleep", value: "\(hours(last)) · usual \(hours(usual))", pull: z / 2.5)))
+            terms.append((0.2, z, Part(name: "Sleep", value: tr("\(hours(last)) · usual \(hours(usual))"), pull: z / 2.5)))
         }
         if let checkIn = input.checkInZ {
             let z = clamp(checkIn)
@@ -192,9 +192,9 @@ public enum BodyScores {
                 } else if since < rest {
                     score = tiredness(done: Double(since) / Double(rest))
                     let left = rest - since
-                    reason = left == 1 ? "Ready tomorrow" : "Ready in \(left) days"
+                    reason = left == 1 ? "Ready tomorrow" : tr("Ready in \(left) days")
                 } else {
-                    reason = since == 0 ? "Trained today" : since == 1 ? "Trained yesterday" : "Trained \(since) days ago"
+                    reason = since == 0 ? "Trained today" : since == 1 ? "Trained yesterday" : tr("Trained \(since) days ago")
                 }
             }
             if region == .lower, let cardio = history.legCardio, cardio.holdsLegs {
@@ -202,7 +202,7 @@ public enum BodyScores {
                 if cardioScore > score {
                     score = cardioScore
                     let left = cardio.recoveryDays - cardio.daysAgo
-                    reason = "\(cardio.activity) · ready \(left == 1 ? "tomorrow" : "in \(left) days")"
+                    reason = tr("\(cardio.activity) · ready \(left == 1 ? "tomorrow" : "in \(left) days")")
                 }
             }
             if full.contains(region), score < 2 { score = 2; reason = "A full week of sets" }
@@ -221,7 +221,7 @@ public enum BodyScores {
     /// "7 h 40 min", "45 min".
     public static func hours(_ value: Double) -> String {
         let minutes = Int((value * 60).rounded())
-        return minutes >= 60 ? "\(minutes / 60) h" + (minutes % 60 == 0 ? "" : " \(minutes % 60) min") : "\(minutes) min"
+        return minutes >= 60 ? "\(minutes / 60) h" + (minutes % 60 == 0 ? "" : tr(" \(minutes % 60) min")) : tr("\(minutes) min")
     }
 
     /// Lit dots of `count` for a 0…1 share (the owner's dotted bar: each dot one step).

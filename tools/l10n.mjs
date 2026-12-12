@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+// The app's languages (owner, 2026-12-11). See app/Shared/Sources/Localization.swift for how lookup works.
+//
+//   node tools/l10n.mjs extract   collect every user-facing English sentence from the Swift sources → l10n/en.json
+//                                 (and l10n/needs-tr.txt: interpolated sentences not yet written as tr("…"))
+//   node tools/l10n.mjs status    per language: how many keys are translated, how many words are still open
+//   node tools/l10n.mjs build     l10n/<lang>.json → app/<Target>/Resources/<lang>.lproj/Localizable.strings
+//   node tools/l10n.mjs todo <lang> [n]   the next n open keys for a language (JSON, for translating in batches)
+//
+// l10n/<lang>.json is { "English key": "translation" }. A missing key falls back to English in the app.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const DIR = path.join(ROOT, 'l10n');
+const LANGS = ['de', 'es', 'fr', 'pt-BR', 'it', 'ja'];
+const SOURCES = ['app/Shared/Sources', 'app/ATHLE/Sources', 'app/ATHLEWatch/Sources', 'app/ATHLEWidget/Sources', 'app/ATHLEWatchWidget/Sources'];
+// Targets whose bundle gets the .strings (Shared/Sources is compiled into each).
+const TARGETS = ['app/ATHLE/Resources', 'app/ATHLEWatch/Resources', 'app/ATHLEWidget/Resources', 'app/ATHLEWatchWidget/Resources'];
+// Word lists the parsers read (never shown), and Siri phrases (App Intents localize those themselves).
+const SKIP_FILES = /(TellParser|TellSpelling|TellLexicon|TellModelReader|WorkoutVoice|ScheduleClassifier|AppShortcuts|Localization)\.swift$/;
+
+function swiftFiles(dir) {
+  const abs = path.join(ROOT, dir);
+  if (!fs.existsSync(abs)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+    const p = path.join(abs, entry.name);
+    if (entry.isDirectory()) out.push(...swiftFiles(path.relative(ROOT, p)));
+    else if (entry.name.endsWith('.swift')) out.push(p);
+  }
+  return out;
+}
+
+// A small Swift lexer: yields every string literal with its parts (text and interpolations), skipping comments.
+function* literals(src) {
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+    if (c === '"') {
+      const start = i;
+      const multi = src.startsWith('"""', i);
+      const res = readString(src, i, multi);
+      i = res.end;
+      yield { start, parts: res.parts, multi };
+      continue;
+    }
+    i++;
+  }
+}
+
+function readString(src, i, multi) {
+  const parts = [];
+  let text = '';
+  i += multi ? 3 : 1;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (multi ? src.startsWith('"""', i) : c === '"') { i += multi ? 3 : 1; break; }
+    if (!multi && c === '\n') break;
+    if (c === '\\') {
+      const d = src[i + 1];
+      if (d === '(') {
+        // interpolation: balance parentheses, skipping nested strings
+        let depth = 1; let j = i + 2;
+        while (j < n && depth > 0) {
+          if (src[j] === '"') { j = readString(src, j, src.startsWith('"""', j)).end; continue; }
+          if (src[j] === '(') depth++;
+          else if (src[j] === ')') depth--;
+          j++;
+        }
+        parts.push({ text }); text = '';
+        parts.push({ expr: src.slice(i + 2, j - 1) });
+        i = j;
+        continue;
+      }
+      const map = { n: '\n', t: '\t', '"': '"', '\\': '\\', "'": "'", '0': '\0' };
+      if (d === 'u' && src[i + 2] === '{') {
+        const e = src.indexOf('}', i);
+        text += String.fromCodePoint(parseInt(src.slice(i + 3, e), 16));
+        i = e + 1;
+        continue;
+      }
+      text += map[d] ?? d;
+      i += 2;
+      continue;
+    }
+    text += c;
+    i++;
+  }
+  parts.push({ text });
+  return { parts: parts.filter((p) => p.expr !== undefined || p.text !== ''), end: i };
+}
+
+// What the code around a literal says it is for.
+const CODE_CONTEXT = /(forKey|forResource|named|systemName|systemImage|imageName|identifier|kind|key|id|slug|suiteName|withExtension|ofType|keyPath|entityName|accessibilityIdentifier|scheme|path|url|URL|route|host|queryItem|Logger|subsystem|category|print|fatalError|precondition|assert|assertionFailure|NSLog|debugPrint|os_log|log|Notification\.Name|UTType|forHTTPHeaderField|httpMethod|format|dateFormat|regex|Regex|pattern|range\(of|hasPrefix|hasSuffix|contains|replacingOccurrences|components|split|lowercased\(\) ==|== |!= |case )\s*[:(]?\s*$/;
+
+function looksHuman(s) {
+  const t = s.trim();
+  if (t.length < 2) return false;
+  if (!/\p{L}/u.test(t)) return false;
+  if (/^https?:|^mailto:|^tel:|^athle:|^athleteos:|^aos:|^[a-z]+:\/\//.test(t)) return false;
+  if (/^[a-z0-9_.\-\/:+#]+$/.test(t)) return false;            // keys, slugs, symbols, paths
+  if (/^[A-Z0-9_]+$/.test(t) && t.includes('_')) return false;   // REASON_CODES
+  if (/^[a-z]+[A-Z][A-Za-z0-9]*$/.test(t)) return false;         // camelCase
+  if (/^[A-Za-z0-9]+(\.[A-Za-z0-9]+)+$/.test(t)) return false;   // dotted names
+  if (/^%[@dlfs.0-9]+$/.test(t)) return false;
+  if (/^#?[0-9A-F]{3,8}$/i.test(t)) return false;              // colours
+  if (/^[\p{Ll}\s'-]+$/u.test(t) && /[äöüß]/.test(t)) return false;   // German parser words
+  if (/^\s*[{[<]/.test(t)) return false;                         // JSON, HTML
+  return true;
+}
+
+function extract() {
+  const keys = new Map();      // key -> first file:line
+  const needsTr = new Map();
+  for (const dir of SOURCES) {
+    for (const file of swiftFiles(dir)) {
+      if (SKIP_FILES.test(file)) continue;
+      const src = fs.readFileSync(file, 'utf8');
+      const rel = path.relative(ROOT, file);
+      for (const lit of literals(src)) {
+        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        const lineNo = src.slice(0, lit.start).split('\n').length;
+        const isTr = /\btr\(\s*$/.test(before);
+        const hasExpr = lit.parts.some((p) => p.expr !== undefined);
+        if (isTr || hasExpr) {
+          const key = lit.parts.map((p) => (p.expr !== undefined ? '%@' : p.text.replace(/%/g, '%%'))).join('');
+          const english = lit.parts.map((p) => p.text ?? '').join('');
+          if (!looksHuman(english.replace(/%@/g, ''))) continue;
+          if (isTr) { if (!keys.has(key)) keys.set(key, `${rel}:${lineNo}`); }
+          else if (!CODE_CONTEXT.test(before)) needsTr.set(key, `${rel}:${lineNo}`);
+          // The literal parts of an interpolation can be shown alone too ("Ready " + day): not keys.
+          continue;
+        }
+        const text = lit.parts.map((p) => p.text).join('');
+        if (!looksHuman(text) || CODE_CONTEXT.test(before)) continue;
+        if (!keys.has(text)) keys.set(text, `${rel}:${lineNo}`);
+      }
+    }
+  }
+  fs.mkdirSync(DIR, { recursive: true });
+  const sorted = Object.fromEntries([...keys.keys()].sort().map((k) => [k, keys.get(k)]));
+  fs.writeFileSync(path.join(DIR, 'en.json'), JSON.stringify(sorted, null, 1) + '\n');
+  fs.writeFileSync(path.join(DIR, 'needs-tr.txt'), [...needsTr.entries()].sort((a, b) => a[1].localeCompare(b[1])).map(([k, w]) => `${w}\t${k}`).join('\n') + '\n');
+  const words = [...keys.keys()].reduce((s, k) => s + k.split(/\s+/).length, 0);
+  console.log(`${keys.size} keys, ${words} words → l10n/en.json; ${needsTr.size} interpolated sentences to convert → l10n/needs-tr.txt`);
+}
+
+// Wrap every interpolated user-facing sentence in tr(…) so its key keeps %@ for each value. Skips literals whose
+// values aren't plain (an Image, a format: or specifier: label) — those stay as they are for a hand look.
+function wrap() {
+  let total = 0;
+  for (const dir of SOURCES) {
+    for (const file of swiftFiles(dir)) {
+      if (SKIP_FILES.test(file)) continue;
+      const src = fs.readFileSync(file, 'utf8');
+      const edits = [];
+      for (const lit of literals(src)) {
+        if (lit.multi) continue;
+        const before = src.slice(Math.max(0, lit.start - 40), lit.start);
+        if (/\btr\(\s*$/.test(before) || CODE_CONTEXT.test(before)) continue;
+        if (/(#Preview|@available|\.init\(|Image\(\s*$)/.test(before)) continue;
+        const exprs = lit.parts.filter((p) => p.expr !== undefined).map((p) => p.expr);
+        if (!exprs.length) continue;
+        if (exprs.some((e) => /Image\(|Text\(|format:|specifier:|style:|^\s*\w+\s*:[^:]/.test(e))) continue;
+        const english = lit.parts.map((p) => p.text ?? '').join('');
+        if (/^Bearer\b/.test(english)) continue;
+        if (!looksHuman(english) && !(/^[a-z]{2,}$/.test(english.trim()) && /\s/.test(english))) continue;
+        const end = readString(src, lit.start, false).end;
+        edits.push([lit.start, end]);
+      }
+      if (!edits.length) continue;
+      let out = src;
+      for (const [a, b] of edits.reverse()) out = out.slice(0, a) + 'tr(' + out.slice(a, b) + ')' + out.slice(b);
+      fs.writeFileSync(file, out);
+      total += edits.length;
+    }
+  }
+  console.log(`wrapped ${total} sentences in tr(…)`);
+}
+
+function load(lang) {
+  const p = path.join(DIR, `${lang}.json`);
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {};
+}
+
+function status() {
+  const en = load('en');
+  const all = Object.keys(en);
+  for (const lang of LANGS) {
+    const t = load(lang);
+    const open = all.filter((k) => !(k in t));
+    const words = open.reduce((s, k) => s + k.split(/\s+/).length, 0);
+    console.log(`${lang.padEnd(6)} ${all.length - open.length}/${all.length} translated, ${words} words open`);
+  }
+}
+
+function placeholders(s) { return (s.match(/%(\d\$)?@/g) || []).length; }
+
+function escapeStrings(s) {
+  return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
+}
+
+function build() {
+  const en = load('en');
+  let bad = 0;
+  for (const lang of LANGS) {
+    const t = load(lang);
+    const lines = [];
+    for (const key of Object.keys(en)) {
+      const value = t[key];
+      if (typeof value !== 'string' || value === '') continue;
+      if (placeholders(value) !== placeholders(key)) { console.error(`${lang}: placeholder count differs: ${JSON.stringify(key)}`); bad++; continue; }
+      lines.push(`"${escapeStrings(key)}" = "${escapeStrings(value)}";`);
+    }
+    for (const target of TARGETS) {
+      const dir = path.join(ROOT, target, `${lang}.lproj`);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, 'Localizable.strings'), `/* Generated by tools/l10n.mjs build — edit l10n/${lang}.json */\n` + lines.join('\n') + '\n');
+    }
+    console.log(`${lang}: ${lines.length} strings`);
+  }
+  if (bad) process.exit(1);
+}
+
+function todo(lang, n = 300) {
+  const en = load('en');
+  const t = load(lang);
+  const open = Object.keys(en).filter((k) => !(k in t)).slice(0, Number(n));
+  console.log(JSON.stringify(open, null, 1));
+}
+
+const [cmd, ...args] = process.argv.slice(2);
+const commands = { extract, status, build, wrap, todo: () => todo(...args) };
+if (commands[cmd]) commands[cmd]();
+else console.log('usage: node tools/l10n.mjs extract|status|build|todo <lang> [n]');

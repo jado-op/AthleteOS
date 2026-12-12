@@ -144,7 +144,7 @@ struct JumpFrameMarker: View {
                     stepButton("+10", 10)
                 }
                 if frameRate < 100 {
-                    Text("This video is \(Int(frameRate.rounded())) frames per second, so the result can be a few cm off. Filming in the app uses the fastest frame rate your phone has.")
+                    Text(tr("This video is \(Int(frameRate.rounded())) frames per second, so the result can be a few cm off. Filming in the app uses the fastest frame rate your phone has."))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -167,7 +167,7 @@ struct JumpFrameMarker: View {
                             .foregroundStyle(AppTheme.danger)
                     } else {
                         Button { onResult((height * 10).rounded() / 10) } label: {
-                            Text("Save \(Measure.length(cm: height))")
+                            Text(tr("Save \(Measure.length(cm: height))"))
                         }
                         .buttonStyle(.primary)
                         // Guideline 1.4.1: say how it's worked out and that it's an estimate.
@@ -197,7 +197,7 @@ struct JumpFrameMarker: View {
                 .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel(frames < 0 ? "Back \(Int(-frames)) frame\(frames == -1 ? "" : "s")" : "Forward \(Int(frames)) frame\(frames == 1 ? "" : "s")")
+        .accessibilityLabel(frames < 0 ? tr("Back \(Int(-frames)) frame\(frames == -1 ? "" : "s")") : tr("Forward \(Int(frames)) frame\(frames == 1 ? "" : "s")"))
     }
 
     private func load() async {
@@ -264,7 +264,7 @@ struct JumpCameraView: View {
                     .padding(.top, Layout.barTop)
                     Spacer()
                     if ready {
-                        Text("\(Int(camera.frameRate.rounded())) fps")
+                        Text(tr("\(Int(camera.frameRate.rounded())) fps"))
                             .font(.headline.monospacedDigit())
                             .foregroundStyle(.white)
                             .padding(.horizontal, Space.s)

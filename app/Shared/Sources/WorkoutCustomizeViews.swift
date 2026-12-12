@@ -68,7 +68,7 @@ struct WorkoutEditorView: View {
                 Section {
                     TextField("Name", text: $draft.title)
                         .font(.title3.weight(.semibold))
-                    Label("About \(draft.estimatedMinutes) min · \(draft.items.count) exercises", systemImage: "clock")
+                    Label(tr("About \(draft.estimatedMinutes) min · \(draft.items.count) exercises"), systemImage: "clock")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 } footer: {
@@ -198,7 +198,7 @@ struct WorkoutEditorView: View {
                             .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                             .foregroundStyle(AppTheme.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("\(DoseFormatter.text(item.dose)) · rest \(item.restSec) s")
+                        Text(tr("\(DoseFormatter.text(item.dose)) · rest \(item.restSec) s"))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
@@ -218,7 +218,7 @@ struct WorkoutEditorView: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Swap \(name(item.itemSlug))")
+            .accessibilityLabel(tr("Swap \(name(item.itemSlug))"))
         }
     }
 
@@ -255,19 +255,19 @@ struct DoseEditorSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Stepper("Sets: \(item.dose.sets)", value: $item.dose.sets, in: 1...10)
+                    Stepper(tr("Sets: \(item.dose.sets)"), value: $item.dose.sets, in: 1...10)
                     switch item.dose.kind {
                     case "time":
-                        Stepper("Time: \(DoseFormatter.duration(item.dose.seconds ?? 30))",
+                        Stepper(tr("Time: \(DoseFormatter.duration(item.dose.seconds ?? 30))"),
                                 value: Binding(get: { item.dose.seconds ?? 30 }, set: { item.dose.seconds = $0 }), in: 5...900, step: 5)
                     case "distance":
-                        Stepper("Distance: \(Int(item.dose.metres ?? 20)) m",
+                        Stepper(tr("Distance: \(Int(item.dose.metres ?? 20)) m"),
                                 value: Binding(get: { Int(item.dose.metres ?? 20) }, set: { item.dose.metres = Double($0) }), in: 5...10000, step: 5)
                     case "contacts":
-                        Stepper("Jumps: \(item.dose.contacts ?? 10)",
+                        Stepper(tr("Jumps: \(item.dose.contacts ?? 10)"),
                                 value: Binding(get: { item.dose.contacts ?? 10 }, set: { item.dose.contacts = $0 }), in: 1...100)
                     default:
-                        Stepper("Reps: \(item.dose.reps ?? 10)",
+                        Stepper(tr("Reps: \(item.dose.reps ?? 10)"),
                                 value: Binding(get: { item.dose.reps ?? 10 }, set: { item.dose.reps = $0 }), in: 1...100)
                     }
                     Toggle("Each side", isOn: Binding(get: { item.dose.perSide == true }, set: { item.dose.perSide = $0 ? true : nil }))
@@ -277,7 +277,7 @@ struct DoseEditorSheet: View {
                 }
                 .listRowBackground(AppTheme.card)
                 Section {
-                    Stepper("Rest: \(item.restSec) s", value: $item.restSec, in: 0...600, step: 15)
+                    Stepper(tr("Rest: \(item.restSec) s"), value: $item.restSec, in: 0...600, step: 15)
                 } footer: {
                     Text("Rest between sets.")
                 }
@@ -420,12 +420,12 @@ struct PlanSettingsSheet: View {
                                         .accessibilityAddTraits(on ? .isSelected : [])
                                     }
                                 }
-                                Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : "\(settings.weekdays.count) gym day\(settings.weekdays.count == 1 ? "" : "s") a week, always on these days.")
+                                Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : tr("\(settings.weekdays.count) gym day\(settings.weekdays.count == 1 ? "" : "s") a week, always on these days."))
                                     .font(.subheadline)
                                     .foregroundStyle(AppTheme.secondaryText)
                             } else {
                                 Stepper(value: Binding(get: { settings.sessionsPerWeek ?? 0 }, set: { settings.sessionsPerWeek = $0 == 0 ? nil : $0 }), in: 0...6) {
-                                    Text(settings.sessionsPerWeek.map { "\($0) gym day\($0 == 1 ? "" : "s") a week" } ?? "As many as your season calls for")
+                                    Text(settings.sessionsPerWeek.map { tr("\($0) gym day\($0 == 1 ? "" : "s") a week") } ?? "As many as your season calls for")
                                         .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                         .foregroundStyle(AppTheme.ink)
                                 }
@@ -439,7 +439,7 @@ struct PlanSettingsSheet: View {
 
                         VStack(alignment: .leading, spacing: Space.s) {
                             SectionHeader("Free time on a gym day", subtitle: settings.freeMinutes.map {
-                                "A \(PlanSettings.sessionMinutes(freeMinutes: $0))-min session, with time to get there, warm up and cool down."
+                                tr("A \(PlanSettings.sessionMinutes(freeMinutes: $0))-min session, with time to get there, warm up and cool down.")
                             })
                             WrapLayout(spacing: Space.xs) {
                                 chip("Automatic", selected: settings.effectiveMinutesPerSession == nil) {
@@ -447,7 +447,7 @@ struct PlanSettingsSheet: View {
                                     settings.minutesPerSession = nil
                                 }
                                 ForEach(PlanSettings.freeChoices, id: \.self) { minutes in
-                                    chip(minutes < 120 ? "\(minutes) min" : "2 h+", selected: settings.freeMinutes == minutes) {
+                                    chip(minutes < 120 ? tr("\(minutes) min") : "2 h+", selected: settings.freeMinutes == minutes) {
                                         settings.freeMinutes = minutes
                                         settings.minutesPerSession = nil
                                     }
@@ -512,9 +512,9 @@ struct ShareWorkoutSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    Headline([.strong("Share “\(workout.title)”."), .soft(" Anyone with the code, link or QR code gets a copy — \(workout.items.count) exercises, about \(workout.estimatedMinutes) min.")], size: 30)
+                    Headline([.strong(tr("Share “\(workout.title)”.")), .soft(tr(" Anyone with the code, link or QR code gets a copy — \(workout.items.count) exercises, about \(workout.estimatedMinutes) min."))], size: 30)
                     if let code {
-                        CodeShareView(link: .workout(code), message: "Try my workout “\(workout.title)” in ATHLE")
+                        CodeShareView(link: .workout(code), message: tr("Try my workout “\(workout.title)” in ATHLE"))
                     } else if !ProAccess.isPro {
                         VStack(alignment: .leading, spacing: Space.s) {
                             Label("Sharing workouts is part of ATHLE Pro", systemImage: "square.and.arrow.up")

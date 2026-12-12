@@ -340,7 +340,7 @@ public struct LiveSessionView: View {
                 }
                 .buttonStyle(.pressable)
                 .accessibilityLabel("All exercises")
-                .accessibilityValue("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done")
+                .accessibilityValue(tr("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done"))
                 .pageMargins()
             }
         }
@@ -365,7 +365,7 @@ public struct LiveSessionView: View {
         }
         .animation(.easeOut(duration: 0.4), value: totalLogged)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done")
+        .accessibilityLabel(tr("Exercise \(index + 1) of \(queue.count), \(totalLogged) of \(totalTargetSets) sets done"))
     }
 
     private func elapsedText(_ now: Date) -> String {
@@ -380,7 +380,7 @@ public struct LiveSessionView: View {
         return HStack(alignment: .top, spacing: Space.s) {
             VStack(alignment: .leading, spacing: Space.xxs) {
                 HStack(spacing: Space.xxs) {
-                    Text("\(index + 1) of \(queue.count)")
+                    Text(tr("\(index + 1) of \(queue.count)"))
                         .foregroundStyle(AppTheme.secondaryText)
                     if let whyLine {
                         Text("·").foregroundStyle(AppTheme.secondaryText)
@@ -651,9 +651,9 @@ public struct LiveSessionView: View {
     /// "Then: rest 90 s" — or the next exercise on the last set.
     private func workDetailLine(_ current: GeneratedPlannedItem, done: Int) -> String? {
         if done + 1 >= current.dose.sets, let next = nextOpenName {
-            return "Then: \(next)"
+            return tr("Then: \(next)")
         } else if current.restSec > 0, done < current.dose.sets {
-            return "Then: rest \(current.restSec) s"
+            return tr("Then: rest \(current.restSec) s")
         }
         return nil
     }
@@ -673,8 +673,8 @@ public struct LiveSessionView: View {
     private var restNextLine: String? {
         guard let current else { return nil }
         let done = setsLogged[index, default: 0]
-        guard done < current.dose.sets else { return nextOpenName.map { "Next: \($0)" } }
-        return "Next: set \(done + 1) of \(current.dose.sets)"
+        guard done < current.dose.sets else { return nextOpenName.map { tr("Next: \($0)") } }
+        return tr("Next: set \(done + 1) of \(current.dose.sets)")
     }
 
     /// The rest: calm blue, the countdown inside the ring.
@@ -912,7 +912,7 @@ public struct LiveSessionView: View {
                                         .font(.body.weight(position == index ? .semibold : .regular))
                                         .foregroundStyle(AppTheme.ink)
                                         .lineLimit(1)
-                                    Text(skipped.contains(position) && !finished ? "Skipped" : "\(DoseFormatter.text(item.dose)) · \(done) of \(countedNoun(item.dose.sets, "set"))")
+                                    Text(skipped.contains(position) && !finished ? "Skipped" : tr("\(DoseFormatter.text(item.dose)) · \(done) of \(countedNoun(item.dose.sets, "set"))"))
                                         .font(.footnote)
                                         .foregroundStyle(AppTheme.secondaryText)
                                         .lineLimit(1)
@@ -1061,7 +1061,7 @@ public struct LiveSessionView: View {
         let done = setsLogged[index, default: 0]
         let state = WorkoutActivityAttributes.ContentState(
             exercise: currentItem?.name ?? displayName(forSlug: current.itemSlug),
-            detail: restRemaining > 0 ? "Rest" : hold != nil ? "Timed set" : "Set \(min(done + 1, current.dose.sets)) of \(current.dose.sets)",
+            detail: restRemaining > 0 ? "Rest" : hold != nil ? "Timed set" : tr("Set \(min(done + 1, current.dose.sets)) of \(current.dose.sets)"),
             restEndsAt: restRemaining > 0 ? (restEndsAt ?? Date.now.addingTimeInterval(Double(restRemaining))) : nil,
             setsDone: totalLogged, setsTotal: totalTargetSets
         )
@@ -1090,7 +1090,7 @@ public struct LiveSessionView: View {
                 showVoiceNote((up ? "A step up: " : "Lighter: ") + unit.format(kg: weightKg))
             } else if kind == "reps" {
                 reps = max(1, reps + (up ? 2 : -2))
-                showVoiceNote((up ? "More: " : "Fewer: ") + "\(reps) reps")
+                showVoiceNote((up ? "More: " : "Fewer: ") + tr("\(reps) reps"))
             } else if kind == "time", hold == nil {
                 seconds = max(5, seconds + (up ? 10 : -10))
                 showVoiceNote((up ? "Longer: " : "Shorter: ") + "\(seconds) s")
@@ -1271,7 +1271,7 @@ public struct LiveSessionView: View {
             let descriptor = FetchDescriptor<SetLog>(predicate: #Predicate { $0.itemSlug == slug })
             let heaviest = ((try? modelContext.fetch(descriptor)) ?? []).compactMap(\.weightKg).max()
             if let heaviest, weightKg > heaviest + 0.01 {
-                bestNote = "New best on \(currentItem?.name ?? displayName(forSlug: slug)): \(unit.format(kg: weightKg))"
+                bestNote = tr("New best on \(currentItem?.name ?? displayName(forSlug: slug)): \(unit.format(kg: weightKg))")
                 bestCount += 1
                 wasBest = true
             }
@@ -1303,7 +1303,7 @@ public struct LiveSessionView: View {
     /// "Last time: 3 × 8 · 40 kg", "Last time: 3 × 30 s".
     static func lastTime(_ sets: [SetLog], unit: WeightUnit) -> String? {
         guard let first = sets.first else { return nil }
-        var text = "Last time: \(sets.count) × "
+        var text = tr("Last time: \(sets.count) × ")
         if let reps = first.reps { text += "\(reps)" } else if let seconds = first.seconds { text += "\(seconds) s" }
         else if let metres = first.distanceM { text += "\(Int(metres)) m" } else if let contacts = first.contacts { text += "\(contacts)" } else { return nil }
         if let top = sets.compactMap(\.weightKg).filter({ $0 > 0 }).max() { text += " · " + unit.format(kg: top) }
@@ -1535,7 +1535,7 @@ struct BigStepper: View {
     var body: some View {
         // V9: glass minus, charcoal plus, a thin big number with a small label under it.
         HStack {
-            StepCircle(kind: .minus, size: 56, label: "Decrease \(label.lowercased())", action: onMinus)
+            StepCircle(kind: .minus, size: 56, label: tr("Decrease \(label.lowercased())"), action: onMinus)
             Spacer()
             VStack(spacing: Space.xxs) {
                 Text(value)
@@ -1549,7 +1549,7 @@ struct BigStepper: View {
                     .foregroundStyle(AppTheme.secondaryText)
             }
             Spacer()
-            StepCircle(kind: .plus, size: 56, label: "Increase \(label.lowercased())", action: onPlus)
+            StepCircle(kind: .plus, size: 56, label: tr("Increase \(label.lowercased())"), action: onPlus)
         }
         .cardStyle(padding: Layout.tile)
         .accessibilityElement(children: .contain)
@@ -1573,7 +1573,7 @@ struct DoseStepper: View {
                 // Optically on the capsule's inner edge.
                 .padding(.leading, Space.xs)
             HStack(spacing: 0) {
-                StepCircle(kind: .minus, size: 40, label: "Decrease \(label.lowercased())", action: onMinus)
+                StepCircle(kind: .minus, size: 40, label: tr("Decrease \(label.lowercased())"), action: onMinus)
                     .padding(.leading, Space.xxs)
                 Text(value)
                     .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
@@ -1583,7 +1583,7 @@ struct DoseStepper: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityLabel(label)
                     .accessibilityValue(value)
-                StepCircle(kind: .plus, size: 40, label: "Increase \(label.lowercased())", action: onPlus)
+                StepCircle(kind: .plus, size: 40, label: tr("Increase \(label.lowercased())"), action: onPlus)
                     .padding(.trailing, Space.xxs)
             }
             .padding(.vertical, Space.xxs)
@@ -1690,10 +1690,10 @@ struct SessionRecap {
             return Line(name: name, today: today, change: "+\(unit.format(kg: kg - lastKg))", up: true)
         }
         if abs(kg - lastKg) < 0.01, reps > lastReps {
-            return Line(name: name, today: today, change: "+\(reps - lastReps) rep\(reps - lastReps == 1 ? "" : "s")", up: true)
+            return Line(name: name, today: today, change: tr("+\(reps - lastReps) rep\(reps - lastReps == 1 ? "" : "s")"), up: true)
         }
         if let secs = best.seconds, let last = previous.seconds, secs > last {
-            return Line(name: name, today: today, change: "+\(secs - last) s", up: true)
+            return Line(name: name, today: today, change: tr("+\(secs - last) s"), up: true)
         }
         return Line(name: name, today: today, change: "Same as last time", up: false)
     }
@@ -1768,7 +1768,7 @@ struct RPEPromptView: View {
         StepScaffold(title: "How hard was that?", subtitle: "1 = very easy, 10 = the hardest you could do. It tells us how to plan your next days.", buttonTitle: "Save session", onBack: onKeepTraining, onContinue: onDone) {
             VStack(spacing: Space.m) {
                 if let heartRate {
-                    Label("Heart rate \(heartRate.average) bpm on average, \(heartRate.max) at the top", systemImage: "heart.fill")
+                    Label(tr("Heart rate \(heartRate.average) bpm on average, \(heartRate.max) at the top"), systemImage: "heart.fill")
                         .font(.subheadline.weight(.medium).monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
@@ -1800,7 +1800,7 @@ struct RPEPromptView: View {
                                 .overlay { Capsule().strokeBorder(rpe == value ? Color.clear : AppTheme.glassEdge, lineWidth: 1) }
                         }
                         .buttonStyle(.pressable)
-                        .accessibilityLabel("Effort \(value) of 10: \(description(value))")
+                        .accessibilityLabel(tr("Effort \(value) of 10: \(description(value))"))
                         .accessibilityAddTraits(rpe == value ? .isSelected : [])
                     }
                 }

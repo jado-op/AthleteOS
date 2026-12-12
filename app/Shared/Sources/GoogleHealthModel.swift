@@ -202,7 +202,7 @@ public enum GoogleHealth {
         default:
             field = (DailyKind(rawValue: type)?.field) ?? type.replacingOccurrences(of: "-", with: "_") + ".date"
         }
-        let filter = "\(field) >= \"\(civil(from, calendar: calendar))\" AND \(field) < \"\(civil(to, calendar: calendar))\""
+        let filter = tr("\(field) >= \"\(civil(from, calendar: calendar))\" AND \(field) < \"\(civil(to, calendar: calendar))\"")
         var components = URLComponents(url: base.appending(path: path), resolvingAgainstBaseURL: false)
         components?.queryItems = [URLQueryItem(name: "filter", value: filter), URLQueryItem(name: "pageSize", value: "\(pageSize)")]
             + (pageToken.map { [URLQueryItem(name: "pageToken", value: $0)] } ?? [])

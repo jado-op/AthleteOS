@@ -66,6 +66,11 @@ struct MeView: View {
     private var athleteSport: AthleteSport? { athlete.activeSport }
     @AppStorage(WeightUnit.storageKey) private var weightUnitRaw = WeightUnit.current.rawValue
     @AppStorage(AppAppearance.storageKey) private var darkMode = false
+    /// Owner, 2026-12-11: the app follows the iPhone's language, and the athlete can pick another here.
+    @State private var showLanguages = false
+    private var languageDetail: String {
+        AppLanguage.chosen.map(AppLanguage.nativeName) ?? tr("Like your iPhone · \(AppLanguage.nativeName(AppLanguage.current))")
+    }
     @State private var winterIcon = false
     private var sportInfo: SportInfo? { athleteSport.flatMap { allSportsBySlug[$0.sportSlug] } }
     private var positionName: String? {
@@ -102,7 +107,7 @@ struct MeView: View {
                     menuCard {
                         menuRow(athlete.sports.count > 1 ? "Sports" : "Sport & position", icon: sportInfo.map { SportIcon.name(for: $0.slug) } ?? "sportscourt.fill", tint: AppTheme.brand,
                                 detail: athlete.sports.count > 1
-                                    ? "\(athlete.sports.count) sports"
+                                    ? tr("\(athlete.sports.count) sports")
                                     : [sportInfo?.name, positionName].compactMap { $0 }.joined(separator: " · ")) { activeSheet = .sports }
                         menuDivider
                         menuRow("Practice schedule", icon: "calendar.badge.clock", tint: AppTheme.orange,
@@ -112,7 +117,7 @@ struct MeView: View {
                                 detail: athlete.sports.count > 1 ? "\(sportInfo?.name ?? "") · \(seasonDetail)" : seasonDetail) { activeSheet = .season }
                         menuDivider
                         menuRow("Equipment", icon: "dumbbell.fill", tint: AppTheme.purple,
-                                detail: athlete.equipmentAvailable.isEmpty ? "Bodyweight only" : "\(athlete.equipmentAvailable.count) items") { activeSheet = .equipment }
+                                detail: athlete.equipmentAvailable.isEmpty ? "Bodyweight only" : tr("\(athlete.equipmentAvailable.count) items")) { activeSheet = .equipment }
                         menuDivider
                         menuRow("Training experience", icon: "figure.strengthtraining.traditional", tint: AppTheme.coral,
                                 detail: TrainingExperience.saved?.title ?? "Not set") { activeSheet = .experience }
@@ -157,6 +162,8 @@ struct MeView: View {
                             weightUnitRaw = weightUnitRaw == WeightUnit.lb.rawValue ? WeightUnit.kg.rawValue : WeightUnit.lb.rawValue
                         }
                         menuDivider
+                        menuRow("Language", icon: "globe", tint: AppTheme.ink, detail: languageDetail) { showLanguages = true }
+                        menuDivider
                         darkModeRow
                         #if os(iOS) && !APP_EXTENSION
                         menuDivider
@@ -182,7 +189,7 @@ struct MeView: View {
                         menuDivider
                         let pending = sessions.filter { $0.syncedAt == nil }.count + athlete.checkIns.filter { $0.syncedAt == nil }.count
                         rowContent("Backed up online", icon: "icloud.fill", tint: AppTheme.blue) {
-                            Text(pending == 0 ? "All saved" : "\(pending) waiting to upload")
+                            Text(pending == 0 ? "All saved" : tr("\(pending) waiting to upload"))
                                 .font(.subheadline)
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .lineLimit(1)
@@ -228,7 +235,7 @@ struct MeView: View {
                     }
                     }
 
-                    Text("ATHLE \(BuildEvidence().version) (\(BuildEvidence().build))")
+                    Text(tr("ATHLE \(BuildEvidence().version) (\(BuildEvidence().build))"))
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .frame(maxWidth: .infinity)
@@ -256,6 +263,17 @@ struct MeView: View {
             .onAppear(perform: takePushRoute)
 
             .onChange(of: PushRoute.shared.meSheet) { takePushRoute() }
+            .confirmationDialog("Language", isPresented: $showLanguages, titleVisibility: .visible) {
+                Button(tr("Like your iPhone · \(AppLanguage.nativeName(Bundle.preferredLocalizations(from: AppLanguage.supported, forPreferences: Locale.preferredLanguages).first ?? "en"))")) {
+                    AppLanguage.set(nil)
+                }
+                ForEach(AppLanguage.supported, id: \.self) { code in
+                    // Each language in its own words, never translated.
+                    Button { AppLanguage.set(code) } label: { Text(verbatim: AppLanguage.nativeName(code)) }
+                }
+            } message: {
+                Text("ATHLE switches at once. Messages from iOS itself follow the next time you open the app.")
+            }
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .sport: SportEditorSheet(athlete: athlete, onSaved: onPlanInputsChanged)
@@ -347,7 +365,7 @@ struct MeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             // The one streak (rest never breaks it), there quietly.
-            Text(streak == 1 ? "1-day streak · rest days never break it" : "\(streak)-day streak · rest days never break it")
+            Text(streak == 1 ? "1-day streak · rest days never break it" : tr("\(streak)-day streak · rest days never break it"))
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(AppTheme.secondaryText)
         }
@@ -358,7 +376,7 @@ struct MeView: View {
         var parts: [Headline.Part] = []
         if let name = sportInfo?.name { parts.append(.strong(name)) }
         if let positionName { parts.append(.soft(parts.isEmpty ? positionName : " · \(positionName)")) }
-        parts.append(.soft(parts.isEmpty ? "Age \(age). " : " · \(age). "))
+        parts.append(.soft(parts.isEmpty ? tr("Age \(age). ") : " · \(age). "))
         parts.append(.strong(AthleteStats.phaseLabel(phase)))
         parts.append(.soft("."))
         return parts
@@ -857,7 +875,7 @@ struct CheckInHistoryView: View {
             SheetTopBar(onLeading: { dismiss() })
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ScreenTitle("Check-ins", subtitle: "\(countedNoun(checkIns.count, "morning")) logged")
+                    ScreenTitle("Check-ins", subtitle: tr("\(countedNoun(checkIns.count, "morning")) logged"))
                         .padding(.bottom, Space.xl)
                     if sorted.isEmpty {
                         EmptyNote(systemImage: "sun.max", title: "No check-ins yet.",

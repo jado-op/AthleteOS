@@ -15,7 +15,7 @@ struct ConcussionGuideContent: View {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     VStack(alignment: .leading, spacing: Space.s) {
                         if let recorded {
-                            Label("Your athletic trainer recorded step \(recorded.step)\(recorded.note.map { ": \($0)" } ?? "")", systemImage: "checkmark.seal.fill")
+                            Label(tr("Your athletic trainer recorded step \(recorded.step)\(recorded.note.map { ": \($0)" } ?? "")"), systemImage: "checkmark.seal.fill")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -64,7 +64,7 @@ struct ConcussionGuideContent: View {
                                         Text(item.what)
                                             .font(.subheadline)
                                             .foregroundStyle(AppTheme.ink)
-                                        Text("Goal: \(item.goal)")
+                                        Text(tr("Goal: \(item.goal)"))
                                             .font(.caption)
                                             .foregroundStyle(AppTheme.secondaryText)
                                     }
@@ -169,7 +169,7 @@ struct LowEnergyCard: View {
             Label("Low energy while training hard", systemImage: "battery.25")
                 .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                 .foregroundStyle(AppTheme.ink)
-            Text("You've felt drained on \(warning.lowDays) of your last \(warning.checkIns) check-ins, while training on \(warning.trainingDays) of the last 14 days. That can mean your body isn't getting enough food or sleep for the training. Worth talking about with a parent, coach or doctor.")
+            Text(tr("You've felt drained on \(warning.lowDays) of your last \(warning.checkIns) check-ins, while training on \(warning.trainingDays) of the last 14 days. That can mean your body isn't getting enough food or sleep for the training. Worth talking about with a parent, coach or doctor."))
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -270,7 +270,7 @@ struct PainNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Label("Pain: \(report.areas.map(\.title).joined(separator: ", ").lowercased())", systemImage: "bandage.fill")
+            Label(tr("Pain: \(report.areas.map(\.title).joined(separator: ", ").lowercased())"), systemImage: "bandage.fill")
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
                 .labelStyle(TintedIconLabelStyle(color: AppTheme.danger))
@@ -311,7 +311,7 @@ struct SafetyCenterView: View {
                     }
                     if let pain {
                         VStack(alignment: .leading, spacing: Space.s) {
-                            Label("You reported pain today: \(pain.areas.map(\.title).joined(separator: ", ").lowercased())", systemImage: "bandage.fill")
+                            Label(tr("You reported pain today: \(pain.areas.map(\.title).joined(separator: ", ").lowercased())"), systemImage: "bandage.fill")
                                 .font(.headline)
                                 .foregroundStyle(AppTheme.ink)
                                 .fixedSize(horizontal: false, vertical: true)

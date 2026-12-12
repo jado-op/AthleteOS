@@ -128,7 +128,7 @@ struct TellView: View {
             ("figure.strengthtraining.traditional", "Did a workout", "Did a workout today: "),
             ("person.3.fill", "Practice was…", "Practice today was "),
             ("figure.walk", "Legs feel…", "My legs feel "),
-            ("sportscourt.fill", "Next \(game)", "\(family.tokens["Event"] ?? "Game") on "),
+            ("sportscourt.fill", tr("Next \(game)"), tr("\(family.tokens["Event"] ?? "Game") on ")),
             ("trophy.fill", "Result", "We "),
             ("bandage.fill", "Something hurts", "Pain in my "),
             ("house.fill", "No gym", "No gym "),
@@ -191,7 +191,7 @@ struct TellView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.pressable)
-                    .accessibilityLabel("Forget: \(event.reported.first ?? "")")
+                    .accessibilityLabel(tr("Forget: \(event.reported.first ?? "")"))
                 }
             }
         }
@@ -200,10 +200,10 @@ struct TellView: View {
     private func rememberedWhen(_ event: AthleteContextEvent) -> String {
         let told = relative(event.from)
         switch event.kind {
-        case .fatigue: return "Told \(told) · asked each morning until it's back to normal"
-        case .equipment: return "Until \(day(event.until ?? event.from, time: false))"
+        case .fatigue: return tr("Told \(told) · asked each morning until it's back to normal")
+        case .equipment: return tr("Until \(day(event.until ?? event.from, time: false))")
         case .time: return relative(event.from).prefix(1).uppercased() + relative(event.from).dropFirst()
-        case .exposure: return "Counted \(told) · the plan doesn't repeat it"
+        case .exposure: return tr("Counted \(told) · the plan doesn't repeat it")
         }
     }
 
@@ -252,7 +252,7 @@ struct TellView: View {
             VStack(alignment: .leading, spacing: Space.m) {
                 // V8: the whole change in one sentence, then a row per day or thing.
                 Headline(summary(chosen.isEmpty ? all : chosen), size: 28)
-                SectionLabel("What changes") { Text("\(chosen.count) of \(all.count)") }
+                SectionLabel("What changes") { Text(tr("\(chosen.count) of \(all.count)")) }
                 VStack(spacing: 0) {
                     ForEach(Array(all.enumerated()), id: \.offset) { index, proposal in
                         changeRow(proposal, on: !skipped.contains(index)) {
@@ -277,7 +277,7 @@ struct TellView: View {
                     .padding(.vertical, Space.xs)
                 }
                 Button { apply(chosen) } label: {
-                    HeroCTALabel(chosen.count == 1 ? "Apply" : "Apply \(chosen.count) changes")
+                    HeroCTALabel(chosen.count == 1 ? "Apply" : tr("Apply \(chosen.count) changes"))
                 }
                 .buttonStyle(.primary)
                 .disabled(chosen.isEmpty)
@@ -385,18 +385,18 @@ struct TellView: View {
             }
         }
         let others = chosen.count - chosen.filter { if case .dayStatus = $0 { true } else if case .noGym = $0 { true } else { false } }.count
-        let more: Headline.Part = .soft(others > 0 ? " Plus \(others) more." : "")
+        let more: Headline.Part = .soft(others > 0 ? tr(" Plus \(others) more.") : "")
         if !away.isEmpty {
             return [.strong("\(awayName) \(span(away))."), .soft(" A quick bodyweight workout each day — all optional."), more]
         }
         if !noGym.isEmpty {
-            return [.strong("No gym \(span(noGym))."), .soft(" Your workouts switch to bodyweight."), more]
+            return [.strong(tr("No gym \(span(noGym)).")), .soft(" Your workouts switch to bodyweight."), more]
         }
         if !sick.isEmpty {
-            return [.strong("Rest \(span(sick))."), .soft(" No training while you're sick."), more]
+            return [.strong(tr("Rest \(span(sick)).")), .soft(" No training while you're sick."), more]
         }
         guard let first = chosen.first else { return [.soft("Nothing ticked.")] }
-        return [.strong(title(first) + "."), .soft(chosen.count > 1 ? " Plus \(chosen.count - 1) more." : "")]
+        return [.strong(title(first) + "."), .soft(chosen.count > 1 ? tr(" Plus \(chosen.count - 1) more.") : "")]
     }
 
     private func done(_ lines: [String]) -> some View {
@@ -463,31 +463,31 @@ struct TellView: View {
     private func title(_ proposal: TellParser.Proposal) -> String {
         switch proposal {
         case .competition(let date, let kind, let note, let time):
-            return "Add a \(kindWord(kind)) · \(day(date, time: time))\(note.map { " · \($0)" } ?? "")"
+            return tr("Add a \(kindWord(kind)) · \(day(date, time: time))\(note.map { " · \($0)" } ?? "")")
         case .pain(let areas, let level):
             let names = areas.compactMap { PainArea(rawValue: $0)?.title.lowercased() }.joined(separator: ", ")
-            return "Report pain: \(names) (\((PainLevel(rawValue: level) ?? .some).title.lowercased()))"
+            return tr("Report pain: \(names) (\((PainLevel(rawValue: level) ?? .some).title.lowercased()))")
         case .headKnock:
             return "Pause training — possible head injury"
         case .examWeek(let date):
-            return "Exam week from \(day(ScheduleStore.weekStart(of: date), time: false))"
+            return tr("Exam week from \(day(ScheduleStore.weekStart(of: date), time: false))")
         case .dayStatus(let status, let from, let days):
             let name = status == "travel" ? "Away" : DayStatus(rawValue: status)?.title ?? status
             if days == 1 { return "\(day(from, time: false)) · \(status == "sick" ? "Sick" : name)" }
-            return "\(name) from \(day(from, time: false)) for \(days) days"
+            return tr("\(name) from \(day(from, time: false)) for \(days) days")
         case .noGym(let from, let days):
-            if days == 1 { return "\(day(from, time: false)) · No gym" }
-            return "No gym from \(day(from, time: false)) for \(days) days"
+            if days == 1 { return tr("\(day(from, time: false)) · No gym") }
+            return tr("No gym from \(day(from, time: false)) for \(days) days")
         case .practice(let from, let days, let happening):
             let what = happening ? "Team practice" : "No team practice"
-            return days == 1 ? "\(day(from, time: false)) · \(what)" : "\(what) from \(day(from, time: false)) for \(days) days"
+            return days == 1 ? "\(day(from, time: false)) · \(what)" : tr("\(what) from \(day(from, time: false)) for \(days) days")
         case .goals(let goals):
             return "Goals: " + goals.compactMap { Struggle(rawValue: $0)?.title }.joined(separator: ", ")
         case .season(let part, let from):
             switch part {
-            case "pre": return "Pre-season training from \(day(from, time: false))"
-            case "end": return "Season ends \(day(from, time: false))"
-            default: return "Season starts \(day(from, time: false))"
+            case "pre": return tr("Pre-season training from \(day(from, time: false))")
+            case "end": return tr("Season ends \(day(from, time: false))")
+            default: return tr("Season starts \(day(from, time: false))")
             }
         case .fatigue(let date, let regions, let level):
             let names = regions.compactMap(ContextRegion.init(rawValue:)).map { $0.phrase.replacingOccurrences(of: "your ", with: "") }
@@ -496,35 +496,35 @@ struct TellView: View {
             return "\(text.prefix(1).uppercased() + text.dropFirst()) \(word) · \(relative(date))"
         case .training(let date, let qualities, let level):
             let parts = qualities.compactMap(ContextQuality.init(rawValue:)).filter { $0 != .skill || qualities.count == 1 }
-                .map { $0 == .lowRunning ? "little running" : (level >= 3 ? "a lot of \($0.title)" : $0.title) }
+                .map { $0 == .lowRunning ? "little running" : (level >= 3 ? tr("a lot of \($0.title)") : $0.title) }
             let load = level >= 3 ? "Hard practice" : level <= 1 ? "Light practice" : "Practice"
             return parts.isEmpty ? "\(load) · \(relative(date))" : "\(load): \(PlanExplanation.list(parts)) · \(relative(date))"
         case .workout(let date, _, _, let names, let level, let minutes):
             var facts: [String] = []
             if level >= 3 { facts.append("hard") } else if level <= 1 { facts.append("easy") }
-            if let minutes { facts.append(minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes) min") }
-            let what = names.isEmpty ? "Your workout" : "Your workout: \(PlanExplanation.list(names))"
+            if let minutes { facts.append(minutes % 60 == 0 ? "\(minutes / 60) h" : tr("\(minutes) min")) }
+            let what = names.isEmpty ? "Your workout" : tr("Your workout: \(PlanExplanation.list(names))")
             return ([what] + facts + [relative(date)]).joined(separator: " · ")
         case .equipment(let from, let days, let tags):
             let names = equipmentNames(tags)
             let when = days == 1 ? day(from, time: false) : "\(day(from, time: false)) – \(day(Calendar.current.date(byAdding: .day, value: days - 1, to: from) ?? from, time: false))"
-            return "Only \(PlanExplanation.list(names)) · \(when)"
+            return tr("Only \(PlanExplanation.list(names)) · \(when)")
         case .time(let date, let minutes):
             return "\(minutes >= 90 ? "Plenty of time" : "\(minutes) minutes") · \(day(date, time: false))"
         case .result(let date, let outcome, let score, let placement, let rating):
             let result = CompetitionResult(id: "", outcome: CompetitionResult.Outcome(rawValue: outcome) ?? .win, placement: placement,
                                            score: score, rating: rating ?? 0)
             let played = rating.map { $0 >= 5 ? "played great" : $0 == 4 ? "played well" : $0 <= 2 ? "not your best game" : "played okay" }
-            return (["Result: \(result.summary)"] + (played.map { [$0] } ?? []) + [relative(date)]).joined(separator: " · ")
+            return ([tr("Result: \(result.summary)")] + (played.map { [$0] } ?? []) + [relative(date)]).joined(separator: " · ")
         case .busy(let from, let days):
-            if days == 1 { return "\(day(from, time: false)) · No training" }
-            return "No training from \(day(from, time: false)) for \(days) days"
+            if days == 1 { return tr("\(day(from, time: false)) · No training") }
+            return tr("No training from \(day(from, time: false)) for \(days) days")
         case .pushUps(let date, let count):
-            return "\(count) push-ups · \(relative(date))"
+            return tr("\(count) push-ups · \(relative(date))")
         case .competitionOff(let date):
             let stored = athlete.competitions.first { Calendar.current.isDate($0.date, inSameDayAs: date) }?.kind
             let kind = stored == .tournament ? "tournament" : stored == .meet ? kindWord(.meet) : kindWord(.game)
-            return "Remove the \(kind) · \(day(date, time: false))"
+            return tr("Remove the \(kind) · \(day(date, time: false))")
         case .wellAgain:
             return "Back to training — not sick anymore"
         }

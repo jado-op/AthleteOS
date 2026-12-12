@@ -24,7 +24,7 @@ struct WatchBreatheView: View {
                 if finished {
                     VStack(spacing: 10) {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 34)).foregroundStyle(AppTheme.spark)
-                        Text("\(minutes) min of calm").font(.system(size: 17, weight: .semibold))
+                        Text(tr("\(minutes) min of calm")).font(.system(size: 17, weight: .semibold))
                         Button("Done", action: onDone).buttonStyle(.spark)
                     }
                 } else {
@@ -88,7 +88,7 @@ struct WatchActivity: Identifiable, Hashable {
 
     static func all(sportName: String, eventWord: String) -> [WatchActivity] {
         [
-            WatchActivity(id: "practice", title: "\(sportName) practice", icon: "figure.run", outdoor: false, showsDistance: false),
+            WatchActivity(id: "practice", title: tr("\(sportName) practice"), icon: "figure.run", outdoor: false, showsDistance: false),
             WatchActivity(id: "game", title: eventWord, icon: "sportscourt.fill", outdoor: false, showsDistance: false),
             WatchActivity(id: "run", title: "Run", icon: "figure.run", outdoor: true, showsDistance: true),
             WatchActivity(id: "gym", title: "Gym", icon: "dumbbell.fill", outdoor: false, showsDistance: false),
@@ -159,7 +159,7 @@ struct WatchActivityView: View {
                 } else if ended {
                     VStack(spacing: 8) {
                         Image(systemName: "checkmark.circle.fill").font(.system(size: 30)).foregroundStyle(AppTheme.spark)
-                        Text("\(activity.title) saved").font(.system(size: 16, weight: .semibold)).multilineTextAlignment(.center)
+                        Text(tr("\(activity.title) saved")).font(.system(size: 16, weight: .semibold)).multilineTextAlignment(.center)
                         Text("Your iPhone asks how it went.").font(.system(size: 12)).foregroundStyle(WatchInk.secondary)
                         Button("Done", action: onClose).buttonStyle(.spark)
                     }
@@ -186,7 +186,7 @@ struct WatchActivityView: View {
             if activity.showsDistance {
                 WatchFigure(value: String(format: "%.2f", workout.distance / 1000), unit: "km", size: 26)
             }
-            Text("\(Int(workout.activeEnergy)) kcal")
+            Text(tr("\(Int(workout.activeEnergy)) kcal"))
                 .font(.system(size: 12))
                 .foregroundStyle(WatchInk.secondary)
             if workout.isPaused {

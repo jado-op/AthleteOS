@@ -10,7 +10,7 @@ struct StrugglesSheet: View {
     var body: some View {
         StepScaffold(
             title: "My Development Goals",
-            subtitle: "Pick up to \(Struggles.maximum). Your training leans towards them.",
+            subtitle: tr("Pick up to \(Struggles.maximum). Your training leans towards them."),
             onClose: { dismiss() },
             onConfirm: {
                 Struggles.selected = selected
@@ -36,7 +36,7 @@ struct StrugglesSheet: View {
                 }
             }
             if selected.count >= Struggles.maximum {
-                Text("That's \(Struggles.maximum). Tap one to swap it.")
+                Text(tr("That's \(Struggles.maximum). Tap one to swap it."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }

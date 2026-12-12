@@ -108,7 +108,7 @@ struct AppTourView: View {
         let steps: [String]
 
         /// Where it lives: "Home tab", or the profile button for Me.
-        var place: String { tab == "Me" ? "Top left" : "\(tab) tab" }
+        var place: String { tab == "Me" ? "Top left" : tr("\(tab) tab") }
     }
 
     static let pages: [Page] = [

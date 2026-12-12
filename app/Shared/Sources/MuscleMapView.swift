@@ -40,7 +40,7 @@ public struct MuscleMapView: View {
         let names = weights.keys
             .compactMap { musclesBySlug[$0]?.plainName }
             .sorted()
-        return names.isEmpty ? "Muscle map" : "Targets \(names.joined(separator: ", "))"
+        return names.isEmpty ? "Muscle map" : tr("Targets \(names.joined(separator: ", "))")
     }
 }
 

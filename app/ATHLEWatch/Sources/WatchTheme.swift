@@ -184,7 +184,7 @@ struct WatchLemonCard<Content: View>: View {
 enum WatchFormat {
     static func hours(_ value: Double) -> String {
         let minutes = Int((value * 60).rounded())
-        return minutes % 60 == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(minutes % 60) min"
+        return minutes % 60 == 0 ? "\(minutes / 60) h" : tr("\(minutes / 60) h \(minutes % 60) min")
     }
 
     static func clock(_ seconds: Int) -> String {

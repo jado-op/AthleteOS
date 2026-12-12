@@ -33,7 +33,7 @@ public struct LegCardio: Sendable, Equatable, Codable {
     /// "run", "ride", "soccer game"… for inside a sentence.
     public var noun: String {
         switch WorkoutTagging.kind(ofActivity: activity) {
-        case .sport: "\(activity.lowercased()) session"
+        case .sport: tr("\(activity.lowercased()) session")
         default: activity == "Track" ? "track session" : activity.lowercased()
         }
     }

@@ -212,7 +212,7 @@ struct WeekReviewSheet: View {
             .padding(.vertical, Space.s)
             .background(AppTheme.tile, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             if content.done.mobility > 0 {
-                Text("Plus \(countedNoun(content.done.mobility, "mobility session")).")
+                Text(tr("Plus \(countedNoun(content.done.mobility, "mobility session"))."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }

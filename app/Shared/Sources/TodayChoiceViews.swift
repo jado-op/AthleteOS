@@ -66,10 +66,10 @@ struct DayChoicePicker: View {
     /// What the schedule already says, so a day that didn't change is one tap.
     static func scheduleHint(practiceToday: Bool, practiceTime: PracticeTime?, game: Date?, gameWord: String) -> String {
         var parts: [String] = []
-        if let game { parts.append("\(gameWord.lowercased()) at \(game.formatted(date: .omitted, time: .shortened))") }
-        if practiceToday { parts.append(practiceTime.map { "practice · \($0.label)" } ?? "practice") }
+        if let game { parts.append(tr("\(gameWord.lowercased()) at \(game.formatted(date: .omitted, time: .shortened))")) }
+        if practiceToday { parts.append(practiceTime.map { tr("practice · \($0.label)") } ?? "practice") }
         guard !parts.isEmpty else { return "Nothing on your schedule today. Your choice shapes today's plan." }
-        return "Your schedule says \(parts.joined(separator: " and ")). One tap if nothing changed."
+        return tr("Your schedule says \(parts.joined(separator: " and ")). One tap if nothing changed.")
     }
 
     /// The athlete's answer for today, or what the schedule suggests.

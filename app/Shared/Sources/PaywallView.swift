@@ -227,7 +227,7 @@ public struct PaywallView: View {
                         // The regular price, struck through, next to the offer — and what it renews at.
                         if offer.paymentMode == .freeTrial {
                             let total = offer.periodCount * offer.period.value
-                            Text("Free for \(total) \(unitWord(offer.period.unit, count: total))")
+                            Text(tr("Free for \(total) \(unitWord(offer.period.unit, count: total))"))
                                 .scaledFont(size: 24, weight: .light, relativeTo: .title2)
                                 .foregroundStyle(AppTheme.ink)
                         } else {
@@ -247,15 +247,15 @@ public struct PaywallView: View {
                         }
                         // What it renews at, as readable as the offer itself.
                         Text(offer.paymentMode == .freeTrial
-                             ? "Then \(product.displayPrice) per \(product.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")"
+                             ? tr("Then \(product.displayPrice) per \(product.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")")
                              : offerTerms(offer, regular: product))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(isYearly
-                             ? "\(product.displayPrice) per year\(product.monthlyEquivalent.map { " · \($0)/month" } ?? "")"
-                             : "\(product.displayPrice) per month")
+                             ? tr("\(product.displayPrice) per year\(product.monthlyEquivalent.map { " · \($0)/month" } ?? "")")
+                             : tr("\(product.displayPrice) per month"))
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
@@ -270,7 +270,7 @@ public struct PaywallView: View {
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(offer(for: product).map { "\(isYearly ? "Yearly" : "Monthly"), \(offerTerms($0, regular: product))" }
-                            ?? (isYearly ? "Yearly, \(product.displayPrice) per year" : "Monthly, \(product.displayPrice) per month"))
+                            ?? (isYearly ? tr("Yearly, \(product.displayPrice) per year") : tr("Monthly, \(product.displayPrice) per month")))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -280,9 +280,9 @@ public struct PaywallView: View {
         let span = "\(total) \(unitWord(offer.period.unit, count: total))"
         let renewal = "\(regular.displayPrice)/\(regular.subscription.map { unitWord($0.subscriptionPeriod.unit, count: 1) } ?? "month")"
         switch offer.paymentMode {
-        case .freeTrial: return "Free for your first \(span), then \(renewal)"
-        case .payUpFront: return "\(offer.displayPrice) for your first \(span), then \(renewal)"
-        default: return "\(offer.displayPrice)/\(unitWord(offer.period.unit, count: 1)) for your first \(span), then \(renewal)"
+        case .freeTrial: return tr("Free for your first \(span), then \(renewal)")
+        case .payUpFront: return tr("\(offer.displayPrice) for your first \(span), then \(renewal)")
+        default: return tr("\(offer.displayPrice)/\(unitWord(offer.period.unit, count: 1)) for your first \(span), then \(renewal)")
         }
     }
 
@@ -314,7 +314,7 @@ public struct PaywallView: View {
         let twelveMonths = monthly.price * 12
         let saving = (twelveMonths - yearly.price) / twelveMonths * 100
         let percent = NSDecimalNumber(decimal: saving).intValue
-        return percent > 0 ? "Save \(percent)%" : nil
+        return percent > 0 ? tr("Save \(percent)%") : nil
     }
 
     @ViewBuilder
@@ -369,7 +369,7 @@ public struct PaywallView: View {
                     ProgressView().tint(AppTheme.onAccent)
                 } else {
                     Text(store.purchaseState == .pending ? "Waiting for approval"
-                         : (selectedProduct.flatMap { offer(for: $0) }.map { "Start for \($0.displayPrice)" } ?? "Continue"))
+                         : (selectedProduct.flatMap { offer(for: $0) }.map { tr("Start for \($0.displayPrice)") } ?? "Continue"))
                 }
             }
             .buttonStyle(.primary)
@@ -481,7 +481,7 @@ public struct SubscriptionRow: View {
     private var statusLine: String {
         if store.isPro {
             if let until = store.serverProUntil {
-                return "Active until \(until.formatted(date: .abbreviated, time: .omitted))"
+                return tr("Active until \(until.formatted(date: .abbreviated, time: .omitted))")
             }
             return "Active"
         }

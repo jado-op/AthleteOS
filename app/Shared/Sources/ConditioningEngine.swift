@@ -18,13 +18,13 @@ public struct ConditioningPrescription: Sendable, Equatable {
 
     /// "2 × 6 × 6 s fast, 20 s easy between, 3 min between sets"
     public var summary: String {
-        if reps == 1 { return "\(workSeconds / 60) min continuous — \(intensity)" }
-        let work = workSeconds >= 60 ? "\(workSeconds / 60) min" : "\(workSeconds) s"
-        let rest = restSeconds >= 60 ? "\(restSeconds / 60) min" : "\(restSeconds) s"
+        if reps == 1 { return tr("\(workSeconds / 60) min continuous — \(intensity)") }
+        let work = workSeconds >= 60 ? tr("\(workSeconds / 60) min") : "\(workSeconds) s"
+        let rest = restSeconds >= 60 ? tr("\(restSeconds / 60) min") : "\(restSeconds) s"
         let perBlock = reps / max(blocks, 1)
-        let structure = blocks > 1 ? "\(blocks) sets × \(perBlock) × \(work)" : "\(reps) × \(work)"
-        let between = blocks > 1 ? ", \(blockRestSeconds / 60) min between sets" : ""
-        return "\(structure), \(rest) easy between\(between) — \(intensity)"
+        let structure = blocks > 1 ? tr("\(blocks) sets × \(perBlock) × \(work)") : "\(reps) × \(work)"
+        let between = blocks > 1 ? tr(", \(blockRestSeconds / 60) min between sets") : ""
+        return tr("\(structure), \(rest) easy between\(between) — \(intensity)")
     }
 }
 

@@ -208,7 +208,7 @@ struct CheckInSheet: View {
                 DayChoicePicker(answer: $dayAnswer, gameWord: gameWord)
             }
         case .sleepHours:
-            question("How long did you sleep?", hint: healthHours.map { "Apple Health: \(SleepMath.label($0))" },
+            question("How long did you sleep?", hint: healthHours.map { tr("Apple Health: \(SleepMath.label($0))") },
                      options: CheckInOptions.sleepHours, selection: $sleepHours) {
                 if canConnectHealth {
                     Button {
@@ -482,7 +482,7 @@ struct CheckInSheet: View {
 
     private var energyDetail: String? {
         guard let heart, let usual = heart.usual, let latest = heart.lastTwo.last else { return nil }
-        return "Resting heart rate \(Int(latest.rounded())) (usually \(Int(usual.rounded())))"
+        return tr("Resting heart rate \(Int(latest.rounded())) (usually \(Int(usual.rounded())))")
     }
 
     private var summaryPage: some View {
@@ -503,15 +503,15 @@ struct CheckInSheet: View {
             VStack(spacing: 0) {
                 Button { edit(from: .sleepHours) } label: {
                     ListRow(systemImage: "moon", color: AppTheme.secondaryText,
-                            title: healthHours.map { "Sleep · \(SleepMath.label($0))" } ?? "Sleep · not recorded",
-                            detail: sleepQuality.map { "Quality: \($0.title.lowercased())" + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
+                            title: healthHours.map { tr("Sleep · \(SleepMath.label($0))") } ?? "Sleep · not recorded",
+                            detail: sleepQuality.map { tr("Quality: \($0.title.lowercased())") + (lastCheckIn == nil ? "" : " · like yesterday") } ?? "Tap to answer") { editMark }
                 }
                 .buttonStyle(.pressable)
                 // The divider starts at the text: ListRow's 28 pt glyph column + its 14 pt gap.
                 Rectangle().fill(AppTheme.hairline).frame(height: 1).padding(.leading, 28 + Space.m)
                 Button { edit(from: .energy) } label: {
                     ListRow(systemImage: "bolt", color: AppTheme.secondaryText,
-                            title: energy.map { "Energy · \($0.title)" } ?? "Energy",
+                            title: energy.map { tr("Energy · \($0.title)") } ?? "Energy",
                             detail: heart?.note != nil ? "Tap to answer" : (energyFromWatch ? energyDetail : "Tap to answer")) { editMark }
                 }
                 .buttonStyle(.pressable)
@@ -556,7 +556,7 @@ struct CheckInSheet: View {
                     WrapLayout(spacing: Space.xs) {
                         ForEach(PracticeIntensity.choices, id: \.self) { level in
                             Button { dayAnswer = DayAnswer(choices: dayAnswer.choices, practice: level) } label: {
-                                Chip("Practice: \(level.choiceTitle.lowercased())", isSelected: dayAnswer.practice == level)
+                                Chip(tr("Practice: \(level.choiceTitle.lowercased())"), isSelected: dayAnswer.practice == level)
                             }
                             .buttonStyle(.pressable)
                         }

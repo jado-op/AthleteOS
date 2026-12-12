@@ -80,8 +80,8 @@ public enum PlanChanges {
         // A day off names itself ("Away", "Sick"): no second word for it.
         if now.contains(.off), !was.contains(.off) { return nil }
         if was.contains(.off), !now.contains(.off) { return "free to train again" }
-        if now.contains(.game), !was.contains(.game) { return "\(event.lowercased()) added" }
-        if was.contains(.game), !now.contains(.game) { return "\(event.lowercased()) removed" }
+        if now.contains(.game), !was.contains(.game) { return tr("\(event.lowercased()) added") }
+        if was.contains(.game), !now.contains(.game) { return tr("\(event.lowercased()) removed") }
         if now.contains(.practice), !was.contains(.practice) { return "practice added" }
         if was.contains(.practice), !now.contains(.practice) { return "no practice now" }
         return nil
@@ -108,7 +108,7 @@ public enum PlanChanges {
             }
             return "Your plan changed for " + names.formattedList()
         }
-        return "Your plan changed on \(changes.count) days"
+        return tr("Your plan changed on \(changes.count) days")
     }
 
     /// "Today", "Tomorrow" or the weekday.

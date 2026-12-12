@@ -236,9 +236,9 @@ struct WeekPlanProgress: Equatable {
 
     var statusLine: String {
         if isComplete {
-            return extraTotal > 0 ? "Week complete, plus \(extraTotal) extra" : "Week complete"
+            return extraTotal > 0 ? tr("Week complete, plus \(extraTotal) extra") : "Week complete"
         }
-        return remaining == 1 ? "1 still ahead" : "\(remaining) still ahead"
+        return remaining == 1 ? "1 still ahead" : tr("\(remaining) still ahead")
     }
 }
 
@@ -430,7 +430,7 @@ struct PlanStepRow: View {
 
     private var spoken: String {
         var parts: [String] = []
-        if let step = row.number { parts.append("Step \(step)") }
+        if let step = row.number { parts.append(tr("Step \(step)")) }
         parts.append(title)
         if let detail { parts.append(detail) }
         switch row.state {

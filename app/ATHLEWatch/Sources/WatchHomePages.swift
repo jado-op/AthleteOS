@@ -47,7 +47,7 @@ struct WatchTodayPage: View {
 
                 if let next = payload.nextGameDate, next >= Calendar.current.startOfDay(for: .now), !(payload.isForToday && payload.isGameDay) {
                     let days = AthleteStats.daysUntil(next)
-                    Label(days == 0 ? "\(eventWord) today" : days == 1 ? "\(eventWord) tomorrow" : "\(eventWord) in \(days) days",
+                    Label(days == 0 ? tr("\(eventWord) today") : days == 1 ? tr("\(eventWord) tomorrow") : tr("\(eventWord) in \(days) days"),
                           systemImage: "sportscourt.fill")
                         .font(.system(size: 13))
                         .foregroundStyle(TrainingCalendar.Item.Kind.game.watchColor)
@@ -60,7 +60,7 @@ struct WatchTodayPage: View {
     private var plan: some View {
         let today = payload.isForToday
         if today && payload.isGameDay {
-            big("\(eventWord) day", detail: "Warm-up only today. Play well.", icon: "sportscourt.fill")
+            big(tr("\(eventWord) day"), detail: "Warm-up only today. Play well.", icon: "sportscourt.fill")
         } else if today, doneToday {
             big("Done", detail: "Training done today. Recovery is part of the plan.", icon: "checkmark.circle.fill")
         } else if today, let title = payload.sessionTitle, !payload.items.isEmpty {
@@ -74,7 +74,7 @@ struct WatchTodayPage: View {
                     Text(title)
                         .font(.system(size: 16, weight: .semibold))
                         .lineLimit(2)
-                    Text("\(payload.items.count) exercises")
+                    Text(tr("\(payload.items.count) exercises"))
                         .font(.system(size: 12))
                         .opacity(0.7)
                     if let because = payload.because {
@@ -133,7 +133,7 @@ struct WatchBodyPage: View {
                             WatchRecoveryDetail(reading: reading)
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
-                                WatchEyebrow(text: "Recovery · \(reading.recoveryWord ?? "")")
+                                WatchEyebrow(text: tr("Recovery · \(reading.recoveryWord ?? "")"))
                                 WatchFigure(value: "\(percent)", unit: "%", size: 44)
                                 WatchDotBar(value: Double(percent) / 100)
                             }
@@ -146,14 +146,14 @@ struct WatchBodyPage: View {
                             Text(WatchFormat.hours(sleep))
                                 .font(.system(size: 24, weight: .light, design: .rounded))
                             if let usual = reading.sleepUsual {
-                                Text("Your usual: \(WatchFormat.hours(usual))")
+                                Text(tr("Your usual: \(WatchFormat.hours(usual))"))
                                     .font(.system(size: 12))
                                     .foregroundStyle(WatchInk.secondary)
                             }
                         }
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        WatchEyebrow(text: "Strain · \(reading.strainWord)")
+                        WatchEyebrow(text: tr("Strain · \(reading.strainWord)"))
                         WatchFigure(value: String(format: "%.1f", reading.strain), unit: "of 10", size: 30)
                         WatchDotBar(value: reading.strain / 10)
                     }
@@ -246,7 +246,7 @@ struct WatchWeekPage: View {
                             }
                             Spacer(minLength: 0)
                             if let minutes = day.minutes {
-                                Text("\(minutes) min")
+                                Text(tr("\(minutes) min"))
                                     .font(.system(size: 12).monospacedDigit())
                                     .foregroundStyle(WatchInk.secondary)
                             }
@@ -323,7 +323,7 @@ struct WatchLearnPage: View {
                             Text(line).font(.system(size: 14))
                         }
                     }
-                    Text("The full lesson (\(lesson.minutes) min) is in Campus on your iPhone.")
+                    Text(tr("The full lesson (\(lesson.minutes) min) is in Campus on your iPhone."))
                         .font(.system(size: 11))
                         .foregroundStyle(WatchInk.tertiary)
                 } else {
@@ -354,7 +354,7 @@ struct WatchCalmPage: View {
                 .multilineTextAlignment(.center)
             HStack(spacing: 6) {
                 ForEach([1, 2, 3], id: \.self) { minutes in
-                    Button("\(minutes) min") { onStart(minutes) }
+                    Button(tr("\(minutes) min")) { onStart(minutes) }
                         .buttonStyle(.glass)
                 }
             }
@@ -412,7 +412,7 @@ struct WatchMoreView: View {
                 }
                 let pending = athlete.sessions.filter { $0.syncedAt == nil }.count
                 if pending > 0 {
-                    Label("\(pending) waiting to sync", systemImage: "icloud.slash")
+                    Label(tr("\(pending) waiting to sync"), systemImage: "icloud.slash")
                         .font(.system(size: 12))
                         .foregroundStyle(WatchInk.secondary)
                 }

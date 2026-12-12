@@ -258,7 +258,7 @@ public enum WorkoutModeBuilder {
                 if groups.count == 2 { break }
             }
             for group in groups {
-                pick(group.slugs, why: "Protects your \(group.area.replacingOccurrences(of: "-", with: " ")), which your sport loads a lot.", rotate: false)
+                pick(group.slugs, why: tr("Protects your \(group.area.replacingOccurrences(of: "-", with: " ")), which your sport loads a lot."), rotate: false)
             }
             if picks.count < 4 { pick(preventionByArea["hamstrings"] ?? [], why: "Hamstring strength is one of the best-proven injury protections.", rotate: false) }
             pick(core, why: "A trunk that resists twisting passes force from legs to arms.")
@@ -268,7 +268,7 @@ public enum WorkoutModeBuilder {
                     .filter { ($0.qualities[quality] ?? 0) >= 0.6 && $0.kind == "exercise" }
                     .sorted { ($0.qualities[quality] ?? 0) != ($1.qualities[quality] ?? 0) ? ($0.qualities[quality] ?? 0) > ($1.qualities[quality] ?? 0) : $0.slug < $1.slug }
                     .map(\.slug)
-                pick(Array(matches.prefix(8)), why: "For your goal: \(struggle.title.lowercased()).")
+                pick(Array(matches.prefix(8)), why: tr("For your goal: \(struggle.title.lowercased())."))
             }
         case .mobility:
             switch moment {
@@ -287,7 +287,7 @@ public enum WorkoutModeBuilder {
                 pick(["thoracic-open-book"], why: "Opens your upper back and chest.")
                 pick(["90-90-hip-switch"], why: "Keeps your hips moving freely.")
                 for area in areas.prefix(2) {
-                    if let slug = mobilityByArea[area] { pick([slug], why: "Loosens your \(area.replacingOccurrences(of: "-", with: " ")).") }
+                    if let slug = mobilityByArea[area] { pick([slug], why: tr("Loosens your \(area.replacingOccurrences(of: "-", with: " ")).")) }
                 }
                 pick(["couch-stretch", "pigeon-stretch", "hamstring-floss"], why: "A long, easy hold for tight hips and legs.")
                 if context.struggles.contains(.mobility) {
@@ -297,7 +297,7 @@ public enum WorkoutModeBuilder {
             case .anytime:
                 for slug in mobilityBase { pick([slug], why: "Keeps hips, spine and ankles moving freely.") }
                 for area in areas.prefix(2) {
-                    if let slug = mobilityByArea[area] { pick([slug], why: "Loosens your \(area.replacingOccurrences(of: "-", with: " ")).") }
+                    if let slug = mobilityByArea[area] { pick([slug], why: tr("Loosens your \(area.replacingOccurrences(of: "-", with: " ")).")) }
                 }
                 if context.struggles.contains(.mobility) {
                     pick(["couch-stretch", "pigeon-stretch", "hamstring-floss", "cossack-squat"], why: "Extra range for your mobility goal.")

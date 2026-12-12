@@ -270,7 +270,7 @@ public enum ReminderScheduler {
                 let key = DayKey.of(day, calendar: calendar)
                 if let plan = tomorrow[key] {
                     // The plan itself, as a when/what (P9), then the ask.
-                    content.title = "Tomorrow: \(plan.title)"
+                    content.title = tr("Tomorrow: \(plan.title)")
                     content.body = (plan.detail.map { "\($0). " } ?? "") + "How did today feel? 45 seconds fine-tunes it."
                 } else {
                     content.title = "Evening reflection"
@@ -283,7 +283,7 @@ public enum ReminderScheduler {
                     let bed = Bedtime.suggested(wakeMinutes: nextWake(after: day, settings: current, calendar: calendar),
                                                 firstSessionTomorrow: Bedtime.firstSessionStart(on: tomorrowDay, games: games.map(\.date), calendar: calendar))
                     let bedAfterMidnightStart = bed < 12 * 60 ? bed + 24 * 60 : bed
-                    if bedAfterMidnightStart > minutes { content.body += " Bed by \(Bedtime.label(bed))." }
+                    if bedAfterMidnightStart > minutes { content.body += tr(" Bed by \(Bedtime.label(bed)).") }
                 }
                 eveningsTold.insert(key)
                 content.sound = .default
@@ -323,7 +323,7 @@ public enum ReminderScheduler {
             for game in games.prefix(20) {
                 guard let when = gameReminderDate(for: game.date) else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = "\(game.kind) tomorrow"
+                content.title = tr("\(game.kind) tomorrow")
                 content.body = "Keep today light and get to bed early."
                 content.sound = .default
                 let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: when)
@@ -372,7 +372,7 @@ public enum AwayReminders {
             : "Bodyweight workouts are ready, 15–20 minutes. All optional."
         if let eve = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: first.day)),
            let at = calendar.date(bySettingHour: 19, minute: 30, second: 0, of: eve) {
-            await add(prefix + "eve." + DayKey.of(first.day, calendar: calendar), at: at, title: "\(title(first.kind)) from tomorrow", body: body)
+            await add(prefix + "eve." + DayKey.of(first.day, calendar: calendar), at: at, title: tr("\(title(first.kind)) from tomorrow"), body: body)
         }
         // Mornings: the check-in time when that reminder is on, otherwise 9:30.
         let settings = ReminderScheduler.settings
@@ -380,7 +380,7 @@ public enum AwayReminders {
         let minute = settings.checkInEnabled ? settings.checkInMinute : 30
         for entry in sorted.prefix(14) {
             guard let at = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: calendar.startOfDay(for: entry.day)) else { continue }
-            await add(prefix + DayKey.of(entry.day, calendar: calendar), at: at, title: "\(title(entry.kind)) today",
+            await add(prefix + DayKey.of(entry.day, calendar: calendar), at: at, title: tr("\(title(entry.kind)) today"),
                       body: entry.kind == "noGym" ? "Today's workout is bodyweight only. Optional, as always."
                                                   : "A quick bodyweight workout is ready if you feel like moving.")
         }

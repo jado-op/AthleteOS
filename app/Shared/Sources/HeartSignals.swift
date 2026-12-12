@@ -68,15 +68,15 @@ public struct HeartMorning: Sendable, Equatable {
         guard signs >= 2 else { return nil }
         let ending = "That often comes with hard training, short sleep, stress or a cold starting. How do you feel?"
         if raised, let usual, let latest = lastTwo.last {
-            return "Your resting heart rate has been higher than your usual for two nights (\(Int(latest.rounded())), usually \(Int(usual.rounded()))). "
+            return tr("Your resting heart rate has been higher than your usual for two nights (\(Int(latest.rounded())), usually \(Int(usual.rounded()))). ")
                 + ending
         }
         var parts: [String] = []
         if variabilityLow { parts.append("heart rate variability lower") }
         if breathingRaised { parts.append("breathing rate higher") }
         if temperatureRaised { parts.append("wrist temperature higher") }
-        let list = parts.count == 2 ? "\(parts[0]) and \(parts[1])" : parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "")
-        return "Your watch saw your \(list) than your usual over the last few days. " + ending
+        let list = parts.count == 2 ? tr("\(parts[0]) and \(parts[1])") : parts.dropLast().joined(separator: ", ") + " and " + (parts.last ?? "")
+        return tr("Your watch saw your \(list) than your usual over the last few days. ") + ending
     }
 }
 

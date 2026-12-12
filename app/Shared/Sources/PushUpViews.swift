@@ -108,7 +108,7 @@ struct PushUpCard: View {
                 .accessibilityHidden(true)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(count) push-ups today")
+            .accessibilityLabel(tr("\(count) push-ups today"))
     }
 
     // MARK: Buttons
@@ -133,7 +133,7 @@ struct PushUpCard: View {
                 .opacity(count > 0 ? 1 : 0.35)
                 .disabled(count == 0)
                 .accessibilityLabel("Take back 10 push-ups")
-                .accessibilityValue("\(count) today")
+                .accessibilityValue(tr("\(count) today"))
             Button(action: addTen) {
                 HStack(spacing: Space.xs) {
                     Image(systemName: "plus")
@@ -148,7 +148,7 @@ struct PushUpCard: View {
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("Add 10 push-ups")
-            .accessibilityValue("\(count) today")
+            .accessibilityValue(tr("\(count) today"))
         }
     }
 
@@ -190,7 +190,7 @@ struct PushUpCard: View {
         guard let first = log.firstDay, let date = PushUpLog.date(first, calendar: .current) else {
             return "Tap after every ten."
         }
-        return "\(log.total.formatted()) since \(date.formatted(.dateTime.day().month(.abbreviated)))"
+        return tr("\(log.total.formatted()) since \(date.formatted(.dateTime.day().month(.abbreviated)))")
     }
 
     private func pushUpChart(_ bars: [PushUpLog.Bar], weekly: Bool) -> some View {
@@ -256,12 +256,12 @@ struct PushUpCard: View {
     private func selectedLine(_ bars: [PushUpLog.Bar], weekly: Bool) -> String? {
         guard let selected, let bar = nearest(bars, to: selected) else { return nil }
         let when = bar.start.formatted(weekly ? .dateTime.day().month(.abbreviated) : .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-        return weekly ? "Week of \(when): \(bar.count)" : "\(when): \(bar.count)"
+        return weekly ? tr("Week of \(when): \(bar.count)") : "\(when): \(bar.count)"
     }
 
     private func chartSummary(_ bars: [PushUpLog.Bar], weekly: Bool) -> String {
         let best = bars.map(\.count).max() ?? 0
-        return "Push-ups \(weekly ? "per week" : "per day") since you started. Most in one \(weekly ? "week" : "day"): \(best)."
+        return tr("Push-ups \(weekly ? "per week" : "per day") since you started. Most in one \(weekly ? "week" : "day"): \(best).")
     }
 }
 

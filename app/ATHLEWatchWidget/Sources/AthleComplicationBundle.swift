@@ -91,7 +91,7 @@ enum ComplicationState {
         case .done: "Training done"
         case .session(let title, _): title
         case .gameDay: "Game day"
-        case .countdown(let days): days == 1 ? "Game tomorrow" : "Game in \(days) days"
+        case .countdown(let days): days == 1 ? "Game tomorrow" : tr("Game in \(days) days")
         case .rest: "Rest day"
         }
     }
@@ -100,7 +100,7 @@ enum ComplicationState {
         switch self {
         case .checkIn: "30 seconds"
         case .done: "Recover well"
-        case .session(_, let minutes): "\(minutes) min planned"
+        case .session(_, let minutes): tr("\(minutes) min planned")
         case .gameDay: "Warm-up only"
         case .countdown: "Stay sharp"
         case .rest: "Recover well"

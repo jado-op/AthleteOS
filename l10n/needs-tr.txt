@@ -1,0 +1,7 @@
+app/Shared/Sources/CampusGrowth.swift:281	A very hard day: Strain %@.
+app/Shared/Sources/DistanceUnits.swift:50	%@:%@ min per %@
+app/Shared/Sources/JumpVideoTest.swift:165	That's %@ s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)
+app/Shared/Sources/SocialAPI.swift:425	Bearer %@
+app/Shared/Sources/TwinAnalysis.swift:505	%@: %@ s then, %@ s now.
+app/Shared/Sources/TwinReadings.swift:173	%@ · usual %@
+app/Shared/Sources/WorkoutCheckSheet.swift:716	About %@:%@ per 100 m

@@ -161,7 +161,7 @@ struct ImproveView: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Step \(number): \(title)")
+        .accessibilityLabel(tr("Step \(number): \(title)"))
     }
 
     private var connector: some View {
@@ -177,7 +177,7 @@ struct ImproveView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
-            TextField("Search \(sportInfo?.name.lowercased() ?? "") skills", text: $searchText)
+            TextField(tr("Search \(sportInfo?.name.lowercased() ?? "") skills"), text: $searchText)
                 .foregroundStyle(AppTheme.ink)
         }
         .fieldSurface()
@@ -187,7 +187,7 @@ struct ImproveView: View {
     private var skillGrid: some View {
         if skills.isEmpty {
             EmptyNote(systemImage: sportInfo == nil ? "sportscourt" : "magnifyingglass",
-                      title: sportInfo == nil ? "Pick a sport first — the skill menu works from your sport." : "No skill matches \"\(searchText)\".")
+                      title: sportInfo == nil ? "Pick a sport first — the skill menu works from your sport." : tr("No skill matches \"\(searchText)\"."))
                 .glassSurface()
         } else {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: Space.s), GridItem(.flexible(), spacing: Space.s)], spacing: Space.s) {
@@ -249,7 +249,7 @@ struct ImproveView: View {
                                 Text(sportInfo?.skills.first { $0.slug == saved.skillSlug }?.name ?? displayName(forSlug: saved.skillSlug))
                                     .scaledFont(size: 17, weight: .medium, relativeTo: .headline)
                                     .foregroundStyle(AppTheme.ink)
-                                Text("Game on \(saved.targetDate.formatted(.dateTime.weekday(.abbreviated).month().day()))")
+                                Text(tr("Game on \(saved.targetDate.formatted(.dateTime.weekday(.abbreviated).month().day()))"))
                                     .font(.caption)
                                     .foregroundStyle(AppTheme.secondaryText)
                             }
@@ -345,7 +345,7 @@ struct SkillSetupView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Space.xs) {
                         ForEach(upcomingGames) { game in
-                            quickChip("Game · \(game.date.formatted(.dateTime.month(.abbreviated).day()))", date: game.date)
+                            quickChip(tr("Game · \(game.date.formatted(.dateTime.month(.abbreviated).day()))"), date: game.date)
                         }
                         quickChip("In 3 days", date: Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now)
                         quickChip("In 1 week", date: Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now)
@@ -361,7 +361,7 @@ struct SkillSetupView: View {
 
             VStack(alignment: .leading, spacing: Space.m) {
                 // A card's title: 20 medium.
-                Text("What \(skill.name.lowercased()) depends on")
+                Text(tr("What \(skill.name.lowercased()) depends on"))
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 ForEach(skill.rankedQualities.prefix(5)) { entry in
@@ -409,7 +409,7 @@ struct SkillSetupView: View {
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(AppTheme.ink)
                                         .multilineTextAlignment(.leading)
-                                    Text(item.kind == "drill" ? "\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))" : "Builds what \(skill.name.lowercased()) needs · \(DoseFormatter.text(item.defaultDose))")
+                                    Text(item.kind == "drill" ? tr("\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))") : tr("Builds what \(skill.name.lowercased()) needs · \(DoseFormatter.text(item.defaultDose))"))
                                         .font(.caption)
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }
@@ -464,7 +464,7 @@ struct SkillBlockView: View {
         let remaining = ProGate.remainingSkillBlocks(isPro: ProAccess.isPro, savedBlockDates: SkillBlockStore.quotaDates(for: athlete))
         let base = "Saving puts each day's drills on your Today screen."
         guard let remaining else { return base }
-        return base + " \(remaining) of \(ProLimits.freeSkillBlocksPerMonth) free plans left this month."
+        return base + tr(" \(remaining) of \(ProLimits.freeSkillBlocksPerMonth) free plans left this month.")
     }
 
     private var trainingDays: Int {
@@ -574,7 +574,7 @@ struct SkillBlockView: View {
                 Text(block.realisticExpectation)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
-                Text("\(trainingDays) training days, the heavy work early, sharp and fresh for the game.")
+                Text(tr("\(trainingDays) training days, the heavy work early, sharp and fresh for the game."))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -608,7 +608,7 @@ struct SkillBlockView: View {
                 }
                 Spacer(minLength: 0)
                 if day.estimatedMinutes > 0 {
-                    Text("\(day.estimatedMinutes) min")
+                    Text(tr("\(day.estimatedMinutes) min"))
                         .font(.caption.weight(.medium).monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
                         .padding(.horizontal, Space.s)
@@ -644,7 +644,7 @@ struct SkillBlockView: View {
             }
             if !day.items.isEmpty {
                 let isToday = Calendar.current.isDateInToday(day.date)
-                StartWorkoutButton(isToday ? "Start today's drills" : "Do day \(dayNumber) now", session: day, prominent: isToday)
+                StartWorkoutButton(isToday ? "Start today's drills" : tr("Do day \(dayNumber) now"), session: day, prominent: isToday)
                     .padding(.top, Space.xxs)
             }
         }

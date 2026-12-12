@@ -266,8 +266,8 @@ public enum PracticeStats {
         let least = allTypes.map { (type: $0, count: counted[$0] ?? 0) }.min { $0.count < $1.count }
         guard let least, least.count * 3 <= top.count else { return nil }
         return least.count == 0
-            ? "You haven't logged any \(least.type.lowercased()) yet — \(top.type.lowercased()) \(top.count) times. If \(least.type.lowercased()) feels weak, that may be why."
-            : "\(least.type): \(least.count) times, against \(top.count) for \(top.type.lowercased()). If \(least.type.lowercased()) feels weak, that may be why."
+            ? tr("You haven't logged any \(least.type.lowercased()) yet — \(top.type.lowercased()) \(top.count) times. If \(least.type.lowercased()) feels weak, that may be why.")
+            : tr("\(least.type): \(least.count) times, against \(top.count) for \(top.type.lowercased()). If \(least.type.lowercased()) feels weak, that may be why.")
     }
 }
 

@@ -79,7 +79,7 @@ struct GymSetupView: View {
                 }
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Let ATHLE pick: \(advice.focus.title). \(advice.reason)")
+            .accessibilityLabel(tr("Let ATHLE pick: \(advice.focus.title). \(advice.reason)"))
             .accessibilityAddTraits(focus == .auto ? .isSelected : [])
         }
     }
@@ -165,7 +165,7 @@ struct GymSetupView: View {
                         }
                     }
                     .buttonStyle(.pressable)
-                    .accessibilityLabel("\(option.title), \(option.minutes) minutes")
+                    .accessibilityLabel(tr("\(option.title), \(option.minutes) minutes"))
                     .accessibilityAddTraits(length == option ? .isSelected : [])
                 }
             }
@@ -181,7 +181,7 @@ struct GymSetupView: View {
         if let session {
             VStack(alignment: .leading, spacing: Space.s) {
                 SectionHeader(session.title) {
-                    Text("\(session.estimatedMinutes) min")
+                    Text(tr("\(session.estimatedMinutes) min"))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -206,7 +206,7 @@ struct GymSetupView: View {
                                     .lineLimit(1)
                                 // The number the anchor is chasing.
                                 if anchor, let last = lastTime[item.itemSlug] {
-                                    Text("Last time \(last)")
+                                    Text(tr("Last time \(last)"))
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(AuraTone.training.mark)
                                 }
@@ -220,7 +220,7 @@ struct GymSetupView: View {
                     }
                 }
                 if session.items.count > 6 {
-                    Button(showingAll ? "Show less" : "All \(session.items.count) exercises") {
+                    Button(showingAll ? "Show less" : tr("All \(session.items.count) exercises")) {
                         withAnimation(.easeInOut(duration: 0.2)) { showingAll.toggle() }
                     }
                     .buttonStyle(.quiet)

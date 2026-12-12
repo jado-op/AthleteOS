@@ -54,7 +54,7 @@ struct BriefingReaderView: View {
                 .foregroundStyle(AppTheme.ink.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
             if let insight { whyBlock(insight) }
-            Text("ATHLE Coach\(briefing.sources.isEmpty ? "" : " · with sources")")
+            Text(tr("ATHLE Coach\(briefing.sources.isEmpty ? "" : " · with sources")"))
                 .font(.footnote)
                 .foregroundStyle(AppTheme.quietText)
         }
@@ -64,7 +64,7 @@ struct BriefingReaderView: View {
     private var heroCard: some View {
         AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.18), radius: 240) {
             VStack(alignment: .leading, spacing: Space.s) {
-                Text("Briefing · \(briefing.topic.title)")
+                Text(tr("Briefing · \(briefing.topic.title)"))
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                 Text(words(briefing.title))
@@ -73,7 +73,7 @@ struct BriefingReaderView: View {
                     .foregroundStyle(AppTheme.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text("\(briefing.minutes) min read · \(countedNoun(briefing.chapters.count, "chapter"))")
+                Text(tr("\(briefing.minutes) min read · \(countedNoun(briefing.chapters.count, "chapter"))"))
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -99,7 +99,7 @@ struct BriefingReaderView: View {
     private func chapterView(_ index: Int, _ chapter: BriefingChapter) -> some View {
         VStack(alignment: .leading, spacing: Space.m) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Chapter \(index + 1)")
+                Text(tr("Chapter \(index + 1)"))
                     .font(.footnote.weight(.medium).monospacedDigit())
                     .foregroundStyle(AppTheme.quietText)
                 Text(words(chapter.title))
@@ -185,7 +185,7 @@ struct BriefingReaderView: View {
                             .foregroundStyle(AppTheme.ink)
                             .frame(width: 28, height: 28) // the glyph column
                             .background(AppTheme.fill, in: Circle())
-                            .accessibilityLabel("Step \(index + 1)")
+                            .accessibilityLabel(tr("Step \(index + 1)"))
                         Text(words(step))
                             .font(.body)
                             .lineSpacing(3)
@@ -271,7 +271,7 @@ extension BriefingReaderView {
                         }
                     } label: {
                         ListRow(systemImage: "book.closed", color: AppTheme.secondaryText, title: lesson.title,
-                                detail: "\(lesson.minutes) min lesson")
+                                detail: tr("\(lesson.minutes) min lesson"))
                     }
                     .buttonStyle(.pressable)
                 }

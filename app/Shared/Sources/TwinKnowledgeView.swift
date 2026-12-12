@@ -238,7 +238,7 @@ struct TwinInsightRow: View {
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("From \(insight.basis)")
+                        Text(tr("From \(insight.basis)"))
                             .font(.footnote)
                             .foregroundStyle(AppTheme.quietText)
                     }
@@ -252,11 +252,11 @@ struct TwinInsightRow: View {
                 } label: {
                     HStack(spacing: Space.s) {
                         VStack(alignment: .leading, spacing: Space.xxs) {
-                            Text(read ? "Read again: \(briefing.title)" : "Read \u{201C}\(briefing.title)\u{201D}")
+                            Text(read ? tr("Read again: \(briefing.title)") : tr("Read \u{201C}\(briefing.title)\u{201D}"))
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
-                            Text(read ? "You read it · the coach's pick" : "The coach's pick · \(briefing.minutes) min")
+                            Text(read ? "You read it · the coach's pick" : tr("The coach's pick · \(briefing.minutes) min"))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
@@ -346,7 +346,7 @@ struct TwinLetterCard: View {
         AuraCard(.mind, focus: UnitPoint(x: 0.85, y: 0.15), radius: 200) {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .center, spacing: Space.s) {
-                    Text("\(letter.monthName): what I learned about you")
+                    Text(tr("\(letter.monthName): what I learned about you"))
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
                         .fixedSize(horizontal: false, vertical: true)

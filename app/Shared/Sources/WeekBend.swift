@@ -38,12 +38,12 @@ public enum WeekBend {
             let b = before[i], a = after[i]
             if a.kind == .blocked && b.kind != .blocked { out[i] = "You can't train"; continue }
             if b.kind == .blocked && a.kind != .blocked { out[i] = "Free again"; continue }
-            if a.kind == .game && b.kind != .game { out[i] = "\(event) added"; continue }
-            if b.kind == .game && a.kind != .game { out[i] = "\(event) removed" }
+            if a.kind == .game && b.kind != .game { out[i] = tr("\(event) added"); continue }
+            if b.kind == .game && a.kind != .game { out[i] = tr("\(event) removed") }
             if gained.contains(i) {
                 // The nearest day that lost one is where it came from.
                 if let from = lost.min(by: { abs($0 - i) < abs($1 - i) }) {
-                    out[i] = "Moved here from \(weekday(from))"
+                    out[i] = tr("Moved here from \(weekday(from))")
                 } else {
                     out[i] = "Workout added"
                 }
@@ -51,19 +51,19 @@ public enum WeekBend {
             }
             if lost.contains(i) {
                 if let to = gained.min(by: { abs($0 - i) < abs($1 - i) }) {
-                    out[i] = out[i].map { "\($0) · moved to \(weekday(to))" } ?? "Moved to \(weekday(to))"
+                    out[i] = out[i].map { tr("\($0) · moved to \(weekday(to))") } ?? tr("Moved to \(weekday(to))")
                 } else {
-                    out[i] = out[i].map { "\($0) · rest instead" } ?? "Rest instead"
+                    out[i] = out[i].map { tr("\($0) · rest instead") } ?? "Rest instead"
                 }
                 continue
             }
             if let before = b.minutes, let after = a.minutes, a.hasWorkout, b.hasWorkout, before != after {
-                let text = after < before ? "Shorter: \(before) → \(after) min" : "Longer: \(before) → \(after) min"
+                let text = after < before ? tr("Shorter: \(before) → \(after) min") : tr("Longer: \(before) → \(after) min")
                 out[i] = out[i].map { "\($0) · \(text)" } ?? text
                 continue
             }
             if a.hasWorkout, b.hasWorkout, a.workout != b.workout, let title = a.workout {
-                out[i] = out[i].map { "\($0) · now \(title)" } ?? "Now: \(title)"
+                out[i] = out[i].map { tr("\($0) · now \(title)") } ?? tr("Now: \(title)")
             }
         }
         return out

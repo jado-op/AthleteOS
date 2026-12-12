@@ -269,9 +269,9 @@ public enum FuelReading {
 
     public static func line(name: String, value: Double, band: FuelTargets.Band) -> String {
         switch state(value, band) {
-        case .covered: "\(name): enough for today"
-        case .close: "\(name): about \(Int((band.low - value).rounded())) g still to go"
-        case .open: "\(name): \(Int(value.rounded())) of \(Int(band.low))–\(Int(band.high)) g so far"
+        case .covered: tr("\(name): enough for today")
+        case .close: tr("\(name): about \(Int((band.low - value).rounded())) g still to go")
+        case .open: tr("\(name): \(Int(value.rounded())) of \(Int(band.low))–\(Int(band.high)) g so far")
         }
     }
 }
@@ -424,7 +424,7 @@ public enum OpenFoodFacts {
         guard let carbs = value("carbohydrates_100g"), let protein = value("proteins_100g") else { return nil }
         let fat = value("fat_100g") ?? 0
         let kcal = value("energy-kcal_100g") ?? (value("energy_100g").map { $0 / 4.184 }) ?? (carbs * 4 + protein * 4 + fat * 9)
-        let name = (product["product_name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "Product \(barcode)"
+        let name = (product["product_name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? tr("Product \(barcode)")
         let brand = (product["brands"] as? String)?.split(separator: ",").first.map { String($0).trimmingCharacters(in: .whitespaces) }
         var portions: [FoodPortion] = []
         if let grams = (product["serving_quantity"] as? Double) ?? (product["serving_quantity"] as? String).flatMap(Double.init), grams > 0 {

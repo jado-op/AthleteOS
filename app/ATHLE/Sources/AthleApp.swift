@@ -6,6 +6,7 @@ struct AthleApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// Light by default; dark only when the athlete turns it on (Me → Settings → Dark mode).
     @AppStorage(AppAppearance.storageKey) private var darkMode = false
+    @AppStorage(AppLanguage.storageKey) private var languageChoice = ""
     private let container: ModelContainer
 
     init() {
@@ -44,6 +45,10 @@ struct AthleApp: App {
                 // The system's standard text size and up (V3: calmer type; the
                 // athlete's own larger sizes still work).
                 .dynamicTypeSize(.large ... .accessibility3)
+                // The athlete's language (Me → Settings → Language): dates and numbers follow it, and a change
+                // redraws every screen at once (each Text looks its sentence up as it is built).
+                .environment(\.locale, AppLanguage.locale)
+                .id(languageChoice)
         }
         .modelContainer(container)
     }

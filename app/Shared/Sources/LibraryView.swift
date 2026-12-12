@@ -90,7 +90,7 @@ public struct LibraryView: View {
             ScrollView {
                 // Title block → 24 → the rest, 12 apart.
                 LazyVStack(alignment: .leading, spacing: Space.s, pinnedViews: []) {
-                    ScreenTitle("Library", subtitle: "\(allItems.count) exercises and drills, all offline.")
+                    ScreenTitle("Library", subtitle: tr("\(allItems.count) exercises and drills, all offline."))
                         .padding(.bottom, Space.s)
                     TipCard(id: "library", icon: "play.rectangle.fill", title: "Every move, step by step",
                             message: "Tap an exercise to see its key positions.")
@@ -191,7 +191,7 @@ public struct LibraryView: View {
             }
             .buttonStyle(.pressable)
             .accessibilityLabel("More filters")
-            .accessibilityValue(activeFilterCount == 0 ? "" : "\(activeFilterCount) on")
+            .accessibilityValue(activeFilterCount == 0 ? "" : tr("\(activeFilterCount) on"))
         }
     }
 
@@ -201,7 +201,7 @@ public struct LibraryView: View {
                 Button { group = nil; mySportOnly = false } label: { Chip("All", isSelected: group == nil && !mySportOnly) }
                     .buttonStyle(.pressable)
                 if let sportName {
-                    Button { mySportOnly.toggle() } label: { Chip("\(sportName) drills", isSelected: mySportOnly) }
+                    Button { mySportOnly.toggle() } label: { Chip(tr("\(sportName) drills"), isSelected: mySportOnly) }
                         .buttonStyle(.pressable)
                 }
                 ForEach(QualityGroup.allCases, id: \.self) { value in
@@ -517,7 +517,7 @@ struct ItemDetailView: View {
                 }
                 .cardStyle()
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Muscles worked: \(muscleNames.joined(separator: ", "))")
+                .accessibilityLabel(tr("Muscles worked: \(muscleNames.joined(separator: ", "))"))
 
                 if !item.equipment.isEmpty {
                     listCard("Equipment", item.equipment.map(displayName(forSlug:)), icon: "bag")
@@ -566,8 +566,8 @@ struct ItemDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.ink.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
-                let helpLine: String? = helps.isEmpty ? nil : "Helps: \(helps.joined(separator: ", "))"
-                let energyLine: String? = profile.energySystem.map { "Energy: \($0.title.lowercased())" }
+                let helpLine: String? = helps.isEmpty ? nil : tr("Helps: \(helps.joined(separator: ", "))")
+                let energyLine: String? = profile.energySystem.map { tr("Energy: \($0.title.lowercased())") }
                 let extras: [String] = [helpLine, energyLine].compactMap { $0 }
                 if !extras.isEmpty {
                     Text(extras.joined(separator: " · "))

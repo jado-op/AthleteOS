@@ -112,7 +112,7 @@ struct CoachDashboardCard: View {
         VStack(alignment: .leading, spacing: Space.xs) {
             Text("On a computer").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
             Text("The coach dashboard").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
-            Text("Open \(CoachDashboard.shortURL) and scan the code with your iPhone camera. No password.")
+            Text(tr("Open \(CoachDashboard.shortURL) and scan the code with your iPhone camera. No password."))
                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             #if os(iOS) && !APP_EXTENSION

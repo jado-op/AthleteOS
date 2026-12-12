@@ -195,21 +195,21 @@ struct WorkoutCheckSheet: View {
     @ViewBuilder private var page: some View {
         switch step {
         case .practice:
-            QuestionPage(progress: progress, question: "Was this your \(words.practice)?",
-                         hint: "Then it counts as your \(words.practice), not as an extra workout.",
+            QuestionPage(progress: progress, question: tr("Was this your \(words.practice)?"),
+                         hint: tr("Then it counts as your \(words.practice), not as an extra workout."),
                          buttonTitle: nil, onClose: later, tone: .training) {
                 workoutCard
                 VStack(spacing: Space.s) {
                     if words.hasKinds {
                         ForEach(words.kinds, id: \.name) { kind in
                             Button { answerPractice(kind.name) } label: {
-                                OptionRow(title: "Yes · \(kind.name)", subtitle: nil, systemImage: "person.3.fill", isSelected: false)
+                                OptionRow(title: tr("Yes · \(kind.name)"), subtitle: nil, systemImage: "person.3.fill", isSelected: false)
                             }
                             .buttonStyle(.pressable)
                         }
                     } else {
                         Button { answerPractice(nil) } label: {
-                            OptionRow(title: "Yes, it was \(words.practice)", subtitle: nil, systemImage: "person.3.fill", isSelected: false)
+                            OptionRow(title: tr("Yes, it was \(words.practice)"), subtitle: nil, systemImage: "person.3.fill", isSelected: false)
                         }
                         .buttonStyle(.pressable)
                     }
@@ -227,7 +227,7 @@ struct WorkoutCheckSheet: View {
         case .what:
             QuestionPage(progress: progress, question: "What did you do?",
                          hint: editing ? "Pick what it really was. Everything after this follows it."
-                             : "Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail.",
+                             : tr("Your \(device) saved it as \(healthActivity == "Workout" ? "a workout" : healthActivity.lowercased()) without more detail."),
                          buttonTitle: nil, onClose: later, onBack: back, tone: .training) {
                 if isFirst { workoutCard }
                 VStack(spacing: Space.s) {
@@ -241,7 +241,7 @@ struct WorkoutCheckSheet: View {
                 if isFirst { firstPageButtons }
             }
         case .effort:
-            QuestionPage(progress: progress, question: wasPractice ? "How hard was \(practiceNoun)?" : "How hard was it overall?",
+            QuestionPage(progress: progress, question: wasPractice ? tr("How hard was \(practiceNoun)?") : "How hard was it overall?",
                          hint: "Think of the whole session, not just the end.",
                          buttonTitle: rating == nil ? nil : "Next", onClose: later,
                          onBack: back, onButton: goNext, tone: .training) {
@@ -250,7 +250,7 @@ struct WorkoutCheckSheet: View {
                 if isFirst { firstPageButtons }
             }
         case .distance:
-            QuestionPage(progress: progress, question: "How far did you \(Self.distanceVerb(activity))?",
+            QuestionPage(progress: progress, question: tr("How far did you \(Self.distanceVerb(activity))?"),
                          hint: "Your watch didn't save a distance. Leave it empty if you're not sure.",
                          buttonTitle: typedKm == nil ? "Skip" : "Next", onClose: later, onBack: back, onButton: goNext, tone: .training) {
                 if isFirst { workoutCard }
@@ -374,7 +374,7 @@ struct WorkoutCheckSheet: View {
 
     private var effortScale: some View {
         EffortScale(rating: $rating, estimate: estimate,
-                    estimateNote: estimate.map { "Your heart rate suggests about \($0) (the dot). How it felt decides." })
+                    estimateNote: estimate.map { tr("Your heart rate suggests about \($0) (the dot). How it felt decides.") })
     }
 
     /// Easy blue → steady teal → working ember → very hard red-orange → maximal red.
@@ -439,7 +439,7 @@ struct WorkoutCheckSheet: View {
                             .selectableSurface(true, shape: Capsule())
                         }
                         .buttonStyle(.pressable)
-                        .accessibilityLabel("Remove \(item.name)")
+                        .accessibilityLabel(tr("Remove \(item.name)"))
                     }
                 }
             }
@@ -500,7 +500,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
-                    Text("\(minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout.")
+                    Text(tr("\(minutes) min of \(practiceNoun), counted as your \(words.practice), not as an extra workout."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -508,7 +508,7 @@ struct WorkoutCheckSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "In your training calendar",
-                    detail: "\(words.Practice) on \(start.formatted(.dateTime.weekday(.wide)))") { EmptyView() }
+                    detail: tr("\(words.Practice) on \(start.formatted(.dateTime.weekday(.wide)))")) { EmptyView() }
             if hurt {
                 Label("Stop that movement and get it checked. Tomorrow's plan stays lighter.", systemImage: "cross.case.fill")
                     .font(.subheadline.weight(.medium))
@@ -531,7 +531,7 @@ struct WorkoutCheckSheet: View {
                             .font(.title3)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
-                    Text("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training.")
+                    Text(tr("\(minutes) min of \(activity.lowercased())\((healthDistance ?? typedKm).map { ", " + DistanceUnits.amount(km: $0) } ?? ""), counted as today's training."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -710,12 +710,12 @@ struct WorkoutCheckSheet: View {
     private func paceLine(km: Double?) -> String? {
         guard let km, km > 0, minutes > 0 else { return nil }
         switch activity {
-        case "Ride": return DistanceUnits.speed(km: km, minutes: minutes).map { "About \($0)" }
+        case "Ride": return DistanceUnits.speed(km: km, minutes: minutes).map { tr("About \($0)") }
         case "Swim":
             let per100 = Double(minutes) * 60 / (km * 10)
             return "About \(Int(per100) / 60):\(String(format: "%02ld", Int(per100) % 60)) per 100 m"
         default:
-            return DistanceUnits.pace(km: km, minutes: minutes).map { "About \($0)" }
+            return DistanceUnits.pace(km: km, minutes: minutes).map { tr("About \($0)") }
         }
     }
 

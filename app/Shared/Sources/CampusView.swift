@@ -272,7 +272,7 @@ struct CampusView: View {
         if embedded {
             // The Academy's Campus: one sentence says what it is and how far you are.
             Headline([.strong("Keep growing."),
-                      .soft(" \(learned.count) of \(totalLessons) lessons learned.")], size: 30)
+                      .soft(tr(" \(learned.count) of \(totalLessons) lessons learned."))], size: 30)
         } else {
             // V8: the count in one sentence; the next lesson is the card below.
             VStack(alignment: .leading, spacing: Space.xs) {
@@ -280,7 +280,7 @@ struct CampusView: View {
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityAddTraits(.isHeader)
-                Headline([.strong("\(learned.count) of \(totalLessons)"), .soft(" learned. A few minutes each.")], size: 30)
+                Headline([.strong(tr("\(learned.count) of \(totalLessons)")), .soft(" learned. A few minutes each.")], size: 30)
             }
             .padding(.top, Space.xs)
             .padding(.trailing, Layout.barButton) // the sheet's close button
@@ -300,7 +300,7 @@ struct CampusView: View {
                         if hasGuide { CampusRowDivider() }
                         Button { playing = lesson } label: {
                             ListRow(systemImage: "person.fill.viewfinder", color: AppTheme.secondaryText, title: "Know your position",
-                                    detail: "\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)")
+                                    detail: tr("\(lesson.minutes) min · your job in the \(AcademyContent.family(forSport: athlete.activeSport?.sportSlug).event)"))
                         }
                         .buttonStyle(.pressable)
                     }
@@ -351,7 +351,7 @@ struct CampusView: View {
                                 .foregroundStyle(AppTheme.ink.opacity(0.85))
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("\(GrowArea.of(lesson: pick.lesson.id)?.title ?? pick.topic.title) · \(pick.lesson.minutes) min")
+                            Text(tr("\(GrowArea.of(lesson: pick.lesson.id)?.title ?? pick.topic.title) · \(pick.lesson.minutes) min"))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
@@ -381,7 +381,7 @@ struct CampusView: View {
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("\(next.topic.title) · \(next.lesson.minutes) min")
+                            Text(tr("\(next.topic.title) · \(next.lesson.minutes) min"))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.secondaryText)
                         }
@@ -456,7 +456,7 @@ struct CampusView: View {
         .buttonStyle(.pressable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(area.title)
-        .accessibilityValue("\(area.line). \(done) of \(lessons.count) lessons learned")
+        .accessibilityValue(tr("\(area.line). \(done) of \(lessons.count) lessons learned"))
         .accessibilityAddTraits(.isButton)
     }
 
@@ -545,11 +545,11 @@ struct CampusView: View {
         let _ = revision
         if let left = CampusProgress.lessonsLeftToday(), next != nil {
             if left > 0 {
-                Text("\(left) new lesson\(left == 1 ? "" : "s") left today · replays are always free")
+                Text(tr("\(left) new lesson\(left == 1 ? "" : "s") left today · replays are always free"))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.quietText)
             } else {
-                ProLockCard(feature: .unlimitedLessons, title: "That's today's \(ProLimits.freeLessonsPerDay) new lessons",
+                ProLockCard(feature: .unlimitedLessons, title: tr("That's today's \(ProLimits.freeLessonsPerDay) new lessons"),
                             message: "Come back tomorrow, replay any lesson now, or keep learning with Pro.")
             }
         }
@@ -566,7 +566,7 @@ struct CampusView: View {
             // The same row card as the sport guide and the long reads.
             CampusListCard {
                 ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Review · 2 min",
-                        detail: "\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh")
+                        detail: tr("\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh"))
             }
         }
         .buttonStyle(.pressable)
@@ -621,7 +621,7 @@ struct GrowAreaView: View {
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(done) of \(topic.lessons.count) learned")
+                Text(tr("\(done) of \(topic.lessons.count) learned"))
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(AppTheme.quietText)
             }
@@ -698,7 +698,7 @@ struct LearningAreaView: View {
                         .font(.body.weight(.medium))
                         .foregroundStyle(AppTheme.ink)
                         .multilineTextAlignment(.leading)
-                    Text(updated ? "Updated · read the new version" : done ? "Done · replay any time" : "\(lesson.minutes) min")
+                    Text(updated ? "Updated · read the new version" : done ? "Done · replay any time" : tr("\(lesson.minutes) min"))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -990,7 +990,7 @@ struct CampusFactCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassSurface(cornerRadius: Radius.card)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(fact.value)\(fact.unit.map { " \($0)" } ?? ""): \(fact.label). Source: \(fact.source)")
+        .accessibilityLabel(tr("\(fact.value)\(fact.unit.map { " \($0)" } ?? ""): \(fact.label). Source: \(fact.source)"))
     }
 }
 
@@ -1249,7 +1249,7 @@ private struct CampusComplete: View {
                             Button { onRead(lesson) } label: {
                                 ListRow(systemImage: GrowArea.of(lesson: lesson.id)?.symbol ?? "book", color: AppTheme.secondaryText,
                                         title: lesson.title,
-                                        detail: "\(GrowArea.of(lesson: lesson.id)?.title ?? "Campus") · \(lesson.minutes) min")
+                                        detail: tr("\(GrowArea.of(lesson: lesson.id)?.title ?? "Campus") · \(lesson.minutes) min"))
                             }
                             .buttonStyle(.pressable)
                         }

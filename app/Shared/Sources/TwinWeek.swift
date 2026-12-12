@@ -111,7 +111,7 @@ public enum TwinWeek {
                            days: trainedDays.map { $0 > 0 ? Double($0) : nil }, fromHealth: false))
         result.append(Stat(id: "sessions", title: "Sessions", value: "\(sessions)", unit: sessions == 1 ? "session" : "sessions",
                            symbol: "calendar", anchor: .arms, change: trainedDays.filter { $0 > 0 }.count == 1 ? "On 1 day" :
-                            "On \(trainedDays.filter { $0 > 0 }.count) days",
+                            tr("On \(trainedDays.filter { $0 > 0 }.count) days"),
                            days: week.map { day in
                                let count = training.filter { calendar.isDate($0.date, inSameDayAs: day) && $0.date <= now }.count
                                return count > 0 ? Double(count) : nil

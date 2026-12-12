@@ -97,7 +97,7 @@ struct SeasonReviewSheet: View {
             ScrollView {
                 // Page rhythm: title → first section 24, sections 32 apart, the footer 40 above.
                 VStack(alignment: .leading, spacing: Space.xl) {
-                    ScreenTitle("Season review", subtitle: "\(sportName) · what it was like for you.")
+                    ScreenTitle("Season review", subtitle: tr("\(sportName) · what it was like for you."))
                     VStack(alignment: .leading, spacing: Layout.section) {
                         numbersSection(current)
                         if let sport { questionsSection(sport) }
@@ -141,14 +141,14 @@ struct SeasonReviewSheet: View {
     private func numbersSection(_ current: AthleteReport) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             SpaceSection(1, "Your season") {
-                Text("since \(current.from.formatted(.dateTime.month(.abbreviated).day()))")
+                Text(tr("since \(current.from.formatted(.dateTime.month(.abbreviated).day()))"))
             }
             // V8: a reflection, so the mind card — the season's work as one big
             // figure, the rest in one line.
             AuraCard(.mind, focus: UnitPoint(x: 0.22, y: 0.45), radius: 200) {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     BigFigure("\(current.workouts)", unit: current.workouts == 1 ? "workout" : "workouts", size: 76)
-                    Text("\(current.minutes / 60) h trained · \(current.practices) \(current.practices == 1 ? "practice" : "practices") logged")
+                    Text(tr("\(current.minutes / 60) h trained · \(current.practices) \(current.practices == 1 ? "practice" : "practices") logged"))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -163,7 +163,7 @@ struct SeasonReviewSheet: View {
     private func questionsSection(_ sport: AthleteSport) -> some View {
         VStack(alignment: .leading, spacing: Space.s) {
             SpaceSection(2, "Looking back") {
-                if let savedAt { Text("saved \(savedAt.formatted(.dateTime.month(.abbreviated).day()))") }
+                if let savedAt { Text(tr("saved \(savedAt.formatted(.dateTime.month(.abbreviated).day()))")) }
             }
             VStack(alignment: .leading, spacing: Space.xl) {
                 question("What did you learn this season?", text: $learned, hint: "One thing is plenty.")
@@ -272,10 +272,10 @@ struct SeasonReviewSheet: View {
         VStack(alignment: .leading, spacing: Space.s) {
             Stepper(value: Binding(get: { details.graduationYear ?? Calendar.current.component(.year, from: .now) + 1 },
                                    set: { details.graduationYear = $0 }), in: 2024...2040) {
-                Text("Class of \(details.graduationYear.map(String.init) ?? "—")")
+                Text(tr("Class of \(details.graduationYear.map(String.init) ?? "—")"))
             }
             Stepper(value: Binding(get: { details.heightCm ?? 170 }, set: { details.heightCm = $0 }), in: 120...230) {
-                Text("Height: \(details.heightCm.map { Measure.height(cm: $0) } ?? "—")")
+                Text(tr("Height: \(details.heightCm.map { Measure.height(cm: $0) } ?? "—")"))
             }
             TextField("School (optional)", text: Binding(get: { details.school ?? "" }, set: { details.school = $0.isEmpty ? nil : $0 }))
                 .fieldSurface()

@@ -169,9 +169,9 @@ struct CompetitionHubView: View {
                         .padding(.bottom, Space.xl)
                     }
                     .background(AppBackground(.hero).ignoresSafeArea())
-                    .navigationTitle("Edit \(family.event)")
+                    .navigationTitle(tr("Edit \(family.event)"))
                     .navigationBarTitleDisplayModeInline()
-                    .sheetBar("Edit \(family.event)", onClose: { editingGame = nil })
+                    .sheetBar(tr("Edit \(family.event)"), onClose: { editingGame = nil })
                 }
             }
             .sheet(isPresented: $editingResult, onDismiss: { results = CompetitionStore.results() }) {
@@ -186,7 +186,7 @@ struct CompetitionHubView: View {
 
     private var nextSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.next), "Next \(family.event)")
+            SpaceSection(number(.next), tr("Next \(family.event)"))
             if adding {
                 AddGameForm(athlete: athlete, family: family) {
                     adding = false
@@ -284,7 +284,7 @@ struct CompetitionHubView: View {
             } else {
                 // V9: a calm empty state, the one action under it.
                 EmptyNote(systemImage: "calendar", title: "Nothing planned yet.")
-                Button { adding = true } label: { HeroCTALabel("Add your next \(family.event)") }
+                Button { adding = true } label: { HeroCTALabel(tr("Add your next \(family.event)")) }
                     .buttonStyle(.primary)
             }
         }
@@ -359,7 +359,7 @@ struct CompetitionHubView: View {
                 Button {
                     if ProAccess.isPro { routine = .visualization } else { showingVisualizationPaywall = true }
                 } label: {
-                    ListRow(systemImage: "eye", color: AppTheme.secondaryText, title: "Visualization", detail: "5 minutes: play the \(family.event) in your head first")
+                    ListRow(systemImage: "eye", color: AppTheme.secondaryText, title: "Visualization", detail: tr("5 minutes: play the \(family.event) in your head first"))
                 }
                 .buttonStyle(.pressable)
             }
@@ -411,7 +411,7 @@ struct CompetitionHubView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         if let id = point.briefingID, let briefing = AcademyContent.briefing(id) {
                             Button { reading = briefing } label: {
-                                Text("Read: \(briefing.title) →")
+                                Text(tr("Read: \(briefing.title) →"))
                                     .font(.footnote.weight(.medium))
                                     .foregroundStyle(AppTheme.ink)
                                     .multilineTextAlignment(.leading)
@@ -443,7 +443,7 @@ struct CompetitionHubView: View {
 
     private var lastSection: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            SpaceSection(number(.last), "Last \(family.event)") {
+            SpaceSection(number(.last), tr("Last \(family.event)")) {
                 if let last { Text(last.date.formatted(.dateTime.day().month(.abbreviated))) }
             }
             if let last {
@@ -459,11 +459,11 @@ struct CompetitionHubView: View {
                             Text("how it went").font(.caption).foregroundStyle(AppTheme.secondaryText)
                         } }
                         if !result.wentWell.isEmpty {
-                            Text("Went well: \(result.wentWell.joined(separator: ", "))")
+                            Text(tr("Went well: \(result.wentWell.joined(separator: ", "))"))
                                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                         }
                         if !result.toImprove.isEmpty {
-                            Text("To improve: \(result.toImprove.joined(separator: ", "))")
+                            Text(tr("To improve: \(result.toImprove.joined(separator: ", "))"))
                                 .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                         }
                         Button("Edit") { editingResult = true }
@@ -477,7 +477,7 @@ struct CompetitionHubView: View {
                         .buttonStyle(.primary)
                 }
             } else {
-                EmptyNote(systemImage: "trophy", title: "Your results show up here after your first \(family.event).")
+                EmptyNote(systemImage: "trophy", title: tr("Your results show up here after your first \(family.event)."))
             }
         }
     }
@@ -603,7 +603,7 @@ struct AddGameForm: View {
                 .buttonStyle(.primary)
             if editing != nil, onDelete != nil {
                 Button(role: .destructive) { confirmingDelete = true } label: {
-                    Label("Delete this \(family.event)", systemImage: "trash")
+                    Label(tr("Delete this \(family.event)"), systemImage: "trash")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(AppTheme.danger)
                         .frame(maxWidth: .infinity, minHeight: 44)
@@ -796,9 +796,9 @@ struct CompetitionResultForm: View {
                 .padding(.bottom, Space.xl)
             }
             .background(AppBackground(.subtle).ignoresSafeArea())
-            .navigationTitle("Your \(family.event)")
+            .navigationTitle(tr("Your \(family.event)"))
             .navigationBarTitleDisplayModeInline()
-            .sheetBar("Your \(family.event)", onClose: { dismiss() })
+            .sheetBar(tr("Your \(family.event)"), onClose: { dismiss() })
             .onAppear {
                 guard let existing else {
                     // Said the evening after: shown here, not asked again.

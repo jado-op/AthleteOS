@@ -49,7 +49,7 @@ struct TrendsSheet: View {
                     }
                     if missingDays > 0 {
                         // Missing isn't zero (Backend Knowledge System §9).
-                        Text("No data on \(missingDays) of the last 14 days. Those days show as empty, but that means unknown, not rest.")
+                        Text(tr("No data on \(missingDays) of the last 14 days. Those days show as empty, but that means unknown, not rest."))
                             .font(.caption)
                             .foregroundStyle(AppTheme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -76,7 +76,7 @@ struct TrendsSheet: View {
     private func headline(_ summary: ThirtyDays) -> [Headline.Part] {
         var parts: [Headline.Part] = [
             .strong(countedNoun(summary.trainingDays, "training day")), .soft(" in the last 30, "),
-            .strong("\(summary.minutes / 60)h \(summary.minutes % 60)m"), .soft(" in workouts"),
+            .strong(tr("\(summary.minutes / 60)h \(summary.minutes % 60)m")), .soft(" in workouts"),
         ]
         if let sleep = summary.averageSleep {
             parts.append(.soft(", "))

@@ -279,7 +279,7 @@ struct ReflectionSheet: View {
         case .practice:
             // The day's kind of practice by name ("How did dry land go?"), switchable in one tap.
             // "Didn't go" is no step on the scale: its bars stay empty.
-            scale("How did \(practiceKind?.noun ?? words.practice) go?", EveningOptions.practice + [EveningOptions.skippedPractice],
+            scale(tr("How did \(practiceKind?.noun ?? words.practice) go?"), EveningOptions.practice + [EveningOptions.skippedPractice],
                   unscaled: EveningOptions.skippedPractice, selection: $practice) {
                 kindSwitch
                 skipFooter(.practice)
@@ -290,7 +290,7 @@ struct ReflectionSheet: View {
             // The sport's words (`SportLanguage`): "How did the race go?" — never "How did you play?" to a skier.
             scale(words.howDidItGo, GameEvening.ratings, selection: $gameRating) { skipFooter(.gameRating) }
         case .gamePlayed:
-            QuestionPage(progress: progress, question: words.didYou, hint: "How much of the \(gameToRate?.event ?? "game") you were on.",
+            QuestionPage(progress: progress, question: words.didYou, hint: tr("How much of the \(gameToRate?.event ?? "game") you were on."),
                          buttonTitle: gamePlayed == nil ? nil : "Next", onClose: { dismiss() }, onBack: steps.first == .gamePlayed ? nil : { back() },
                          onButton: { next(from: .gamePlayed) }, tone: .mind) {
                 AnswerList(GameEvening.Played.allCases, title: { (played: GameEvening.Played) -> String in played.title },
@@ -301,8 +301,8 @@ struct ReflectionSheet: View {
                 skipFooter(.gamePlayed)
             }
         case .gameEffort:
-            QuestionPage(progress: progress, question: "How hard was the \(gameToRate?.event ?? "game") for you?",
-                         hint: "Think of the whole \(gameToRate?.event ?? "game"), not just the end.",
+            QuestionPage(progress: progress, question: tr("How hard was the \(gameToRate?.event ?? "game") for you?"),
+                         hint: tr("Think of the whole \(gameToRate?.event ?? "game"), not just the end."),
                          buttonTitle: gameRPE == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() },
                          onButton: { next(from: .gameEffort) }, tone: .training) {
                 EffortScale(rating: $gameRPE)
@@ -417,14 +417,14 @@ struct ReflectionSheet: View {
     /// Foster's session effort for the practice, with its minutes already
     /// filled in (watch, else schedule): effort × minutes is its load.
     private var practiceEffortPage: some View {
-        QuestionPage(progress: progress, question: "How hard was \(practiceKind?.noun ?? words.practice)?", hint: "Think of the whole \(words.practice), not just the end.",
+        QuestionPage(progress: progress, question: tr("How hard was \(practiceKind?.noun ?? words.practice)?"), hint: tr("Think of the whole \(words.practice), not just the end."),
                      buttonTitle: practiceRPE == nil ? nil : "Next", onClose: { dismiss() }, onBack: { back() },
                      onButton: { next(from: .practiceEffort) }, tone: .training) {
             EffortScale(rating: $practiceRPE, estimate: practiceEstimate,
-                        estimateNote: practiceEstimate.map { "Your watch suggests about \($0) (the dot). How it felt decides." })
+                        estimateNote: practiceEstimate.map { tr("Your watch suggests about \($0) (the dot). How it felt decides.") })
             HStack(spacing: Space.s) {
                 VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(minutesKnown ? "About \(practiceMinutes) min" : "How long was it?")
+                    Text(minutesKnown ? tr("About \(practiceMinutes) min") : "How long was it?")
                         .font(.headline.monospacedDigit())
                         .foregroundStyle(AppTheme.ink)
                     Text(minutesKnown ? (minutesSource ?? "how long it went") : "Optional — tap − or + to set it")
@@ -467,7 +467,7 @@ struct ReflectionSheet: View {
                     if reviewAnswer == nil { reviewAnswer = index }
                 }
                 if let reviewAnswer {
-                    Label(reviewAnswer == answer ? "Right. " + explain : "The answer: \(options[answer]). " + explain,
+                    Label(reviewAnswer == answer ? "Right. " + explain : tr("The answer: \(options[answer]). ") + explain,
                           systemImage: reviewAnswer == answer ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill")
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
@@ -836,7 +836,7 @@ struct BreathingView: View {
                             HStack(spacing: Space.s) {
                                 ForEach([1, 2, 3], id: \.self) { value in
                                     Button { minutes = value } label: {
-                                        Text("\(value) min")
+                                        Text(tr("\(value) min"))
                                             .font(.headline)
                                             .foregroundStyle(minutes == value ? AppTheme.onAccent : AppTheme.ink)
                                             .frame(maxWidth: .infinity, minHeight: 56)
@@ -900,7 +900,7 @@ struct VisualizationView: View {
                 let current = steps[step]
                 Spacer()
                 VStack(alignment: .leading, spacing: Space.m) {
-                    Text("Step \(step + 1) of \(steps.count)")
+                    Text(tr("Step \(step + 1) of \(steps.count)"))
                         .font(.footnote.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     Text(current.title)
@@ -943,7 +943,7 @@ struct VisualizationView: View {
                     .font(.largeTitle)
                     .foregroundStyle(AppTheme.ink)
                     .multilineTextAlignment(.center)
-                Text("Remember your word: \"\(cueWord)\". Say it after any mistake, then go to the next play.")
+                Text(tr("Remember your word: \"\(cueWord)\". Say it after any mistake, then go to the next play."))
                     .font(.body)
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)

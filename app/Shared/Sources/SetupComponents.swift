@@ -77,7 +77,7 @@ struct SportChooser: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
-                TextField("Search \(allSports.count) sports", text: $searchText)
+                TextField(tr("Search \(allSports.count) sports"), text: $searchText)
                     .foregroundStyle(AppTheme.ink)
             }
             .fieldSurface()
@@ -95,7 +95,7 @@ struct SportChooser: View {
                 sportList(sports)
             }
             if sports.isEmpty {
-                EmptyNote(systemImage: "magnifyingglass", title: "No sport matches \"\(searchText)\".")
+                EmptyNote(systemImage: "magnifyingglass", title: tr("No sport matches \"\(searchText)\"."))
             }
         }
     }
@@ -207,7 +207,7 @@ struct SeasonEditor: View {
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .accessibilityHidden(true)
-                Text("\(weeks) weeks of season: build before, stay fresh during, recover after.")
+                Text(tr("\(weeks) weeks of season: build before, stay fresh during, recover after."))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)

@@ -20,7 +20,7 @@ enum UncertaintyWords {
         if code == "schedule_not_set" { return "Practice schedule not set" }
         if code.hasPrefix("history_incomplete_") {
             let days = code.split(separator: "_").compactMap { Int($0) }.first ?? 0
-            return "No data on \(days) of the last 14 days — counted as unknown, not as rest"
+            return tr("No data on \(days) of the last 14 days — counted as unknown, not as rest")
         }
         return code
     }
@@ -49,7 +49,7 @@ struct DecisionsView: View {
                     decisionsSection
                     rulesSection
                     sourcesSection
-                    Text("Knowledge release \(release.release)")
+                    Text(tr("Knowledge release \(release.release)"))
                         .font(.caption2.monospaced())
                         .foregroundStyle(AppTheme.secondaryText)
                         .padding(.top, Space.xxxl - Layout.section)
@@ -191,7 +191,7 @@ struct ReviewNote: View {
     let subject: String
 
     var body: some View {
-        Label(reviewed ? "Reviewed by an expert." : "General guidance. This \(subject) hasn't been reviewed by an expert yet.",
+        Label(reviewed ? "Reviewed by an expert." : tr("General guidance. This \(subject) hasn't been reviewed by an expert yet."),
               systemImage: reviewed ? "checkmark.seal" : "info.circle")
             .font(.caption)
             .foregroundStyle(AppTheme.secondaryText)

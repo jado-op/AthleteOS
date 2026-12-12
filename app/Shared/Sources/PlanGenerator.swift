@@ -484,14 +484,14 @@ public enum PlanGenerator {
 
     private static func sessionTitle(for qualities: [String]) -> String {
         guard let first = qualities.first, let info = qualitiesBySlug[first] else { return "Training session" }
-        return "\(info.shortName) session"
+        return tr("\(info.shortName) session")
     }
 
     /// §10: "the generator surfaces a plain reason for each item... written
     /// by the engine from the profile weights."
     private static func rationale(for item: CatalogueItem, quality: String) -> String {
         let name = qualitiesBySlug[quality]?.name.lowercased() ?? quality
-        return "This is here because your sport rewards \(name)."
+        return tr("This is here because your sport rewards \(name).")
     }
 
     /// Not `private`: `SkillMenuEngine` reuses this same age calculation.

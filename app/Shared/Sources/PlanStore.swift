@@ -89,11 +89,11 @@ final class PlanStore {
         for day in record?.days ?? [] {
             guard let kind = day.kind, kind != .off, kind != .game,
                   let evening = calendar.date(byAdding: .day, value: -1, to: day.date) else { continue }
-            let title = [day.title, day.minutes.map { "\($0) min" }].compactMap { $0 }.joined(separator: " · ")
+            let title = [day.title, day.minutes.map { tr("\($0) min") }].compactMap { $0 }.joined(separator: " · ")
             // Only the schedule line (practice time) goes along, never a because.
             let detail: String? = switch kind {
             case .workout: day.detail.flatMap { $0.hasPrefix("Practice") ? $0 : nil }
-            case .practice: day.items.first { $0.kind == .practice }?.detail.map { "At \($0)" }
+            case .practice: day.items.first { $0.kind == .practice }?.detail.map { tr("At \($0)") }
             default: nil
             }
             lines[DayKey.of(evening, calendar: calendar)] = EveningPlan(title: title, detail: detail)

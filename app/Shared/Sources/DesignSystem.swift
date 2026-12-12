@@ -1340,7 +1340,7 @@ public struct StepProgressBar: View {
         .frame(height: 4)
         .accessibilityElement()
         .accessibilityLabel("Step progress")
-        .accessibilityValue("\(Int(progress * 100)) percent")
+        .accessibilityValue(tr("\(Int(progress * 100)) percent"))
     }
 }
 
@@ -1458,25 +1458,25 @@ public enum DoseFormatter {
         let perSide = dose.perSide == true ? " each side" : ""
         let sets = countedNoun(dose.sets, "set")
         switch dose.kind {
-        case "reps": return "\(sets) of \(countedNoun(dose.reps ?? 0, "rep"))\(perSide)"
-        case "time": return "\(sets) of \(duration(dose.seconds ?? 0))\(perSide)"
+        case "reps": return tr("\(sets) of \(countedNoun(dose.reps ?? 0, "rep"))\(perSide)")
+        case "time": return tr("\(sets) of \(duration(dose.seconds ?? 0))\(perSide)")
         case "distance": return "\(dose.sets == 1 ? "1 time" : "\(dose.sets) times") \(Measure.distance(m: dose.metres ?? 0))"
-        case "contacts": return "\(sets) of \(dose.contacts ?? 0) jumps"
+        case "contacts": return tr("\(sets) of \(dose.contacts ?? 0) jumps")
         default: return sets
         }
     }
 
     /// "30 seconds", "1 minute", "1 min 30 s".
     public static func duration(_ seconds: Int) -> String {
-        if seconds < 60 { return "\(seconds) seconds" }
+        if seconds < 60 { return tr("\(seconds) seconds") }
         let m = seconds / 60, s = seconds % 60
-        if s == 0 { return m == 1 ? "1 minute" : "\(m) minutes" }
-        return "\(m) min \(s) s"
+        if s == 0 { return m == 1 ? "1 minute" : tr("\(m) minutes") }
+        return tr("\(m) min \(s) s")
     }
 
     /// "Rest 90 seconds between sets".
     public static func rest(_ seconds: Int) -> String {
-        seconds <= 0 ? "No rest needed" : "Rest \(duration(seconds)) between sets"
+        seconds <= 0 ? "No rest needed" : tr("Rest \(duration(seconds)) between sets")
     }
 }
 
@@ -1528,19 +1528,19 @@ public enum Measure {
 
     /// A jump or a throw: "47 cm" / "18.5 in".
     public static func length(cm: Double, imperial: Bool = Measure.imperial) -> String {
-        imperial ? "\((cm / 2.54).formatted(.number.precision(.fractionLength(0...1)))) in" : "\(Int(max(-1e9, min(1e9, cm.rounded())))) cm"
+        imperial ? tr("\((cm / 2.54).formatted(.number.precision(.fractionLength(0...1)))) in") : tr("\(Int(max(-1e9, min(1e9, cm.rounded())))) cm")
     }
 
     /// A drill or a sprint: "20 m" / "22 yd".
     public static func distance(m: Double, imperial: Bool = Measure.imperial) -> String {
-        imperial ? "\(Int(max(-1e9, min(1e9, (m / 0.9144).rounded())))) yd" : "\(Int(max(-1e9, min(1e9, m.rounded())))) m"
+        imperial ? tr("\(Int(max(-1e9, min(1e9, (m / 0.9144).rounded())))) yd") : "\(Int(max(-1e9, min(1e9, m.rounded())))) m"
     }
 
     /// A body height: "175 cm" / "5 ft 9 in".
     public static func height(cm: Int, imperial: Bool = Measure.imperial) -> String {
-        guard imperial else { return "\(cm) cm" }
+        guard imperial else { return tr("\(cm) cm") }
         let inches = Int((Double(cm) / 2.54).rounded())
-        return "\(inches / 12) ft \(inches % 12) in"
+        return tr("\(inches / 12) ft \(inches % 12) in")
     }
 
     /// What the athlete types for a length, back to centimetres.

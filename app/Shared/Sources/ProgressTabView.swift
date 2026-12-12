@@ -137,8 +137,8 @@ struct CalendarSource {
 
     static func practiceSummary(_ log: PracticeLog) -> String {
         let types = log.types.isEmpty ? "" : log.types.joined(separator: ", ") + " · "
-        let minutes = log.minutes.map { "\($0) min · " } ?? ""
-        return "\(types)\(minutes)effort \(log.hard)/5" + (log.saidWent > 0 ? " · went \(log.saidWent)/5" : "")
+        let minutes = log.minutes.map { tr("\($0) min · ") } ?? ""
+        return tr("\(types)\(minutes)effort \(log.hard)/5") + (log.saidWent > 0 ? tr(" · went \(log.saidWent)/5") : "")
     }
 }
 
@@ -555,7 +555,7 @@ struct ProgressTabView: View {
     private var workoutsSection: some View {
         let kinds = SessionKinds.all
         return VStack(alignment: .leading, spacing: Space.s) {
-            SectionHeader("Training history", subtitle: "\(countedNoun(sessions.count, "workout")) so far.")
+            SectionHeader("Training history", subtitle: tr("\(countedNoun(sessions.count, "workout")) so far."))
             // One list card: the last three workouts, then every look back (docs/CLARITY-PLAN.md). Every row shares
             // ListRow's glyph column (28) and text edge; dividers start at the text.
             VStack(spacing: 0) {
@@ -712,9 +712,9 @@ struct DayDetailSheet: View {
 
     private func checkInSummary(_ checkIn: CheckIn) -> String {
         var parts: [String] = []
-        if let hours = checkIn.sleepHours { parts.append("Sleep \(SleepMath.label(hours))") }
-        if let energy = CheckInOptions.nearest(Double(checkIn.energy), in: CheckInOptions.energy) { parts.append("energy \(energy.title.lowercased())") }
-        if let soreness = CheckInOptions.nearest(Double(checkIn.soreness), in: CheckInOptions.soreness) { parts.append("soreness \(soreness.title.lowercased())") }
+        if let hours = checkIn.sleepHours { parts.append(tr("Sleep \(SleepMath.label(hours))")) }
+        if let energy = CheckInOptions.nearest(Double(checkIn.energy), in: CheckInOptions.energy) { parts.append(tr("energy \(energy.title.lowercased())")) }
+        if let soreness = CheckInOptions.nearest(Double(checkIn.soreness), in: CheckInOptions.soreness) { parts.append(tr("soreness \(soreness.title.lowercased())")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -793,7 +793,7 @@ struct PracticeLogSheet: View {
                 }
             })) { $0.title }
 
-            section("How long? \(minutes) min") {
+            section(tr("How long? \(minutes) min")) {
                 // V9: the app's round − / + (glass minus, charcoal plus), 15 min a step.
                 HStack(spacing: Space.s) {
                     StepCircle(kind: .minus, label: "Decrease minutes") { minutes = max(15, minutes - 15) }
@@ -820,7 +820,7 @@ struct PracticeLogSheet: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.pressable)
-                        .accessibilityLabel("Mood \(value) of 5")
+                        .accessibilityLabel(tr("Mood \(value) of 5"))
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
@@ -936,7 +936,7 @@ struct PracticeLogSheet: View {
                                 }
                         }
                         .buttonStyle(.pressable)
-                        .accessibilityLabel("\(title): \(option) of 5")
+                        .accessibilityLabel(tr("\(title): \(option) of 5"))
                         .accessibilityAddTraits(value.wrappedValue == option ? .isSelected : [])
                     }
                 }

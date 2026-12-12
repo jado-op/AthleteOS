@@ -64,17 +64,17 @@ struct ReadinessTile: View {
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min this week")
+            Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min this week"))
                 .font(large ? .subheadline : .caption)
                 .foregroundStyle(AppTheme.secondaryText)
             if let pain = member.health?.pain, !pain.areas.isEmpty {
-                Text("Pain: \(pain.areas.joined(separator: ", "))")
+                Text(tr("Pain: \(pain.areas.joined(separator: ", "))"))
                     .font((large ? Font.subheadline : Font.caption).weight(.medium))
                     .foregroundStyle(AppTheme.amber)
                     .lineLimit(2)
             }
             if let step = member.health?.rtpStep {
-                Text("Return to play: step \(step)")
+                Text(tr("Return to play: step \(step)"))
                     .font((large ? Font.subheadline : Font.caption).weight(.medium))
                     .foregroundStyle(AppTheme.ink)
             }
@@ -172,7 +172,7 @@ struct SidelineView: View {
     private var footer: String {
         if failed { return "Couldn't refresh — check the connection. Trying again every minute." }
         guard let updated else { return "Loading…" }
-        return "Updated \(updated.formatted(date: .omitted, time: .shortened)) · refreshes every minute · screen stays on"
+        return tr("Updated \(updated.formatted(date: .omitted, time: .shortened)) · refreshes every minute · screen stays on")
     }
 
     private func load() async {

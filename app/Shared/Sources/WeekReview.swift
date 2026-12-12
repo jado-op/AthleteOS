@@ -77,7 +77,7 @@ public enum WeekReview {
     }
 
     static func plural(_ word: String) -> String {
-        if word.hasSuffix("training") || word.hasSuffix("land") { return "\(word) sessions" }
+        if word.hasSuffix("training") || word.hasSuffix("land") { return tr("\(word) sessions") }
         return word.hasSuffix("s") || word.hasSuffix("sh") || word.hasSuffix("ch") ? word + "es" : word + "s"
     }
 
@@ -174,13 +174,13 @@ public enum WeekReview {
                             amount: (Double, String) -> String = { "\(Performances.number($0, unit: $1)) \($1)" }) -> String {
         switch highlight {
         case let .best(name, value, before, unit):
-            return "New best: \(name) \(amount(value, unit)), up from \(amount(before, unit))."
+            return tr("New best: \(name) \(amount(value, unit)), up from \(amount(before, unit)).")
         case let .game(title, day, rating):
             // The app's copy is English; the weekday follows it (not the phone's locale).
             let weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][(calendar.component(.weekday, from: day) + 6) % 7]
-            return "Your \(title.lowercased() == event.lowercased() ? event : title.lowercased()) on \(weekday): you rated it \(rating) of 5."
+            return tr("Your \(title.lowercased() == event.lowercased() ? event : title.lowercased()) on \(weekday): you rated it \(rating) of 5.")
         case let .bigWeek(minutes, usual):
-            return "Your most training in five weeks: about \(TwinKnowledgeEngine.hours(Double(minutes) / 60)), against a usual week of about \(TwinKnowledgeEngine.hours(Double(usual) / 60))."
+            return tr("Your most training in five weeks: about \(TwinKnowledgeEngine.hours(Double(minutes) / 60)), against a usual week of about \(TwinKnowledgeEngine.hours(Double(usual) / 60)).")
         case let .learned(text):
             return text
         }
@@ -217,7 +217,7 @@ public enum WeekReview {
         var parts: [String] = []
         if ahead.workouts > 0 { parts.append("\(ahead.workouts) \(ahead.workouts == 1 ? "workout" : "workouts")") }
         if ahead.games > 0 { parts.append("\(ahead.games) \(ahead.games == 1 ? event : events)") }
-        if ahead.daysOff > 0 { parts.append("\(ahead.daysOff) \(ahead.daysOff == 1 ? "day" : "days") off") }
+        if ahead.daysOff > 0 { parts.append(tr("\(ahead.daysOff) \(ahead.daysOff == 1 ? "day" : "days") off")) }
         return parts.isEmpty ? "A light week so far" : parts.joined(separator: " · ")
     }
 }

@@ -167,19 +167,19 @@ struct ReportPage: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(recruiting == nil ? "Training report" : "Athlete profile").font(.system(size: 26, weight: .semibold))
-                Text([report.name, report.sport, report.position, "Age \(report.age)"].compactMap { $0 }.joined(separator: " · "))
+                Text([report.name, report.sport, report.position, tr("Age \(report.age)")].compactMap { $0 }.joined(separator: " · "))
                     .font(.system(size: 13))
                 Text(period).font(.system(size: 11)).foregroundStyle(.secondary)
             }
             if let recruiting {
                 let parts: [String] = [
-                    recruiting.graduationYear.map { "Class of \($0)" },
+                    recruiting.graduationYear.map { tr("Class of \($0)") },
                     recruiting.heightCm.map { Measure.height(cm: $0) },
                     recruiting.school,
                 ].compactMap { $0 }
                 if !parts.isEmpty { Text(parts.joined(separator: " · ")).font(.system(size: 13, weight: .semibold)) }
                 if let highlights = recruiting.highlights, !highlights.isEmpty {
-                    Text("Highlights: \(highlights)").font(.system(size: 11))
+                    Text(tr("Highlights: \(highlights)")).font(.system(size: 11))
                 }
             }
             Divider()

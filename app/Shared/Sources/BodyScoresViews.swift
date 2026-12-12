@@ -137,7 +137,7 @@ struct DotProgressBar: View {
         .onAppear { fill(to: value) }
         .onChange(of: value) { _, new in fill(to: new) }
         .accessibilityElement()
-        .accessibilityLabel("\(BodyScores.dots(value, of: dots)) of \(dots)")
+        .accessibilityLabel(tr("\(BodyScores.dots(value, of: dots)) of \(dots)"))
     }
 
     private func fill(to target: Double) {
@@ -269,7 +269,7 @@ struct BodyScoreDetail: View {
                     .foregroundStyle(AppTheme.secondaryText)
             }
             ForEach(Array(today.strain.parts.enumerated()), id: \.offset) { _, part in
-                partRow(part.name, "\(part.minutes) min", note: part.rpe.map { "effort \($0) of 10" } ?? "effort not rated")
+                partRow(part.name, tr("\(part.minutes) min"), note: part.rpe.map { tr("effort \($0) of 10") } ?? "effort not rated")
             }
         }
     }
@@ -314,7 +314,7 @@ struct BodyScoreDetail: View {
                 + "your plan still decides from everything ATHLE knows, and pain always goes its own way."
         case .strain:
             return "Strain adds up minutes × effort for everything you did today — workouts, practice, games — on a curve where each "
-                + "extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). "
+                + tr("extra hour counts a bit less. Minutes nobody rated count as moderate (\(BodyScores.unratedEffort) of 10). ")
                 + "It's not a target: rest days are part of training."
         case .muscles:
             return "Each region gets the rest your gym plan gives it after hard work (legs about three days, upper body two, core "
@@ -385,12 +385,12 @@ struct TwinBodyWidgets: View {
                 .font(.system(size: 24, weight: .light)).monospacedDigit()
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Text(sleepUsual.map { "a night · usual \(BodyScores.hours($0))" } ?? (week.isEmpty ? "No nights yet" : "a night"))
+            Text(sleepUsual.map { tr("a night · usual \(BodyScores.hours($0))") } ?? (week.isEmpty ? "No nights yet" : "a night"))
                 .font(.caption).foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(1).minimumScaleFactor(0.8)
             if week.count > 1 { TwinSparkline(points: week, tone: AppTheme.ink).frame(height: 22) }
         }
-        .accessibilityLabel("Sleep, last 7 nights: \(average.map(BodyScores.hours) ?? "none") a night")
+        .accessibilityLabel(tr("Sleep, last 7 nights: \(average.map(BodyScores.hours) ?? "none") a night"))
     }
 
     private var hrvWidget: some View {
@@ -399,12 +399,12 @@ struct TwinBodyWidgets: View {
             Text(recent.last.map { "\(Int($0.value.rounded()))" } ?? "–")
                 .font(.system(size: 24, weight: .light)).monospacedDigit()
                 .foregroundStyle(AppTheme.ink)
-            Text(hrvUsual.map { "ms · usual \(Int($0.rounded()))" } ?? (recent.isEmpty ? "Needs a watch" : "ms"))
+            Text(hrvUsual.map { tr("ms · usual \(Int($0.rounded()))") } ?? (recent.isEmpty ? "Needs a watch" : "ms"))
                 .font(.caption).foregroundStyle(AppTheme.secondaryText)
                 .lineLimit(1).minimumScaleFactor(0.8)
             if recent.count > 1 { TwinSparkline(points: recent, tone: AppTheme.ink).frame(height: 22) }
         }
-        .accessibilityLabel("Heart rate variability: \(recent.last.map { "\(Int($0.value.rounded())) milliseconds" } ?? "no data")")
+        .accessibilityLabel(tr("Heart rate variability: \(recent.last.map { "\(Int($0.value.rounded())) milliseconds" } ?? "no data")"))
     }
 
     private var strengthWidget: some View {
@@ -420,7 +420,7 @@ struct TwinBodyWidgets: View {
                 Text("Log a lift twice to see it").font(.caption).foregroundStyle(AppTheme.secondaryText).lineLimit(2)
             }
         }
-        .accessibilityLabel(strength.map { "Strength: \($0.name), \(TwinChanges.value($0.trend.change, "kg"))" } ?? "Strength: no lifts yet")
+        .accessibilityLabel(strength.map { tr("Strength: \($0.name), \(TwinChanges.value($0.trend.change, "kg"))") } ?? "Strength: no lifts yet")
     }
 
     private var improvementsWidget: some View {
@@ -457,7 +457,7 @@ struct TwinBodyWidgets: View {
                 .accessibilityHidden(true)
             }
         }
-        .accessibilityLabel(current.map { "Improvements: \($0.name) \($0.change)" } ?? "Improvements: still learning")
+        .accessibilityLabel(current.map { tr("Improvements: \($0.name) \($0.change)") } ?? "Improvements: still learning")
     }
 
     private func widget<Content: View>(title: String, action: @escaping () -> Void, @ViewBuilder content: () -> Content) -> some View {

@@ -110,7 +110,7 @@ struct WorkoutTabView: View {
             if let pick { return (pick.mode, pickReason(for: pick)) }
             if TodayEngine.said(on: .now)?.choices.contains(.rest) == true { return (nil, "You chose a rest day. Rest is part of the plan.") }
             if BusyDays.contains(.now) { return (nil, "You said you can't train today. Rest is part of the plan.") }
-            if TodayEngine.gameOn(athlete, date: .now) { return (.mobility, "\(eventWord) day: just loosen up and save your energy.") }
+            if TodayEngine.gameOn(athlete, date: .now) { return (.mobility, tr("\(eventWord) day: just loosen up and save your energy.")) }
             return (.mobility, "A rest day: a few minutes of movement keeps you fresh.")
         }
     }
@@ -298,9 +298,9 @@ struct WorkoutTabView: View {
     private var focusTags: [String] {
         var tags: [String] = []
         if gameToday != nil {
-            tags.append("\(eventWord) day")
+            tags.append(tr("\(eventWord) day"))
         } else if let days = daysToNextGame, days >= 1, days <= 3 {
-            tags.append(days == 1 ? "\(eventWord) tomorrow" : "\(eventWord) in \(days) days")
+            tags.append(days == 1 ? tr("\(eventWord) tomorrow") : tr("\(eventWord) in \(days) days"))
         }
         if band != nil { tags.append("Lighter today") }
         if ScheduleStore.isExamWeek(.now) { tags.append("Busy school week") }
@@ -383,7 +383,7 @@ struct WorkoutTabView: View {
             // What's in it and why: two quiet taps on one line, not two paragraphs.
             HStack(spacing: Space.l) {
                 if let session = recommendedSession, !session.items.isEmpty {
-                    disclosure("\(session.items.count) exercises", open: showingContents) {
+                    disclosure(tr("\(session.items.count) exercises"), open: showingContents) {
                         showingContents.toggle()
                         if showingContents { showingReason = false }
                     }
@@ -494,7 +494,7 @@ struct WorkoutTabView: View {
 
     private func exerciseRow(_ item: CatalogueItem, _ planned: GeneratedPlannedItem) -> some View {
         let profile = item.planProfile
-        let trains = planned.block == .skill ? "Your sport · \(profile.trains.title.lowercased())" : profile.trainsLabel
+        let trains = planned.block == .skill ? tr("Your sport · \(profile.trains.title.lowercased())") : profile.trainsLabel
         return HStack(alignment: .top, spacing: Space.s) {
             VStack(alignment: .leading, spacing: Space.xxs) {
                 Text(item.name)
@@ -546,9 +546,9 @@ struct WorkoutTabView: View {
     private func detail(_ mode: WorkoutMode, _ session: GeneratedSession?) -> String {
         guard let session else { return "Nothing fits your equipment yet" }
         if mode == .gymDay, let gym = gymSession, !gym.isToday {
-            return "\(session.estimatedMinutes) min · next on \(gym.session.date.formatted(.dateTime.weekday(.wide)))"
+            return tr("\(session.estimatedMinutes) min · next on \(gym.session.date.formatted(.dateTime.weekday(.wide)))")
         }
-        return "\(session.estimatedMinutes) min · \(session.items.count) exercises"
+        return tr("\(session.estimatedMinutes) min · \(session.items.count) exercises")
     }
 
     private func icon(_ mode: WorkoutMode) -> String {
@@ -587,7 +587,7 @@ struct WorkoutTabView: View {
         let month = athlete.sessions.filter { calendar.isDate($0.startedAt, equalTo: .now, toGranularity: .month) }.count
         return Button { navigation.showingCalendar = true } label: {
             ListRow(systemImage: "calendar", color: AppTheme.secondaryText, title: "Training calendar",
-                    detail: month == 0 ? "Practice, workouts and games" : "\(countedNoun(month, "workout")) this month")
+                    detail: month == 0 ? "Practice, workouts and games" : tr("\(countedNoun(month, "workout")) this month"))
         }
         .buttonStyle(.pressable)
     }
@@ -676,7 +676,7 @@ struct WorkoutTabView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text("\(workout.session.estimatedMinutes)")
                             .scaledFont(size: 26, weight: .light, relativeTo: .title2, monospacedDigit: true)
-                        Text("min · \(workout.session.items.count) exercises")
+                        Text(tr("min · \(workout.session.items.count) exercises"))
                             .font(.footnote)
                             .foregroundStyle(AppTheme.secondaryText)
                     }
@@ -737,8 +737,8 @@ struct WorkoutTabView: View {
             VStack(spacing: 0) {
                 ForEach(days, id: \.block.id) { day in
                     Button { preview = PreviewBox(session: day.session) } label: {
-                        ListRow(systemImage: "target", color: AppTheme.secondaryText, title: "\(day.skillName) drills",
-                                detail: "\(day.session.items.count) drills · \(day.session.estimatedMinutes) min · skill plan")
+                        ListRow(systemImage: "target", color: AppTheme.secondaryText, title: tr("\(day.skillName) drills"),
+                                detail: tr("\(day.session.items.count) drills · \(day.session.estimatedMinutes) min · skill plan"))
                     }
                     .buttonStyle(.pressable)
                 }
@@ -903,7 +903,7 @@ struct WorkoutTabView: View {
         let base: GeneratedSession?
         switch slot {
         case .gym(let index):
-            heading = "Gym day \(index + 1)"
+            heading = tr("Gym day \(index + 1)")
             base = week?.sessions.first { $0.slot == index }
         case .mode(let mode):
             heading = mode.title
@@ -937,8 +937,8 @@ struct WorkoutTabView: View {
         let dayNames = Calendar.current.shortWeekdaySymbols
         let days = settings.weekdays.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.map { dayNames[$0 - 1] }.joined(separator: ", ")
         let summary = [
-            settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { "\($0) gym days a week" } ?? "Gym days picked for you") : days,
-            settings.effectiveMinutesPerSession.map { "\($0) min each" } ?? "length picked for you",
+            settings.weekdays.isEmpty ? (settings.sessionsPerWeek.map { tr("\($0) gym days a week") } ?? "Gym days picked for you") : days,
+            settings.effectiveMinutesPerSession.map { tr("\($0) min each") } ?? "length picked for you",
         ].joined(separator: " · ")
         return VStack(alignment: .leading, spacing: Space.s) {
             SectionHeader("Your plan")
@@ -992,7 +992,7 @@ struct WorkoutTabView: View {
 
     private func label(_ slot: PlanSlot) -> String {
         switch slot {
-        case .gym(let index): "Gym day \(index + 1)"
+        case .gym(let index): tr("Gym day \(index + 1)")
         case .mode(let mode): mode.title
         }
     }
@@ -1026,7 +1026,7 @@ struct WorkoutTabView: View {
                     Text(workout.title)
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    Text("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min\(workout.shareCode.map { " · shared as \($0)" } ?? "")")
+                    Text(tr("\(workout.items.count) exercises · about \(workout.estimatedMinutes) min\(workout.shareCode.map { " · shared as \($0)" } ?? "")"))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -1042,7 +1042,7 @@ struct WorkoutTabView: View {
                 } label: {
                     CircleIconFace(systemImage: "ellipsis")
                 }
-                .accessibilityLabel("More for \(workout.title)")
+                .accessibilityLabel(tr("More for \(workout.title)"))
                 #endif
             }
             ButtonRow {

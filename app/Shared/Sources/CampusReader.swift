@@ -61,7 +61,7 @@ struct CampusReader: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: Space.xs) {
-            Text("\(lesson.subcategoryTitle) · \(lesson.minutes) min")
+            Text(tr("\(lesson.subcategoryTitle) · \(lesson.minutes) min"))
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(AppTheme.secondaryText)
             Text(lesson.title)
@@ -70,7 +70,7 @@ struct CampusReader: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.trailing, 52)
             if learnedBefore, lesson.merged, let change = lesson.changeSummary {
-                Text("Updated: \(change)")
+                Text(tr("Updated: \(change)"))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .padding(.top, Space.xxs)
@@ -94,7 +94,7 @@ struct CampusReader: View {
                             dismiss()
                         } label: {
                             ListRow(systemImage: GrowArea.of(lesson: next.id)?.symbol ?? "book", color: AppTheme.secondaryText,
-                                    title: next.title, detail: "\(GrowArea.of(lesson: next.id)?.title ?? "Campus") · \(next.minutes) min")
+                                    title: next.title, detail: tr("\(GrowArea.of(lesson: next.id)?.title ?? "Campus") · \(next.minutes) min"))
                         }
                         .buttonStyle(.pressable)
                     }
@@ -310,12 +310,12 @@ private struct CRClaimDetail: View {
                 .font(.callout.weight(.medium))
                 .foregroundStyle(AppTheme.ink)
             if let population = claim.population {
-                Text("Who was studied: \(population)")
+                Text(tr("Who was studied: \(population)"))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }
             ForEach(claim.limitations, id: \.self) { limit in
-                Text("Limit: \(limit)")
+                Text(tr("Limit: \(limit)"))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -543,12 +543,12 @@ struct CampusVisualView: View {
                 .font(.footnote)
                 .foregroundStyle(AppTheme.secondaryText)
             if let population = visual.populationLabel {
-                Text("Who: \(population)")
+                Text(tr("Who: \(population)"))
                     .font(.caption)
                     .foregroundStyle(AppTheme.quietText)
             }
             if let limit = visual.limitationLabel {
-                Text("Limit: \(limit)")
+                Text(tr("Limit: \(limit)"))
                     .font(.caption)
                     .foregroundStyle(AppTheme.quietText)
             }
@@ -732,7 +732,7 @@ private struct CRIconArray: View {
         HStack(alignment: .top, spacing: Space.m) {
             ForEach(Array(panels.enumerated()), id: \.offset) { _, panel in
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("\(panel.label): \(panel.marked ?? 0) in \(panel.total ?? 0)")
+                    Text(tr("\(panel.label): \(panel.marked ?? 0) in \(panel.total ?? 0)"))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(AppTheme.secondaryText)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: 10), spacing: 2) {

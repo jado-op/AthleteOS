@@ -61,7 +61,7 @@ struct ParentConsentCard: View {
     private var line: String {
         switch status {
         case .pending:
-            "Waiting for \(ParentConsentStore.parentEmail() ?? "your parent") to answer. Until then, everything stays on this phone."
+            tr("Waiting for \(ParentConsentStore.parentEmail() ?? "your parent") to answer. Until then, everything stays on this phone.")
         case .declined:
             "Your parent said no, so everything stays on this phone. Your training works the same."
         case .expired:

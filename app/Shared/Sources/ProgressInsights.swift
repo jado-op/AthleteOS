@@ -41,7 +41,7 @@ public enum ProgressInsights {
 
         var insights: [String] = []
         if !trainingDays.isEmpty {
-            insights.append("You trained on \(trainingDays.count) of the last 30 days.")
+            insights.append(tr("You trained on \(trainingDays.count) of the last 30 days."))
         }
         // Sleep and energy: only with a few mornings on each side.
         let rested = recentCheckIns.filter { ($0.sleepHours ?? 0) >= 8 }.map { Double($0.energy) }
@@ -73,7 +73,7 @@ public enum ProgressInsights {
         var counts: [String: Int] = [:]
         for areas in needsWork { for area in areas { counts[area, default: 0] += 1 } }
         if let top = counts.max(by: { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }), top.value >= 2 {
-            insights.append("“\(top.key)” came up most often in what needs work (\(top.value) times).")
+            insights.append(tr("“\(top.key)” came up most often in what needs work (\(top.value) times)."))
         }
 
         return ThirtyDays(

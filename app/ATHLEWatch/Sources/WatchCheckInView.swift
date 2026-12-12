@@ -52,7 +52,7 @@ struct WatchCheckInView: View {
             VStack(alignment: .leading, spacing: 6) {
                 progress
                 if let measured, step == 0 {
-                    Text("\(WatchFormat.hours(measured.hours)) of sleep from your watch")
+                    Text(tr("\(WatchFormat.hours(measured.hours)) of sleep from your watch"))
                         .font(.system(size: 12))
                         .foregroundStyle(WatchInk.secondary)
                 }

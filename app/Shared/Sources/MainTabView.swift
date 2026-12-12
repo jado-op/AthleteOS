@@ -360,12 +360,12 @@ public struct MainTabView: View {
             if let resolved = DeepLink.resolved(code: code, kind: info.kind) {
                 linkSheet = resolved
             } else {
-                linkMessage = "This version of the app doesn't know what \(code) is — update ATHLE."
+                linkMessage = tr("This version of the app doesn't know what \(code) is — update ATHLE.")
             }
         } catch APIClient.APIError.http(status: 404, _) {
-            linkMessage = "No team or workout has the code \(code)."
+            linkMessage = tr("No team or workout has the code \(code).")
         } catch {
-            linkMessage = "Couldn't reach ATHLE to open \(code) — check your connection and open the link again."
+            linkMessage = tr("Couldn't reach ATHLE to open \(code) — check your connection and open the link again.")
         }
     }
 

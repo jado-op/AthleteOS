@@ -30,14 +30,14 @@ public struct SessionHistoryView: View {
                 LazyVStack(alignment: .leading, spacing: Space.xl) {
                     // V8: the whole history in one sentence.
                     Headline([.strong(countedNoun(sessions.count, "session")), .soft(", "),
-                              .strong("\(sessions.reduce(0) { $0 + $1.minutes }) minutes"), .soft(" of training.")], size: 32)
+                              .strong(tr("\(sessions.reduce(0) { $0 + $1.minutes }) minutes")), .soft(" of training.")], size: 32)
                     if sessions.isEmpty {
                         EmptyNote(systemImage: "figure.strengthtraining.traditional", title: "No sessions yet.",
                                   detail: "Start today's session and it lands here the moment you finish.")
                     }
                     ForEach(weeks, id: \.start) { week in
                         VStack(alignment: .leading, spacing: Space.s) {
-                            Text("Week of \(week.start.formatted(.dateTime.month(.abbreviated).day()))")
+                            Text(tr("Week of \(week.start.formatted(.dateTime.month(.abbreviated).day()))"))
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(AppTheme.secondaryText)
                             ForEach(week.sessions) { session in
@@ -59,8 +59,8 @@ public struct SessionHistoryView: View {
                     if visibleSessions.count < sessions.count {
                         ProLockCard(
                             feature: .fullHistory,
-                            title: "\(sessions.count - visibleSessions.count) older sessions",
-                            message: "Free shows your last \(ProLimits.freeHistoryDays) days. Nothing is deleted — Pro shows your whole history."
+                            title: tr("\(sessions.count - visibleSessions.count) older sessions"),
+                            message: tr("Free shows your last \(ProLimits.freeHistoryDays) days. Nothing is deleted — Pro shows your whole history.")
                         )
                     }
                 }
@@ -121,7 +121,7 @@ struct SessionDetailView: View {
         if let weight = set.weightKg { parts.append(WeightUnit.current.format(kg: weight)) }
         if let seconds = set.seconds { parts.append("\(seconds)s") }
         if let distance = set.distanceM { parts.append("\(Int(distance)) m") }
-        if let contacts = set.contacts { parts.append("\(contacts) contacts") }
+        if let contacts = set.contacts { parts.append(tr("\(contacts) contacts")) }
         return parts.isEmpty ? "Logged" : parts.joined(separator: " · ")
     }
 
@@ -139,7 +139,7 @@ struct SessionDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Minutes: \(session.minutes). Sets: \(session.sets.count). Effort: \(session.sessionRPE.map { "\($0) of 10" } ?? "not rated")")
+        .accessibilityLabel(tr("Minutes: \(session.minutes). Sets: \(session.sets.count). Effort: \(session.sessionRPE.map { "\($0) of 10" } ?? "not rated")"))
     }
 
     private func summaryLine(_ value: String, _ label: String) -> some View {
@@ -203,7 +203,7 @@ struct SessionDetailView: View {
                         }
                         ForEach(Array(entry.sets.enumerated()), id: \.offset) { index, set in
                             HStack {
-                                Text("Set \(index + 1)")
+                                Text(tr("Set \(index + 1)"))
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(AppTheme.secondaryText)
                                     .frame(width: 60, alignment: .leading)

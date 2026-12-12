@@ -59,8 +59,8 @@ final class TwinPulse: ObservableObject {
         let days = history.recoveryDays(.lower)
         guard let ready = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: now)) else { return }
         let when = days == 1 ? "tomorrow" : TwinPage.weekday(ready, calendar: calendar)
-        let why = history.legsTwinDays == days ? " Your legs usually need \(days) days after a hard session." : ""
-        shared.message = Message(text: "Your legs are ready for hard work again \(when).\(why)", source: .workout, target: "know", at: now)
+        let why = history.legsTwinDays == days ? tr(" Your legs usually need \(days) days after a hard session.") : ""
+        shared.message = Message(text: tr("Your legs are ready for hard work again \(when).\(why)"), source: .workout, target: "know", at: now)
     }
 
     /// The line for a place, while it's fresh.

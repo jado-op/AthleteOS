@@ -27,7 +27,7 @@ enum SportSwitchLedger {
 
     /// "2 of 3 sport changes left this month" (free only).
     static var summary: String? {
-        remaining.map { "\($0) of \(ProLimits.freeSportSwitchesPerMonth) sport changes left this month" }
+        remaining.map { tr("\($0) of \(ProLimits.freeSportSwitchesPerMonth) sport changes left this month") }
     }
 }
 
@@ -68,7 +68,7 @@ struct SportSwitcher: View {
                     if SportSwitchLedger.canSwitch { showingChange = true } else { showingPaywall = true }
                 } label: {
                     Label("Change sport", systemImage: "arrow.left.arrow.right")
-                    Text(SportSwitchLedger.summary ?? "Replace \(activeName) with another sport")
+                    Text(SportSwitchLedger.summary ?? tr("Replace \(activeName) with another sport"))
                 }
                 Button {
                     if canAdd { showingAdd = true } else { showingPaywall = true }
@@ -84,7 +84,7 @@ struct SportSwitcher: View {
                 .buttonStyle(.pressable)
             #endif
         }
-        .accessibilityLabel("Sport: \(activeName). Double tap to switch or add a sport.")
+        .accessibilityLabel(tr("Sport: \(activeName). Double tap to switch or add a sport."))
         .sheet(isPresented: $showingAdd) {
             AddSportSheet(athlete: athlete, onSaved: onChanged)
         }
@@ -170,7 +170,7 @@ struct SportsManagerSheet: View {
                         } label: { Label("Add a sport", systemImage: "plus") }
                         .buttonStyle(.secondary)
                         if !canAdd {
-                            Text("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month\(SportSwitchLedger.remaining.map { " (\($0) left)" } ?? ""). Pro adds every sport you play.")
+                            Text(tr("Free covers one sport, and you can change it \(ProLimits.freeSportSwitchesPerMonth) times a month\(SportSwitchLedger.remaining.map { " (\($0) left)" } ?? ""). Pro adds every sport you play."))
                                 .font(.caption)
                                 .foregroundStyle(AppTheme.secondaryText)
                                 .frame(maxWidth: .infinity)
@@ -235,7 +235,7 @@ struct SportsManagerSheet: View {
                     Text(position ?? "No specific position")
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
-                    Text("Season \(sport.seasonStart.formatted(.dateTime.month(.abbreviated).day())) – \(sport.seasonEnd.formatted(.dateTime.month(.abbreviated).day()))")
+                    Text(tr("Season \(sport.seasonStart.formatted(.dateTime.month(.abbreviated).day())) – \(sport.seasonEnd.formatted(.dateTime.month(.abbreviated).day()))"))
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                 }
@@ -324,7 +324,7 @@ struct AddSportSheet: View {
         case 0:
             StepScaffold(
                 progress: 0.33, title: replacing ? "Change sport" : "Add a sport",
-                subtitle: alreadyPlays ? "You already have this sport." : (replacing ? (SportSwitchLedger.summary.map { "Your plan switches to the new sport. \($0)." } ?? "Your plan switches to the new sport.") : "Which other sport do you play?"),
+                subtitle: alreadyPlays ? "You already have this sport." : (replacing ? (SportSwitchLedger.summary.map { tr("Your plan switches to the new sport. \($0).") } ?? "Your plan switches to the new sport.") : "Which other sport do you play?"),
                 buttonTitle: "Next", buttonEnabled: sport != nil && !alreadyPlays, onClose: { dismiss() }, onContinue: {
                     guard let sport else { return }
                     let defaults = SeasonDefaults.dates(for: sport)
@@ -345,7 +345,7 @@ struct AddSportSheet: View {
                 }
             }
         default:
-            StepScaffold(progress: 1, title: "Season dates", subtitle: "When does your \(sport?.name.lowercased() ?? "") season run? Your plan's phases hang off these.",
+            StepScaffold(progress: 1, title: "Season dates", subtitle: tr("When does your \(sport?.name.lowercased() ?? "") season run? Your plan's phases hang off these."),
                          buttonTitle: replacing ? "Change sport" : "Add sport", onBack: { step = sport?.hasRoleChoice == true ? 1 : 0 }, onContinue: save) {
                 SeasonEditor(start: $seasonStart, end: $seasonEnd)
             }
@@ -387,7 +387,7 @@ struct SportSettingsSheet: View {
     private var info: SportInfo? { allSportsBySlug[sport.sportSlug] }
 
     var body: some View {
-        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: "\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport.",
+        StepScaffold(title: info?.name ?? displayName(forSlug: sport.sportSlug), subtitle: tr("\(info.map { SportLanguage.of($0.slug).positionLabel } ?? "Position") and season for this sport."),
                      onClose: { dismiss() }, onConfirm: save) {
             if let info, info.hasRoleChoice {
                 VStack(alignment: .leading, spacing: Space.s) {

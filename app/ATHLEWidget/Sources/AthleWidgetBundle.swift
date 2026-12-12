@@ -166,7 +166,7 @@ struct TodayWidgetView: View {
 
     private var headline: String {
         guard let snapshot else { return "Open to plan today" }
-        if snapshot.isGameDay { return "\(event) day" }
+        if snapshot.isGameDay { return tr("\(event) day") }
         if snapshot.doneToday == true { return "Done for today" }
         return snapshot.sessionTitle ?? "Rest day"
     }
@@ -180,7 +180,7 @@ struct TodayWidgetView: View {
 
     private var event: String { snapshot?.eventWord ?? "Game" }
 
-    private func countdown(_ days: Int) -> String { days == 0 ? "\(event) today" : "\(event) in \(days)d" }
+    private func countdown(_ days: Int) -> String { days == 0 ? tr("\(event) today") : tr("\(event) in \(days)d") }
 
     private var weekProgress: Double {
         guard let snapshot, snapshot.plannedThisWeek > 0 else { return 0 }
@@ -210,7 +210,7 @@ struct TodayWidgetView: View {
                 .font(.system(size: 38, weight: .light))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-            Text(snapshot?.sessionMinutes != nil && snapshot?.doneToday != true && snapshot?.isGameDay != true ? "min · \(headline)" : headline)
+            Text(snapshot?.sessionMinutes != nil && snapshot?.doneToday != true && snapshot?.isGameDay != true ? tr("min · \(headline)") : headline)
                 .font(.caption)
                 .foregroundStyle(WidgetInk.muted)
                 .lineLimit(2)
@@ -325,7 +325,7 @@ struct EmergencyWidgetView: View {
                 Text("Fill in Me → Emergency card").font(.caption)
             } else {
                 if !card.allergies.isEmpty {
-                    Text("Allergies: \(card.allergies)").font(.caption).lineLimit(1)
+                    Text(tr("Allergies: \(card.allergies)")).font(.caption).lineLimit(1)
                 }
                 if let contact = card.contacts.first {
                     Text("\(contact.relation.isEmpty ? contact.name : contact.relation) \(contact.phone)").font(.caption.weight(.semibold)).lineLimit(1)
@@ -356,18 +356,18 @@ struct MorningCard: Equatable {
         let event = snapshot.eventWord ?? "Game"
         if calendar.isDate(snapshot.day, inSameDayAs: date) {
             if snapshot.isGameDay {
-                return MorningCard(headline: "\(event) day", because: "Warm up, then save everything for it", link: URL(string: "athle://today")!)
+                return MorningCard(headline: tr("\(event) day"), because: "Warm up, then save everything for it", link: URL(string: "athle://today")!)
             }
             if snapshot.doneToday == true {
                 return MorningCard(headline: "Done for today", because: "Recovery is training too", link: URL(string: "athle://today")!)
             }
-            let headline = snapshot.sessionMinutes.map { "\($0) min · \(snapshot.sessionTitle ?? "Training")" } ?? "Rest day"
+            let headline = snapshot.sessionMinutes.map { tr("\($0) min · \(snapshot.sessionTitle ?? "Training")") } ?? "Rest day"
             // Before the check-in the card still shows the plan; the tap opens the check-in.
             return MorningCard(headline: headline, because: snapshot.why,
                                link: URL(string: snapshot.checkedIn ? "athle://workout" : "athle://checkin")!)
         }
         if let tomorrow = snapshot.tomorrowDay, calendar.isDate(tomorrow, inSameDayAs: date), let title = snapshot.tomorrowTitle {
-            let headline = snapshot.tomorrowMinutes.map { "\($0) min · \(title)" } ?? title
+            let headline = snapshot.tomorrowMinutes.map { tr("\($0) min · \(title)") } ?? title
             return MorningCard(headline: headline, because: snapshot.tomorrowWhy,
                                link: URL(string: snapshot.tomorrowIsGame == true ? "athle://today" : "athle://checkin")!)
         }

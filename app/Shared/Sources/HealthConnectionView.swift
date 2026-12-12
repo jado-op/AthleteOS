@@ -109,7 +109,7 @@ struct HealthConnectionView: View {
     @ViewBuilder private var workoutsSection: some View {
         if HealthKitManager.shared.isAvailable, !DemoData.isEnabled {
             VStack(alignment: .leading, spacing: Space.s) {
-                Text("Workouts from the last \(HealthWorkoutInbox.importDays) days")
+                Text(tr("Workouts from the last \(HealthWorkoutInbox.importDays) days"))
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 if loadingWorkouts {
@@ -137,7 +137,7 @@ struct HealthConnectionView: View {
                                                competitions: athlete.competitions)
         return HStack(alignment: .center, spacing: Space.s) {
             VStack(alignment: .leading, spacing: Space.xxs) {
-                Text("\(workout.activity) · \(workout.minutes) min")
+                Text(tr("\(workout.activity) · \(workout.minutes) min"))
                     .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                     .foregroundStyle(AppTheme.ink)
                 Text("\(workout.start.formatted(.dateTime.weekday(.abbreviated).hour().minute())) · \(workout.source ?? "Health")")
@@ -158,7 +158,7 @@ struct HealthConnectionView: View {
                     statusRevision += 1
                 }
                 .buttonStyle(.secondaryCompact)
-                .accessibilityLabel("Count \(workout.activity) as training")
+                .accessibilityLabel(tr("Count \(workout.activity) as training"))
             }
         }
         .padding(.vertical, Space.s)

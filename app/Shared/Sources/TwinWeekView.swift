@@ -36,9 +36,9 @@ enum TwinHeat {
         let name = MuscleTraining.capitalized(lead.region.title)
         var text: String
         switch lead.band {
-        case .veryHard: text = "\(name) worked very hard."
-        case .solid: text = "\(name) had a solid week."
-        case .light: text = "\(name) had a light week."
+        case .veryHard: text = tr("\(name) worked very hard.")
+        case .solid: text = tr("\(name) had a solid week.")
+        case .light: text = tr("\(name) had a light week.")
         }
         let rest = regions.dropFirst().map { "\($0.region.title) \($0.band.title.lowercased())" }
         if !rest.isEmpty { text += " " + MuscleTraining.capitalized(rest.joined(separator: ", ")) + "." }
@@ -211,7 +211,7 @@ struct TwinWeekView: View {
     private var bodyLabel: String {
         let parts = TwinHeat.regionBands(weeks).map { "\($0.region.title) \($0.band.title.lowercased())" }
         let side = facing == .front ? "front" : "back"
-        return "Your body from the \(side). " + (parts.isEmpty ? "Rested this week." : parts.joined(separator: ", ") + ".")
+        return tr("Your body from the \(side). ") + (parts.isEmpty ? "Rested this week." : parts.joined(separator: ", ") + ".")
             + " Tap a muscle for its week."
     }
 
@@ -412,7 +412,7 @@ struct TwinWeekView: View {
                     }
                 }
             } else {
-                Text("Nothing worked your \(group.name) in the last 7 days.")
+                Text(tr("Nothing worked your \(group.name) in the last 7 days."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }

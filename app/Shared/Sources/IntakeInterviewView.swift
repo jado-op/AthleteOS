@@ -146,7 +146,7 @@ struct IntakeInterviewView: View {
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: Space.xs) {
                 Label(sportSummary, systemImage: "sportscourt.fill")
-                Label("\(countedNoun(questions.count, "question")) · about five minutes", systemImage: "clock")
+                Label(tr("\(countedNoun(questions.count, "question")) · about five minutes"), systemImage: "clock")
                 Label("Only you can see your answers. Stop any time — they're kept.", systemImage: "hand.raised.fill")
             }
             .font(.subheadline)
@@ -159,7 +159,7 @@ struct IntakeInterviewView: View {
     private func questionView(_ question: IntakeQuestion) -> some View {
         VStack(alignment: .leading, spacing: Space.xl) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("\(index + 1) of \(questions.count) · \(family.fill(question.label))")
+                Text(tr("\(index + 1) of \(questions.count) · \(family.fill(question.label))"))
                     .font(.footnote.weight(.medium).monospacedDigit())
                     .foregroundStyle(AppTheme.secondaryText)
                 // The same question title as every other one-question flow.
@@ -189,7 +189,7 @@ struct IntakeInterviewView: View {
                 Text("Optional.")
                 Spacer()
                 if text.count > AcademyStore.freeTextLimit - 60 {
-                    Text("\(AcademyStore.freeTextLimit - text.count) left")
+                    Text(tr("\(AcademyStore.freeTextLimit - text.count) left"))
                         .monospacedDigit()
                 }
             }

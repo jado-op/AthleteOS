@@ -146,9 +146,9 @@ struct WeekBendView: View {
             Button("I can't train this day") { bend("Can't train") { BusyDays.toggle(date) } undo: { BusyDays.toggle(date) } }
         }
         if let existing = game(on: date) {
-            Button("Remove the \(event.lowercased())", role: .destructive) {
+            Button(tr("Remove the \(event.lowercased())"), role: .destructive) {
                 let kind = existing.kind, start = existing.date, notes = existing.notes, isHome = existing.isHome
-                bend("\(event) removed") {
+                bend(tr("\(event) removed")) {
                     modelContext.delete(existing)
                     try? modelContext.save()
                 } undo: {
@@ -158,11 +158,11 @@ struct WeekBendView: View {
                 }
             }
         } else if !BusyDays.contains(date) {
-            Button("\(event) this day") {
+            Button(tr("\(event) this day")) {
                 let start = GameTime.start(date, usualMinutes: UserDefaults.standard.object(forKey: GameTime.usualStartKey) as? Int
                                            ?? GameTime.defaultUsualMinutes, calendar: calendar)
                 let created = Competition(sportSlug: athlete.activeSport?.sportSlug ?? "general", date: start, kind: .game, athlete: athlete)
-                bend("\(event) added") {
+                bend(tr("\(event) added")) {
                     modelContext.insert(created)
                     try? modelContext.save()
                 } undo: {
@@ -190,7 +190,7 @@ struct WeekBendView: View {
             words = describe(after)
             changes = WeekBend.changes(before: before, after: after, event: event, calendar: calendar)
         }
-        undo = ("Undo: \(label.lowercased())", {
+        undo = (tr("Undo: \(label.lowercased())"), {
             reverse()
             PlanStore.shared.rebuild(for: athlete, announce: false)
             NotificationCenter.default.post(name: WeeklyPlan.inputsChanged, object: nil)

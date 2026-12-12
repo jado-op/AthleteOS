@@ -31,8 +31,8 @@ public enum IllnessReturn {
 
     public static func reason(day: Int) -> String {
         day <= 2
-            ? "Back after being ill: day \(day) of \(days), light movement only. Fever or feeling worse? Stop and rest."
-            : "Back after being ill: day \(day) of \(days), a lighter day. Fever or feeling worse? Stop and rest."
+            ? tr("Back after being ill: day \(day) of \(days), light movement only. Fever or feeling worse? Stop and rest.")
+            : tr("Back after being ill: day \(day) of \(days), a lighter day. Fever or feeling worse? Stop and rest.")
     }
 }
 
@@ -167,7 +167,7 @@ struct TournamentModeView: View {
         if h == 0 { return "No time difference: keep your normal routine." }
         let way = h > 0 ? "ahead" : "behind"
         let shift = h > 0 ? "earlier" : "later"
-        return "\(abs(h)) hour\(abs(h) == 1 ? "" : "s") \(way). A few days before you leave, go to bed and get up about an hour \(shift) each day. When you arrive, get outside in daylight in the morning and eat at local times."
+        return tr("\(abs(h)) hour\(abs(h) == 1 ? "" : "s") \(way). A few days before you leave, go to bed and get up about an hour \(shift) each day. When you arrive, get outside in daylight in the morning and eat at local times.")
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

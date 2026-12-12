@@ -106,7 +106,7 @@ struct TabTopBar: View {
 
     private var chipTitle: String {
         guard status == .active, let said else { return status.title }
-        return "Today: \(said.label)"
+        return tr("Today: \(said.label)")
     }
 
     private var chipImage: String {
@@ -146,7 +146,7 @@ struct TabTopBar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.pressable)
-                .accessibilityLabel("Today is: \(chipTitle). Change what's on today.")
+                .accessibilityLabel(tr("Today is: \(chipTitle). Change what's on today."))
                 // A long day ("game + something light") truncates instead of pushing search off the screen
                 // (profile, name and search have fixed sizes; the spacer gives way first).
                 Button { action(.search) } label: {

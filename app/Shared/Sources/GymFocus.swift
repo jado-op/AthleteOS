@@ -244,29 +244,29 @@ public enum GymAdvisor {
         var notToday: [GymFocus: String] = [:]
         // Legs: recovery between sessions, games, practice, soreness.
         var legsBlocked: String?
-        if day.gameToday { legsBlocked = "\(day.Event) today" }
-        else if day.daysToNextGame == 1 { legsBlocked = "\(day.Event) tomorrow — legs stay fresh" }
-        else if day.daysSinceLastGame == 1 { legsBlocked = "You \(day.eventPast) yesterday" }
-        else if day.twinHoldsLegsAfterGame { legsBlocked = "You usually still feel a \(day.event) two days later" }
+        if day.gameToday { legsBlocked = tr("\(day.Event) today") }
+        else if day.daysToNextGame == 1 { legsBlocked = tr("\(day.Event) tomorrow — legs stay fresh") }
+        else if day.daysSinceLastGame == 1 { legsBlocked = tr("You \(day.eventPast) yesterday") }
+        else if day.twinHoldsLegsAfterGame { legsBlocked = tr("You usually still feel a \(day.event) two days later") }
         else if day.context.lowerFatigue >= 2 { legsBlocked = "You said your legs are still tired" }
         else if day.soreLegs { legsBlocked = "Your legs are sore" }
         else if let area = PainReturn.firstLight(day, among: [.hip, .leg, .knee, .ankle]) {
             // The first days back after pain (`PainReturn`): legs aren't the session's focus yet.
-            legsBlocked = "Your \(area.title.lowercased()) is easing back in after the pain cleared"
+            legsBlocked = tr("Your \(area.title.lowercased()) is easing back in after the pain cleared")
         }
         else if day.practice == .hard { legsBlocked = "Hard practice today already loads your legs" }
         else if let left = history.legsHeldByTwin, let days = history.legsTwinDays {
             // The twin's own finding, said as such (one analyst, every why traceable).
-            legsBlocked = "Your legs usually need \(days) days after a hard session — ready \(left == 1 ? "tomorrow" : "in \(left) days")"
+            legsBlocked = tr("Your legs usually need \(days) days after a hard session — ready \(left == 1 ? "tomorrow" : "in \(left) days")")
         }
         else if let since = history.daysSince[.lower], since < history.recoveryDays(.lower) {
             let left = history.recoveryDays(.lower) - since
             legsBlocked = since == 0 ? "Legs trained today" : since == 1 ? "Legs trained yesterday"
-                : "Legs trained \(since == 2 ? "two" : "\(since)") days ago — \(left == 1 ? "one more day" : "\(left) more days") to recover"
+                : tr("Legs trained \(since == 2 ? "two" : "\(since)") days ago — \(left == 1 ? "one more day" : "\(left) more days") to recover")
         }
         else if let cardio = history.legsHeldByCardio {
             let left = cardio.daysLeft
-            legsBlocked = "Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready \(left == 1 ? "tomorrow" : "in \(left) days")"
+            legsBlocked = tr("Your \(cardio.noun) \(ago(cardio.daysAgo)) was hard on the legs — ready \(left == 1 ? "tomorrow" : "in \(left) days")")
         }
         else if let hours = history.measuredSleepHours, hours < 6 { legsBlocked = "Under 6 h of sleep — no heavy legs today" }
         else if let heavy = day.recent.daysSinceHeavyLower, heavy <= 1 { legsBlocked = "Legs trained yesterday" }
@@ -275,14 +275,14 @@ public enum GymAdvisor {
             notToday[.full] = legsBlocked
         }
         if let area = PainReturn.firstLight(day, among: [.shoulder, .chest, .arm, .back, .neck]) {
-            let why = "Your \(area.title.lowercased()) is easing back in after the pain cleared"
+            let why = tr("Your \(area.title.lowercased()) is easing back in after the pain cleared")
             notToday[.upper] = why
             if notToday[.full] == nil { notToday[.full] = why }
         } else if day.context.upperFatigue >= 2 {
             notToday[.upper] = "You said your upper body is still tired"
             if notToday[.full] == nil { notToday[.full] = "You said your upper body is still tired" }
         } else if history.upperHeldByPushUps, let push = history.pushUps {
-            let why = "\(push.count) push-ups \(ago(push.daysAgo)) — upper body gets its rest"
+            let why = tr("\(push.count) push-ups \(ago(push.daysAgo)) — upper body gets its rest")
             notToday[.upper] = why
             if notToday[.full] == nil { notToday[.full] = why }
         } else if let since = history.daysSince[.upper], since < history.recoveryDays(.upper) {
@@ -344,10 +344,10 @@ public enum GymAdvisor {
         var sleepNote: String?
         if let hours = history.measuredSleepHours, hours < 7 {
             length = .quick
-            sleepNote = "you slept \(Self.hours(hours)) — shorter today"
+            sleepNote = tr("you slept \(Self.hours(hours)) — shorter today")
         } else if let average = history.measuredSleepAverage, average < 7 {
             length = .quick
-            sleepNote = "sleep has been short lately (\(Self.hours(average)) a night)"
+            sleepNote = tr("sleep has been short lately (\(Self.hours(average)) a night)")
         } else if day.readiness < .normal {
             length = .quick
         }
@@ -368,7 +368,7 @@ public enum GymAdvisor {
         case 0: return "today"
         case 1: return "yesterday"
         case 2: return "two days ago"
-        default: return "\(days) days ago"
+        default: return tr("\(days) days ago")
         }
     }
 
@@ -385,29 +385,29 @@ public enum GymAdvisor {
                 parts.append("\(push.count) push-ups \(ago(push.daysAgo))")
             } else if let days = history.daysSince[region], days <= 3 { parts.append("\(region.title) \(ago(days))") }
         }
-        var sentence = "\(focus.title) today"
+        var sentence = tr("\(focus.title) today")
         if focus == .full {
             if parts.isEmpty { parts.append("everything is fresh") }
         } else if let own = focus.regions.first, let days = history.daysSince[own], days >= 3 {
-            parts.append("\(own.title) last \(ago(days))")
+            parts.append(tr("\(own.title) last \(ago(days))"))
         } else if let own = focus.regions.first, history.daysSince[own] == nil {
-            parts.append("\(own.title) not trained in two weeks")
+            parts.append(tr("\(own.title) not trained in two weeks"))
         }
         var notes: [String] = []
         if let legsNote { notes.append(legsNote) }
-        if let region = focus.regions.first(where: history.stalledRegions.contains) { notes.append("\(region.title) stalled — new angle on it") }
+        if let region = focus.regions.first(where: history.stalledRegions.contains) { notes.append(tr("\(region.title) stalled — new angle on it")) }
         if day.daysToNextGame == 2, notToday[.lower] == nil {
-            notes.append(focus.regions.contains(.lower) ? "\(day.event) in two days, so legs stay short and light" : "\(day.event) in two days, legs stay fresh")
+            notes.append(focus.regions.contains(.lower) ? tr("\(day.event) in two days, so legs stay short and light") : tr("\(day.event) in two days, legs stay fresh"))
         } else if day.phase == .inSeason, focus.regions.contains(.lower), (history.daysSince[.lower] ?? 14) >= 8 {
             notes.append("a week without heavy legs is when strength starts to fade in season")
         }
         if focus.regions.contains(.upper), history.sides.pullBehind {
             let sides = history.sides
-            notes.append("pulling first: \(sides.push) pushing sets this week, \(sides.pull) pulling")
+            notes.append(tr("pulling first: \(sides.push) pushing sets this week, \(sides.pull) pulling"))
         }
         for region in [GymRegion.lower, .upper] where focus.regions.contains(region) && full.contains(region) {
             if let top = WeekBalance.fullest(region, in: history.groupSets) {
-                notes.append("\(top.group.name) already had \(top.sets) hard sets this week, so the extras stay short")
+                notes.append(tr("\(top.group.name) already had \(top.sets) hard sets this week, so the extras stay short"))
             }
         }
         if let sleepNote { notes.append(sleepNote) }

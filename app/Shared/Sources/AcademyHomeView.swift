@@ -305,7 +305,7 @@ struct AcademyHomeView: View {
             return LineFix(title: "It read a workout wrong — fix it") { showingHistory = true }
         }
         if line.area == .games {
-            return LineFix(title: "It read a \(family.event) wrong — fix it") { showingCompetitions = true }
+            return LineFix(title: tr("It read a \(family.event) wrong — fix it")) { showingCompetitions = true }
         }
         return nil
     }
@@ -416,7 +416,7 @@ struct AcademyHomeView: View {
         if watch { sources.append("Watch") }
         if checkIns > 0 { sources.append(countedNoun(checkIns, "check-in")) }
         // Two short lines in the stage's narrow column: when, then from what.
-        provenance = "Read \(now.formatted(date: .omitted, time: .shortened))" + (sources.isEmpty ? "" : "\n" + sources.joined(separator: "\n"))
+        provenance = tr("Read \(now.formatted(date: .omitted, time: .shortened))") + (sources.isEmpty ? "" : "\n" + sources.joined(separator: "\n"))
         let today = calendar.startOfDay(for: now)
         readinessDays = (0..<7).reversed().compactMap { back -> (date: Date, band: ReadinessBand?)? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
@@ -465,9 +465,9 @@ struct AcademyHomeView: View {
         guard let sport = athlete.activeSport else { return nil }
         let phase = PhaseCalculator.phase(today: .now, seasonStart: sport.seasonStart, seasonEnd: sport.seasonEnd)
         let date = { (d: Date) in d.formatted(.dateTime.day().month(.wide)) }
-        if phase == .inSeason { return "until \(date(sport.seasonEnd))" }
+        if phase == .inSeason { return tr("until \(date(sport.seasonEnd))") }
         guard sport.seasonStart > .now else { return nil }
-        return "season from \(date(sport.seasonStart))"
+        return tr("season from \(date(sport.seasonStart))")
     }
 
     private var heroLine: TwinHero {
@@ -521,7 +521,7 @@ struct AcademyHomeView: View {
         if line.kind == .plan, let url = URL(string: "athle://workout") {
             heroButton("See your week") { _ = IntentRoute.open(url) }
         } else if let briefing = line.insight?.briefing {
-            heroButton(state.read[briefing.id] != nil ? "Read it again" : "Read \u{201C}\(briefing.title)\u{201D}") {
+            heroButton(state.read[briefing.id] != nil ? "Read it again" : tr("Read \u{201C}\(briefing.title)\u{201D}")) {
                 AcademyEvent.log(.insightOpened)
                 reading = ReadingTarget(briefing: briefing, insight: line.insight)
             }
@@ -593,7 +593,7 @@ struct AcademyHomeView: View {
             }
             let more = TwinPage.entryCount(portrait) - TwinPage.entryCount(shown)
             if more > 0 || (showingAllKnown && TwinPage.entryCount(portrait) > 3) {
-                Button(showingAllKnown ? "Show less" : "See all \(TwinPage.entryCount(portrait))") {
+                Button(showingAllKnown ? "Show less" : tr("See all \(TwinPage.entryCount(portrait))")) {
                     withAnimation(.easeInOut(duration: 0.2)) { showingAllKnown.toggle() }
                 }
                 .font(.subheadline.weight(.medium))
@@ -610,7 +610,7 @@ struct AcademyHomeView: View {
                     correctedNote = nil
                     reload()
                 } label: {
-                    Text("Show \(hiddenCount) hidden \(hiddenCount == 1 ? "line" : "lines") again")
+                    Text(tr("Show \(hiddenCount) hidden \(hiddenCount == 1 ? "line" : "lines") again"))
                         .font(.subheadline.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: Layout.barButton)
                 }
@@ -680,8 +680,8 @@ struct AcademyHomeView: View {
                 let total = interviewQuestions.count
                 LearningRow(question: "How you train, compete and think",
                             progress: interviewAnswered > 0
-                                ? "\(interviewAnswered) of \(total) questions answered · your answers are kept"
-                                : "\(countedNoun(total, "question")), about five minutes. Only you see the answers.",
+                                ? tr("\(interviewAnswered) of \(total) questions answered · your answers are kept")
+                                : tr("\(countedNoun(total, "question")), about five minutes. Only you see the answers."),
                             fraction: interviewAnswered > 0 ? Double(interviewAnswered) / Double(max(total, 1)) : nil,
                             actionTitle: interviewAnswered > 0 ? "Continue the interview" : "Answer the questions") { openInterview() }
             }
@@ -706,7 +706,7 @@ struct AcademyHomeView: View {
             // Only the newest past game: the hub offers a result for that one.
             guard let last = athlete.competitions.filter({ $0.date < .now }).max(by: { $0.date < $1.date }),
                   CompetitionStore.rating(for: last.id) == nil else { return nil }
-            return ("Rate your last \(family.event)", { showingCompetitions = true })
+            return (tr("Rate your last \(family.event)"), { showingCompetitions = true })
         default:
             return nil
         }
@@ -1071,7 +1071,7 @@ struct SupportSheet: View {
                             .font(.subheadline)
                             .foregroundStyle(AppTheme.secondaryText)
                         if let phone = resource.phone, let url = URL(string: "tel:\(phone)") {
-                            Button { openURL(url) } label: { HeroCTALabel("Call \(resource.display ?? phone)") }
+                            Button { openURL(url) } label: { HeroCTALabel(tr("Call \(resource.display ?? phone)")) }
                                 .buttonStyle(.primary)
                                 .padding(.top, Space.xs)
                         }
@@ -1081,7 +1081,7 @@ struct SupportSheet: View {
                         }
                     }
                     .cardStyle()
-                    Text("In an emergency, or if you think about hurting yourself, call \(resource.emergency) now.")
+                    Text(tr("In an emergency, or if you think about hurting yourself, call \(resource.emergency) now."))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AppTheme.danger)
                     Text("Briefings about the mind teach mental skills for sport. They are not therapy.")

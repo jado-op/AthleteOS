@@ -73,7 +73,7 @@ public struct PlanRecord: Codable, Equatable, Sendable {
     public static func because(for items: [TrainingCalendar.Item], workoutBecause: String?) -> String? {
         guard let main = PlannedDay(date: .distantPast, items: items).main else { return "Recovery is part of the plan" }
         switch main.kind {
-        case .game: return main.detail.map { "\($0) · save everything for it" } ?? "Save everything for it"
+        case .game: return main.detail.map { tr("\($0) · save everything for it") } ?? "Save everything for it"
         case .workout: return main.state == .planned ? workoutBecause : nil
         case .practice: return main.state == .planned ? "Practice day" : nil
         case .mobility: return nil

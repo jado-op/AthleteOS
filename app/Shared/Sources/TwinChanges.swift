@@ -127,7 +127,7 @@ public enum TwinChanges {
         switch unit {
         case "h": return TwinKnowledgeEngine.hours(v)
         case "clock": return SleepSchedule.clock(v)
-        case "min": return v >= 60 ? TwinKnowledgeEngine.hours(v / 60) : "\(Int(v.rounded())) min"
+        case "min": return v >= 60 ? TwinKnowledgeEngine.hours(v / 60) : tr("\(Int(v.rounded())) min")
         case "/5", "/10": return String(format: "%.1f of %@", v, String(unit.dropFirst()))
         default: return "\(number(v)) \(unit)"
         }
@@ -139,9 +139,9 @@ public enum TwinChanges {
         switch unit {
         case "clock":
             let minutes = Int((abs(delta) / 5).rounded()) * 5
-            return "\(max(minutes, 5)) min \(delta > 0 ? "later" : "earlier")"
-        case "h": return "\(sign)\(Int((abs(delta) * 60 / 5).rounded()) * 5) min"
-        case "min": return abs(delta) >= 60 ? "\(sign)\(TwinKnowledgeEngine.hours(abs(delta) / 60))" : "\(sign)\(Int(abs(delta).rounded())) min"
+            return tr("\(max(minutes, 5)) min \(delta > 0 ? "later" : "earlier")")
+        case "h": return tr("\(sign)\(Int((abs(delta) * 60 / 5).rounded()) * 5) min")
+        case "min": return abs(delta) >= 60 ? "\(sign)\(TwinKnowledgeEngine.hours(abs(delta) / 60))" : tr("\(sign)\(Int(abs(delta).rounded())) min")
         case "/5", "/10": return "\(sign)\(String(format: "%.1f", abs(delta)))"
         default: return "\(sign)\(number(abs(delta))) \(unit)"
         }

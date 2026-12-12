@@ -426,7 +426,7 @@ public enum AthleteContext {
                 let detail = hard.qualities.filter { [.sprinting, .conditioning, .jumping].contains($0) }.map(\.title).first
                 out.append(ContextQuestion(
                     id: hard.id, eyebrow: "Yesterday",
-                    context: "You said \(what) was hard\(detail.map { ", with a lot of \($0)" } ?? "").",
+                    context: tr("You said \(what) was hard\(detail.map { ", with a lot of \($0)" } ?? "")."),
                     question: "How do your legs feel this morning?",
                     options: [.init(.backToNormal, "Fresh"), .init(.aLittleTired, "A little tired"), .init(.veryTired, "Very tired"),
                               .init(.worse, "Sore and heavy")],
@@ -450,8 +450,8 @@ public enum AthleteContext {
             let ago = calendar.dateComponents([.day], from: calendar.startOfDay(for: last.day), to: today).day ?? 1
             return ContextQuestion(
                 id: e.id, eyebrow: ago <= 1 ? "Yesterday" : "Earlier this week",
-                context: "\(name.prefix(1).uppercased() + name.dropFirst()) \(region.plural ? "were" : "was") still \(lastWord).",
-                question: "How \(region.plural ? "are" : "is") \(name) compared with \(ago <= 1 ? "yesterday" : "then")?",
+                context: tr("\(name.prefix(1).uppercased() + name.dropFirst()) \(region.plural ? "were" : "was") still \(lastWord)."),
+                question: tr("How \(region.plural ? "are" : "is") \(name) compared with \(ago <= 1 ? "yesterday" : "then")?"),
                 options: [.init(.backToNormal, "Back to normal"), .init(.aLittleTired, "Better, a little tired"),
                           .init(.same, "About the same"), .init(.worse, "Worse")],
                 covers: covers, region: region)
@@ -462,11 +462,11 @@ public enum AthleteContext {
         if let related = e.relatedID, let exposure = events.first(where: { $0.id == related }) {
             let sprint = exposure.qualities.contains(.sprinting)
             let session = exposure.practice ? "practice" : "workout"
-            why = sprint ? " after a sprint-heavy \(session)" : exposure.level >= 3 ? " after a hard \(session)" : ""
+            why = sprint ? tr(" after a sprint-heavy \(session)") : exposure.level >= 3 ? tr(" after a hard \(session)") : ""
         }
         return ContextQuestion(
             id: e.id, eyebrow: ago <= 1 ? "Yesterday" : ago == 2 ? "Two days ago" : "Earlier this week",
-            context: "You said \(name) \(region.plural ? "were" : "was") \(word)\(why).",
+            context: tr("You said \(name) \(region.plural ? "were" : "was") \(word)\(why)."),
             question: region.plural ? "How do they feel this morning?" : "How does it feel this morning?",
             options: firstOptions, covers: covers, region: region)
     }
@@ -480,7 +480,7 @@ public enum AthleteContext {
         let level = answer.level(after: 2)
         let word = level >= 3 ? "very tired" : level == 2 ? "tired" : "a little tired"
         return AthleteContextEvent(createdAt: now, from: today, kind: .fatigue, source: .morningCheckIn,
-                                   reported: ["Legs \(word) this morning"], regions: [.legs], level: level,
+                                   reported: [tr("Legs \(word) this morning")], regions: [.legs], level: level,
                                    checks: [.init(day: today, level: level)], relatedID: exposure.id)
     }
 

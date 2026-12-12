@@ -72,7 +72,7 @@ public enum TrainingCalendar {
         }
         // A plan never shows on a past day, nor once a workout is done that day.
         if !past, workouts.isEmpty, facts.off == nil, let planned = facts.plannedWorkout {
-            items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: "About \(planned.minutes) min"))
+            items.append(Item(kind: .workout, state: .planned, title: planned.title, detail: tr("About \(planned.minutes) min")))
         }
         if let logged = facts.practiceLogged {
             items.append(Item(kind: .practice, state: .done, title: "Team practice", detail: logged.isEmpty ? nil : logged))
@@ -108,7 +108,7 @@ public enum TrainingCalendar {
         guard !items.isEmpty else { return "Rest" }
         return items.map { item in
             switch item.kind {
-            case .practice: return item.state == .fromSchedule ? "Practice" : (item.detail.map { "Practice \($0)" } ?? "Practice")
+            case .practice: return item.state == .fromSchedule ? "Practice" : (item.detail.map { tr("Practice \($0)") } ?? "Practice")
             case .workout where item.state == .planned: return item.detail.map { "\(item.title) · \($0.replacingOccurrences(of: "About ", with: ""))" } ?? item.title
             case .game: return item.detail.map { "\(item.title) · \($0)" } ?? item.title
             default: return item.title

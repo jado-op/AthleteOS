@@ -105,7 +105,7 @@ public enum MentalSkillFeedback {
 
     /// "No thanks": hidden for two weeks, no penalty, nothing else changes.
     public static func decline(_ skill: MentalSkill, now: Date = .now) {
-        entries.append("\(skill.rawValue)=declined:\(DayKey.of(now))")
+        entries.append(tr("\(skill.rawValue)=declined:\(DayKey.of(now))"))
     }
 
     public static func isDeclined(_ skill: MentalSkill, now: Date = .now) -> Bool {
@@ -201,7 +201,7 @@ struct MentalSkillSheet: View {
                                     .foregroundStyle(AppTheme.ink)
                                     .frame(width: 28, height: 28)
                                     .background(AppTheme.fill, in: Circle())
-                                    .accessibilityLabel("Step \(index + 1)")
+                                    .accessibilityLabel(tr("Step \(index + 1)"))
                                 Text(step)
                                     .font(.body)
                                     .lineSpacing(3)
@@ -212,7 +212,7 @@ struct MentalSkillSheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .cardStyle()
-                    Text("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How ATHLE decides).")
+                    Text(tr("A practice option, not a promise: results vary by person and task. \(skill.label.rawValue) · \(skill.basis.joined(separator: ", ")) (Me → How ATHLE decides)."))
                         .font(.caption)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

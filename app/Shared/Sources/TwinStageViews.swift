@@ -23,7 +23,7 @@ enum TwinFormat {
     static func short(_ v: Double, _ unit: String) -> String {
         switch unit {
         case "h": "\(Int(v.rounded())) h"
-        case "min": v >= 60 ? "\(Int((v / 60).rounded())) h" : "\(Int(v.rounded())) min"
+        case "min": v >= 60 ? "\(Int((v / 60).rounded())) h" : tr("\(Int(v.rounded())) min")
         case "bpm": "\(Int(v.rounded()))"
         case "days": "\(Int(v.rounded())) d"
         default: value(v, unit)
@@ -646,8 +646,8 @@ struct TwinDoors: View {
         .buttonStyle(.pressable)
         .zoomSource(area, in: zoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(current.map { "\(area.title): \($0.name) \($0.change)" } ?? "\(area.title): still learning")
-        .accessibilityHint("Lists every change in \(area.title.lowercased())")
+        .accessibilityLabel(current.map { "\(area.title): \($0.name) \($0.change)" } ?? tr("\(area.title): still learning"))
+        .accessibilityHint(tr("Lists every change in \(area.title.lowercased())"))
     }
 }
 
@@ -1014,8 +1014,8 @@ struct SeriesChart: View {
 
     private var accessibilitySummary: String {
         guard let first = points.first, let last = points.last else { return "No readings yet" }
-        var text = "\(points.count) readings from \(TwinFormat.day(first.date)) to \(TwinFormat.day(last.date)). Latest \(TwinFormat.value(last.value, unit))."
-        if let band { text += " Your usual \(TwinFormat.value(band.usual, unit))." }
+        var text = tr("\(points.count) readings from \(TwinFormat.day(first.date)) to \(TwinFormat.day(last.date)). Latest \(TwinFormat.value(last.value, unit)).")
+        if let band { text += tr(" Your usual \(TwinFormat.value(band.usual, unit)).") }
         return text
     }
 }
@@ -1073,7 +1073,7 @@ struct TwinReadingView: View {
                 }
                 if reading.daily, reading.series.count > 7 { rangeTrack }
                 if shown.isEmpty {
-                    EmptyNote(systemImage: "chart.xyaxis.line", title: reading.learning.map { "Still learning: \($0)." } ?? "No readings yet.")
+                    EmptyNote(systemImage: "chart.xyaxis.line", title: reading.learning.map { tr("Still learning: \($0).") } ?? "No readings yet.")
                 } else {
                     SeriesChart(points: shown, band: reading.band, bars: reading.bars, unit: reading.unit, tone: tone, daily: reading.daily,
                                 bins: reading.kind == .sleep ? .day : reading.kind == .week ? .weekOfYear : nil,
@@ -1245,7 +1245,7 @@ struct TwinEvidenceView: View {
             return max(1, Int((last.timeIntervalSince(first) / (7 * 86_400)).rounded()))
         }()
         var cells: [(String, String)] = [("\(count)", "readings")]
-        if let span { cells.append(("\(span) wk", "of your data")) }
+        if let span { cells.append((tr("\(span) wk"), "of your data")) }
         if evidence.halvesAgree == true { cells.append(("2 of 2", "halves agree")) }
         return StatTiles(cells: cells)
     }
@@ -1383,7 +1383,7 @@ struct PairedDots: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(groups.map { group in
-            "\(group.label): middle value \(TwinKnowledgeEngine.median(group.values).map { TwinFormat.value($0, unit) } ?? "none"), \(countedNoun(group.values.count, "time"))"
+            tr("\(group.label): middle value \(TwinKnowledgeEngine.median(group.values).map { TwinFormat.value($0, unit) } ?? "none"), \(countedNoun(group.values.count, "time"))")
         }.joined(separator: ". "))
     }
 }

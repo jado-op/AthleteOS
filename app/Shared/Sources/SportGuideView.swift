@@ -395,7 +395,7 @@ struct SportGuideView: View {
                     Text(done ? "Quiz passed" : "Test yourself")
                         .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                         .foregroundStyle(AppTheme.ink)
-                    Text(done ? "Passed. Take it again any time." : "\(guide.quiz.count) questions about \(sportName).")
+                    Text(done ? "Passed. Take it again any time." : tr("\(guide.quiz.count) questions about \(sportName)."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -451,8 +451,8 @@ struct SportGuideCard: View {
             Button(action: action) {
                 // A row of Campus's list card: the same glyph column, title and detail as the rows beside it.
                 ListRow(systemImage: "book.closed", color: AppTheme.secondaryText,
-                        title: "Know your sport: \(allSportsBySlug[slug]?.name ?? displayName(forSlug: slug))",
-                        detail: passed ? "Quiz passed · what wins, the season, staying healthy" : "What wins, the season, staying healthy — and a quiz (\(guide.quiz.count) questions)")
+                        title: tr("Know your sport: \(allSportsBySlug[slug]?.name ?? displayName(forSlug: slug))"),
+                        detail: passed ? "Quiz passed · what wins, the season, staying healthy" : tr("What wins, the season, staying healthy — and a quiz (\(guide.quiz.count) questions)"))
             }
             .buttonStyle(.pressable)
         }

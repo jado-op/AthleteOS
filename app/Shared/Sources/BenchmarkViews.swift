@@ -67,7 +67,7 @@ struct BenchmarksView: View {
         let (title, text, _): (String, String, Color) = {
             switch status {
             case .firstTime: return ("Your first tests", "These results are your starting point. In 6 weeks you test again and see what changed.", AppTheme.accent)
-            case .notYet(let days): return ("Next tests in \(days) days", "Keep training — you'll see the difference.", AppTheme.green)
+            case .notYet(let days): return (tr("Next tests in \(days) days"), "Keep training — you'll see the difference.", AppTheme.green)
             case .due: return ("Test week", "It's been 6 weeks: time to see how much you've improved.", AppTheme.accent)
             case .overdue: return ("Tests are overdue", "It's been over 8 weeks. Test this week to keep your progress honest.", AppTheme.red)
             }
@@ -153,7 +153,7 @@ struct BenchmarksView: View {
                             }
                             if let goal = BenchmarkGoals.goal(for: test.id) {
                                 let progress = goal.progress(best: BenchmarkMath.best(results, test: test)?.value, higherIsBetter: test.higherIsBetter)
-                                Text(progress.reached ? "Goal reached" : "Goal: \(test.unit.format(progress.toGo)) to go")
+                                Text(progress.reached ? "Goal reached" : tr("Goal: \(test.unit.format(progress.toGo)) to go"))
                                     .font(.caption)
                                     .foregroundStyle(AppTheme.secondaryText)
                             }
@@ -171,7 +171,7 @@ struct BenchmarksView: View {
             // One row each: a glass pill, so the list isn't a column of charcoal actions.
             Button("Test") { running = test }
                 .buttonStyle(.secondaryCompact)
-                .accessibilityLabel("Test \(test.name)")
+                .accessibilityLabel(tr("Test \(test.name)"))
         }
         .cardStyle(padding: Layout.tile)
     }
@@ -219,7 +219,7 @@ struct BenchmarkHistoryView: View {
             let progress = goal.progress(best: best, higherIsBetter: test.higherIsBetter)
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack {
-                    Label("Goal: \(test.unit.format(goal.target)) by \(goal.by.formatted(.dateTime.month(.abbreviated).day()))", systemImage: "flag")
+                    Label(tr("Goal: \(test.unit.format(goal.target)) by \(goal.by.formatted(.dateTime.month(.abbreviated).day()))"), systemImage: "flag")
                         .font(.headline)
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
@@ -231,7 +231,7 @@ struct BenchmarkHistoryView: View {
                 }
                 ProgressView(value: progress.fraction)
                     .tint(progress.reached ? AppTheme.green : AppTheme.accent)
-                Text(progress.reached ? "Reached. Set a new one when you're ready." : "\(test.unit.format(progress.toGo)) to go")
+                Text(progress.reached ? "Reached. Set a new one when you're ready." : tr("\(test.unit.format(progress.toGo)) to go"))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.secondaryText)
             }
@@ -471,7 +471,7 @@ struct BenchmarkRunView: View {
 
     private var entry: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            Text("Your result (\(unitLabel))")
+            Text(tr("Your result (\(unitLabel))"))
                 .font(.headline)
                 .foregroundStyle(AppTheme.ink)
             TextField(unitLabel, text: $typed)
@@ -665,7 +665,7 @@ struct TestCounter: View {
                         .foregroundStyle(timeUp ? AppTheme.ink : AppTheme.secondaryText)
                 }
                 if timerStart == nil {
-                    Button { timerStart = .now } label: { Label("Start the \(timeLimit) s timer", systemImage: "timer") }
+                    Button { timerStart = .now } label: { Label(tr("Start the \(timeLimit) s timer"), systemImage: "timer") }
                         .buttonStyle(.secondary)
                 }
             }
@@ -683,7 +683,7 @@ struct TestCounter: View {
                     .background(timeUp ? AppTheme.secondaryText : AppTheme.accent, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
             }
             .buttonStyle(.pressable)
-            .accessibilityLabel("Count: \(count). Tap to add one.")
+            .accessibilityLabel(tr("Count: \(count). Tap to add one."))
             ButtonRow {
                 Button { count = max(0, count - 1) } label: { Label("One less", systemImage: "minus") }
                     .buttonStyle(.secondary)

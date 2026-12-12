@@ -98,7 +98,7 @@ public enum TwinPage {
     /// whole, so a line is never all grey.
     public static func keyRanges(_ text: String) -> [Range<String.Index>] {
         let units = "h|min|s|kg|lb|bpm|ms|km|m|cm|%|°C|days?|nights?|weeks?|times?|sessions?|games?|steps|hours?|minutes?"
-        let number = "\\d+(?:[.,:]\\d+)*(?:\\s?(?:\(units))(?![\\p{L}]))?(?:\\s\\d+\\s?(?:min|s)(?![\\p{L}]))?(?:\\s(?:of|in)\\s\\d+)?"
+        let number = tr("\\d+(?:[.,:]\\d+)*(?:\\s?(?:\(units))(?![\\p{L}]))?(?:\\s\\d+\\s?(?:min|s)(?![\\p{L}]))?(?:\\s(?:of|in)\\s\\d+)?")
         let days = "\\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|today|tonight|tomorrow)\\b"
         guard let pattern = try? NSRegularExpression(pattern: "\(number)|\(days)") else { return [] }
         let ranges = pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { Range($0.range, in: text) }
@@ -201,11 +201,11 @@ public enum TwinPage {
                 let when = light == today ? "today" : calendar.isDate(light, inSameDayAs: calendar.date(byAdding: .day, value: 1, to: today) ?? today)
                     ? "tomorrow" : weekday(light, calendar: calendar)
                 effects.append(TwinPlanEffect(id: TwinInsightKind.recoveryAfterGames.rawValue,
-                                              text: "You still feel a \(event) two days later, so after \(weekday(game, calendar: calendar))'s \(event), \(when) stays light on the legs too.",
-                                              now: true, short: "\(when.prefix(1).uppercased() + when.dropFirst()) light on the legs"))
+                                              text: tr("You still feel a \(event) two days later, so after \(weekday(game, calendar: calendar))'s \(event), \(when) stays light on the legs too."),
+                                              now: true, short: tr("\(when.prefix(1).uppercased() + when.dropFirst()) light on the legs")))
             } else {
                 effects.append(TwinPlanEffect(id: TwinInsightKind.recoveryAfterGames.rawValue,
-                                              text: "You still feel a \(event) two days later, so that day stays light on the legs too.",
+                                              text: tr("You still feel a \(event) two days later, so that day stays light on the legs too."),
                                               now: false))
             }
         }
@@ -213,10 +213,10 @@ public enum TwinPage {
             if let left = legsReadyIn, left > 0, let ready = calendar.date(byAdding: .day, value: left, to: today) {
                 let when = left == 1 ? "tomorrow" : weekday(ready, calendar: calendar)
                 effects.append(TwinPlanEffect(id: "body.legs",
-                                              text: "Your hard leg days get \(days) days to recover, so your legs are ready for hard work again \(when).",
-                                              now: true, short: "Legs ready \(when)"))
+                                              text: tr("Your hard leg days get \(days) days to recover, so your legs are ready for hard work again \(when)."),
+                                              now: true, short: tr("Legs ready \(when)")))
             } else {
-                effects.append(TwinPlanEffect(id: "body.legs", text: "Your hard leg days get \(days) days to recover, not the usual 3.", now: false))
+                effects.append(TwinPlanEffect(id: "body.legs", text: tr("Your hard leg days get \(days) days to recover, not the usual 3."), now: false))
             }
         }
         if steers.contains(.strengthNotSpeed) {
@@ -302,7 +302,7 @@ public enum TwinLearned {
             let was = before.learning.first { $0.id == id }
             let moved = was.map { now.have > $0.have || (now.checking && !$0.checking) } ?? true
             guard moved else { continue }
-            return "Your twin is learning \(lowercasedFirst(now.question)): \(lowercasedFirst(now.progress))."
+            return tr("Your twin is learning \(lowercasedFirst(now.question)): \(lowercasedFirst(now.progress)).")
         }
         return nil
     }

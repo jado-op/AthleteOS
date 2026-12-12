@@ -42,7 +42,7 @@ public enum TwinAgent {
         }
         if let sleep = shortSleep(input.nights, now: input.now, calendar: calendar) {
             out.append(Decision(steer: .shortSleepRun,
-                                line: "\(sleep.short) of your last 3 nights were an hour or more under your usual \(hours(sleep.usual)). Today is a bit shorter, with nothing all-out."))
+                                line: tr("\(sleep.short) of your last 3 nights were an hour or more under your usual \(hours(sleep.usual)). Today is a bit shorter, with nothing all-out.")))
         }
         let steers = TwinSteer.from(input.insights)
         if steers.contains(.loadSpike) {
@@ -100,6 +100,6 @@ public enum TwinAgent {
     static func hours(_ value: Double) -> String {
         let minutes = Int((value * 60).rounded())
         let rest = minutes % 60
-        return rest == 0 ? "\(minutes / 60) h" : "\(minutes / 60) h \(rest) min"
+        return rest == 0 ? "\(minutes / 60) h" : tr("\(minutes / 60) h \(rest) min")
     }
 }

@@ -44,7 +44,7 @@ struct CodeShareView: View {
                 .foregroundStyle(AppTheme.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .accessibilityLabel("Code \(link.code.map(String.init).joined(separator: " "))")
+                .accessibilityLabel(tr("Code \(link.code.map(String.init).joined(separator: " "))"))
             #if canImport(CoreImage) && canImport(UIKit)
             if let qr = QRCode.image(for: link.webURL.absoluteString) {
                 Image(uiImage: qr)
@@ -55,13 +55,13 @@ struct CodeShareView: View {
                     // The QR code's quiet zone: white on any background (an exception to the ink-token rule).
                     .padding(Space.m)
                     .background(Color.white, in: RoundedRectangle(cornerRadius: Radius.tile, style: .continuous))
-                    .accessibilityLabel("QR code for \(link.code)")
+                    .accessibilityLabel(tr("QR code for \(link.code)"))
                 Text("Scan with the iPhone Camera to open it in ATHLE.")
                     .font(.footnote)
                     .foregroundStyle(AppTheme.secondaryText)
                     .multilineTextAlignment(.center)
                 #if os(iOS) && !APP_EXTENSION
-                ShareLink(item: Image(uiImage: qr), preview: SharePreview("QR code \(link.code)", image: Image(uiImage: qr))) {
+                ShareLink(item: Image(uiImage: qr), preview: SharePreview(tr("QR code \(link.code)"), image: Image(uiImage: qr))) {
                     Label("Send the QR code", systemImage: "qrcode")
                 }
                 .buttonStyle(.secondary)
@@ -69,7 +69,7 @@ struct CodeShareView: View {
             }
             #endif
             #if os(iOS) && !APP_EXTENSION
-            ShareLink(item: link.webURL, subject: Text("ATHLE"), message: Text("\(message) — code \(link.code)")) {
+            ShareLink(item: link.webURL, subject: Text("ATHLE"), message: Text(tr("\(message) — code \(link.code)"))) {
                 Label("Send the link", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.primary)
@@ -80,7 +80,7 @@ struct CodeShareView: View {
                 copyButton("Copy app link", value: link.appURL.absoluteString)
             }
             #endif
-            Text("The link opens the app on this screen, or a web page with the code if the app isn't installed. App link: \(link.appURL.absoluteString)")
+            Text(tr("The link opens the app on this screen, or a web page with the code if the app isn't installed. App link: \(link.appURL.absoluteString)"))
                 .font(.caption)
                 .foregroundStyle(AppTheme.secondaryText)
                 .multilineTextAlignment(.center)

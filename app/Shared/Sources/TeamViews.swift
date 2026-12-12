@@ -140,13 +140,13 @@ struct MyTeamView: View {
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                Text("You're \(team.nickname)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                                Text(tr("You're \(team.nickname)")).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                             }
                             Spacer(minLength: Space.xs)
                             Button("Report") {
                                 Task {
                                     try? await apiClient.report(kind: "team", target: team.id, sessionToken: try? KeychainTokenStore().read())
-                                    message = "Thanks — we'll look at \(team.name) within 24 hours. You can also leave the team."
+                                    message = tr("Thanks — we'll look at \(team.name) within 24 hours. You can also leave the team.")
                                 }
                             }
                             .font(.subheadline.weight(.medium))
@@ -282,7 +282,7 @@ struct MyTeamView: View {
         case (_, "team_full"?): return "That team is full (80 athletes). Ask your coach."
         case (_, "you_coach_this_team"?): return "You're this team's coach on this account. Update the app to also join it as an athlete."
         case (401, _): return "You're signed out on this phone. Log out and sign in with Apple again, then join."
-        default: return "Something went wrong on our side (error \(status)). Try again in a minute."
+        default: return tr("Something went wrong on our side (error \(status)). Try again in a minute.")
         }
     }
 
@@ -337,7 +337,7 @@ struct CoachView: View {
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: Space.xxs) {
                                     Text(team.name).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                    Text("\(countedNoun(team.memberCount, "athlete")) · code \(team.code)").font(.subheadline).foregroundStyle(AppTheme.secondaryText)
+                                    Text(tr("\(countedNoun(team.memberCount, "athlete")) · code \(team.code)")).font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote.weight(.medium)).foregroundStyle(AppTheme.secondaryText)
@@ -443,7 +443,7 @@ struct TeamBoardView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.section) {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        ScreenTitle(team.name, subtitle: "Code \(team.code) — give it to your athletes to join.")
+                        ScreenTitle(team.name, subtitle: tr("Code \(team.code) — give it to your athletes to join."))
                             .padding(.bottom, Space.s)
                         Button { inviting = true } label: {
                             Label("Invite athletes: code, link or QR code", systemImage: "qrcode")
@@ -475,7 +475,7 @@ struct TeamBoardView: View {
             .proFeature(isPresented: $showingPaywall, athlete: context?.athlete, feature: .coachWorkouts)
             .sheet(isPresented: $inviting) {
                 CodeShareSheet(title: "Invite athletes", subtitle: "They scan the QR code, open the link, or enter the code in Me → My team.",
-                               link: .team(team.code), message: "Join our team “\(team.name)” in ATHLE")
+                               link: .team(team.code), message: tr("Join our team “\(team.name)” in ATHLE"))
             }
             .sheet(isPresented: $assigning, onDismiss: { Task { await load() } }) {
                 AssignWorkoutSheet(teamID: team.id)
@@ -530,7 +530,7 @@ struct TeamBoardView: View {
                                     TrendDots(trend: trend, color: color)
                                 }
                                 if let missed = member.missedThisWeek, missed > 0 {
-                                    Text("\(missed) check-in\(missed == 1 ? "" : "s") missed this week")
+                                    Text(tr("\(missed) check-in\(missed == 1 ? "" : "s") missed this week"))
                                         .font(.caption)
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }
@@ -546,10 +546,10 @@ struct TeamBoardView: View {
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: Space.xxs) {
-                                Text("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min")
+                                Text(tr("\(member.sessionsThisWeek) workouts · \(member.minutesThisWeek) min"))
                                     .font(.subheadline.weight(.medium).monospacedDigit())
                                     .foregroundStyle(AppTheme.ink)
-                                Text("\(member.checkInsThisWeek) check-ins this week")
+                                Text(tr("\(member.checkInsThisWeek) check-ins this week"))
                                     .font(.caption)
                                     .foregroundStyle(AppTheme.secondaryText)
                             }
@@ -574,7 +574,7 @@ struct TeamBoardView: View {
                 HStack(spacing: Space.s) {
                     VStack(alignment: .leading, spacing: Space.xxs) {
                         Text(assignment.title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                        Text("\(assignment.date) · \(assignment.items.count) exercises").font(.caption).foregroundStyle(AppTheme.secondaryText)
+                        Text(tr("\(assignment.date) · \(assignment.items.count) exercises")).font(.caption).foregroundStyle(AppTheme.secondaryText)
                     }
                     Spacer()
                     Button {
@@ -588,7 +588,7 @@ struct TeamBoardView: View {
                         Image(systemName: "trash").foregroundStyle(AppTheme.secondaryText).frame(width: 44, height: 44)
                     }
                     .buttonStyle(.pressable)
-                    .accessibilityLabel("Delete \(assignment.title)")
+                    .accessibilityLabel(tr("Delete \(assignment.title)"))
                 }
                 .cardStyle(padding: Layout.tile)
             }
@@ -763,7 +763,7 @@ struct AssignWorkoutSheet: View {
                         HStack {
                             VStack(alignment: .leading, spacing: Space.xxs) {
                                 Text(catalogue.item(item.itemSlug)?.name ?? item.itemSlug).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
-                                Text(item.seconds.map { "\(item.sets) × \($0) s" } ?? "\(item.sets) × \(item.reps ?? 10)")
+                                Text(item.seconds.map { tr("\(item.sets) × \($0) s") } ?? "\(item.sets) × \(item.reps ?? 10)")
                                     .font(.subheadline).foregroundStyle(AppTheme.secondaryText)
                             }
                             Spacer()
@@ -917,7 +917,7 @@ struct ParentSummaryView: View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text("Every Sunday by email").scaledFont(size: 20, weight: .medium, relativeTo: .title3).foregroundStyle(AppTheme.ink)
             if let email {
-                Label(email.confirmed ? "Sent to \(email.email) every Sunday" : "Waiting for \(email.email) to confirm",
+                Label(email.confirmed ? tr("Sent to \(email.email) every Sunday") : tr("Waiting for \(email.email) to confirm"),
                       systemImage: email.confirmed ? "checkmark.circle.fill" : "envelope.badge")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(email.confirmed ? AppTheme.green : AppTheme.ink)
@@ -1011,7 +1011,7 @@ struct TrendDots: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(trend.compactMap { $0 }.count) check-ins in the last 14 days")
+        .accessibilityLabel(tr("\(trend.compactMap { $0 }.count) check-ins in the last 14 days"))
     }
 }
 
@@ -1022,11 +1022,11 @@ struct HealthLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             if health.paused {
-                Label("Training paused\(health.pausedSince.map { " since \(HealthLine.day($0))" } ?? "") — head injury", systemImage: "pause.circle.fill")
+                Label(tr("Training paused\(health.pausedSince.map { " since \(HealthLine.day($0))" } ?? "") — head injury"), systemImage: "pause.circle.fill")
                     .foregroundStyle(AppTheme.danger)
             }
             if let pain = health.pain {
-                Label("Pain: \(pain.areas.joined(separator: ", "))\(pain.level.map { " (\(HealthLine.level($0)))" } ?? "") · \(HealthLine.day(pain.day))", systemImage: "bandage.fill")
+                Label(tr("Pain: \(pain.areas.joined(separator: ", "))\(pain.level.map { " (\(HealthLine.level($0)))" } ?? "") · \(HealthLine.day(pain.day))"), systemImage: "bandage.fill")
                     .foregroundStyle(AppTheme.danger)
             }
         }
@@ -1086,7 +1086,7 @@ struct TrainerHealthView: View {
                                 }
                                 HealthLine(health: member)
                                 if let step = member.rtpStep {
-                                    Text("Return to play: step \(step) — \(ConcussionGuide.steps.first { $0.number == step }?.title ?? "")")
+                                    Text(tr("Return to play: step \(step) — \(ConcussionGuide.steps.first { $0.number == step }?.title ?? "")"))
                                         .font(.caption.weight(.medium))
                                         .foregroundStyle(AppTheme.ink)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -1098,7 +1098,7 @@ struct TrainerHealthView: View {
                                         .frame(minHeight: 44)
                                 }
                                 if member.painDays > 1 {
-                                    Text("Pain on \(member.painDays) of the last 14 days").font(.caption).foregroundStyle(AppTheme.secondaryText)
+                                    Text(tr("Pain on \(member.painDays) of the last 14 days")).font(.caption).foregroundStyle(AppTheme.secondaryText)
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1155,7 +1155,7 @@ struct ShareHealthToggle: View {
                     .foregroundStyle(AppTheme.ink)
             }
             .tint(AppTheme.accent)
-            Text(failed ? "Couldn't save — check your connection." : "With \(team.name)'s coach and athletic trainer: where it hurts and when training was paused after a head injury. Never what you write.")
+            Text(failed ? "Couldn't save — check your connection." : tr("With \(team.name)'s coach and athletic trainer: where it hurts and when training was paused after a head injury. Never what you write."))
                 .font(.caption)
                 .foregroundStyle(failed ? AppTheme.danger : AppTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1199,13 +1199,13 @@ struct ShoutoutSheet: View {
         VStack(spacing: 0) {
             SheetTopBar(onLeading: { dismiss() })
             VStack(alignment: .leading, spacing: Space.s) {
-                ScreenTitle("A note for \(nickname)", subtitle: "Private, just for them. Make it specific.")
+                ScreenTitle(tr("A note for \(nickname)"), subtitle: "Private, just for them. Make it specific.")
                     .padding(.bottom, Space.s)
                 TextField("e.g. Great call on the switch in the second half", text: $text, axis: .vertical)
                     .lineLimit(2...5)
                     .fieldSurface()
                 if weeklyLimitReached {
-                    Text("You already sent \(nickname) a note this week. With Pro you can send as many as you like.")
+                    Text(tr("You already sent \(nickname) a note this week. With Pro you can send as many as you like."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1281,7 +1281,7 @@ struct RtpRecordSheet: View {
                             .font(.caption.weight(.medium)).foregroundStyle(AppTheme.danger).fixedSize(horizontal: false, vertical: true)
                     }
                     if failed { Text("Couldn't save — check your connection.").font(.caption).foregroundStyle(AppTheme.danger) }
-                    Button("Record step \(step)") { Task { await save() } }.buttonStyle(.primary)
+                    Button(tr("Record step \(step)")) { Task { await save() } }.buttonStyle(.primary)
                 }
                 .padding(.horizontal, Layout.page)
                 .padding(.top, Layout.titleTop)

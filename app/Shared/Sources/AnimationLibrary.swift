@@ -89,13 +89,13 @@ public final class AnimationLibrary: @unchecked Sendable {
 
     /// Why a downloaded set can't be used in this app version; nil when it can.
     public static func problem(with pack: AnimationPack) -> String? {
-        guard pack.poseModelVersion == poseModelVersion else { return "made for rig model \(pack.poseModelVersion), this app has \(poseModelVersion)" }
+        guard pack.poseModelVersion == poseModelVersion else { return tr("made for rig model \(pack.poseModelVersion), this app has \(poseModelVersion)") }
         guard pack.joints == Joint.allCases.map(\.rawValue) else { return "different joints" }
         guard !pack.patterns.isEmpty else { return "no animations" }
         for pattern in pack.patterns {
-            guard !pattern.keyframes.isEmpty else { return "\(pattern.id) has no keyframes" }
+            guard !pattern.keyframes.isEmpty else { return tr("\(pattern.id) has no keyframes") }
             guard pattern.keyframes.allSatisfy({ $0.angles.count == Joint.allCases.count }) else {
-                return "\(pattern.id) has keyframes for another rig"
+                return tr("\(pattern.id) has keyframes for another rig")
             }
         }
         return nil
