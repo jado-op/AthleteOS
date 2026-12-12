@@ -165,9 +165,9 @@ struct TournamentModeView: View {
     private var timeText: String {
         let h = hoursDifference
         if h == 0 { return "No time difference: keep your normal routine." }
-        let way = h > 0 ? "ahead" : "behind"
-        let shift = h > 0 ? "earlier" : "later"
-        return tr("\(abs(h)) hour\(abs(h) == 1 ? "" : "s") \(way). A few days before you leave, go to bed and get up about an hour \(shift) each day. When you arrive, get outside in daylight in the morning and eat at local times.")
+        let way = AppLanguage.t(h > 0 ? "ahead" : "behind")
+        let shift = AppLanguage.t(h > 0 ? "earlier" : "later")
+        return abs(h) == 1 ? tr("\(abs(h)) hour \(way). A few days before you leave, go to bed and get up about an hour \(shift) each day. When you arrive, get outside in daylight in the morning and eat at local times.") : tr("\(abs(h)) hours \(way). A few days before you leave, go to bed and get up about an hour \(shift) each day. When you arrive, get outside in daylight in the morning and eat at local times.")
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

@@ -197,7 +197,7 @@ struct JumpFrameMarker: View {
                 .overlay { Capsule().strokeBorder(AppTheme.glassEdge, lineWidth: 1) }
         }
         .buttonStyle(.pressable)
-        .accessibilityLabel(frames < 0 ? tr("Back \(Int(-frames)) frame\(frames == -1 ? "" : "s")") : tr("Forward \(Int(frames)) frame\(frames == 1 ? "" : "s")"))
+        .accessibilityLabel(frames == -1 ? "Back 1 frame" : frames < 0 ? tr("Back \(Int(-frames)) frames") : frames == 1 ? "Forward 1 frame" : tr("Forward \(Int(frames)) frames"))
     }
 
     private func load() async {

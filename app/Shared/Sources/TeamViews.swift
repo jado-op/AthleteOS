@@ -530,7 +530,7 @@ struct TeamBoardView: View {
                                     TrendDots(trend: trend, color: color)
                                 }
                                 if let missed = member.missedThisWeek, missed > 0 {
-                                    Text(tr("\(missed) check-in\(missed == 1 ? "" : "s") missed this week"))
+                                    Text((missed == 1 ? tr("\(missed) check-in missed this week") : tr("\(missed) check-ins missed this week")))
                                         .font(.caption)
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }

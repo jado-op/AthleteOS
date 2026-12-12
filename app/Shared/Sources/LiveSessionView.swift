@@ -1690,7 +1690,7 @@ struct SessionRecap {
             return Line(name: name, today: today, change: "+\(unit.format(kg: kg - lastKg))", up: true)
         }
         if abs(kg - lastKg) < 0.01, reps > lastReps {
-            return Line(name: name, today: today, change: tr("+\(reps - lastReps) rep\(reps - lastReps == 1 ? "" : "s")"), up: true)
+            return Line(name: name, today: today, change: (reps - lastReps == 1 ? tr("+\(reps - lastReps) rep") : tr("+\(reps - lastReps) reps")), up: true)
         }
         if let secs = best.seconds, let last = previous.seconds, secs > last {
             return Line(name: name, today: today, change: tr("+\(secs - last) s"), up: true)

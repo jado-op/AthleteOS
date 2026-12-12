@@ -420,12 +420,12 @@ struct PlanSettingsSheet: View {
                                         .accessibilityAddTraits(on ? .isSelected : [])
                                     }
                                 }
-                                Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : tr("\(settings.weekdays.count) gym day\(settings.weekdays.count == 1 ? "" : "s") a week, always on these days."))
+                                Text(settings.weekdays.isEmpty ? "Tap the days you want to train in the gym." : (settings.weekdays.count == 1 ? tr("\(settings.weekdays.count) gym day a week, always on these days.") : tr("\(settings.weekdays.count) gym days a week, always on these days.")))
                                     .font(.subheadline)
                                     .foregroundStyle(AppTheme.secondaryText)
                             } else {
                                 Stepper(value: Binding(get: { settings.sessionsPerWeek ?? 0 }, set: { settings.sessionsPerWeek = $0 == 0 ? nil : $0 }), in: 0...6) {
-                                    Text(settings.sessionsPerWeek.map { tr("\($0) gym day\($0 == 1 ? "" : "s") a week") } ?? "As many as your season calls for")
+                                    Text(settings.sessionsPerWeek.map { ($0 == 1 ? tr("\($0) gym day a week") : tr("\($0) gym days a week")) } ?? "As many as your season calls for")
                                         .scaledFont(size: 17, weight: .medium, relativeTo: .body)
                                         .foregroundStyle(AppTheme.ink)
                                 }

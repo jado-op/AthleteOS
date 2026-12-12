@@ -545,7 +545,7 @@ struct CampusView: View {
         let _ = revision
         if let left = CampusProgress.lessonsLeftToday(), next != nil {
             if left > 0 {
-                Text(tr("\(left) new lesson\(left == 1 ? "" : "s") left today · replays are always free"))
+                Text((left == 1 ? tr("\(left) new lesson left today · replays are always free") : tr("\(left) new lessons left today · replays are always free")))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.quietText)
             } else {
@@ -566,7 +566,7 @@ struct CampusView: View {
             // The same row card as the sport guide and the long reads.
             CampusListCard {
                 ListRow(systemImage: "arrow.triangle.2.circlepath", color: AppTheme.secondaryText, title: "Review · 2 min",
-                        detail: tr("\(due.count) lesson\(due.count == 1 ? "" : "s") to refresh"))
+                        detail: (due.count == 1 ? tr("\(due.count) lesson to refresh") : tr("\(due.count) lessons to refresh")))
             }
         }
         .buttonStyle(.pressable)
