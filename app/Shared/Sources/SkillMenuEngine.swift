@@ -310,7 +310,7 @@ public enum SkillMenuEngine {
     /// the skill→quality mapping, so the athlete learns the reasoning
     /// rather than following a black box."
     private static func rationale(for quality: String, skillName: String) -> String {
-        let name = qualitiesBySlug[quality]?.name.lowercased() ?? quality
+        let name = qualitiesBySlug[quality]?.name.inSentence ?? quality
         return tr("Builds \(name), which \(skillName.lowercased()) depends on.")
     }
 

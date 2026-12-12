@@ -494,19 +494,19 @@ public enum TwinAnalysis {
         let faster = (firstRun.value - lastRun.value) / firstRun.value
         guard faster < 0.015 else {
             return TwinInsight(
-                kind: .strengthRising, headline: tr("Your \(lift) is up \(gainText) — and your \(firstRun.name.lowercased()) got faster with it."),
+                kind: .strengthRising, headline: tr("Your \(lift) is up \(gainText) — and your \(firstRun.name.inSentence) got faster with it."),
                 detail: "The strength is carrying into speed. Keep the sprint work fresh and fast.",
                 strength: .strong, basis: tr("\(best.points.count) sessions, \(runs.count) tests"), evidence: nil, values: [:], reason: "", positive: true)
         }
         let sprintChange = abs(faster) <= 0.003 ? "no change" : (faster < 0 ? "a little slower" : "barely faster")
         return TwinInsight(
             kind: .strengthNotSpeed,
-            headline: tr("Your \(lift) is up \(gainText), your \(firstRun.name.lowercased()) hasn't moved. The strength isn't turning into speed yet."),
+            headline: tr("Your \(lift) is up \(gainText), your \(firstRun.name.inSentence) hasn't moved. The strength isn't turning into speed yet."),
             detail: "\(firstRun.name): \(String(format: "%.2f", firstRun.value)) s then, \(String(format: "%.2f", lastRun.value)) s now.",
             strength: runs.count >= 3 ? .strong : .emerging,
             basis: tr("\(best.points.count) sessions, \(runs.count) tests"),
             evidence: TwinEvidence(style: .lines, points: best.points, unit: "%",
-                                   caption: tr("Change since the start · coloured: \(lift) · white: \(firstRun.name.lowercased())"),
+                                   caption: tr("Change since the start · coloured: \(lift) · white: \(firstRun.name.inSentence)"),
                                    comparison: runs.map { TwinPoint(date: c.day($0.date), value: (firstRun.value - $0.value) / firstRun.value * 100) }),
             values: c.family.tokens.merging(["strengthGain": gainText, "sprintChange": sprintChange]) { $1 },
             reason: tr("Your \(lift) is up \(gainText), your sprint shows \(sprintChange)."),

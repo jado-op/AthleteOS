@@ -345,7 +345,7 @@ struct AddSportSheet: View {
                 }
             }
         default:
-            StepScaffold(progress: 1, title: "Season dates", subtitle: tr("When does your \(sport?.name.lowercased() ?? "") season run? Your plan's phases hang off these."),
+            StepScaffold(progress: 1, title: "Season dates", subtitle: tr("When does your \(sport?.name.inSentence ?? "") season run? Your plan's phases hang off these."),
                          buttonTitle: replacing ? "Change sport" : "Add sport", onBack: { step = sport?.hasRoleChoice == true ? 1 : 0 }, onContinue: save) {
                 SeasonEditor(start: $seasonStart, end: $seasonEnd)
             }

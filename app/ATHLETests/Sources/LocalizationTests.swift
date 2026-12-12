@@ -29,4 +29,24 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(AppLanguage.supported.count, 7)
         for code in AppLanguage.supported { XCTAssertNotEqual(AppLanguage.nativeName(code), code) }
     }
+
+    func testContentKeepsCodesAndTranslatesText() {
+        XCTAssertFalse(ContentL10n.translatable(key: "slug", value: "Soccer"))
+        XCTAssertFalse(ContentL10n.translatable(key: "text", value: "band-pull-apart"))
+        XCTAssertFalse(ContentL10n.translatable(key: "name", value: "E001"))
+        XCTAssertFalse(ContentL10n.translatable(key: "detail", value: "https://doi.org/10.1/x"))
+        XCTAssertTrue(ContentL10n.translatable(key: "name", value: "Nordic hamstring curl"))
+        XCTAssertTrue(ContentL10n.translatable(key: nil, value: "Arms long"))
+    }
+
+    func testContentInEnglishIsUnchanged() {
+        let json = #"{"slug":"soccer","name":"Soccer","n":3,"ok":true}"#
+        XCTAssertEqual(ContentL10n.localize(json), Data(json.utf8))
+    }
+
+    func testEveryBundledContentPackStillDecodes() {
+        XCTAssertFalse(allSports.isEmpty)
+        XCTAssertFalse(AcademyContent.pack.briefings.isEmpty)
+        XCTAssertFalse(CampusPackStore.shared.lessons.isEmpty)
+    }
 }

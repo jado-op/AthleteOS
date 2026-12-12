@@ -120,8 +120,9 @@ public struct SportFamily: Codable, Hashable, Sendable {
 
     /// {event}, {events}, {Event}, {Events} in the athlete's own words.
     public var tokens: [String: String] {
-        ["event": event, "events": events, "Event": event.prefix(1).uppercased() + event.dropFirst(),
-         "Events": events.prefix(1).uppercased() + events.dropFirst()]
+        ["event": AppLanguage.t(event), "events": AppLanguage.t(events),
+         "Event": AppLanguage.t(event.prefix(1).uppercased() + event.dropFirst()),
+         "Events": AppLanguage.t(events.prefix(1).uppercased() + events.dropFirst())]
     }
 
     public func fill(_ text: String) -> String {
@@ -143,10 +144,12 @@ public struct AcademyContentPack: Codable, Sendable {
 }
 
 public enum AcademyContent {
-    public static let pack: AcademyContentPack = decode(academyContentJSON) ?? .empty
+    /// Decoded again when the athlete picks another language (`ContentL10n`).
+    public static var pack: AcademyContentPack { cached.value }
+    private static let cached = PerLanguage { decode(academyContentJSON) ?? .empty }
 
     public static func decode(_ json: String) -> AcademyContentPack? {
-        try? JSONDecoder().decode(AcademyContentPack.self, from: Data(json.utf8))
+        try? JSONDecoder().decode(AcademyContentPack.self, from: ContentL10n.localize(json))
     }
 
     public static var briefings: [Briefing] { pack.briefings }

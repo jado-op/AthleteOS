@@ -171,10 +171,11 @@ public let allSportsJSON = #"""
 ${json}
 """#
 
-public let allSports: [SportInfo] = (try? JSONDecoder().decode([SportInfo].self, from: Data(allSportsJSON.utf8))) ?? []
+public var allSports: [SportInfo] { allSportsCache.value }
+private let allSportsCache = PerLanguage { (try? JSONDecoder().decode([SportInfo].self, from: ContentL10n.localize(allSportsJSON))) ?? [] }
 
-public let allSportsBySlug: [String: SportInfo] =
-    Dictionary(uniqueKeysWithValues: allSports.map { ($0.slug, $0) })
+public var allSportsBySlug: [String: SportInfo] { allSportsBySlugCache.value }
+private let allSportsBySlugCache = PerLanguage { Dictionary(uniqueKeysWithValues: allSports.map { ($0.slug, $0) }) }
 `;
 }
 
@@ -212,10 +213,11 @@ public let sportGuidesJSON = #"""
 ${json}
 """#
 
-public let sportGuides: [SportGuide] = (try? JSONDecoder().decode([SportGuide].self, from: Data(sportGuidesJSON.utf8))) ?? []
+public var sportGuides: [SportGuide] { sportGuidesCache.value }
+private let sportGuidesCache = PerLanguage { (try? JSONDecoder().decode([SportGuide].self, from: ContentL10n.localize(sportGuidesJSON))) ?? [] }
 
-public let sportGuidesBySlug: [String: SportGuide] =
-    Dictionary(uniqueKeysWithValues: sportGuides.map { ($0.slug, $0) })
+public var sportGuidesBySlug: [String: SportGuide] { sportGuidesBySlugCache.value }
+private let sportGuidesBySlugCache = PerLanguage { Dictionary(uniqueKeysWithValues: sportGuides.map { ($0.slug, $0) }) }
 `;
 }
 

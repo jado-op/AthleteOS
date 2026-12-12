@@ -177,7 +177,7 @@ struct ImproveView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(AppTheme.secondaryText)
                 .accessibilityHidden(true)
-            TextField(tr("Search \(sportInfo?.name.lowercased() ?? "") skills"), text: $searchText)
+            TextField(tr("Search \(sportInfo?.name.inSentence ?? "") skills"), text: $searchText)
                 .foregroundStyle(AppTheme.ink)
         }
         .fieldSurface()
@@ -361,7 +361,7 @@ struct SkillSetupView: View {
 
             VStack(alignment: .leading, spacing: Space.m) {
                 // A card's title: 20 medium.
-                Text(tr("What \(skill.name.lowercased()) depends on"))
+                Text(tr("What \(skill.name.inSentence) depends on"))
                     .scaledFont(size: 20, weight: .medium, relativeTo: .title3)
                     .foregroundStyle(AppTheme.ink)
                 ForEach(skill.rankedQualities.prefix(5)) { entry in
@@ -409,7 +409,7 @@ struct SkillSetupView: View {
                                         .font(.subheadline.weight(.medium))
                                         .foregroundStyle(AppTheme.ink)
                                         .multilineTextAlignment(.leading)
-                                    Text(item.kind == "drill" ? tr("\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))") : tr("Builds what \(skill.name.lowercased()) needs · \(DoseFormatter.text(item.defaultDose))"))
+                                    Text(item.kind == "drill" ? tr("\(skill.name) drill · \(DoseFormatter.text(item.defaultDose))") : tr("Builds what \(skill.name.inSentence) needs · \(DoseFormatter.text(item.defaultDose))"))
                                         .font(.caption)
                                         .foregroundStyle(AppTheme.secondaryText)
                                 }

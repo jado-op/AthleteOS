@@ -35,7 +35,7 @@ public enum CatalogueLoader {
         // The packs (~2 MB of JSON) are decoded once and kept until a pack
         // file changes (a pack install, an update): screens ask for the
         // catalogue many times, and decoding it each time was slow.
-        let key = packsDirectory.path + "|" + packs.map { file -> String in
+        let key = AppLanguage.current + "|" + packsDirectory.path + "|" + packs.map { file -> String in
             let values = try? file.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
             return "\(file.lastPathComponent):\(values?.contentModificationDate?.timeIntervalSince1970 ?? 0):\(values?.fileSize ?? 0)"
         }.joined(separator: ",")
@@ -50,7 +50,7 @@ public enum CatalogueLoader {
             for file in packs {
                 guard
                     let data = try? Data(contentsOf: file),
-                    let pack = try? decoder.decode(CataloguePack.self, from: data)
+                    let pack = try? decoder.decode(CataloguePack.self, from: ContentL10n.localize(data))
                 else { continue }
 
                 for item in pack.items {

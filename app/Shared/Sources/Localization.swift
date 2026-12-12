@@ -141,6 +141,29 @@ public enum AppLanguage {
             guard let bundle, !english.isEmpty else { return english }
             return bundle.localizedString(forKey: english, value: english, table: "Localizable")
         }
+
+        /// Content text (lessons, guides, exercises): `Content.strings` first, then the UI table; nil = no translation.
+        func content(_ english: String) -> String? {
+            lock.lock()
+            _ = resolveLocked()
+            let bundle = self.bundle
+            lock.unlock()
+            guard let bundle, !english.isEmpty else { return nil }
+            let missing = "\u{1}"
+            let found = bundle.localizedString(forKey: english, value: missing, table: "Content")
+            if found != missing { return found }
+            let ui = bundle.localizedString(forKey: english, value: missing, table: "Localizable")
+            return ui == missing ? nil : ui
+        }
+
+        /// The bundle has content translations at all (else a pack needn't be walked).
+        var hasContent: Bool {
+            lock.lock()
+            _ = resolveLocked()
+            let bundle = self.bundle
+            lock.unlock()
+            return bundle?.path(forResource: "Content", ofType: "strings") != nil
+        }
     }
 }
 
@@ -174,7 +197,8 @@ public struct Tr: ExpressibleByStringInterpolation, Sendable {
 }
 
 public func tr(_ text: Tr) -> String {
-    AppLanguage.fill(AppLanguage.t(text.key), text.args)
+    // A value that is itself a word the app knows ("race", "Soccer", "Legs") is said in the language too.
+    AppLanguage.fill(AppLanguage.t(text.key), text.args.map(AppLanguage.t))
 }
 
 #if canImport(SwiftUI)
@@ -218,3 +242,8 @@ public extension View {
     }
 }
 #endif
+
+public extension String {
+    /// A name inside a sentence ("your soccer season"): lowercased, except in German, where nouns keep their capital.
+    var inSentence: String { AppLanguage.current == "de" ? self : lowercased() }
+}

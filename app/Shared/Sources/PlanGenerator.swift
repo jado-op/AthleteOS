@@ -490,7 +490,7 @@ public enum PlanGenerator {
     /// §10: "the generator surfaces a plain reason for each item... written
     /// by the engine from the profile weights."
     private static func rationale(for item: CatalogueItem, quality: String) -> String {
-        let name = qualitiesBySlug[quality]?.name.lowercased() ?? quality
+        let name = qualitiesBySlug[quality]?.name.inSentence ?? quality
         return tr("This is here because your sport rewards \(name).")
     }
 

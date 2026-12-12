@@ -403,17 +403,34 @@ public enum CampusPackCache {
 /// bundled one (`CampusPackCache`), else the bundled pack. An undecodable pack means no rich
 /// lessons: the older short lessons stay, nothing crashes.
 public enum CampusPackStore {
-    public static let shared: CampusPackContent = CampusPackCache.load() ?? decode(campusPackJSON) ?? .empty
+    /// Decoded again when the athlete picks another language (`ContentL10n`).
+    public static var shared: CampusPackContent { indexed.value.pack }
 
     public static func decode(_ json: String) -> CampusPackContent? {
-        guard let data = json.data(using: .utf8) else { return nil }
-        return try? JSONDecoder().decode(CampusPackContent.self, from: data)
+        guard json.data(using: .utf8) != nil else { return nil }
+        return try? JSONDecoder().decode(CampusPackContent.self, from: ContentL10n.localize(json))
     }
 
-    private static let lessonsByID: [String: CampusRichLesson] = Dictionary(shared.lessons.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    private static let claimsByID: [String: CampusClaim] = Dictionary(shared.claims.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    private static let visualsByID: [String: CampusVisual] = Dictionary(shared.visuals.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-    private static let sourcesByID: [String: CampusSource] = Dictionary(shared.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    private struct Indexed {
+        let pack: CampusPackContent
+        let lessonsByID: [String: CampusRichLesson]
+        let claimsByID: [String: CampusClaim]
+        let visualsByID: [String: CampusVisual]
+        let sourcesByID: [String: CampusSource]
+        init(_ pack: CampusPackContent) {
+            self.pack = pack
+            lessonsByID = Dictionary(pack.lessons.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            claimsByID = Dictionary(pack.claims.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            visualsByID = Dictionary(pack.visuals.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            sourcesByID = Dictionary(pack.sources.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        }
+    }
+
+    private static let indexed = PerLanguage { Indexed(CampusPackCache.load() ?? decode(campusPackJSON) ?? .empty) }
+    private static var lessonsByID: [String: CampusRichLesson] { indexed.value.lessonsByID }
+    private static var claimsByID: [String: CampusClaim] { indexed.value.claimsByID }
+    private static var visualsByID: [String: CampusVisual] { indexed.value.visualsByID }
+    private static var sourcesByID: [String: CampusSource] { indexed.value.sourcesByID }
 
     public static func lesson(_ id: String) -> CampusRichLesson? { lessonsByID[id] }
     public static func claim(_ id: String) -> CampusClaim? { claimsByID[id] }
