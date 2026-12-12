@@ -49,4 +49,11 @@ final class LocalizationTests: XCTestCase {
         XCTAssertFalse(AcademyContent.pack.briefings.isEmpty)
         XCTAssertFalse(CampusPackStore.shared.lessons.isEmpty)
     }
+
+    func testTellReadsOtherLanguages() {
+        XCTAssertTrue(TellSpelling.translate("膝が痛い、土曜日に試合").contains("knee hurts"))
+        XCTAssertTrue(TellSpelling.translate("膝が痛い、土曜日に試合").contains("saturday"))
+        XCTAssertTrue(TellSpelling.translate("match samedi").contains("saturday"))
+        XCTAssertEqual(TellSpelling.translate("legs are dead"), "legs are dead")
+    }
 }

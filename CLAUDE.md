@@ -60,6 +60,12 @@ Reading files, CI logs or the GitHub API needs no lock.
 - `node tools/l10n.mjs extract` → `l10n/en.json` (commit it); translations in `l10n/<lang>.json`; `node tools/l10n.mjs build`
   writes every target's `<lang>.lproj/Localizable.strings`; `status` shows what's open; `wrap` marks new interpolated
   sentences. After adding UI text: extract, translate the new keys, build.
+- Content (Campus pack, briefings, guides, sports, exercise packs) stays English JSON; `ContentL10n.localize` swaps each
+  shown text from `<lang>.lproj/Content.strings` before decoding (code keys like id/slug/kind stay — one list in Swift and
+  in `l10n.mjs`, keep them alike); packs are re-decoded per language (`PerLanguage`). extract writes `l10n/content-en.json`,
+  translations `l10n/<lang>.content.json`. A value inside `tr()` that is itself a key is translated too (sport words).
+  Permission prompts and Siri phrases: `l10n/system.json`. Translate in parts: `l10n.mjs batches <lang> ui|content <dir>`
+  → agents write `.out.json` → `merge`. A language's files ship only once its app text exists.
 
 ## Name, version, identity
 - Name **ATHLE** (owner, 2026-12-07: "AthleteOS already exists more than 5 times"; was AthleteOS / AOS until then).
