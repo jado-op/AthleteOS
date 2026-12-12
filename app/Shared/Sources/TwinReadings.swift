@@ -170,7 +170,7 @@ public enum TwinReadings {
         // Only signs the watch measured: breathing and temperature are named only when they were raised.
         if measured, let morning {
             if let usual = morning.usual, let latest = morning.lastTwo.last {
-                factors.append(.init(name: "Resting heart", value: "\(Int(latest.rounded())) · usual \(Int(usual.rounded()))", outside: morning.raised))
+                factors.append(.init(name: "Resting heart", value: tr("\(Int(latest.rounded())) · usual \(Int(usual.rounded()))"), outside: morning.raised))
             }
             if let recent = morning.variabilityRecent, let usual = morning.variabilityUsual {
                 factors.append(.init(name: "Heart rate variability", value: tr("\(Int(recent.rounded())) ms · usual \(Int(usual.rounded()))"),

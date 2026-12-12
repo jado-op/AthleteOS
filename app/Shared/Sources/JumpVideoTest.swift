@@ -162,7 +162,7 @@ struct JumpFrameMarker: View {
                 if let flightTime {
                     let height = BenchmarkMath.jumpHeightCentimeters(flightTime: flightTime)
                     if flightTime > 1.0 || flightTime < 0.15 {
-                        Text("That's \(String(format: "%.2f", flightTime)) s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)")
+                        Text(tr("That's \(String(format: "%.2f", flightTime)) s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)"))
                             .font(.footnote.weight(.medium))
                             .foregroundStyle(AppTheme.danger)
                     } else {

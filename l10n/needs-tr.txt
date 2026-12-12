@@ -1,7 +1,14 @@
-app/Shared/Sources/CampusGrowth.swift:281	A very hard day: Strain %@.
-app/Shared/Sources/DistanceUnits.swift:50	%@:%@ min per %@
-app/Shared/Sources/JumpVideoTest.swift:165	That's %@ s in the air — check the frames. (A Slo-mo video from the Photos app plays slowed down; film in the app instead.)
+app/ATHLE/Sources/AppShortcuts.swift:101	Log practice in %@
+app/ATHLE/Sources/AppShortcuts.swift:101	Log my practice with %@
+app/ATHLE/Sources/AppShortcuts.swift:103	Evening reflection in %@
+app/ATHLE/Sources/AppShortcuts.swift:103	Reflect on my day with %@
+app/ATHLE/Sources/AppShortcuts.swift:105	Tell %@
+app/ATHLE/Sources/AppShortcuts.swift:105	Tell %@ something
+app/ATHLE/Sources/AppShortcuts.swift:105	Update %@
+app/ATHLE/Sources/AppShortcuts.swift:107	What's my plan today in %@
+app/ATHLE/Sources/AppShortcuts.swift:107	What's my training today in %@
+app/ATHLE/Sources/AppShortcuts.swift:97	Start my workout in %@
+app/ATHLE/Sources/AppShortcuts.swift:97	Start training with %@
+app/ATHLE/Sources/AppShortcuts.swift:99	Check in with %@
+app/ATHLE/Sources/AppShortcuts.swift:99	Morning check-in in %@
 app/Shared/Sources/SocialAPI.swift:425	Bearer %@
-app/Shared/Sources/TwinAnalysis.swift:505	%@: %@ s then, %@ s now.
-app/Shared/Sources/TwinReadings.swift:173	%@ · usual %@
-app/Shared/Sources/WorkoutCheckSheet.swift:716	About %@:%@ per 100 m

@@ -502,7 +502,7 @@ public enum TwinAnalysis {
         return TwinInsight(
             kind: .strengthNotSpeed,
             headline: tr("Your \(lift) is up \(gainText), your \(firstRun.name.inSentence) hasn't moved. The strength isn't turning into speed yet."),
-            detail: "\(firstRun.name): \(String(format: "%.2f", firstRun.value)) s then, \(String(format: "%.2f", lastRun.value)) s now.",
+            detail: tr("\(firstRun.name): \(String(format: "%.2f", firstRun.value)) s then, \(String(format: "%.2f", lastRun.value)) s now."),
             strength: runs.count >= 3 ? .strong : .emerging,
             basis: tr("\(best.points.count) sessions, \(runs.count) tests"),
             evidence: TwinEvidence(style: .lines, points: best.points, unit: "%",

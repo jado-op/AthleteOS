@@ -47,7 +47,7 @@ public enum DistanceUnits {
         let raw = (Double(minutes) * 60 / shown).rounded()
         guard raw.isFinite, raw < 60 * 60 else { return nil }
         let seconds = Int(raw)
-        return "\(seconds / 60):\(String(format: "%02d", seconds % 60)) min per \(unit(imperial: imperial))"
+        return tr("\(seconds / 60):\(String(format: "%02d", seconds % 60)) min per \(unit(imperial: imperial))")
     }
 
     /// "24 km/h" / "15 mph"; nil without a distance or time.

@@ -1,0 +1,183 @@
+{
+ "_readme": "Texts iOS shows itself: permission prompts (InfoPlist.strings, phone and watch) and Siri phrases (AppShortcuts.strings, ${applicationName} stays). Written into each <lang>.lproj by tools/l10n.mjs build. English lives in the Info.plist files and AppShortcuts.swift.",
+ "de": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "ATHLE hört nur zu, während du im Workout auf das Mikrofon tippst, damit du Dinge sagen kannst wie „das war schwer“ oder „noch zwei“. Was du sagst, wird auf deinem iPhone erkannt und nie aufgenommen oder irgendwohin gesendet.",
+   "NSSpeechRecognitionUsageDescription": "ATHLE macht aus dem, was du im Workout sagst, Befehle – etwa einen leichteren nächsten Satz oder eine Übung überspringen. Die Erkennung passiert nur auf deinem iPhone.",
+   "NSCameraUsageDescription": "ATHLE nutzt die Kamera nur, wenn du deinen Sprungtest filmst, um zu messen, wie lange du in der Luft warst. Das Video bleibt auf deinem iPhone.",
+   "NSCalendarsFullAccessUsageDescription": "ATHLE liest den Team- oder Schulkalender, den du auswählst (Spiele, Trainings, Prüfungen), damit dein Plan zu deinem Alltag passt. Deine Kalender werden nie verändert, und die Termine bleiben auf deinem iPhone.",
+   "NSCalendarsUsageDescription": "ATHLE liest den Team- oder Schulkalender, den du auswählst (Spiele, Trainings, Prüfungen), damit dein Plan zu deinem Alltag passt. Deine Kalender werden nie verändert, und die Termine bleiben auf deinem iPhone.",
+   "NSHealthShareUsageDescription": "ATHLE liest, was deine Apple Watch, eine andere Uhr, ein Band oder Apps in Health schreiben (Schlaf und Schlafphasen, Herzfrequenz, Ruhepuls, Herzfrequenzvariabilität, Aktivität, Workouts und ihre Routen, VO2 max, Blutsauerstoff, Atemfrequenz, Temperatur und Körpergewicht), damit sich dein Check-in am Morgen selbst ausfüllt, ein harter Lauf den Plan des Tages leichter macht und dein Twin deine Gesundheitseinblicke zeigt. Es bleibt auf deinem iPhone. Du kannst die ganze App auch ohne diese Freigabe nutzen.",
+   "NSHealthUpdateUsageDescription": "ATHLE speichert die Einheiten, die du einträgst, in Health, damit sie neben deinen anderen Aktivitäten erscheinen. Du kannst die ganze App auch ohne diese Freigabe nutzen."
+  },
+  "WatchInfoPlist": {
+   "NSHealthShareUsageDescription": "ATHLE liest während einer Einheit deine Herzfrequenz und Workouts, damit deine Trainingsbelastung stimmt. Du kannst Einheiten auch ohne diese Freigabe eintragen.",
+   "NSHealthUpdateUsageDescription": "ATHLE speichert jede Einheit, die du einträgst, in Health, damit sie neben deinen anderen Aktivitäten erscheint."
+  },
+  "AppShortcuts": {
+   "Start my workout in ${applicationName}": "Starte mein Workout in ${applicationName}",
+   "Start training with ${applicationName}": "Starte das Training mit ${applicationName}",
+   "Check in with ${applicationName}": "Check-in mit ${applicationName}",
+   "Morning check-in in ${applicationName}": "Morgen-Check-in in ${applicationName}",
+   "Log practice in ${applicationName}": "Teamtraining in ${applicationName} eintragen",
+   "Log my practice with ${applicationName}": "Trag mein Teamtraining in ${applicationName} ein",
+   "Evening reflection in ${applicationName}": "Abendrückblick in ${applicationName}",
+   "Reflect on my day with ${applicationName}": "Meinen Tag mit ${applicationName} reflektieren",
+   "Tell ${applicationName}": "Sag ${applicationName}",
+   "Tell ${applicationName} something": "Sag ${applicationName} etwas",
+   "Update ${applicationName}": "${applicationName} aktualisieren",
+   "What's my plan today in ${applicationName}": "Was ist heute mein Plan in ${applicationName}",
+   "What's my training today in ${applicationName}": "Was ist heute mein Training in ${applicationName}"
+  }
+ },
+ "es": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "ATHLE solo escucha mientras tocas el micrófono durante un entrenamiento, para que puedas decir cosas como «eso fue pesado» o «dos más». Lo que dices se reconoce en tu teléfono y nunca se graba ni se envía a ninguna parte.",
+   "NSSpeechRecognitionUsageDescription": "ATHLE convierte lo que dices durante un entrenamiento en órdenes, como una serie siguiente más ligera o saltar un ejercicio. El reconocimiento ocurre solo en tu teléfono.",
+   "NSCameraUsageDescription": "ATHLE usa la cámara solo cuando grabas tu test de salto vertical, para medir cuánto tiempo estuviste en el aire. El vídeo se queda en tu teléfono.",
+   "NSCalendarsFullAccessUsageDescription": "ATHLE lee el calendario del equipo o del colegio que elijas (partidos, entrenamientos, exámenes) para que tu plan encaje con tu horario. Nunca cambia tus calendarios y los eventos se quedan en tu teléfono.",
+   "NSCalendarsUsageDescription": "ATHLE lee el calendario del equipo o del colegio que elijas (partidos, entrenamientos, exámenes) para que tu plan encaje con tu horario. Nunca cambia tus calendarios y los eventos se quedan en tu teléfono.",
+   "NSHealthShareUsageDescription": "ATHLE lee lo que tu Apple Watch, otro reloj, una pulsera o apps escriben en Salud (el sueño y sus fases, frecuencia cardiaca, frecuencia cardiaca en reposo, variabilidad de la frecuencia cardiaca, actividad, entrenamientos y sus rutas, VO2 máx., oxígeno en sangre, frecuencia respiratoria, temperatura y peso corporal) para que tu check-in de la mañana se rellene solo, una carrera dura aligere el plan del día y tu Twin muestre tus datos de salud. Todo se queda en tu teléfono. Puedes usar toda la app sin conceder este permiso.",
+   "NSHealthUpdateUsageDescription": "ATHLE guarda en Salud las sesiones que registras para que aparezcan junto a tu otra actividad. Puedes usar toda la app sin conceder este permiso."
+  },
+  "WatchInfoPlist": {
+   "NSHealthShareUsageDescription": "ATHLE lee tu frecuencia cardiaca y tus entrenamientos durante una sesión para que tu carga de entrenamiento sea exacta. Puedes registrar sesiones sin conceder este permiso.",
+   "NSHealthUpdateUsageDescription": "ATHLE guarda en Salud cada sesión que registras para que aparezca junto a tu otra actividad."
+  },
+  "AppShortcuts": {
+   "Start my workout in ${applicationName}": "Empieza mi entrenamiento en ${applicationName}",
+   "Start training with ${applicationName}": "Empieza a entrenar con ${applicationName}",
+   "Check in with ${applicationName}": "Haz el check-in con ${applicationName}",
+   "Morning check-in in ${applicationName}": "Check-in de la mañana en ${applicationName}",
+   "Log practice in ${applicationName}": "Registra el entrenamiento de equipo en ${applicationName}",
+   "Log my practice with ${applicationName}": "Registra mi entrenamiento de equipo con ${applicationName}",
+   "Evening reflection in ${applicationName}": "Reflexión de la noche en ${applicationName}",
+   "Reflect on my day with ${applicationName}": "Reflexiona sobre mi día con ${applicationName}",
+   "Tell ${applicationName}": "Dile a ${applicationName}",
+   "Tell ${applicationName} something": "Dile algo a ${applicationName}",
+   "Update ${applicationName}": "Actualiza ${applicationName}",
+   "What's my plan today in ${applicationName}": "Cuál es mi plan de hoy en ${applicationName}",
+   "What's my training today in ${applicationName}": "Qué entreno hoy en ${applicationName}"
+  }
+ },
+ "fr": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "ATHLE n’écoute que lorsque tu touches le micro pendant un entraînement, pour que tu puisses dire « c’était lourd » ou « encore deux ». Ce que tu dis est reconnu sur ton téléphone et n’est jamais enregistré ni envoyé.",
+   "NSSpeechRecognitionUsageDescription": "ATHLE transforme ce que tu dis pendant un entraînement en commandes, comme une série suivante plus légère ou passer un exercice. La reconnaissance se fait uniquement sur ton téléphone.",
+   "NSCameraUsageDescription": "ATHLE utilise l’appareil photo uniquement quand tu filmes ton test de détente verticale, pour mesurer combien de temps tu es resté en l’air. La vidéo reste sur ton téléphone.",
+   "NSCalendarsFullAccessUsageDescription": "ATHLE lit le calendrier d’équipe ou d’école que tu choisis (matchs, entraînements, examens) pour que ton plan s’adapte à ton emploi du temps. Il ne modifie jamais tes calendriers, et les événements restent sur ton téléphone.",
+   "NSCalendarsUsageDescription": "ATHLE lit le calendrier d’équipe ou d’école que tu choisis (matchs, entraînements, examens) pour que ton plan s’adapte à ton emploi du temps. Il ne modifie jamais tes calendriers, et les événements restent sur ton téléphone.",
+   "NSHealthShareUsageDescription": "ATHLE lit ce que ton Apple Watch, une autre montre, un bracelet ou des apps écrivent dans Santé (sommeil et ses phases, fréquence cardiaque, fréquence cardiaque au repos, variabilité de la fréquence cardiaque, activité, entraînements et leurs parcours, VO2 max, oxygène sanguin, fréquence respiratoire, température et poids) pour que ton check-in du matin se remplisse tout seul, qu’une sortie difficile allège le plan du jour et que ton Twin affiche tes données de santé. Tout reste sur ton téléphone. Tu peux utiliser toute l’app sans accorder cet accès.",
+   "NSHealthUpdateUsageDescription": "ATHLE enregistre dans Santé les séances que tu notes pour qu’elles apparaissent avec tes autres activités. Tu peux utiliser toute l’app sans accorder cet accès."
+  },
+  "WatchInfoPlist": {
+   "NSHealthShareUsageDescription": "ATHLE lit ta fréquence cardiaque et tes entraînements pendant une séance pour que ta charge d’entraînement soit exacte. Tu peux noter des séances sans accorder cet accès.",
+   "NSHealthUpdateUsageDescription": "ATHLE enregistre dans Santé chaque séance que tu notes pour qu’elle apparaisse avec tes autres activités."
+  },
+  "AppShortcuts": {
+   "Start my workout in ${applicationName}": "Lance mon entraînement dans ${applicationName}",
+   "Start training with ${applicationName}": "Commence l’entraînement avec ${applicationName}",
+   "Check in with ${applicationName}": "Fais mon check-in avec ${applicationName}",
+   "Morning check-in in ${applicationName}": "Check-in du matin dans ${applicationName}",
+   "Log practice in ${applicationName}": "Note l’entraînement d’équipe dans ${applicationName}",
+   "Log my practice with ${applicationName}": "Note mon entraînement d’équipe avec ${applicationName}",
+   "Evening reflection in ${applicationName}": "Bilan du soir dans ${applicationName}",
+   "Reflect on my day with ${applicationName}": "Fais le bilan de ma journée avec ${applicationName}",
+   "Tell ${applicationName}": "Dis-le à ${applicationName}",
+   "Tell ${applicationName} something": "Dis quelque chose à ${applicationName}",
+   "Update ${applicationName}": "Mets à jour ${applicationName}",
+   "What's my plan today in ${applicationName}": "Quel est mon plan aujourd’hui dans ${applicationName}",
+   "What's my training today in ${applicationName}": "Quel est mon entraînement aujourd’hui dans ${applicationName}"
+  }
+ },
+ "pt-BR": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "O ATHLE só escuta enquanto você toca no microfone durante um treino, para você poder dizer coisas como “foi pesado” ou “mais duas”. O que você diz é reconhecido no seu celular e nunca é gravado nem enviado para lugar nenhum.",
+   "NSSpeechRecognitionUsageDescription": "O ATHLE transforma o que você diz durante um treino em comandos, como uma próxima série mais leve ou pular um exercício. O reconhecimento acontece só no seu celular.",
+   "NSCameraUsageDescription": "O ATHLE usa a câmera só quando você filma seu teste de salto vertical, para medir quanto tempo você ficou no ar. O vídeo fica no seu celular.",
+   "NSCalendarsFullAccessUsageDescription": "O ATHLE lê o calendário da equipe ou da escola que você escolher (jogos, treinos, provas) para que seu plano se encaixe na sua rotina. Ele nunca altera seus calendários, e os eventos ficam no seu celular.",
+   "NSCalendarsUsageDescription": "O ATHLE lê o calendário da equipe ou da escola que você escolher (jogos, treinos, provas) para que seu plano se encaixe na sua rotina. Ele nunca altera seus calendários, e os eventos ficam no seu celular.",
+   "NSHealthShareUsageDescription": "O ATHLE lê o que seu Apple Watch, outro relógio, uma pulseira ou apps gravam no Saúde (sono e suas fases, frequência cardíaca, frequência cardíaca em repouso, variabilidade da frequência cardíaca, atividade, treinos e seus trajetos, VO2 máx., oxigênio no sangue, frequência respiratória, temperatura e peso) para que seu check-in da manhã se preencha sozinho, uma corrida pesada deixe o plano do dia mais leve e seu Twin mostre seus dados de saúde. Tudo fica no seu celular. Você pode usar o app inteiro sem dar esta permissão.",
+   "NSHealthUpdateUsageDescription": "O ATHLE salva no Saúde as sessões que você registra para que apareçam junto com suas outras atividades. Você pode usar o app inteiro sem dar esta permissão."
+  },
+  "WatchInfoPlist": {
+   "NSHealthShareUsageDescription": "O ATHLE lê sua frequência cardíaca e seus treinos durante uma sessão para que sua carga de treino seja precisa. Você pode registrar sessões sem dar esta permissão.",
+   "NSHealthUpdateUsageDescription": "O ATHLE salva no Saúde cada sessão que você registra para que apareça junto com suas outras atividades."
+  },
+  "AppShortcuts": {
+   "Start my workout in ${applicationName}": "Começar meu treino no ${applicationName}",
+   "Start training with ${applicationName}": "Começar a treinar com o ${applicationName}",
+   "Check in with ${applicationName}": "Fazer check-in com o ${applicationName}",
+   "Morning check-in in ${applicationName}": "Check-in da manhã no ${applicationName}",
+   "Log practice in ${applicationName}": "Registrar treino da equipe no ${applicationName}",
+   "Log my practice with ${applicationName}": "Registrar meu treino da equipe com o ${applicationName}",
+   "Evening reflection in ${applicationName}": "Reflexão da noite no ${applicationName}",
+   "Reflect on my day with ${applicationName}": "Refletir sobre meu dia com o ${applicationName}",
+   "Tell ${applicationName}": "Conte ao ${applicationName}",
+   "Tell ${applicationName} something": "Conte algo ao ${applicationName}",
+   "Update ${applicationName}": "Atualizar o ${applicationName}",
+   "What's my plan today in ${applicationName}": "Qual é meu plano hoje no ${applicationName}",
+   "What's my training today in ${applicationName}": "Qual é meu treino hoje no ${applicationName}"
+  }
+ },
+ "it": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "ATHLE ascolta solo mentre tocchi il microfono durante un allenamento, così puoi dire cose come “era pesante” o “altre due”. Quello che dici viene riconosciuto sul tuo telefono e non viene mai registrato né inviato.",
+   "NSSpeechRecognitionUsageDescription": "ATHLE trasforma quello che dici durante un allenamento in comandi, come una serie successiva più leggera o saltare un esercizio. Il riconoscimento avviene solo sul tuo telefono.",
+   "NSCameraUsageDescription": "ATHLE usa la fotocamera solo quando filmi il tuo test di salto verticale, per misurare quanto tempo sei rimasto in aria. Il video resta sul tuo telefono.",
+   "NSCalendarsFullAccessUsageDescription": "ATHLE legge il calendario della squadra o della scuola che scegli (partite, allenamenti, esami) perché il tuo piano si adatti ai tuoi impegni. Non modifica mai i tuoi calendari e gli eventi restano sul tuo telefono.",
+   "NSCalendarsUsageDescription": "ATHLE legge il calendario della squadra o della scuola che scegli (partite, allenamenti, esami) perché il tuo piano si adatti ai tuoi impegni. Non modifica mai i tuoi calendari e gli eventi restano sul tuo telefono.",
+   "NSHealthShareUsageDescription": "ATHLE legge ciò che il tuo Apple Watch, un altro orologio, una fascia o le app scrivono in Salute (sonno e fasi del sonno, frequenza cardiaca, frequenza cardiaca a riposo, variabilità della frequenza cardiaca, attività, allenamenti e percorsi, VO2 max, ossigeno nel sangue, frequenza respiratoria, temperatura e peso) così il check-in del mattino si compila da solo, una corsa dura alleggerisce il piano del giorno e il tuo Twin mostra i tuoi dati sulla salute. Tutto resta sul tuo telefono. Puoi usare tutta l’app senza concedere questo accesso.",
+   "NSHealthUpdateUsageDescription": "ATHLE salva in Salute le sessioni che registri, così compaiono insieme alle tue altre attività. Puoi usare tutta l’app senza concedere questo accesso."
+  },
+  "WatchInfoPlist": {
+   "NSHealthShareUsageDescription": "ATHLE legge la tua frequenza cardiaca e i tuoi allenamenti durante una sessione, così il tuo carico di allenamento è preciso. Puoi registrare sessioni senza concedere questo accesso.",
+   "NSHealthUpdateUsageDescription": "ATHLE salva in Salute ogni sessione che registri, così compare insieme alle tue altre attività."
+  },
+  "AppShortcuts": {
+   "Start my workout in ${applicationName}": "Avvia il mio allenamento in ${applicationName}",
+   "Start training with ${applicationName}": "Inizia ad allenarti con ${applicationName}",
+   "Check in with ${applicationName}": "Fai il check-in con ${applicationName}",
+   "Morning check-in in ${applicationName}": "Check-in del mattino in ${applicationName}",
+   "Log practice in ${applicationName}": "Registra l’allenamento di squadra in ${applicationName}",
+   "Log my practice with ${applicationName}": "Registra il mio allenamento di squadra con ${applicationName}",
+   "Evening reflection in ${applicationName}": "Riflessione serale in ${applicationName}",
+   "Reflect on my day with ${applicationName}": "Rifletti sulla mia giornata con ${applicationName}",
+   "Tell ${applicationName}": "Dillo ad ${applicationName}",
+   "Tell ${applicationName} something": "Di’ qualcosa ad ${applicationName}",
+   "Update ${applicationName}": "Aggiorna ${applicationName}",
+   "What's my plan today in ${applicationName}": "Qual è il mio piano oggi in ${applicationName}",
+   "What's my training today in ${applicationName}": "Qual è il mio allenamento oggi in ${applicationName}"
+  }
+ },
+ "ja": {
+  "InfoPlist": {
+   "NSMicrophoneUsageDescription": "ATHLEはワークアウト中にマイクをタップしている間だけ聞き取ります。「重かった」「あと2回」などと話しかけられます。話した内容はiPhone上で認識され、録音や送信は一切されません。",
+   "NSSpeechRecognitionUsageDescription": "ATHLEはワークアウト中に話した内容を、次のセットを軽くする、種目をスキップするなどの操作に変えます。認識はiPhone上だけで行われます。",
+   "NSCameraUsageDescription": "ATHLEがカメラを使うのは垂直跳びテストを撮影するときだけで、滞空時間を測ります。動画はiPhoneに残ります。",
+   "NSCalendarsFullAccessUsageDescription": "ATHLEは選んだチームや学校のカレンダー（試合、練習、試験）を読み取り、予定に合ったプランを作ります。カレンダーを変更することはなく、予定はiPhoneに残ります。",
+   "NSCalendarsUsageDescription": "ATHLEは選んだチームや学校のカレンダー（試合、練習、試験）を読み取り、予定に合ったプランを作ります。カレンダーを変更することはなく、予定はiPhoneに残ります。",
+   "NSHealthShareUsageDescription": "ATHLEは、Apple Watchやほかのウォッチ、バンド、アプリが「ヘルスケア」に書き込んだデータ（睡眠と睡眠ステージ、心拍数、安静時心拍数、心拍変動、アクティビティ、ワークアウトとそのルート、VO2 max、血中酸素、呼吸数、体温、体重）を読み取ります。これにより朝のチェックインが自動で入力され、きついランの翌日はプランが軽くなり、ツインに健康のインサイトが表示されます。データはiPhoneに残ります。許可しなくてもアプリのすべての機能を使えます。",
+   "NSHealthUpdateUsageDescription": "ATHLEは記録したセッションを「ヘルスケア」に保存し、ほかのアクティビティと一緒に表示されるようにします。許可しなくてもアプリのすべての機能を使えます。"
+  },
+  "WatchInfoPlist": {
+   "NSHealthShareUsageDescription": "ATHLEはセッション中の心拍数とワークアウトを読み取り、トレーニング負荷を正確にします。許可しなくてもセッションを記録できます。",
+   "NSHealthUpdateUsageDescription": "ATHLEは記録したセッションを「ヘルスケア」に保存し、ほかのアクティビティと一緒に表示されるようにします。"
+  },
+  "AppShortcuts": {
+   "Start my workout in ${applicationName}": "${applicationName}でワークアウトを開始",
+   "Start training with ${applicationName}": "${applicationName}でトレーニングを開始",
+   "Check in with ${applicationName}": "${applicationName}でチェックイン",
+   "Morning check-in in ${applicationName}": "${applicationName}で朝のチェックイン",
+   "Log practice in ${applicationName}": "${applicationName}にチーム練習を記録",
+   "Log my practice with ${applicationName}": "${applicationName}で練習を記録",
+   "Evening reflection in ${applicationName}": "${applicationName}で夜のふり返り",
+   "Reflect on my day with ${applicationName}": "${applicationName}で一日をふり返る",
+   "Tell ${applicationName}": "${applicationName}に伝える",
+   "Tell ${applicationName} something": "${applicationName}に話す",
+   "Update ${applicationName}": "${applicationName}を更新",
+   "What's my plan today in ${applicationName}": "${applicationName}で今日のプランは",
+   "What's my training today in ${applicationName}": "${applicationName}で今日のトレーニングは"
+  }
+ }
+}

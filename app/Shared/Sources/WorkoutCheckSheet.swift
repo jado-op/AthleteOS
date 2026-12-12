@@ -713,7 +713,7 @@ struct WorkoutCheckSheet: View {
         case "Ride": return DistanceUnits.speed(km: km, minutes: minutes).map { tr("About \($0)") }
         case "Swim":
             let per100 = Double(minutes) * 60 / (km * 10)
-            return "About \(Int(per100) / 60):\(String(format: "%02ld", Int(per100) % 60)) per 100 m"
+            return tr("About \(Int(per100) / 60):\(String(format: "%02ld", Int(per100) % 60)) per 100 m")
         default:
             return DistanceUnits.pace(km: km, minutes: minutes).map { tr("About \($0)") }
         }

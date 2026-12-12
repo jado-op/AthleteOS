@@ -251,6 +251,7 @@ public enum TellSpelling {
     /// Server languages (`TellLexicon.languages`): their words and phrases become the English the parser reads,
     /// longest phrase first ("me duele la rodilla" → "hurts knee"). English and German need none of this.
     static func translate(_ text: String) -> String {
+        let text = translateUnspaced(text)
         let (table, longest) = translations
         guard !table.isEmpty, let regex = try? NSRegularExpression(pattern: #"[\p{L}\p{M}][\p{L}\p{M}'’-]*"#) else { return text }
         let ns = text as NSString
@@ -306,6 +307,40 @@ public enum TellSpelling {
         return (table, min(longest, 8))
     }
     nonisolated(unsafe) private static var translationCache: (generation: Int, table: [String: [String: String]], longest: Int)?
+
+    /// Japanese (and any script written without spaces): a phrase is found inside the text, longest first, and becomes
+    /// its English with spaces around it ("膝が痛い" → " knee hurts ").
+    static func translateUnspaced(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: isUnspaced) else { return text }
+        var out = text
+        for (from, to) in unspacedPhrases where out.contains(from) {
+            out = out.replacingOccurrences(of: from, with: " \(to) ")
+        }
+        return out
+    }
+
+    static func isUnspaced(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x3040...0x30FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xFF66...0xFF9F: true   // kana, kanji, half-width kana
+        default: false
+        }
+    }
+
+    static var unspacedPhrases: [(String, String)] {
+        let (lexicon, generation) = TellLexiconStore.shared.state
+        cacheLock.lock(); defer { cacheLock.unlock() }
+        if let cached = unspacedCache, cached.generation == generation { return cached.phrases }
+        var phrases: [(String, String)] = []
+        for code in lexicon.languages.keys.sorted() {
+            for (from, to) in lexicon.languages[code]?.phrases ?? [:] where from.unicodeScalars.contains(where: isUnspaced) {
+                phrases.append((from, to))
+            }
+        }
+        phrases.sort { $0.0.count != $1.0.count ? $0.0.count > $1.0.count : $0.0 < $1.0 }
+        unspacedCache = (generation, phrases)
+        return phrases
+    }
+    nonisolated(unsafe) private static var unspacedCache: (generation: Int, phrases: [(String, String)])?
 
     // MARK: Correcting
 

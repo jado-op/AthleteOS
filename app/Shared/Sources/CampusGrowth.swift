@@ -278,7 +278,7 @@ public enum CampusRecommend {
             return pick
         }
         if let strain = body.strain, strain >= 8,
-           let pick = fresh(["sr-downshift", "ts-fatigue"], "A very hard day: Strain \(String(format: "%.1f", strain)).") {
+           let pick = fresh(["sr-downshift", "ts-fatigue"], tr("A very hard day: Strain \(String(format: "%.1f", strain)).")) {
             return pick
         }
         if let situation = LessonPicker.forToday(day) { return situation }

@@ -77,15 +77,18 @@ struct TodaysPlanIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Said in the app's language (tr); "\(…)" keeps the dialog from being looked up a second time.
         guard let snapshot = WidgetSnapshot.load(), snapshot.isCurrent else {
-            return .result(dialog: "Open ATHLE once today and I'll know your plan.")
+            return .result(dialog: "\(tr("Open ATHLE once today and I'll know your plan."))")
         }
-        if snapshot.isGameDay { return .result(dialog: "It's game day. No workout — save your energy.") }
+        if snapshot.isGameDay { return .result(dialog: "\(tr("It's game day. No workout — save your energy."))") }
         if let title = snapshot.sessionTitle, let minutes = snapshot.sessionMinutes {
-            let check = snapshot.checkedIn ? "" : " You haven't checked in yet."
-            return .result(dialog: "\(title), about \(minutes) minutes, \(snapshot.exerciseCount) exercises.\(check)")
+            let line = snapshot.checkedIn
+                ? tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises.")
+                : tr("\(AppLanguage.t(title)), about \(minutes) minutes, \(snapshot.exerciseCount) exercises. You haven't checked in yet.")
+            return .result(dialog: "\(line)")
         }
-        return .result(dialog: "No workout planned today. Rest is part of the plan.")
+        return .result(dialog: "\(tr("No workout planned today. Rest is part of the plan."))")
     }
 }
 
